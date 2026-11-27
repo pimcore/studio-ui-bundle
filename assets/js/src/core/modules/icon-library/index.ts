@@ -454,6 +454,7 @@ import splitView from '@Pimcore/assets/icons/split-view.inline.svg?react'
 import star from '@Pimcore/assets/icons/star.inline.svg?react'
 import structuredTable from '@Pimcore/assets/icons/structured-table.inline.svg?react'
 import style from '@Pimcore/assets/icons/style.inline.svg?react'
+import subgroups from '@Pimcore/assets/icons/subgroups.inline.svg?react'
 import subscriptionCommunity from '@Pimcore/assets/icons/subscription-community.inline.svg?react'
 import subscriptionEnterprise from '@Pimcore/assets/icons/subscription-enterprise.inline.svg?react'
 import substring from '@Pimcore/assets/icons/substring.inline.svg?react'
@@ -2280,6 +2281,10 @@ moduleSystem.registerModule({
     iconLibrary.register({
       name: 'structured-table',
       component: structuredTable
+    })
+    iconLibrary.register({
+      name: 'subgroups',
+      component: subgroups
     })
     iconLibrary.register({
       name: 'style',
