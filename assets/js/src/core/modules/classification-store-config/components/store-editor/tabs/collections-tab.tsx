@@ -451,6 +451,7 @@ export const CollectionsTab = ({ storeId }: ICollectionsTabProps): React.JSX.Ele
                       setPage(1)
                     } }
                     placeholder={ t('search') }
+                    size="small"
                     withPrefix={ false }
                     withoutAddon={ false }
                   />

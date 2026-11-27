@@ -435,12 +435,13 @@ export const SubGroupsTab = ({ storeId }: ISubGroupsTabProps): React.JSX.Element
                 setPage(1)
               } }
               placeholder={ t('search') }
+              size="small"
             />
           </Flex>
         }
       >
         <Flex
-          style={ { height: '100%', padding: '0 16px' } }
+          style={ { height: '100%', padding: '0 4px' } }
           vertical
         >
           { /* Only a response that arrived can say the store has no sub groups. */ }

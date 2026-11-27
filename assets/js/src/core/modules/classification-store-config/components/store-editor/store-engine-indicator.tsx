@@ -32,6 +32,6 @@ export const StoreEngineIndicator = ({ storeId }: IStoreEngineIndicatorProps): R
   const engineName = t('classification-store.engine.' + engine.toLowerCase(), { defaultValue: engine })
 
   return (
-    <Text type="secondary">{t('classification-store.engine.label', { engine: engineName })}</Text>
+    <Text strong type="secondary">{t('classification-store.engine.label', { engine: engineName })}</Text>
   )
 }

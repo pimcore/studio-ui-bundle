@@ -599,13 +599,14 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
                   setPage(1)
                 } }
                 placeholder={ t('filter') }
+                size="small"
               />
             </Flex>
           </Flex>
         }
       >
         <Flex
-          style={ { height: '100%', padding: '0 16px' } }
+          style={ { height: '100%', padding: '0 4px' } }
           vertical
         >
           <Grid

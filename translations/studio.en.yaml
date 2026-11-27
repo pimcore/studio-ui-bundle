@@ -2242,10 +2242,10 @@ classification-store.tabs.keys: Keys
 classification-store.add-store: Add store
 classification-store.rename-store: Rename store
 classification-store.delete-store: "Delete store \"{{storeName}}\"?"
-classification-store.add-group: Add group
+classification-store.add-group: New
 classification-store.rename-group: Rename group
 classification-store.delete-group: "Delete group \"{{groupName}}\"?"
-classification-store.add-collection: Add collection
+classification-store.add-collection: New
 classification-store.rename-collection: Rename collection
 classification-store.delete-collection: "Delete collection \"{{collectionName}}\"?"
 classification-store.add-key: New

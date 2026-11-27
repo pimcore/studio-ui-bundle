@@ -467,6 +467,7 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
                       setPage(1)
                     } }
                     placeholder={ t('search') }
+                    size="small"
                     withPrefix={ false }
                     withoutAddon={ false }
                   />
