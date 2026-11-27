@@ -483,20 +483,20 @@ export const KeyGroupRelationsGrid = ({
       cell: (info) => (
         <Flex gap="mini">
           <IconButton
-            // Deleting a relation the batch is still upserting would recreate it, because the
-            // upsert creates what it cannot find.
-            disabled={ isAssigning }
-            icon={ { value: 'trash' } }
-            onClick={ () => { handleRemove(info.row.original) } }
-            tooltip={ { title: t('delete') } }
-          />
-          <IconButton
             aria-label={ t('classification-store.aria.edit-key-override', { name: info.row.original.keyName ?? String(info.row.original.keyId) }) }
             // The override is written through the same upsert as the batch, over the same relations.
             disabled={ isAssigning }
             icon={ { value: 'filter' } }
             onClick={ () => { setOverrideRelation(info.row.original) } }
             tooltip={ { title: isAssigning ? t('classification-store.assign-sub-group-running') : t('classification-store.override.edit') } }
+          />
+          <IconButton
+            // Deleting a relation the batch is still upserting would recreate it, because the
+            // upsert creates what it cannot find.
+            disabled={ isAssigning }
+            icon={ { value: 'trash' } }
+            onClick={ () => { handleRemove(info.row.original) } }
+            tooltip={ { title: t('delete') } }
           />
         </Flex>
       )
