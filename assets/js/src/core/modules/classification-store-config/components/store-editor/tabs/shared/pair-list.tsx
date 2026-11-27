@@ -172,7 +172,7 @@ export const PairList = forwardRef<PairListHandle, IPairListProps>(({ value, vie
 
   return (
     <Flex
-      gap="small"
+      gap="middle"
       vertical
     >
       { hint !== undefined && (

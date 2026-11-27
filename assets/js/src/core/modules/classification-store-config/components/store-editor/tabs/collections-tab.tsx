@@ -450,8 +450,8 @@ export const CollectionsTab = ({ storeId }: ICollectionsTabProps): React.JSX.Ele
                       setSearchTerm(value)
                       setPage(1)
                     } }
+                    maxWidth={ 160 }
                     placeholder={ t('search') }
-                    size="small"
                     withPrefix={ false }
                     withoutAddon={ false }
                   />
