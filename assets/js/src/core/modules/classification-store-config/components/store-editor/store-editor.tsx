@@ -51,7 +51,7 @@ export const StoreEditor = ({ storeId, importExportActions }: IStoreEditorProps)
     },
     {
       key: SUB_GROUPS_TAB_KEY,
-      icon: <Icon value='hierarchy' />,
+      icon: <Icon value='subgroups' />,
       label: t('classification-store.tabs.sub-groups'),
       children: (
         <SubGroupsTab storeId={ storeId } />
