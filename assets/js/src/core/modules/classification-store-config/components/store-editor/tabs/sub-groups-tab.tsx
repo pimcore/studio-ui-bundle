@@ -434,8 +434,8 @@ export const SubGroupsTab = ({ storeId }: ISubGroupsTabProps): React.JSX.Element
                 setSearchTerm(value)
                 setPage(1)
               } }
+              maxWidth={ 160 }
               placeholder={ t('search') }
-              size="small"
             />
           </Flex>
         }
