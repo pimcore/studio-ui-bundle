@@ -2264,7 +2264,7 @@ classification-store.delete-group-relation-consequence: "Die Gruppe wird nur aus
 classification-store.edit-definition: Definition bearbeiten
 classification-store.edit-key-definition: "Schlüsseldefinition bearbeiten: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "Abgleichs-ID"
+classification-store.columns.matching-id: "Eindeutige ID"
 classification-store.columns.name: Name
 classification-store.columns.title: Titel
 classification-store.columns.type: Typ

@@ -2264,7 +2264,7 @@ classification-store.delete-group-relation-consequence: "Grupa zostaje usunięta
 classification-store.edit-definition: Edytuj definicję
 classification-store.edit-key-definition: "Edytuj definicję klucza: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "ID dopasowania"
+classification-store.columns.matching-id: "Unikalny ID"
 classification-store.columns.name: Nazwa
 classification-store.columns.title: Tytuł
 classification-store.columns.type: Typ

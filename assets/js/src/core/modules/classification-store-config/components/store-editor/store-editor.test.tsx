@@ -36,11 +36,11 @@ jest.mock('@Pimcore/components/icon/icon', () => ({
 }))
 
 jest.mock('@Pimcore/modules/classification-store-config/components/store-editor/store-identifier', () => ({
-  StoreIdentifier: () => null
+  StoreIdentifier: () => <span data-testid="store-identifier" />
 }))
 
 jest.mock('@Pimcore/modules/classification-store-config/components/store-editor/store-engine-indicator', () => ({
-  StoreEngineIndicator: () => null
+  StoreEngineIndicator: () => <span data-testid="store-engine" />
 }))
 jest.mock('@Pimcore/modules/classification-store-config/components/store-editor/tabs/keys-tab', () => ({
   KeysTab: () => null
@@ -130,5 +130,19 @@ describe('StoreEditor', () => {
     )
 
     expect(container.querySelector('.ant-tabs-nav')).not.toContainElement(screen.getByTestId(ACTIONS))
+  })
+
+  it('shows the store identifier in the footer toolbar, not the tab bar', () => {
+    const { container } = render(<StoreEditor storeId={ 1 } />)
+
+    expect(container.querySelector(FOOTER_SELECTOR)).toContainElement(screen.getByTestId('store-identifier'))
+    expect(container.querySelector('.ant-tabs-nav')).not.toContainElement(screen.getByTestId('store-identifier'))
+  })
+
+  it('shows the engine indicator in the footer toolbar, not the tab bar', () => {
+    const { container } = render(<StoreEditor storeId={ 1 } />)
+
+    expect(container.querySelector(FOOTER_SELECTOR)).toContainElement(screen.getByTestId('store-engine'))
+    expect(container.querySelector('.ant-tabs-nav')).not.toContainElement(screen.getByTestId('store-engine'))
   })
 })

@@ -339,10 +339,6 @@ export const SubGroupsTab = ({ storeId }: ISubGroupsTabProps): React.JSX.Element
       header: t('classification-store.columns.id'),
       size: 80
     }),
-    columnHelper.accessor('identifier', {
-      header: t('classification-store.columns.matching-id'),
-      size: 180
-    }),
     columnHelper.accessor('name', {
       header: t('classification-store.columns.name'),
       size: 220,
@@ -422,7 +418,7 @@ export const SubGroupsTab = ({ storeId }: ISubGroupsTabProps): React.JSX.Element
           >
             <Flex
               align="center"
-              gap="small"
+              gap="mini"
             >
               <Header title={ t('classification-store.tabs.sub-groups') } />
               <IconTextButton

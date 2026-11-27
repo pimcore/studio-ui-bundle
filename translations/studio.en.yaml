@@ -2248,7 +2248,7 @@ classification-store.delete-group: "Delete group \"{{groupName}}\"?"
 classification-store.add-collection: Add collection
 classification-store.rename-collection: Rename collection
 classification-store.delete-collection: "Delete collection \"{{collectionName}}\"?"
-classification-store.add-key: Add key
+classification-store.add-key: New
 classification-store.rename-key: Rename key
 classification-store.delete-key: "Remove key \"{{keyName}}\" from every group?"
 classification-store.delete-key-relation: "Remove key \"{{keyName}}\" from this group?"
@@ -2268,7 +2268,7 @@ classification-store.delete-group-relation-consequence: "The group is removed fr
 classification-store.edit-definition: Edit definition
 classification-store.edit-key-definition: "Edit key definition: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "Matching ID"
+classification-store.columns.matching-id: "Unique ID"
 classification-store.columns.name: Name
 classification-store.columns.title: Title
 classification-store.columns.type: Type
@@ -2293,7 +2293,7 @@ classification-store.engine.eav: "EAV"
 classification-store.engine.document: "Document"
 classification-store.key-type-needs-document-engine: "The engine of this store cannot hold this key type. It needs the document engine."
 classification-store.keys-without-field-filter: "No field filter is available for these keys, so they were not added: {{keyNames}}"
-classification-store.add-sub-group: Add sub group
+classification-store.add-sub-group: New
 classification-store.delete-sub-group: "Delete sub group \"{{subGroupName}}\"?"
 classification-store.add-sub-group-store-hint: A sub group belongs to the store, so a new one becomes available to every group of this store.
 classification-store.key-indexed: Include in the Classification Store search index

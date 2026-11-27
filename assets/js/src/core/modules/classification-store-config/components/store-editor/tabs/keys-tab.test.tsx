@@ -377,14 +377,11 @@ describe('KeysTab cell edits', () => {
     expect(storedKey(7).definition).toEqual(height.definition)
   })
 
-  // The matching ID is generated: shown as text, never an input, and named by no update payload.
-  it('shows the matching ID as text and never sends it', async () => {
+  // The matching ID (now called Unique ID) is no longer shown in the grid — it moved to the
+  // footer toolbar. A cell edit must still never send the identifier field back.
+  it('never sends the identifier with a cell edit', async () => {
     stubFetch([height])
     renderTab()
-
-    expect(await screen.findByText('kc000007', undefined, WAIT_BUDGET)).toBeInTheDocument()
-    expect(screen.queryByDisplayValue('kc000007')).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('identifier-0')).not.toBeInTheDocument()
 
     editCell('name', 0, 'depth')
 

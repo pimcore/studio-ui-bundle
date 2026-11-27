@@ -10,9 +10,7 @@
 
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Badge } from '@Pimcore/components/badge/badge'
 import { IconButton } from '@Pimcore/components/icon-button/icon-button'
-import { isTitleKey } from './pairs'
 
 interface IPairActionsProps {
   name: string
@@ -21,25 +19,18 @@ interface IPairActionsProps {
   onEditTitles: () => void
 }
 
-/** The two row actions every tab carries; the count rides the metadata button only. */
-export const PairActions = ({ name, customMetadata, onEditMetadata, onEditTitles }: IPairActionsProps): React.JSX.Element => {
+/** The two row actions every tab carries: metadata and titles. */
+export const PairActions = ({ name, onEditMetadata, onEditTitles }: IPairActionsProps): React.JSX.Element => {
   const { t } = useTranslation()
 
   return (
     <>
-      <Badge
-        count={ Object.keys(customMetadata ?? {}).filter((key) => !isTitleKey(key)).length }
-        // Pulled fully inside the 32px box so the count never paints outside it.
-        offset={ [-10, 10] }
-        size="small"
-      >
-        <IconButton
-          aria-label={ t('classification-store.aria.edit-metadata', { name }) }
-          icon={ { value: 'custom-metadata' } }
-          onClick={ onEditMetadata }
-          tooltip={ { title: t('classification-store.action-edit-metadata') } }
-        />
-      </Badge>
+      <IconButton
+        aria-label={ t('classification-store.aria.edit-metadata', { name }) }
+        icon={ { value: 'custom-metadata' } }
+        onClick={ onEditMetadata }
+        tooltip={ { title: t('classification-store.action-edit-metadata') } }
+      />
       <IconButton
         aria-label={ t('classification-store.aria.edit-titles', { name }) }
         icon={ { value: 'translations' } }
