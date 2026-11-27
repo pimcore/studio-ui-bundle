@@ -24,7 +24,7 @@ import { IconButton } from '@Pimcore/components/icon-button/icon-button'
 import { IconTextButton } from '@Pimcore/components/icon-text-button/icon-text-button'
 import { Grid } from '@Pimcore/components/grid/grid'
 import { Input } from '@Pimcore/components/input/input'
-import { Segmented } from '@Pimcore/components/segmented/segmented'
+import { Select } from 'antd'
 import { SearchInput } from '@Pimcore/components/search-input/search-input'
 import { createColumnHelper, type SortingState } from '@tanstack/react-table'
 import { ContentLayout } from '@Pimcore/components/content-layout/content-layout'
@@ -584,9 +584,11 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
               align="center"
               gap="small"
             >
-              <Segmented
+              <Select
                 onChange={ onViewChange }
-                options={ viewOptions }
+                options={ viewOptions.map((opt) => typeof opt === 'string' ? { label: opt, value: opt } : opt) }
+                size="small"
+                style={ { minWidth: 120 } }
                 value={ view }
               />
               <SearchInput
@@ -596,7 +598,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
                   setSearchTerm(value)
                   setPage(1)
                 } }
-                placeholder={ t('search') }
+                placeholder={ t('filter') }
               />
             </Flex>
           </Flex>
