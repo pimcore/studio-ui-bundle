@@ -10,6 +10,8 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Flex } from '@Pimcore/components/flex/flex'
+import { IconTextButton } from '@Pimcore/components/icon-text-button/icon-text-button'
 import { Modal } from '@Pimcore/components/modal/modal'
 import { useFormModal } from '@Pimcore/components/modal/form-modal/hooks/use-form-modal'
 import { useMessage } from '@Pimcore/components/message/useMessage'
@@ -129,6 +131,23 @@ export const PairModalShell = ({
       cancelButtonProps={ { disabled: saving } }
       confirmLoading={ confirmLoading || saving }
       destroyOnClose
+      footer={ (_, { OkBtn, CancelBtn }) => (
+        <Flex
+          align="center"
+          justify="space-between"
+        >
+          <IconTextButton
+            icon={ { value: 'new' } }
+            onClick={ () => { listRef.current?.addPair() } }
+          >
+            {t('new')}
+          </IconTextButton>
+          <Flex gap="small">
+            <CancelBtn />
+            <OkBtn />
+          </Flex>
+        </Flex>
+      ) }
       keyboard={ !saving }
       limitContentHeight
       maskClosable={ !saving }

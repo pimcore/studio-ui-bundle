@@ -39,6 +39,8 @@ const TYPE_COLUMN_WIDTH = 72
 export interface PairListHandle {
   /** The next map, or undefined when a row is invalid and nothing may be sent. */
   collect: () => { next: PairMap | null } | undefined
+  /** Adds an empty pair row at the end of the list. */
+  addPair: () => void
 }
 
 interface IPairListProps {
@@ -100,7 +102,8 @@ export const PairList = forwardRef<PairListHandle, IPairListProps>(({ value, vie
       }
 
       return { next: buildMap(current, original, view) }
-    }
+    },
+    addPair: handleAdd
   }), [form, original, view])
 
   // Any edit to a row's key or value marks it touched, whatever the text is edited back to.
@@ -266,12 +269,6 @@ export const PairList = forwardRef<PairListHandle, IPairListProps>(({ value, vie
           </Form.List>
         </div>
 
-        <IconTextButton
-          icon={ { value: 'new' } }
-          onClick={ handleAdd }
-        >
-          {t('classification-store.add-pair')}
-        </IconTextButton>
       </Form>
     </Flex>
   )
