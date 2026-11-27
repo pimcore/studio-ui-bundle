@@ -86,7 +86,7 @@ export const StoreEditor = ({ storeId, importExportActions }: IStoreEditorProps)
           <Toolbar>
             <Flex
               align="center"
-              gap="small"
+              gap="mini"
               style={ { width: '100%' } }
             >
               {importExportActions}
