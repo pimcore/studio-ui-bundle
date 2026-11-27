@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next'
 import { Modal } from '@Pimcore/components/modal/modal'
 import { useFormModal } from '@Pimcore/components/modal/form-modal/hooks/use-form-modal'
 import { Flex } from '@Pimcore/components/flex/flex'
-import { Segmented } from '@Pimcore/components/segmented/segmented'
+import { Select } from 'antd'
 import { Text } from '@Pimcore/components/text/text'
 import { MULTI_VALUE_OWN_KEYS } from '@Pimcore/modules/field-definitions/dynamic-types/types/data/multiValue/multi-value-own-keys'
 import trackError, { ApiError } from '@Pimcore/modules/app/error-handler'
@@ -440,13 +440,26 @@ export const KeyDefinitionModal = ({
           <Flex
             align='center'
             gap='small'
+            style={ { marginBottom: 12 } }
           >
             <Text>{t('classification-store.key-localization')}</Text>
-            <Segmented
-              onChange={ (value) => { setLocalization(value as KeyLocalization) } }
+            <Select
+              onChange={ (value: string) => { setLocalization(value as KeyLocalization) } }
               options={ localizationOptions }
+              size="small"
+              style={ { minWidth: 140 } }
               value={ localization }
             />
+            {keyDetail.identifier != null && (
+              <Flex
+                align="center"
+                gap="mini"
+                style={ { marginLeft: 'auto' } }
+              >
+                <Text strong type="secondary">{t('classification-store.columns.matching-id')}</Text>
+                <Text type="secondary">{keyDetail.identifier}</Text>
+              </Flex>
+            )}
           </Flex>
 
           {refusals.length > 0 && (
