@@ -32,10 +32,7 @@ export const StoreIdentifier = ({ storeId }: IStoreIdentifierProps): React.JSX.E
       align="center"
       gap="mini"
     >
-      <Text
-        strong
-        type="secondary"
-      >{t('classification-store.columns.matching-id')}</Text>
+      <Text type="secondary">{t('classification-store.columns.matching-id')}</Text>
       <Text type="secondary">{ identifier }</Text>
     </Flex>
   )
