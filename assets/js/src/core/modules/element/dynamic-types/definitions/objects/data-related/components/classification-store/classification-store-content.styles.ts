@@ -15,6 +15,7 @@ export const useContentStyles = createStyles(({ css, token }) => {
     storeContainer: css`
       border-radius: ${token.borderRadiusLG}px;
       padding: 0 ${token.paddingSM}px ${token.paddingSM}px;
+      border: 1px solid ${token.colorBorderTertiary};
       background: ${token.colorFillAdditional};
     `,
 
@@ -29,9 +30,9 @@ export const useContentStyles = createStyles(({ css, token }) => {
       display: inline-flex;
       align-items: center;
       gap: ${token.paddingXS}px;
-      font-size: 13px;
+      font-size: ${token.fontSizeLG}px;
       font-weight: 700;
-      color: ${token.colorTextTreeElement};
+      color: ${token.colorIconSidebar};
     `,
 
     groupsColumn: css`
