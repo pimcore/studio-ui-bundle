@@ -508,7 +508,19 @@ export const CollectionsTab = ({ storeId }: ICollectionsTabProps): React.JSX.Ele
                     style={ { padding: `${token.paddingXS}px ${token.padding}px` } }
                     vertical
                   >
-                    <Title level={ 5 } style={ { color: token.colorPrimary, marginBottom: token.marginXS } }>{activeCollection.name}</Title>
+                    <Flex
+                      align="center"
+                      justify="space-between"
+                      style={ { marginBottom: token.marginXS } }
+                    >
+                      <Title level={ 5 } style={ { color: token.colorPrimary, margin: 0 } }>{activeCollection.name}</Title>
+                      {activeCollection.identifier != null && (
+                        <Flex align="center" gap="mini">
+                          <Text type="secondary">{t('classification-store.columns.matching-id')}</Text>
+                          <Text type="secondary">{activeCollection.identifier}</Text>
+                        </Flex>
+                      )}
+                    </Flex>
                     <FormKit
                       formProps={ {
                         form: detailForm,
@@ -534,14 +546,6 @@ export const CollectionsTab = ({ storeId }: ICollectionsTabProps): React.JSX.Ele
                         </Form.Item>
                       </Flex>
                     </FormKit>
-                    <Flex
-                      align="center"
-                      gap="mini"
-                      style={ { marginTop: token.marginXS } }
-                    >
-                      <Text type="secondary">{t('classification-store.columns.matching-id')}</Text>
-                      <Text type="secondary">{activeCollection.identifier}</Text>
-                    </Flex>
                   </Flex>
                 }
               >
