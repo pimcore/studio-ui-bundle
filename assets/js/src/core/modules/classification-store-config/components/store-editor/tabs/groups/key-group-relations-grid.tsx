@@ -481,7 +481,7 @@ export const KeyGroupRelationsGrid = ({
       header: t('classification-store.columns.actions'),
       size: 92,
       cell: (info) => (
-        <Flex gap="mini">
+        <Flex align="center" gap="mini">
           <IconButton
             aria-label={ t('classification-store.aria.edit-key-override', { name: info.row.original.keyName ?? String(info.row.original.keyId) }) }
             // The override is written through the same upsert as the batch, over the same relations.
