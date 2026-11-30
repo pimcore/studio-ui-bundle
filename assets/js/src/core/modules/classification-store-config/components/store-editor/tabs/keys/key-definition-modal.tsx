@@ -15,7 +15,8 @@ import { useTranslation } from 'react-i18next'
 import { Modal } from '@Pimcore/components/modal/modal'
 import { useFormModal } from '@Pimcore/components/modal/form-modal/hooks/use-form-modal'
 import { Flex } from '@Pimcore/components/flex/flex'
-import { Select } from 'antd'
+import { Segmented } from '@Pimcore/components/segmented/segmented'
+import { Switch } from '@Pimcore/components/switch/switch'
 import { Text } from '@Pimcore/components/text/text'
 import { MULTI_VALUE_OWN_KEYS } from '@Pimcore/modules/field-definitions/dynamic-types/types/data/multiValue/multi-value-own-keys'
 import trackError, { ApiError } from '@Pimcore/modules/app/error-handler'
@@ -438,28 +439,53 @@ export const KeyDefinitionModal = ({
         <>
           {/* outside the definition form on purpose: it is a column of the key, not part of the blob */}
           <Flex
-            align='center'
             gap='small'
-            style={ { marginBottom: 12 } }
+            vertical
           >
-            <Text>{t('classification-store.key-localization')}</Text>
-            <Select
-              onChange={ (value: string) => { setLocalization(value as KeyLocalization) } }
-              options={ localizationOptions }
-              size="small"
-              style={ { minWidth: 140 } }
-              value={ localization }
-            />
-            {keyDetail.identifier != null && (
-              <Flex
-                align="center"
-                gap="mini"
-                style={ { marginLeft: 'auto' } }
-              >
-                <Text strong type="secondary">{t('classification-store.columns.matching-id')}</Text>
-                <Text type="secondary">{keyDetail.identifier}</Text>
-              </Flex>
-            )}
+            <Flex
+              align='center'
+              gap='small'
+            >
+              <Switch
+                checked={ localization !== INHERIT }
+                onChange={ (checked) => { setLocalization(checked ? NOT_LOCALIZED : INHERIT) } }
+              />
+              <Text>{t('classification-store.key-localization')}</Text>
+              {keyDetail.identifier != null && (
+                <Flex
+                  align="center"
+                  gap="mini"
+                  style={ { marginLeft: 'auto' } }
+                >
+                  <Text strong type="secondary">{t('classification-store.columns.matching-id')}</Text>
+                  <Text type="secondary">{keyDetail.identifier}</Text>
+                </Flex>
+              )}
+            </Flex>
+            {localization === INHERIT
+              ? (
+                <Text style={ { fontSize: 13 } } type="secondary">{t('classification-store.key-localization.inherit-description')}</Text>
+                )
+              : (
+                <>
+                  <Flex
+                    align='center'
+                    gap='small'
+                    wrap
+                  >
+                    <Text>{t('classification-store.key-localization.values-are')}</Text>
+                    <Segmented
+                      onChange={ (value: string) => { setLocalization(value as KeyLocalization) } }
+                      options={ [
+                        { value: LOCALIZED, label: t('classification-store.key-localization.localized') },
+                        { value: NOT_LOCALIZED, label: t('classification-store.key-localization.not-localized') }
+                      ] }
+                      value={ localization }
+                    />
+                  </Flex>
+                  <Text style={ { fontSize: 13 } } type="secondary">{t('classification-store.key-localization.override-description')}</Text>
+                </>
+                )}
           </Flex>
 
           {refusals.length > 0 && (

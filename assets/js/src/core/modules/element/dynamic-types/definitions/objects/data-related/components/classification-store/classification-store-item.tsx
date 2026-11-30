@@ -263,7 +263,6 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
               icon={ { value: 'trash' } }
               onClick={ handleClose }
               tooltip={ { title: t('delete') } }
-              type='text'
             />
           ) }
         </div>

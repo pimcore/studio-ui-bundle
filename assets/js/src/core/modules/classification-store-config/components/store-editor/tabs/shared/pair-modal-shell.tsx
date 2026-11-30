@@ -19,7 +19,6 @@ import trackError, { type ApiError } from '@Pimcore/modules/app/error-handler'
 import { PairList, type PairListHandle } from './pair-list'
 import { type PairMap, type PairView } from './pairs'
 
-const DISCARD_KEY = 'classification-store-pairs-discard'
 
 export interface IPairModalProps {
   open: boolean
@@ -115,11 +114,11 @@ export const PairModalShell = ({
       return
     }
 
-    formModal.confirm({
+    void modal.confirm({
       title: t('unsaved-changes.title'),
       content: t('unsaved-changes.close-message'),
       okText: t('discard-changes'),
-      dontAskAgainKey: DISCARD_KEY,
+      cancelText: t('cancel'),
       onOk: onCancel
     })
   }

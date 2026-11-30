@@ -20,12 +20,13 @@ export const useStyles = createStyles(({ css, token }) => {
     `,
 
     groupPanel: css`
-      background: ${token.colorBgFieldset};
+      background: ${token.colorBgContainer};
+      border: 1px solid ${token.colorBorderTertiary};
       border-radius: ${token.borderRadiusLG}px;
       padding: 0 ${token.paddingSM}px ${token.paddingSM}px;
       display: flex;
       flex-direction: column;
-      gap: ${token.marginXS}px;
+      gap: ${token.paddingXS}px;
     `,
 
     groupHeaderRow: css`
@@ -44,9 +45,9 @@ export const useStyles = createStyles(({ css, token }) => {
       display: inline-flex;
       align-items: center;
       gap: ${token.paddingXS}px;
-      font-size: ${token.fontSizeLG}px;
+      font-size: 13px;
       font-weight: ${token.fontWeightStrong};
-      color: ${token.colorIconSidebar};
+      color: ${token.colorTextTreeElement};
     `,
 
     subGroupSection: css`
@@ -58,7 +59,7 @@ export const useStyles = createStyles(({ css, token }) => {
     `,
 
     subGroupHeading: css`
-      font-size: ${token.fontSizeLG}px;
+      font-size: 13px;
       font-weight: 700;
       color: ${token.colorTextSidebarTitle};
       margin-bottom: ${token.marginXS}px;
