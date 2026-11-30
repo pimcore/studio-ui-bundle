@@ -50,6 +50,7 @@ import {
 } from '@Pimcore/modules/asset/draft/hooks/use-image-settings'
 import { useSchedulesDraft, type UseSchedulesDraftReturn } from '@Pimcore/modules/element/draft/hooks/use-schedules'
 import { type ElementEditorType, type TypeRegistryInterface } from '@Pimcore/modules/element/editor/services/type-registry'
+import { resolveEditorType } from '@Pimcore/modules/element/editor/services/resolve-editor-type'
 import { useInjection } from '@Pimcore/app/depency-injection'
 import { serviceIds } from '@Pimcore/app/config/services/service-ids'
 import { useTabsDraft, type UseTabsDraftReturn } from '@Pimcore/modules/element/draft/hooks/use-tabs'
@@ -150,7 +151,7 @@ export const useAssetDraft = (id: number): UseAssetDraftReturn => {
 
   const editorType = asset?.type === undefined
     ? undefined
-    : (typeRegistry.get(asset.type) ?? typeRegistry.get('unknown'))
+    : resolveEditorType(typeRegistry, asset.type, 'unknown')
 
   return {
     isLoading,
