@@ -96,7 +96,7 @@ describe('StoreEditor', () => {
 
     expect(screen.getAllByRole('tab').map((tab) => tab.querySelector('[data-icon]')?.getAttribute('data-icon'))).toEqual([
       'group-by-keys',
-      'hierarchy',
+      'subgroups',
       'group',
       'collection'
     ])
