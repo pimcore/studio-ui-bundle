@@ -452,7 +452,7 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
                     gap='extra-small'
                     wrap="wrap"
                   >
-                    <Title>{t('classification-store.tabs.groups')}</Title>
+                    <Title level={ 5 } style={ { margin: 0 } }>{t('classification-store.tabs.groups')}</Title>
                     <IconTextButton
                       icon={ { value: 'new' } }
                       onClick={ handleAdd }
