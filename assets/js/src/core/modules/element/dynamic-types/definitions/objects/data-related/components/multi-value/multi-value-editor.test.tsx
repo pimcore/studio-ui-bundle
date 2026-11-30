@@ -83,6 +83,7 @@ jest.mock('@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edi
     return (
       <input
         aria-label={ `entry-${String(path[path.length - 2])}` }
+        data-combined-field-name={ String(props.combinedFieldName) }
         data-count={ values.length }
         data-fieldtype={ props.fieldType }
         onChange={ (event) => { operations.update(path, event.target.value) } }
@@ -150,6 +151,23 @@ describe('MultiValueEditor', () => {
     // a slot holds one value: nothing is added to it
     expect(screen.queryByText(ADD)).toBeNull()
     expect(screen.getAllByLabelText(REMOVE)).toHaveLength(1)
+  })
+
+  /**
+   * The entry binds the delegate to the `v` member, which would otherwise become the last segment of the
+   * field name and lose the key id - the path the grid asks a relation's columns under.
+   */
+  it('gives every entry the key\'s own field name rather than the name of its value member', () => {
+    renderEditor({
+      combinedFieldName: 'someStore.172.5102',
+      variants: [{ name: 'metric' }, { name: 'imperial' }],
+      value: [{ var: 'metric', v: 'a' }, { var: 'imperial', v: 'b' }]
+    })
+
+    expect(inputs()).not.toHaveLength(0)
+    inputs().forEach((input) => {
+      expect(input).toHaveAttribute('data-combined-field-name', 'someStore.172.5102')
+    })
   })
 
   it('renders one input per declared variant, in declared order, labelled by label or by name', () => {

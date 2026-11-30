@@ -15,6 +15,7 @@ import { DataComponent, type DataComponentProps } from './data-component'
 let mockFormList: { getComputedFieldName: () => Array<string | number> } | undefined
 let mockGroup: { name: string } | undefined
 let mockLocalizedFields: { locales: string[] } | undefined
+let mockCombinedFieldNameParent: { combinedFieldNameParent: string[] } | undefined
 
 jest.mock('@Pimcore/components/form/form', () => ({ Form: { useFormInstance: () => ({}) } }))
 jest.mock('@Pimcore/app/depency-injection', () => ({
@@ -42,7 +43,7 @@ jest.mock('@Pimcore/components/form/localisation/localized-fields/provider/local
 jest.mock('@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/providers/field-width/use-field-width', () => ({
   useFieldWidth: () => ({})
 }))
-jest.mock('../providers/combined-field-name-provider/use-combined-field-name', () => ({ useCombinedFieldName: () => undefined }))
+jest.mock('../providers/combined-field-name-provider/use-combined-field-name', () => ({ useCombinedFieldName: () => mockCombinedFieldNameParent }))
 jest.mock('@Pimcore/components/form/controls/keyed-list/provider/keyed-list/use-keyed-list-optional', () => ({
   useKeyedListOptional: () => undefined
 }))
@@ -50,6 +51,7 @@ jest.mock('@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edi
   __esModule: true,
   default: ({ _props, formFieldName, technicalName }: { _props: Record<string, unknown>, formFieldName: unknown[], technicalName: string }) => (
     <span
+      data-combined-field-name={ String(_props.combinedFieldName) }
       data-form-field-name={ JSON.stringify(formFieldName) }
       data-passes-technical-name-on={ String('technicalName' in _props) }
       data-technical-name={ technicalName }
@@ -76,6 +78,7 @@ describe('DataComponent', () => {
     mockFormList = undefined
     mockGroup = undefined
     mockLocalizedFields = undefined
+    mockCombinedFieldNameParent = undefined
   })
 
   it('names a field in a block item by its plain key, not by its form path', () => {
@@ -99,5 +102,21 @@ describe('DataComponent', () => {
     expect(item).toHaveAttribute('data-form-field-name', JSON.stringify([12]))
     expect(item).toHaveAttribute('data-technical-name', 'weight')
     expect(item).toHaveAttribute('data-passes-technical-name-on', 'false')
+  })
+
+  it('addresses a classification store key as store.group.key', () => {
+    mockCombinedFieldNameParent = { combinedFieldNameParent: ['someStore', '172'] }
+
+    expect(renderField({ name: 5102 })).toHaveAttribute('data-combined-field-name', 'someStore.172.5102')
+  })
+
+  it('keeps the key id for a wrapped delegate mounted under a form name of its own', () => {
+    mockCombinedFieldNameParent = { combinedFieldNameParent: ['someStore', '172'] }
+
+    const item = renderField({ name: 'v', combinedFieldName: 'someStore.172.5102' })
+
+    // the entry is bound to `v`, but the backend field it addresses is still the key
+    expect(item).toHaveAttribute('data-form-field-name', JSON.stringify(['v']))
+    expect(item).toHaveAttribute('data-combined-field-name', 'someStore.172.5102')
   })
 })
