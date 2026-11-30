@@ -134,7 +134,7 @@ export const useDocumentDraft = (id: number): UseDocumentDraftReturn => {
 
   const editorType = document?.type === undefined
     ? undefined
-    : resolveEditorType(typeRegistry, document.type, 'document')
+    : resolveEditorType(typeRegistry, document.type, 'page')
 
   return {
     isLoading,
