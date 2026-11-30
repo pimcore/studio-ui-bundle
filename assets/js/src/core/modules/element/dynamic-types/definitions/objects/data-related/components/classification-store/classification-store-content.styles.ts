@@ -15,7 +15,6 @@ export const useContentStyles = createStyles(({ css, token }) => {
     storeContainer: css`
       border-radius: ${token.borderRadiusLG}px;
       padding: 0 ${token.paddingSM}px ${token.paddingSM}px;
-      border: 1px solid ${token.colorBorderTertiary};
       background: ${token.colorFillAdditional};
     `,
 
