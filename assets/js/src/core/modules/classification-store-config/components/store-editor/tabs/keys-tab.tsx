@@ -595,7 +595,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
             </Flex>
             <Flex
               align="center"
-              gap="small"
+              gap="mini"
             >
               <Select
                 onChange={ (value: string) => { setIdDisplay(value) } }
