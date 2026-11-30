@@ -20,20 +20,12 @@ export const useStyles = createStyles(({ css, token }) => {
     `,
 
     groupPanel: css`
-      background: ${token.colorBgContainer};
-      border: 1px solid ${token.colorBorderTertiary};
+      background: ${token.colorBgFieldset};
       border-radius: ${token.borderRadiusLG}px;
       padding: 0 ${token.paddingSM}px ${token.paddingSM}px;
       display: flex;
       flex-direction: column;
-      gap: ${token.paddingXS}px;
-    `,
-
-    groupPanelCollapsed: css`
-      background: ${token.colorBgContainer};
-      border: 1px solid ${token.colorBorderTertiary};
-      border-radius: ${token.borderRadiusLG}px;
-      padding: 0 ${token.paddingSM}px 0;
+      gap: ${token.marginXS}px;
     `,
 
     groupHeaderRow: css`
@@ -43,9 +35,6 @@ export const useStyles = createStyles(({ css, token }) => {
       min-height: 44px;
       margin: 0 -${token.paddingSM}px;
       padding: 0 ${token.paddingXS}px 0 ${token.paddingSM}px;
-    `,
-
-    groupHeaderRowExpanded: css`
       border-bottom: 1px solid ${token.colorSplit};
     `,
 
@@ -55,9 +44,9 @@ export const useStyles = createStyles(({ css, token }) => {
       display: inline-flex;
       align-items: center;
       gap: ${token.paddingXS}px;
-      font-size: 13px;
+      font-size: ${token.fontSizeLG}px;
       font-weight: ${token.fontWeightStrong};
-      color: ${token.colorTextTreeElement};
+      color: ${token.colorText};
     `,
 
     subGroupSection: css`
@@ -69,7 +58,7 @@ export const useStyles = createStyles(({ css, token }) => {
     `,
 
     subGroupHeading: css`
-      font-size: 13px;
+      font-size: ${token.fontSizeLG}px;
       font-weight: 700;
       color: ${token.colorTextSidebarTitle};
       margin-bottom: ${token.marginXS}px;
