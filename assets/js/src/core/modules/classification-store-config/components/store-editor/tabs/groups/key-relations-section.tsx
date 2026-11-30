@@ -9,8 +9,7 @@
  */
 
 import React from 'react'
-import { useTheme } from 'antd-style'
-import { useTranslation } from 'react-i18next'
+import { theme } from 'antd'
 import { type RowSelectionState } from '@tanstack/react-table'
 import { Flex } from '@Pimcore/components/flex/flex'
 import { Grid } from '@Pimcore/components/grid/grid'
@@ -38,8 +37,7 @@ export const KeyRelationsSection = ({
   onSelectedRowsChange,
   onUpdateCellData
 }: IKeyRelationsSectionProps): React.JSX.Element => {
-  const token = useTheme()
-  const { t } = useTranslation()
+  const { token } = theme.useToken()
 
   return (
     <Flex
@@ -47,19 +45,9 @@ export const KeyRelationsSection = ({
       vertical
     >
       { heading !== undefined && (
-        <Flex
-          align="baseline"
-          gap="mini"
-          style={ { paddingTop: token.paddingXS } }
-        >
-          <Text
-            strong
-            style={ { fontSize: 13, color: token.colorTextSidebarTitle } }
-          >{ heading }</Text>
-          <Text
-            style={ { fontSize: token.fontSize } }
-            type="secondary"
-          >{ t('classification-store.key-count', { count: relations.length }) }</Text>
+        <Flex align="baseline" gap="mini" style={ { paddingTop: token.paddingXS } }>
+          <Text strong style={ { fontSize: 13, color: token.colorTextSidebarTitle } }>{ heading }</Text>
+          <Text type="secondary" style={ { fontSize: token.fontSize } }>{ `${relations.length} keys` }</Text>
         </Flex>
       ) }
       <Grid
