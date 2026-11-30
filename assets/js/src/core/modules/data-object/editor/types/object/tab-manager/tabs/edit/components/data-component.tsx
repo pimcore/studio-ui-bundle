@@ -56,7 +56,11 @@ export const DataComponent = (props: DataComponentProps): React.JSX.Element => {
   const groupContext = useFormGroupOptional()
   const localizedContext = useLocalizedFields()
   const combinedParentName = useCombinedFieldName()
-  const combinedFieldName: string[] = combinedParentName !== undefined ? [...combinedParentName.combinedFieldNameParent, name] : [name]
+  const derivedCombinedFieldName: string[] = combinedParentName !== undefined ? [...combinedParentName.combinedFieldNameParent, name] : [name]
+  // A delegate mounted under a form name of its own — a multiValue entry is bound to `v` — still addresses the backend field of the key that wraps it, so an explicitly supplied name wins over the derived one.
+  const combinedFieldName: string = typeof props.combinedFieldName === 'string' && props.combinedFieldName !== ''
+    ? props.combinedFieldName
+    : derivedCombinedFieldName.join('.')
 
   if (groupContext !== undefined) {
     virtualFieldName = [...(isArray(groupContext.name) ? groupContext.name : [groupContext.name]), ...virtualFieldName]
@@ -91,7 +95,7 @@ export const DataComponent = (props: DataComponentProps): React.JSX.Element => {
     title,
     defaultFieldWidth: fieldWidth,
     name: formFieldName,
-    combinedFieldName: combinedFieldName.join('.'),
+    combinedFieldName,
     inherited: inheritanceStateValue?.inherited === true,
     noteditable: props.noteditable === true || disabled
   }

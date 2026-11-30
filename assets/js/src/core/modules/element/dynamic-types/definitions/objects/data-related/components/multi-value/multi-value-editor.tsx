@@ -46,6 +46,8 @@ export interface MultiValueEditorProps extends ClassificationStoreMultiValueDefi
   noteditable?: boolean | null
   value?: unknown
   onChange?: (value: ClassificationStoreMultiValueEntry[]) => void
+  /** The dot notation of the KEY, "<store>.<groupId>.<keyId>": the delegate addresses the backend under it, not under the `v` its input is bound to. */
+  combinedFieldName?: string
 }
 
 interface SlotsProps extends MultiValueEditorProps {
@@ -63,6 +65,7 @@ const EntryInput = ({ index, ...props }: SlotsProps & { index: number }): React.
       <DataComponent
         { ...delegateSettingsOf(props) }
         { ...props.delegate }
+        combinedFieldName={ props.combinedFieldName }
         datatype='data'
         fieldType={ props.delegateDatatype }
         name='v'
