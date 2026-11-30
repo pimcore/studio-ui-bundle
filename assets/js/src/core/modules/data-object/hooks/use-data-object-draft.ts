@@ -35,6 +35,7 @@ import {
 } from '@Pimcore/modules/element/draft/hooks/use-trackable-changes'
 import { useSchedulesDraft, type UseSchedulesDraftReturn } from '@Pimcore/modules/element/draft/hooks/use-schedules'
 import type { ElementEditorType, TypeRegistryInterface } from '@Pimcore/modules/element/editor/services/type-registry'
+import { resolveEditorType } from '@Pimcore/modules/element/editor/services/resolve-editor-type'
 import { useInjection } from '@Pimcore/app/depency-injection'
 import { serviceIds } from '@Pimcore/app/config/services/service-ids'
 import { useTabsDraft, type UseTabsDraftReturn } from '@Pimcore/modules/element/draft/hooks/use-tabs'
@@ -124,7 +125,7 @@ export const useDataObjectDraft = (id: number): UseDataObjectDraftReturn => {
 
   const editorType = dataObject?.type === undefined
     ? undefined
-    : (typeRegistry.get(dataObject.type) ?? typeRegistry.get('object'))
+    : resolveEditorType(typeRegistry, dataObject.type, 'object')
 
   return {
     isLoading,
