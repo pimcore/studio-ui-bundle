@@ -196,11 +196,13 @@ export const PairList = forwardRef<PairListHandle, IPairListProps>(({ value, vie
         initialValues={ { pairs: initialRows } }
         layout="vertical"
       >
-        <div style={ { ...rowGridStyle, paddingBottom: token.paddingXXS } }>
-          <Text strong>{t(view.keyLabel)}</Text>
-          <Text strong>{t(view.valueLabel)}</Text>
-          <span />
-        </div>
+        { rows.length > 0 && (
+          <div style={ { ...rowGridStyle, paddingBottom: token.paddingXXS } }>
+            <Text strong>{t(view.keyLabel)}</Text>
+            <Text strong>{t(view.valueLabel)}</Text>
+            <span />
+          </div>
+        ) }
 
         <div
           data-testid="pair-scroll"
