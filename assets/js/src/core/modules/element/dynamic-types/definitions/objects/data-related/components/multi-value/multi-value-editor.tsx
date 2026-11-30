@@ -155,18 +155,22 @@ const Slots = (props: SlotsProps): React.JSX.Element => {
       border: `1px solid ${token.colorBorderTertiary}`,
       borderRadius: token.borderRadius,
       padding: `${token.paddingXS}px ${token.paddingSM}px`,
-      display: 'grid',
-      gridTemplateColumns: `repeat(${Math.min(slots.length, 3)}, minmax(0, 1fr))`,
+      display: 'flex',
+      flexWrap: 'wrap',
       gap: token.paddingSM,
       maxWidth: '100%'
     } }
     >
       {slots.map((slot) => (
-        <SlotView
-          { ...props }
+        <div
           key={ slotKeyOf(slot) }
-          slot={ slot }
-        />
+          style={ { flex: '1 1 200px', minWidth: 0 } }
+        >
+          <SlotView
+            { ...props }
+            slot={ slot }
+          />
+        </div>
       ))}
     </div>
   )
