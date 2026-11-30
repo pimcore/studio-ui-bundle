@@ -46,7 +46,7 @@ export const useStyles = createStyles(({ css, token }) => {
       gap: ${token.paddingXS}px;
       font-size: ${token.fontSizeLG}px;
       font-weight: ${token.fontWeightStrong};
-      color: ${token.colorText};
+      color: ${token.colorIconSidebar};
     `,
 
     subGroupSection: css`
