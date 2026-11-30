@@ -2304,8 +2304,15 @@ classification-store.delete-sub-group-in-use-hint: Unassign the keys from this s
 classification-store.no-sub-groups: This store has no sub groups yet
 classification-store.select-sub-group: Select sub group
 classification-store.search-sub-groups: Search sub groups…
-classification-store.assign-sub-group: Assign sub group
+classification-store.assign-sub-group: Assign to sub group
 classification-store.unassign-sub-group: Unassign
+classification-store.view-keys: "Keys ({{count}})"
+classification-store.view-organised: Organised into sub groups
+classification-store.filter-keys: Filter keys
+classification-store.add-keys: Add keys
+classification-store.remove-from-group: Remove from group
+classification-store.reassign-sub-group: Reassign to sub group
+classification-store.remove-from-sub-group: Remove from sub group
 classification-store.select-keys-hint: Select at least one key first
 classification-store.no-sub-group: No sub group
 classification-store.sub-group-with-count: "{{name}} ({{keyCount}})"

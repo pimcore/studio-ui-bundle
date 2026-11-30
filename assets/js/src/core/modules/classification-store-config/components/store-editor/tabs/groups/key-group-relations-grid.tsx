@@ -18,6 +18,8 @@ import { useFormModal } from '@Pimcore/components/modal/form-modal/hooks/use-for
 import { Flex } from '@Pimcore/components/flex/flex'
 import { IconButton } from '@Pimcore/components/icon-button/icon-button'
 import { IconTextButton } from '@Pimcore/components/icon-text-button/icon-text-button'
+import { Segmented } from '@Pimcore/components/segmented/segmented'
+import { SearchInput } from '@Pimcore/components/search-input/search-input'
 import { useMessage } from '@Pimcore/components/message/useMessage'
 import { Tooltip } from '@Pimcore/components/tooltip/tooltip'
 import { Tag } from '@Pimcore/components/tag/tag'
@@ -87,6 +89,7 @@ export const KeyGroupRelationsGrid = ({
   const modal = useFormModal()
   const messageApi = useMessage()
 
+  const [viewMode, setViewMode] = useState<'keys' | 'organised'>('keys')
   const [keyDialogOpen, setKeyDialogOpen] = useState(false)
   const [subGroupDialogOpen, setSubGroupDialogOpen] = useState(false)
   const [overrideRelation, setOverrideRelation] = useState<ClassificationStoreConfigurationKeyGroupRelationDetail>()
@@ -560,80 +563,142 @@ export const KeyGroupRelationsGrid = ({
           </Toolbar>
           )
         : undefined }
-      renderTopBar={
-        <Flex
-          align="center"
-          justify="space-between"
-          style={ { padding: `${token.paddingXS}px ${token.padding}px` } }
-        >
-          <Header title={ headerTitle } />
-          { groupId !== undefined && (
+      renderTopBar={ groupId !== undefined
+        ? (
+          <Flex
+            gap="extra-small"
+            style={ { padding: `${token.paddingXS}px ${token.padding}px` } }
+            vertical
+          >
             <Flex
               align="center"
-              gap="small"
+              justify="space-between"
             >
-              <IconTextButton
-                icon={ { value: 'new' } }
-                onClick={ () => { setKeyDialogOpen(true) } }
-              >
-                {t('classification-store.add-key')}
-              </IconTextButton>
-              <Tooltip title={ blockedHint }>
-                <IconTextButton
-                  disabled={ actionsBlocked }
-                  icon={ { value: 'group-alt' } }
-                  onClick={ () => { setSubGroupDialogOpen(true) } }
-                >
-                  {t('classification-store.assign-sub-group')}
-                </IconTextButton>
-              </Tooltip>
-              <Tooltip title={ blockedHint }>
-                <IconTextButton
-                  disabled={ actionsBlocked }
-                  icon={ { value: 'close' } }
-                  onClick={ handleUnassignSelection }
-                >
-                  {t('classification-store.unassign-sub-group')}
-                </IconTextButton>
-              </Tooltip>
+              <Segmented
+                onChange={ (value) => { setViewMode(value as 'keys' | 'organised') } }
+                options={ [
+                  { label: t('classification-store.view-keys', { count: total }), value: 'keys' },
+                  { label: t('classification-store.view-organised'), value: 'organised' }
+                ] }
+                value={ viewMode }
+              />
+              <SearchInput
+                loading={ isFetching }
+                maxWidth={ 160 }
+                onSearch={ () => {} }
+                placeholder={ t('classification-store.filter-keys') }
+              />
             </Flex>
+            <Flex
+              align="center"
+              gap="mini"
+            >
+              { viewMode === 'keys'
+                ? (
+                  <>
+                    <IconTextButton
+                      icon={ { value: 'new' } }
+                      onClick={ () => { setKeyDialogOpen(true) } }
+                      type="primary"
+                    >
+                      {t('classification-store.add-keys')}
+                    </IconTextButton>
+                    <Tooltip title={ blockedHint }>
+                      <IconTextButton
+                        disabled={ actionsBlocked }
+                        icon={ { value: 'group-alt' } }
+                        onClick={ () => { setSubGroupDialogOpen(true) } }
+                      >
+                        {t('classification-store.assign-sub-group')}
+                      </IconTextButton>
+                    </Tooltip>
+                    <Tooltip title={ blockedHint }>
+                      <IconTextButton
+                        disabled={ actionsBlocked }
+                        icon={ { value: 'close' } }
+                        onClick={ handleUnassignSelection }
+                      >
+                        {t('classification-store.remove-from-group')}
+                      </IconTextButton>
+                    </Tooltip>
+                  </>
+                  )
+                : (
+                  <>
+                    <Tooltip title={ blockedHint }>
+                      <IconTextButton
+                        disabled={ actionsBlocked }
+                        icon={ { value: 'group-alt' } }
+                        onClick={ () => { setSubGroupDialogOpen(true) } }
+                      >
+                        {t('classification-store.reassign-sub-group')}
+                      </IconTextButton>
+                    </Tooltip>
+                    <Tooltip title={ blockedHint }>
+                      <IconTextButton
+                        disabled={ actionsBlocked }
+                        icon={ { value: 'close' } }
+                        onClick={ handleUnassignSelection }
+                      >
+                        {t('classification-store.remove-from-sub-group')}
+                      </IconTextButton>
+                    </Tooltip>
+                  </>
+                  ) }
+            </Flex>
+          </Flex>
+          )
+        : (
+          <Flex
+            align="center"
+            justify="center"
+            style={ { padding: `${token.paddingXS}px ${token.padding}px` } }
+          >
+            <Header title={ headerTitle } />
+          </Flex>
           ) }
-        </Flex>
-      }
     >
       <Flex
-        style={ { height: '100%', padding: '0 16px' } }
+        style={ { height: '100%', padding: '0 4px' } }
         vertical
       >
-        { groupId !== undefined && (
-          <SubGroupStrip
-            onShowSubGroups={ onShowSubGroups }
-            onUnassign={ handleUnassignUsage }
-            unassignDisabled={ isAssigning }
-            unassignedCount={ unassignedCount }
-            usages={ usages }
-          />
-        ) }
-
-        { renderedSections.map((section) => (
-          <KeyRelationsSection
-            columns={ columns }
-            heading={ headingOf(section.identifier) }
-            isLoading={ isLoading || isFetching }
-            key={ section.identifier ?? '' }
-            onSelectedRowsChange={ (rows) => { handleSectionSelection(section.identifier, rows) } }
-            onUpdateCellData={ ({ columnId, value, rowData }) => {
-              const typedRow = rowData as ClassificationStoreConfigurationKeyGroupRelationDetail
-              if (columnId === 'mandatory') {
-                void handleMandatoryChange(typedRow, value as boolean)
-              } else if (columnId === 'sorter' && value !== null) {
-                void handleSorterChange(typedRow, value as number)
-              }
-            } }
-            relations={ section.items }
-            selectedRows={ selectedRowsBySection[section.identifier ?? ''] ?? {} }
-          />
-        )) }
+        { viewMode === 'keys'
+          ? (
+            <KeyRelationsSection
+              columns={ columns }
+              isLoading={ isLoading || isFetching }
+              onSelectedRowsChange={ (rows) => { handleSectionSelection(null, rows) } }
+              onUpdateCellData={ ({ columnId, value, rowData }) => {
+                const typedRow = rowData as ClassificationStoreConfigurationKeyGroupRelationDetail
+                if (columnId === 'mandatory') {
+                  void handleMandatoryChange(typedRow, value as boolean)
+                } else if (columnId === 'sorter' && value !== null) {
+                  void handleSorterChange(typedRow, value as number)
+                }
+              } }
+              relations={ relations }
+              selectedRows={ selectedRowsBySection[''] ?? {} }
+            />
+            )
+          : renderedSections.map((section) => (
+            <KeyRelationsSection
+              columns={ columns }
+              heading={ headingOf(section.identifier) }
+              isLoading={ isLoading || isFetching }
+              key={ section.identifier ?? '' }
+              onSelectedRowsChange={ (rows) => { handleSectionSelection(section.identifier, rows) } }
+              onUpdateCellData={ ({ columnId, value, rowData }) => {
+                const typedRow = rowData as ClassificationStoreConfigurationKeyGroupRelationDetail
+                if (columnId === 'mandatory') {
+                  void handleMandatoryChange(typedRow, value as boolean)
+                } else if (columnId === 'sorter' && value !== null) {
+                  void handleSorterChange(typedRow, value as number)
+                }
+              } }
+              relations={ section.items }
+              selectedRows={ selectedRowsBySection[section.identifier ?? ''] ?? {} }
+            />
+          )) }
       </Flex>
 
       <KeySelectionDialog
