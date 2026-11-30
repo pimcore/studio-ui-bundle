@@ -475,7 +475,7 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
               }
             >
               <Flex
-                style={ { height: '100%', padding: '0 16px', ...getScrollAffordanceStyle(token.colorBgContainer, token.colorBorder) } }
+                style={ { height: '100%', padding: '0 4px', ...getScrollAffordanceStyle(token.colorBgContainer, token.colorBorder) } }
                 vertical
               >
                 <Grid

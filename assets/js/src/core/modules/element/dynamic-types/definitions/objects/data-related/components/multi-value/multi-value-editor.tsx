@@ -9,7 +9,7 @@
  */
 
 import React, { useMemo, useState } from 'react'
-import { Alert } from 'antd'
+import { Alert, theme } from 'antd'
 import { isEqual, isNil, omit } from 'lodash'
 import { useTranslation } from 'react-i18next'
 import { Flex } from '@Pimcore/components/flex/flex'
@@ -99,74 +99,67 @@ const SlotView = ({ slot, ...props }: SlotsProps & { slot: MultiValueSlot }): Re
   }
 
   return (
-    <Flex
-      gap='extra-small'
-      vertical
-    >
+    <div style={ { display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 } }>
       {heading !== null && (
-        <Flex
-          align='center'
-          gap='extra-small'
-        >
-          {/* Subordinate to the key's own label, and not the bold sub-group heading it sat beside. */}
-          <Title
-            level={ 5 }
-            theme='secondary'
-            weight='normal'
-          >
-            {heading}
-          </Title>
+        <div style={ { display: 'flex', alignItems: 'center', gap: 6, height: 24, fontSize: 12, color: 'rgba(0,0,0,.65)' } }>
+          <span style={ { display: 'inline-block', whiteSpace: 'nowrap', fontWeight: slot.declared ? 400 : 600 } }>{heading}</span>
           {!slot.declared && <Tag>{t('classification-store.multi-value.not-declared')}</Tag>}
-        </Flex>
+          <span style={ { flex: 1 } } />
+          {isEditable && indexes.length > 0 && (
+            <IconButton
+              icon={ { value: 'trash' } }
+              onClick={ () => { clear(indexes[0]) } }
+              size='small'
+              tooltip={ { title: t('delete') } }
+              type='text'
+            />
+          )}
+        </div>
       )}
 
       {indexes.map((index, position) => (
-        <Flex
-          align='start'
-          gap='extra-small'
-          // Keyed by slot, so seeding an empty entry keeps the input mounted; by position too, so a slot holding two stored values keys them apart.
+        <div
           key={ `${slotKeyOf(slot)}-${position}` }
         >
-          <div className='w-full'>
-            {canReadEntry(index)
-              ? (
-                <EntryInput
-                  { ...props }
-                  index={ index }
-                />
-                )
-              : (
-                <Flex
-                  align='center'
-                  gap='extra-small'
-                >
-                  <Text>{storedValueText(entries[index].v)}</Text>
-                  <Text type='warning'>{t('classification-store.multi-value.unreadable-entry')}</Text>
-                </Flex>
-                )}
-          </div>
-          {isEditable && (
-            <IconButton
-              icon={ { value: 'trash' } }
-              onClick={ () => { clear(index) } }
-              tooltip={ { title: t('delete') } }
-            />
-          )}
-        </Flex>
+          {canReadEntry(index)
+            ? (
+              <EntryInput
+                { ...props }
+                index={ index }
+              />
+              )
+            : (
+              <Flex
+                align='center'
+                gap='extra-small'
+              >
+                <Text>{storedValueText(entries[index].v)}</Text>
+                <Text type='warning'>{t('classification-store.multi-value.unreadable-entry')}</Text>
+              </Flex>
+              )}
+        </div>
       ))}
-    </Flex>
+    </div>
   )
 }
 
 const Slots = (props: SlotsProps): React.JSX.Element => {
   const { values } = useNumberedList()
+  const { token } = theme.useToken()
   const entries = values as ClassificationStoreMultiValueEntry[]
   const slots = buildSlots(props.variants, entries, props)
 
   return (
-    <Flex
-      gap='small'
-      vertical
+    <div style={ {
+      background: token.colorBgContainer,
+      border: `1px solid ${token.colorBorderTertiary}`,
+      borderRadius: token.borderRadius,
+      padding: `${token.paddingXS}px ${token.paddingSM}px`,
+      display: 'grid',
+      gridTemplateColumns: `repeat(${Math.min(slots.length, 3)}, minmax(0, 1fr))`,
+      gap: token.paddingSM,
+      maxWidth: '100%'
+    } }
     >
       {slots.map((slot) => (
         <SlotView
@@ -175,7 +168,7 @@ const Slots = (props: SlotsProps): React.JSX.Element => {
           slot={ slot }
         />
       ))}
-    </Flex>
+    </div>
   )
 }
 

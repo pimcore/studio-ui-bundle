@@ -24,7 +24,7 @@ import { IconButton } from '@Pimcore/components/icon-button/icon-button'
 import { IconTextButton } from '@Pimcore/components/icon-text-button/icon-text-button'
 import { Grid } from '@Pimcore/components/grid/grid'
 import { Input } from '@Pimcore/components/input/input'
-import { Select } from 'antd'
+import { Select } from '@Pimcore/components/select/select'
 import { SearchInput } from '@Pimcore/components/search-input/search-input'
 import { createColumnHelper, type SortingState } from '@tanstack/react-table'
 import { ContentLayout } from '@Pimcore/components/content-layout/content-layout'
@@ -460,7 +460,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
     columnHelper.accessor('description', {
       header: t('classification-store.columns.description'),
       size: 200,
-      meta: { type: 'input', editable: true }
+      meta: { type: 'input', editable: true, autoWidth: true }
     }),
 
     columnHelper.display({
@@ -514,7 +514,8 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
     }),
     columnHelper.accessor('description', {
       header: t('classification-store.columns.description'),
-      size: 200
+      size: 200,
+      meta: { autoWidth: true }
     }),
     columnHelper.display({
       id: 'actions',
@@ -599,7 +600,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
                   setPage(1)
                 } }
                 maxWidth={ 160 }
-                placeholder={ t('filter') }
+                placeholder={ t('search') }
               />
             </Flex>
           </Flex>
@@ -610,6 +611,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
           vertical
         >
           <Grid
+            autoWidth
             columns={ isDeletedView ? deletedColumns : columns }
             data={ gridData }
             enableSorting

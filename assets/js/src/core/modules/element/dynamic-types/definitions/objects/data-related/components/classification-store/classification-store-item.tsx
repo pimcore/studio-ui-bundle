@@ -14,7 +14,6 @@ import { useTranslation } from 'react-i18next'
 import { useItem } from '@Pimcore/components/form/item/provider/item/use-item'
 import { ObjectComponent } from '@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edit/components/object-component'
 import { useElementContext } from '@Pimcore/modules/element/hooks/use-element-context'
-import { BaseView } from '../../../layout-related/views/base-view'
 import {
   type ClassificationStoreCollection2,
   type ClassificationStoreGroupLayout2
@@ -24,11 +23,9 @@ import { IconButton } from '@Pimcore/components/icon-button/icon-button'
 import { Flex } from '@Pimcore/components/flex/flex'
 import { Form } from '@Pimcore/components/form/form'
 import { Icon } from '@Pimcore/components/icon/icon'
-import { Title } from '@Pimcore/components/title/title'
 import { Tooltip } from '@Pimcore/components/tooltip/tooltip'
 import { useKeyedListContext } from '@Pimcore/components/form/controls/keyed-list/provider/keyed-list/use-keyed-list-value'
 import { useFormModal } from '@Pimcore/components/modal/form-modal/hooks/use-form-modal'
-import { Panel } from '@Pimcore/components/panel/panel'
 import { CombinedFieldNameProvider } from '@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edit/providers/combined-field-name-provider/combined-field-name-provider'
 import {
   RestoreInheritanceLocaleContext
@@ -248,41 +245,47 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
 
   return useMemo(() => {
     return (
-      <BaseView
-        border={ false }
-        collapsed={ false }
-        collapsible
-        extra={ disallowDelete
-          ? undefined
-          : (
-            <Flex className='w-full'>
-              <IconButton
-                aria-label={ t('delete') }
-                className={ styles.deleteButton }
-                icon={ { value: 'trash' } }
-                onClick={ handleClose }
-                tooltip={ { title: t('delete') } }
-                type='action'
-              />
-            </Flex>
-            ) }
-        extraPosition="start"
-        theme='border-highlight'
-        title={ groupLayout?.name }
-      >
+      <div className={ styles.groupPanel }>
+        <div className={ styles.groupHeaderRow }>
+          <button
+            aria-label={ `Collapse or expand ${groupLayout?.name ?? ''}` }
+            className={ styles.groupHeading }
+            type='button'
+          >
+            { groupLayout?.name }
+            <Icon value='chevron-up' />
+          </button>
+          <span style={ { flex: 1 } } />
+          { !disallowDelete && (
+            <IconButton
+              aria-label={ t('delete') }
+              className={ styles.deleteButton }
+              icon={ { value: 'trash' } }
+              onClick={ handleClose }
+              tooltip={ { title: t('delete') } }
+              type='text'
+            />
+          ) }
+        </div>
         <CombinedFieldNameProvider combinedFieldNameParent={ combinedFieldNameParent }>
-          <Panel>
+          <div className={ styles.fieldGap }>
             { subGroupSections === undefined
               ? visibleKeys.map(renderKey)
               : subGroupSections.map((section) => (
-                <React.Fragment key={ section.identifier ?? '' }>
-                  <Title level={ 5 }>{ headingOf(section.identifier) }</Title>
-                  { section.items.map(renderKey) }
-                </React.Fragment>
+                <section
+                  aria-label={ headingOf(section.identifier) }
+                  className={ styles.subGroupSection }
+                  key={ section.identifier ?? '' }
+                >
+                  <div className={ styles.subGroupHeading }>{ headingOf(section.identifier) }</div>
+                  <div className={ styles.fieldGap }>
+                    { section.items.map(renderKey) }
+                  </div>
+                </section>
                 )) }
-          </Panel>
+          </div>
         </CombinedFieldNameProvider>
-      </BaseView>
+      </div>
     )
     // `t` is a dependency: the memo retains the key titles, the sub-group headings, the indicator
     // tooltip and the accessible labels as already translated nodes, and i18next hands out a new

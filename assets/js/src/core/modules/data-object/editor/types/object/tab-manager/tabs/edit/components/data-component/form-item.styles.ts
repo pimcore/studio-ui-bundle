@@ -12,6 +12,22 @@ import { createStyles } from '@Pimcore/modules/ant-design/styles/create-styles'
 
 export const useStyles = createStyles(({ token, css }) => {
   return {
+    // Global label styling: darker gray, bolder weight for all data object form labels.
+    // Uses design-system tokens: colorTextTreeElement for the color, fontWeightStrong for the weight.
+    // Applied to both Ant Design Form.Item labels and VirtualItem labels (object bricks, field collections).
+    formLabelStyle: css`
+      .ant-form-item-label > label,
+      .ant-form-item-label label {
+        font-weight: ${token.fontWeightStrong};
+        color: ${token.colorTextTreeElement};
+      }
+
+      .virtual-item__label label {
+        font-weight: ${token.fontWeightStrong};
+        color: ${token.colorTextTreeElement};
+      }
+    `,
+
     // The control comes first and its label follows on the same row, 4px apart. The label
     // keeps all it carries (inheritance, tooltip, required mark); only the order changes.
     // The doubled class outranks AntD's vertical layout rules (up to five classes deep).

@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next'
 import { Flex } from '@Pimcore/components/flex/flex'
 import { IconTextButton } from '@Pimcore/components/icon-text-button/icon-text-button'
 import { Modal } from '@Pimcore/components/modal/modal'
-import { useFormModal } from '@Pimcore/components/modal/form-modal/hooks/use-form-modal'
+import { useStudioModal } from '@Pimcore/components/modal/hooks/use-studio-modal'
 import { useMessage } from '@Pimcore/components/message/useMessage'
 import trackError, { type ApiError } from '@Pimcore/modules/app/error-handler'
 import { PairList, type PairListHandle } from './pair-list'
@@ -54,7 +54,7 @@ export const PairModalShell = ({
 }: IPairModalShellProps): React.JSX.Element => {
   const { t } = useTranslation()
   const messageApi = useMessage()
-  const formModal = useFormModal()
+  const { modal } = useStudioModal()
   const listRef = useRef<PairListHandle>(null)
   const [dirty, setDirty] = useState(false)
   const [saving, setSaving] = useState(false)
