@@ -46,6 +46,7 @@ import { KeyGroupRelationsGrid } from './groups/key-group-relations-grid'
 import { NoContent } from '@Pimcore/components/no-content/no-content'
 import { useStoreImport } from '@Pimcore/modules/classification-store-config/components/store-editor/store-import-provider'
 import { MetadataModal } from './shared/metadata-modal'
+import { TitlesModal } from './shared/titles-modal'
 import { PairActions } from './shared/pair-actions'
 import { getScrollAffordanceStyle } from './shared/scroll-affordance'
 import { type PairMap } from './shared/pairs'
@@ -58,7 +59,7 @@ interface IGroupsTabProps {
 
 /** The pair editor being open, and the row it was opened on. */
 interface PairEditorState {
-  kind: 'metadata'
+  kind: 'metadata' | 'titles'
   row: ClassificationStoreConfigurationGroupDetail
 }
 
@@ -382,7 +383,7 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
     columnHelper.display({
       id: 'actions',
       header: t('classification-store.columns.actions'),
-      size: 88,
+      size: 124,
       cell: (info) => (
         <Flex
           align="center"
@@ -392,6 +393,7 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
             customMetadata={ info.row.original.customMetadata }
             name={ info.row.original.name }
             onEditMetadata={ () => { setPairEditorRef.current({ kind: 'metadata', row: info.row.original }) } }
+            onEditTitles={ () => { setPairEditorRef.current({ kind: 'titles', row: info.row.original }) } }
           />
           <IconButton
             icon={ { value: 'trash' } }
@@ -450,10 +452,7 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
                     gap='extra-small'
                     wrap="wrap"
                   >
-                    <Title
-                      level={ 5 }
-                      style={ { margin: 0 } }
-                    >{t('classification-store.tabs.groups')}</Title>
+                    <Title>{t('classification-store.tabs.groups')}</Title>
                     <IconTextButton
                       icon={ { value: 'new' } }
                       onClick={ handleAdd }
@@ -463,7 +462,6 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
                   </Flex>
                   <SearchInput
                     loading={ isFetching }
-                    maxWidth={ 160 }
                     onSearch={ (value) => {
                       setSearchTerm(value)
                       setPage(1)
@@ -477,7 +475,7 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
               }
             >
               <Flex
-                style={ { height: '100%', padding: '0 4px', ...getScrollAffordanceStyle(token.colorBgContainer, token.colorBorder) } }
+                style={ { height: '100%', padding: '0 16px', ...getScrollAffordanceStyle(token.colorBgContainer, token.colorBorder) } }
                 vertical
               >
                 <Grid
@@ -528,25 +526,7 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
                     style={ { padding: `${token.paddingXS}px ${token.padding}px` } }
                     vertical
                   >
-                    <Flex
-                      align="center"
-                      justify="space-between"
-                      style={ { marginBottom: token.marginXS } }
-                    >
-                      <Title
-                        level={ 5 }
-                        style={ { color: token.colorPrimary, margin: 0 } }
-                      >{activeGroup.name}</Title>
-                      {activeGroup.identifier != null && (
-                        <Flex
-                          align="center"
-                          gap="mini"
-                        >
-                          <Text type="secondary">{t('classification-store.columns.matching-id')}</Text>
-                          <Text type="secondary">{activeGroup.identifier}</Text>
-                        </Flex>
-                      )}
-                    </Flex>
+                    <Title level={ 5 } style={ { color: token.colorPrimary, marginBottom: token.marginXS } }>{activeGroup.name}</Title>
                     <FormKit
                       formProps={ {
                         form: detailForm,
@@ -574,6 +554,14 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
                         </Form.Item>
                       </Flex>
                     </FormKit>
+                    <Flex
+                      align="center"
+                      gap="mini"
+                      style={ { marginTop: token.marginXS } }
+                    >
+                      <Text type="secondary">{t('classification-store.columns.matching-id')}</Text>
+                      <Text type="secondary">{activeGroup.identifier}</Text>
+                    </Flex>
                   </Flex>
                 }
               >
@@ -609,6 +597,14 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
         onCancel={ handleClosePairEditor }
         onSave={ handleSavePairs }
         open={ pairEditor?.kind === 'metadata' }
+        value={ pairEditor?.row.customMetadata }
+      />
+      <TitlesModal
+        confirmLoading={ false }
+        entityName={ pairEditor?.row.name ?? '' }
+        onCancel={ handleClosePairEditor }
+        onSave={ handleSavePairs }
+        open={ pairEditor?.kind === 'titles' }
         value={ pairEditor?.row.customMetadata }
       />
     </>
