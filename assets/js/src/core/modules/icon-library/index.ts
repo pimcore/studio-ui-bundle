@@ -18,6 +18,7 @@ import { type IconLibrary } from './services/icon-library'
 import icon3d from '@Pimcore/assets/icons/3d.inline.svg?react'
 import aToZOrder from '@Pimcore/assets/icons/a-to-z-order.inline.svg?react'
 import accessory from '@Pimcore/assets/icons/accessory.inline.svg?react'
+import assignSubgroup from '@Pimcore/assets/icons/assign-subgroup.inline.svg?react'
 import accordion from '@Pimcore/assets/icons/accordion.inline.svg?react'
 import activities from '@Pimcore/assets/icons/activities.inline.svg?react'
 import addFind from '@Pimcore/assets/icons/add-find.inline.svg?react'
@@ -541,6 +542,10 @@ moduleSystem.registerModule({
     iconLibrary.register({
       name: 'accessory',
       component: accessory
+    })
+    iconLibrary.register({
+      name: 'assign-subgroup',
+      component: assignSubgroup
     })
     iconLibrary.register({
       name: 'accordion',

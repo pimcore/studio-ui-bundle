@@ -586,7 +586,7 @@ export const KeyGroupRelationsGrid = ({
                 loading={ isFetching }
                 maxWidth={ 160 }
                 onSearch={ () => {} }
-                placeholder={ t('classification-store.filter-keys') }
+                placeholder={ t('classification-store.search-keys') }
               />
             </Flex>
             <Flex
@@ -597,7 +597,7 @@ export const KeyGroupRelationsGrid = ({
                 ? (
                   <>
                     <IconTextButton
-                      icon={ { value: 'new' } }
+                      icon={ { value: 'folder-search' } }
                       onClick={ () => { setKeyDialogOpen(true) } }
                       type="primary"
                     >
@@ -606,7 +606,7 @@ export const KeyGroupRelationsGrid = ({
                     <Tooltip title={ blockedHint }>
                       <IconTextButton
                         disabled={ actionsBlocked }
-                        icon={ { value: 'group-alt' } }
+                        icon={ { value: 'assign-subgroup' } }
                         onClick={ () => { setSubGroupDialogOpen(true) } }
                       >
                         {t('classification-store.assign-sub-group')}
@@ -628,7 +628,7 @@ export const KeyGroupRelationsGrid = ({
                     <Tooltip title={ blockedHint }>
                       <IconTextButton
                         disabled={ actionsBlocked }
-                        icon={ { value: 'group-alt' } }
+                        icon={ { value: 'assign-subgroup' } }
                         onClick={ () => { setSubGroupDialogOpen(true) } }
                       >
                         {t('classification-store.reassign-sub-group')}
