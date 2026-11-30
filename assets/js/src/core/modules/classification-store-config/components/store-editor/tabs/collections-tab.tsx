@@ -436,7 +436,7 @@ export const CollectionsTab = ({ storeId }: ICollectionsTabProps): React.JSX.Ele
                     gap='extra-small'
                     wrap="wrap"
                   >
-                    <Title>{t('classification-store.tabs.collections')}</Title>
+                    <Title level={ 5 } style={ { margin: 0 } }>{t('classification-store.tabs.collections')}</Title>
                     <IconTextButton
                       icon={ { value: 'new' } }
                       onClick={ handleAdd }
