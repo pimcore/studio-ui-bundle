@@ -640,6 +640,14 @@ export const GlobalStyles = createGlobalStyle`
     width: 100%;
   }
 
+  /* Field addons of a data object field (see DataComponentFormItem): a control without a width of its
+     own (e.g. a wysiwyg, an image gallery or the wrapper of a select) takes the full width of the row
+     as it does without addons, instead of shrinking to its content next to the after addon. Global and
+     without specificity, so the width any control sets itself wins. */
+  :where(.pimcore-field-addon__row > :not(.pimcore-field-addon__after)) {
+    width: 100%;
+  }
+
   .max-w-full {
       max-width: 100%;
   }

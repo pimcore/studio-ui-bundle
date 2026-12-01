@@ -134,4 +134,11 @@ describe('DataComponent', () => {
     expect(item).toHaveAttribute('data-form-field-name', JSON.stringify(['v']))
     expect(item).toHaveAttribute('data-combined-field-name', 'someStore.172.5102')
   })
+
+  // the key that wraps the delegate is the field and carries the addons; the delegate is only its input
+  it('renders no field addons for a wrapped delegate', () => {
+    mockCombinedFieldName = { combinedFieldNameParent: ['someStore', '172'], fieldPathParent: ['someStore', 172] }
+
+    expect(renderField({ name: 'v', combinedFieldName: 'someStore.172.5102' })).not.toHaveAttribute('data-field-path')
+  })
 })

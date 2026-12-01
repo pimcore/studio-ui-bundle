@@ -12,6 +12,7 @@ import React from 'react'
 import { render, renderHook, screen } from '@testing-library/react'
 import { type AbstractObjectDataDefinition } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/dynamic-type-object-data-abstract'
 import { componentConfig } from '@Pimcore/modules/app/component-registry/component-config'
+import { RestoreInheritanceLocaleContext } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/helpers/label/hooks/restore-inheritance-locale-context'
 import { useFieldAddons } from './use-field-addons'
 
 let mockSlotEntries: Record<string, unknown[]> = {}
@@ -100,7 +101,8 @@ describe('useFieldAddons', () => {
       objectId: 42,
       className: 'Product',
       fieldDefinition: { name: 'height', fieldtype: 'numeric' },
-      fieldPath: ['attributes', 'Dimensions', 'height']
+      fieldPath: ['attributes', 'Dimensions', 'height'],
+      technicalName: 'height'
     })
   })
 
@@ -111,6 +113,28 @@ describe('useFieldAddons', () => {
     render(<>{ renderAddons().label }</>)
 
     expect(JSON.parse(screen.getByTestId(slots.label.name).textContent ?? '')).toMatchObject({ locale: 'de' })
+  })
+
+  // a classification store key is not inside localized fields; its group names the language of its value
+  it('passes the locale of a localized classification store key', () => {
+    mockSlotEntries = { [slots.label.name]: [{ name: 'translate' }] }
+
+    render(
+      <RestoreInheritanceLocaleContext.Provider value='fr'>
+        { renderAddons().label }
+      </RestoreInheritanceLocaleContext.Provider>
+    )
+
+    expect(JSON.parse(screen.getByTestId(slots.label.name).textContent ?? '')).toMatchObject({ locale: 'fr' })
+  })
+
+  // a classification store key is addressed by its id; its name is the technical name
+  it('passes the technical name of the field', () => {
+    mockSlotEntries = { [slots.after.name]: [{ name: 'erp' }] }
+
+    render(<>{ renderHook(() => useFieldAddons(fieldDefinition, ['specs', 7, 12], 'ef000012')).result.current.after }</>)
+
+    expect(JSON.parse(screen.getByTestId(slots.after.name).textContent ?? '')).toMatchObject({ fieldPath: ['specs', 7, 12], technicalName: 'ef000012' })
   })
 
   it('waits for the object draft to know its class', () => {

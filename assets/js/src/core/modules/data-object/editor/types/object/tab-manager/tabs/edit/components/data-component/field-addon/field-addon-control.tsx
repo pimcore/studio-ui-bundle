@@ -13,6 +13,16 @@ import { isUndefined } from 'lodash'
 import cn from 'classnames'
 import { useStyles } from '../form-item.styles'
 
+/**
+ * Matches inside a form item whose control rendered nothing next to its addons: the first thing
+ * left in the wrapper (or in its row) is then an addon. The wrapper keeps the form item content
+ * from ever being `:empty`, which is how an empty field is hidden otherwise.
+ */
+export const FIELD_ADDON_EMPTY_CONTROL_SELECTOR = [
+  '.ant-form-item-control-input-content > .pimcore-field-addon > .pimcore-field-addon__row > .pimcore-field-addon__after:first-child',
+  '.ant-form-item-control-input-content > .pimcore-field-addon > .pimcore-field-addon__below:first-child'
+].join(', ')
+
 interface FieldAddonControlProps {
   fieldAddonControl: React.ElementType
   fieldAddonAfter?: ReactNode

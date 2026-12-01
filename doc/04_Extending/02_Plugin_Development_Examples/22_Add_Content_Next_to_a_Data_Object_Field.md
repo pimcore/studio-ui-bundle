@@ -24,8 +24,8 @@ Every data field of the edit form renders three component registry slots:
 
 | Name | Placement |
 |---|---|
-| `dataObject.editor.field.after` | On the row of the control, right after it. A control that takes the full width pushes the content to the next line. |
-| `dataObject.editor.field.below` | Under the control. |
+| `dataObject.editor.field.after` | On the row of the control, right after it. A control that takes the full width pushes the content to the next line. For a checkbox, whose label follows the control, at the end of the label row. |
+| `dataObject.editor.field.below` | Under the control; for a checkbox under the checkbox and its label. |
 | `dataObject.editor.field.label` | At the end of the label row, after the label and everything Studio adds to it (required mark, restore inheritance action). |
 
 Studio takes care of the layout and keeps the field bound to the form, so your component only renders
@@ -35,7 +35,9 @@ A custom data type that is a container of other fields opts out the same way by 
 `rendersFieldAddons = false` on its `DynamicTypeObjectDataAbstract` subclass.
 
 A slot is only rendered for a field when at least one component is registered to it, so a field nobody
-extends renders exactly as before.
+extends renders exactly as before. The addons don't change how the field itself looks: an inherited
+value keeps its inheritance mask on the control only, and a field whose control renders nothing is still
+hidden as an empty field.
 
 ## Field context
 
@@ -46,8 +48,9 @@ Each registered component receives the `DataObjectFieldAddonProps` of the field 
 | `objectId` | ID of the object being edited. |
 | `className` | Name of the object's class. |
 | `fieldDefinition` | Definition of the field, e.g. `name`, `title` and `fieldtype`. |
-| `fieldPath` | Path from the object down to the field, e.g. `['attributes', 'Dimensions', 'height']` for a field of an object brick, `['localizedfields', 'name']` for a localized field (the locale is in `locale`), `['features', 0, 'Color', 'hue']` for a field of the first field collection item or `['contentBlock', 1, 'headline']` for a field of the second block item. |
-| `locale` | Locale of the value, set for a field inside localized fields. |
+| `fieldPath` | Path from the object down to the field, e.g. `['attributes', 'Dimensions', 'height']` for a field of an object brick, `['localizedfields', 'name']` for a localized field (the locale is in `locale`), `['features', 0, 'Color', 'hue']` for a field of the first field collection item, `['contentBlock', 1, 'headline']` for a field of the second block item or `['specs', 7, 12]` for the key with ID 12 in the group with ID 7 of a classification store. |
+| `technicalName` | Name of the field as in the class definition; for a classification store key its key name. |
+| `locale` | Locale of the value, set for a field inside localized fields and for a localized classification store key. |
 
 The same component is rendered for every field, so it decides from these props whether it applies and
 returns `null` otherwise.

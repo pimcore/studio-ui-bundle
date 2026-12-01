@@ -27,7 +27,7 @@ import { isNonEmptyString } from '@sdk/utils'
 import { LabelExtraProvider } from '@Pimcore/components/form/item/provider/label-extra/label-extra-provider'
 import { useStyles } from './form-item.styles'
 import { useFieldAddons } from './field-addon/use-field-addons'
-import { withFieldAddons } from './field-addon/field-addon-control'
+import { FIELD_ADDON_EMPTY_CONTROL_SELECTOR, withFieldAddons } from './field-addon/field-addon-control'
 
 interface DataComponentFormItemProps {
   objectDataType: DynamicTypeObjectDataAbstract
@@ -44,8 +44,14 @@ interface DataComponentFormItemProps {
 
 const DataComponentFormItem: React.FC<DataComponentFormItemProps> = ({ objectDataType, _props, formFieldName, technicalName, fieldPath }: DataComponentFormItemProps) => {
   const formItemProps = objectDataType.getObjectDataFormItemProps(_props)
-  const addons = useFieldAddons(_props, objectDataType.rendersFieldAddons ? fieldPath : undefined)
-  const objectDataComponent = withFieldAddons(objectDataType.getObjectDataComponent(_props), addons.after, addons.below)
+  const addons = useFieldAddons(_props, objectDataType.rendersFieldAddons ? fieldPath : undefined, technicalName)
+  // A label after the control belongs to it (☐ label), so nothing goes in between: the after addon
+  // ends the label row and the below addon goes under the whole item, which leaves the control as it is.
+  const { labelAfterControl } = objectDataType
+  const objectDataComponent = labelAfterControl
+    ? objectDataType.getObjectDataComponent(_props)
+    : withFieldAddons(objectDataType.getObjectDataComponent(_props), addons.after, addons.below)
+  const labelAfterControlAddons = labelAfterControl ? addons : {}
   const inheritanceOverlayStyle = useInheritanceOverlayStyle({ inherited: _props.inherited, type: objectDataType.inheritedMaskOverlay })
   const { styles } = useStyles()
 
@@ -62,34 +68,57 @@ const DataComponentFormItem: React.FC<DataComponentFormItemProps> = ({ objectDat
     ? { ...formItemProps, label: null, colon: false, labelCol: { span: 0 }, wrapperCol: { span: 24 } }
     : formItemProps
 
-  return useMemo(() => (
-    <ErrorBoundary>
-      <AutoHideEmptyContent
-        contentSelector=".ant-form-item-control-input-content"
-        parentSelector={ HIDE_BOUNDARY_SELECTOR }
+  return useMemo(() => {
+    const formItem = (
+      <RestoreInheritanceLabelExtraProvider
+        emptyValue={ objectDataType.getEmptyValue() }
+        readOnly={ _props.noteditable === true }
       >
-        <RestoreInheritanceLabelExtraProvider
-          emptyValue={ objectDataType.getEmptyValue() }
-          readOnly={ _props.noteditable === true }
-        >
-          <FieldLabelTechnicalNameProvider technicalName={ technicalName }>
+        <FieldLabelTechnicalNameProvider technicalName={ technicalName }>
+          <LabelExtraProvider
+            append
+            extra={ addons.label }
+          >
             <LabelExtraProvider
               append
-              extra={ addons.label }
+              extra={ labelAfterControlAddons.after }
             >
               <Form.Item
                 { ...effectiveFormItemProps }
-                className={ cn(effectiveFormItemProps.className, inheritanceOverlayStyle, { [styles.labelAfterControl]: objectDataType.labelAfterControl }) }
+                className={ cn(effectiveFormItemProps.className, inheritanceOverlayStyle, { [styles.labelAfterControl]: labelAfterControl }) }
                 name={ formFieldName }
               >
                 { objectDataComponent }
               </Form.Item>
             </LabelExtraProvider>
-          </FieldLabelTechnicalNameProvider>
-        </RestoreInheritanceLabelExtraProvider>
-      </AutoHideEmptyContent>
-    </ErrorBoundary>
-  ), [effectiveFormItemProps, inheritanceOverlayStyle, objectDataComponent, technicalName, addons.label])
+          </LabelExtraProvider>
+        </FieldLabelTechnicalNameProvider>
+      </RestoreInheritanceLabelExtraProvider>
+    )
+
+    return (
+      <ErrorBoundary>
+        <AutoHideEmptyContent
+          contentSelector=".ant-form-item-control-input-content"
+          emptySelector={ FIELD_ADDON_EMPTY_CONTROL_SELECTOR }
+          parentSelector={ HIDE_BOUNDARY_SELECTOR }
+        >
+          { labelAfterControlAddons.below === undefined
+            ? formItem
+            : (
+              // one block with the item, so the gap between the fields of the form does not come in between
+              <div>
+                { formItem }
+
+                <div className={ cn('pimcore-field-addon__below', styles.addonBelow, styles.addonEmpty) }>
+                  { labelAfterControlAddons.below }
+                </div>
+              </div>
+              ) }
+        </AutoHideEmptyContent>
+      </ErrorBoundary>
+    )
+  }, [effectiveFormItemProps, inheritanceOverlayStyle, objectDataComponent, technicalName, addons.label, labelAfterControlAddons.after, labelAfterControlAddons.below])
 }
 
 export default DataComponentFormItem

@@ -18,6 +18,7 @@ import {
 import { FieldLabel } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/helpers/label/field-label'
 import { LabelExtra } from '@Pimcore/components/form/item/provider/label-extra/label-extra-provider'
 import { type FieldAddons } from './field-addon/use-field-addons'
+import { FIELD_ADDON_EMPTY_CONTROL_SELECTOR } from './field-addon/field-addon-control'
 import DataComponentFormItem from './form-item'
 
 // The real Form, providers and styles pull in antd-style (untranspiled ESM), which jest cannot
@@ -252,6 +253,37 @@ describe('DataComponentFormItem', () => {
 
       expect(screen.getByTestId('label-row')).toHaveTextContent(/Active.*restore.*from series/)
       expect(screen.getByTestId('control').closest('.pimcore-field-addon')).toBeNull()
+    })
+
+    // a classification store key is addressed by its id; the addon needs its name too
+    it('asks for the addons with the technical name of the field', () => {
+      renderItem(false, 'Active', ['active'])
+
+      expect(fieldAddonCalls[0][2]).toBe('active')
+    })
+
+    // ☐ label [after] / [below]: the label belongs to the checkbox, so nothing goes in between
+    it('ends the label row with the after addon and puts the below addon under the item for a label after the control', () => {
+      mockFieldAddons = { after: <span>Manufacturer</span>, below: <span>ERP: 4</span>, label: <span>from series</span> }
+
+      const item = renderItem(true, 'Active', ['active'])
+
+      expect(screen.getByTestId('label-row')).toHaveTextContent(/Active.*restore.*from series.*Manufacturer/)
+      expect(screen.getByTestId('control').closest('.pimcore-field-addon')).toBeNull()
+      expect(screen.getByTestId('control')).toHaveValue('bound')
+
+      const below = screen.getByText('ERP: 4').closest('.pimcore-field-addon__below')
+      expect(below).not.toBeNull()
+      expect(item).not.toContainElement(below as HTMLElement)
+    })
+
+    // the addon wrapper is never :empty, so an empty control is told apart by what it leaves in it
+    it('lets the field hide when its control renders nothing next to the addons', () => {
+      autoHideProps.length = 0
+
+      renderItem(false, 'Active', ['active'])
+
+      expect(autoHideProps[0].emptySelector).toBe(FIELD_ADDON_EMPTY_CONTROL_SELECTOR)
     })
   })
 })
