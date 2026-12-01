@@ -624,7 +624,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
         }
       >
         <Flex
-          style={ { height: '100%', padding: '0 4px' } }
+          style={ { height: '100%', padding: `0 ${token.padding}px` } }
           vertical
         >
           <Grid
