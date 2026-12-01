@@ -2238,13 +2238,13 @@ classification-store.tabs.keys: Clés
 classification-store.add-store: Ajouter un store
 classification-store.rename-store: Renommer le store
 classification-store.delete-store: "Supprimer le store \"{{storeName}}\" ?"
-classification-store.add-group: Ajouter un groupe
+classification-store.add-group: Nouveau
 classification-store.rename-group: Renommer le groupe
 classification-store.delete-group: "Supprimer le groupe \"{{groupName}}\" ?"
-classification-store.add-collection: Ajouter une collection
+classification-store.add-collection: Nouveau
 classification-store.rename-collection: Renommer la collection
 classification-store.delete-collection: "Supprimer la collection \"{{collectionName}}\" ?"
-classification-store.add-key: Ajouter une clé
+classification-store.add-key: Nouveau
 classification-store.rename-key: Renommer la clé
 classification-store.delete-key: "Retirer la clé \"{{keyName}}\" de tous les groupes ?"
 classification-store.delete-key-relation: "Retirer la clé \"{{keyName}}\" de ce groupe ?"
@@ -2255,6 +2255,8 @@ classification-store.delete-key-relation-consequence: "La clé est retirée de c
 classification-store.delete-key-consequence: "La clé est retirée de tous les groupes auxquels elle appartient et n'est plus proposée nulle part. Rien de ce qu'un objet conserve n'est supprimé, mais ces valeurs restent inaccessibles tant que la clé n'est pas restaurée et de nouveau affectée à un groupe. Ses affectations de groupe, leur ordre, leurs indicateurs obligatoires et leurs surcharges par groupe ne reviennent pas avec elle."
 classification-store.keys-view.active: Actives
 classification-store.keys-view.deleted: Supprimées
+classification-store.id-display.id-only: ID uniquement
+classification-store.id-display.id-and-unique: ID et ID unique
 classification-store.restore-key: Restaurer
 classification-store.restore-key-question: "Restaurer la clé \"{{keyName}}\" ?"
 classification-store.restore-key-consequence: "La clé revient sans appartenir à aucun groupe. Ses affectations de groupe, leur ordre, leurs indicateurs obligatoires et leurs surcharges par groupe sont perdus et ne peuvent pas être récupérés. Affectez de nouveau la clé à un groupe pour que ses valeurs redeviennent accessibles."
@@ -2264,7 +2266,7 @@ classification-store.delete-group-relation-consequence: "Le groupe est retiré d
 classification-store.edit-definition: Modifier la définition
 classification-store.edit-key-definition: "Modifier la définition de la clé : {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "ID unique"
+classification-store.columns.matching-id: "ID unique :"
 classification-store.columns.name: Nom
 classification-store.columns.title: Titre
 classification-store.columns.type: Type
@@ -2289,7 +2291,7 @@ classification-store.engine.eav: "EAV"
 classification-store.engine.document: "Document"
 classification-store.key-type-needs-document-engine: "Le moteur de ce store ne peut pas contenir ce type de clé. Il nécessite le moteur de documents."
 classification-store.keys-without-field-filter: "Aucun filtre de champ n'est disponible pour ces clés, elles n'ont donc pas été ajoutées : {{keyNames}}"
-classification-store.add-sub-group: Ajouter un sous-groupe
+classification-store.add-sub-group: Nouveau
 classification-store.delete-sub-group: "Supprimer le sous-groupe \"{{subGroupName}}\" ?"
 classification-store.add-sub-group-store-hint: Un sous-groupe appartient au magasin ; un nouveau sous-groupe devient donc disponible pour tous les groupes de ce magasin.
 classification-store.key-indexed: "Inclure dans l'index de recherche du Classification Store"
@@ -2298,8 +2300,15 @@ classification-store.delete-sub-group-in-use-hint: Retirez d'abord l'affectation
 classification-store.no-sub-groups: Ce magasin n'a encore aucun sous-groupe
 classification-store.select-sub-group: Sélectionner un sous-groupe
 classification-store.search-sub-groups: Rechercher des sous-groupes…
-classification-store.assign-sub-group: Affecter un sous-groupe
+classification-store.assign-sub-group: Attribuer à un sous-groupe
 classification-store.unassign-sub-group: Retirer l'affectation
+classification-store.view-keys: "Clés ({{count}})"
+classification-store.view-organised: Organisées en sous-groupes
+classification-store.filter-keys: Filtrer les clés
+classification-store.add-keys: Ajouter des clés
+classification-store.remove-from-group: Retirer du groupe
+classification-store.reassign-sub-group: Réaffecter au sous-groupe
+classification-store.remove-from-sub-group: Retirer du sous-groupe
 classification-store.select-keys-hint: Sélectionnez d'abord au moins une clé
 classification-store.no-sub-group: Aucun sous-groupe
 classification-store.sub-group-with-count: "{{name}} ({{keyCount}})"
@@ -2357,7 +2366,7 @@ classification-store.pair-key: "Clé"
 classification-store.pair-value: "Valeur"
 classification-store.pair-locale: "Langue"
 classification-store.pair-title: "Titre interne"
-classification-store.pair-no-content: "Aucune paire pour l'instant"
+classification-store.pair-no-content: "Aucune entrée pour l'instant. Cliquez sur Nouveau pour en ajouter une."
 classification-store.pair-key-duplicate: "Cette clé est déjà utilisée par une autre paire"
 classification-store.pair-key-reserved: "Ce préfixe est réservé aux titres internes. Utilisez la boîte de dialogue \"Modifier les titres internes\" ou une autre clé"
 classification-store.pair-locale-duplicate: "Cette langue est déjà utilisée par un autre titre"
