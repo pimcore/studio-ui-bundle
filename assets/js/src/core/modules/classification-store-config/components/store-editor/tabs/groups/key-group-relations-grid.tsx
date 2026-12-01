@@ -44,7 +44,7 @@ import { buildSubGroupSections } from '@Pimcore/modules/data-object/classificati
 import { KeySelectionDialog } from './key-selection-dialog'
 import { KeyRelationsSection } from './key-relations-section'
 import { SubGroupSelectionDialog } from './sub-group-selection-dialog'
-import { SubGroupStrip, type SubGroupUsage } from './sub-group-strip'
+import { type SubGroupUsage } from './sub-group-strip'
 import { KeyOverrideDialog } from './key-override-dialog'
 import { overrideTags } from './key-override'
 import { useKeyUnits } from './use-key-units'
