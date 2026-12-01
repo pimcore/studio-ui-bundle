@@ -259,9 +259,9 @@ export const PairList = forwardRef<PairListHandle, IPairListProps>(({ value, vie
                             ? t('classification-store.aria.remove-pair', { name: row.key })
                             : t('classification-store.aria.remove-pair-at', { position: index + 1 })
                         }
-                        icon={ { value: 'close' } }
+                        icon={ { value: 'trash' } }
                         onClick={ () => { remove(field.name) } }
-                        tooltip={ { title: t('remove') } }
+                        tooltip={ { title: t('delete') } }
                       />
                     </div>
                   )
