@@ -1186,6 +1186,12 @@ export type ClassificationStoreGroup = {
     /** Description */
     description: string | null;
 };
+export type ClassificationStoreVariantLayout = {
+    /** Name a value addresses the variant by */
+    name: string;
+    /** Label of the variant */
+    label?: string | null;
+};
 export type ClassificationStoreKeyGroupRelation = {
     /** AdditionalAttributes */
     additionalAttributes?: {
@@ -1213,12 +1219,12 @@ export type ClassificationStoreKeyGroupRelation = {
     filterUnavailableReason?: string | null;
     /** Resolved label of the key in the label language, falling back to its name; null where the key configuration is gone */
     keyTitle?: string | null;
-};
-export type ClassificationStoreVariantLayout = {
-    /** Name a value addresses the variant by */
-    name: string;
-    /** Label of the variant */
-    label?: string | null;
+    /** Variants a `multiValue` key permits; null for a key of any other type */
+    variants?: ClassificationStoreVariantLayout[] | null;
+    /** Whether a `multiValue` key permits a value with no variant; null for any other type */
+    defaultVariant?: boolean | null;
+    /** Default variant label of a `multiValue` key; null where it declares none or for other types */
+    defaultVariantLabel?: string | null;
 };
 export type ClassificationStoreCollection2 = {
     /** ID */

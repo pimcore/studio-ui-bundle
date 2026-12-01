@@ -345,6 +345,8 @@ select-option.general-settings.usages.field: Veld
 select-option.create.success: Selectieoptie succesvol aangemaakt
 select-option.update.success: Selectieoptie succesvol bijgewerkt
 select-option.delete.success: Selectieoptie succesvol verwijderd
+select-option.import.title: Selectieoptie importeren
+select-option.import.success: Selectieoptie succesvol geïmporteerd
 select-option.tree.all: Alle
 select-option.tree.search: Selectieopties zoeken
 select-option.tree.actions.select-option: Selectieoptie
@@ -385,6 +387,8 @@ aria.notification.action-list.toggle-collapse: Actielijst in-/uitklappen
 aria.notification.action-list.cancel-all: Alle lopende acties annuleren
 aria.notification.action-list.cancel: Actie annuleren
 aria.stack-list.drag-handle: Sleep om te herschikken
+aria.horizontal-scroll.scroll-left: Naar links scrollen
+aria.horizontal-scroll.scroll-right: Naar rechts scrollen
 asset.image.editor.zoom.reset: Herstellen
 aria.asset.image.editor.zoom.reset: Zoom herstellen
 aria.asset.image.editor.zoom.zoom-in: Inzoomen
@@ -531,6 +535,7 @@ version.versions: Versies
 version.version: Versie
 version.publish: Publiceren
 version.coauthored-by: "Mede-bewerkt door {{type}} {{name}}"
+version.deleted-relation: 'Verwijderd element ({{type}} ID {{id}})'
 version.published: Gepubliceerd
 version.autosaved: Automatisch opgeslagen
 version.schedule-for: Gepland voor

@@ -345,6 +345,8 @@ select-option.general-settings.usages.field: Felt
 select-option.create.success: Select Option opprettet
 select-option.update.success: Select Option oppdatert
 select-option.delete.success: Select Option slettet
+select-option.import.title: Importer select option
+select-option.import.success: Select Option importert
 select-option.tree.all: Alle
 select-option.tree.search: Søk i Select Options
 select-option.tree.actions.select-option: Select Option
@@ -385,6 +387,8 @@ aria.notification.action-list.toggle-collapse: Slå av/på liste over handlinger
 aria.notification.action-list.cancel-all: Avbryt alle pågående handlinger
 aria.notification.action-list.cancel: Avbryt handling
 aria.stack-list.drag-handle: Dra for å sortere på nytt
+aria.horizontal-scroll.scroll-left: Rull til venstre
+aria.horizontal-scroll.scroll-right: Rull til høyre
 asset.image.editor.zoom.reset: Tilbakestill
 aria.asset.image.editor.zoom.reset: Tilbakestill zoom
 aria.asset.image.editor.zoom.zoom-in: Zoom inn
@@ -531,6 +535,7 @@ version.versions: Versjoner
 version.version: Versjon
 version.publish: Publiser
 version.coauthored-by: 'Medforfattet av {{type}} {{name}}'
+version.deleted-relation: 'Slettet element ({{type}} ID {{id}})'
 version.published: Publisert
 version.autosaved: Automatisk lagret
 version.schedule-for: Planlagt for

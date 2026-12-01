@@ -347,6 +347,8 @@ select-option.general-settings.usages.field: Field
 select-option.create.success: Select option created successfully
 select-option.update.success: Select option updated successfully
 select-option.delete.success: Select option deleted successfully
+select-option.import.title: Import select option
+select-option.import.success: Select option imported successfully
 select-option.tree.all: All
 select-option.tree.search: Search select options
 select-option.tree.actions.select-option: Select Option
@@ -387,6 +389,8 @@ aria.notification.action-list.toggle-collapse: Toggle list of actions
 aria.notification.action-list.cancel-all: Cancel all currently running action
 aria.notification.action-list.cancel: Cancel action
 aria.stack-list.drag-handle: Drag to reorder
+aria.horizontal-scroll.scroll-left: Scroll left
+aria.horizontal-scroll.scroll-right: Scroll right
 asset.image.editor.zoom.reset: Reset
 aria.asset.image.editor.zoom.reset: Reset zoom
 aria.asset.image.editor.zoom.zoom-in: Zoom in
@@ -533,6 +537,7 @@ version.versions: Versions
 version.version: Version
 version.publish: Publish
 version.coauthored-by: 'Co-authored by {{type}} {{name}}'
+version.deleted-relation: 'Deleted element ({{type}} ID {{id}})'
 version.published: Published
 version.autosaved: Auto saved
 version.schedule-for: Scheduled for

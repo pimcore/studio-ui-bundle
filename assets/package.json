@@ -19,7 +19,7 @@
     "build-sdk": "rsbuild build --config rsbuild.sdk.config.ts",
     "build-app": "npm run build-sdk && npm run build",
     "ci-build": "npm run build-app && npm run build-rsbuild-plugins && npm run package-build",
-    "ci-prepublish": "npm run generate-types && npm run build-rsbuild-plugins",
+    "ci-prepublish": "npm run generate-types && node ./bundler/check-type-imports.cjs dist/build/types && npm run build-rsbuild-plugins",
     "package-build": "node ./bundler/package-build.cjs",
     "build-rsbuild-plugins": "rsbuild build --config rsbuild.plugins.config.ts",
     "build-storybook": "storybook build --output-dir ./storybook-static",
@@ -31,7 +31,7 @@
     "storybook": "storybook dev -p 6006 --no-open",
     "check-types": "tsc --noEmit",
     "check-types-watch": "tsc --noEmit --watch",
-    "generate-types": "tsc && tsc-alias",
+    "generate-types": "tsc && tsc-alias && node ./bundler/fix-type-imports.cjs",
     "generate-icons": "npx ts-node -O '{\"module\": \"CommonJS\", \"esModuleInterop\": true}' -r tsconfig-paths/register build/generate-icon-index.ts"
   },
   "exports": {
@@ -64,7 +64,6 @@
   ],
   "license": "SEE LICENSE IN LICENSE.md",
   "devDependencies": {
-    "@types/adm-zip": "^0.5.7",
     "@eslint/eslintrc": "^3",
     "@eslint/js": "^9",
     "@module-federation/rsbuild-plugin": "^2.9.3",
@@ -120,7 +119,7 @@
     "whatwg-fetch": "^3.6.20"
   },
   "dependencies": {
-    "adm-zip": "^0.5.16",
+    "adm-zip": "^0.6.1",
     "@ant-design/charts": "^2.4.0",
     "@ant-design/colors": "^7.2.1",
     "@codemirror/lang-css": "^6.3.0",
@@ -173,6 +172,7 @@
     "uuid": "^11.1.1"
   },
   "overrides": {
+    "adm-zip": "$adm-zip",
     "axios": "1.16.0",
     "fast-uri": "3.1.2",
     "qs": "6.15.2",

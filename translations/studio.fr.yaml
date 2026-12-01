@@ -345,6 +345,8 @@ select-option.general-settings.usages.field: Champ
 select-option.create.success: Option de sélection créée avec succès
 select-option.update.success: Option de sélection mise à jour avec succès
 select-option.delete.success: Option de sélection supprimée avec succès
+select-option.import.title: Importer l'option de sélection
+select-option.import.success: Option de sélection importée avec succès
 select-option.tree.all: Tout
 select-option.tree.search: Rechercher des options de sélection
 select-option.tree.actions.select-option: Option de sélection
@@ -385,6 +387,8 @@ aria.notification.action-list.toggle-collapse: Basculer la liste des actions
 aria.notification.action-list.cancel-all: Annuler toutes les actions en cours
 aria.notification.action-list.cancel: Annuler l'action
 aria.stack-list.drag-handle: Glisser pour réorganiser
+aria.horizontal-scroll.scroll-left: Faire défiler vers la gauche
+aria.horizontal-scroll.scroll-right: Faire défiler vers la droite
 asset.image.editor.zoom.reset: Réinitialiser
 aria.asset.image.editor.zoom.reset: Réinitialiser le zoom
 aria.asset.image.editor.zoom.zoom-in: Zoom avant
@@ -531,6 +535,7 @@ version.versions: Versions
 version.version: Version
 version.publish: Publier
 version.coauthored-by: 'Co-rédigé par {{type}} {{name}}'
+version.deleted-relation: 'Élément supprimé ({{type}} ID {{id}})'
 version.published: Publié
 version.autosaved: Enregistré automatiquement
 version.schedule-for: Planifié pour

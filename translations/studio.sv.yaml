@@ -345,6 +345,8 @@ select-option.general-settings.usages.field: Fält
 select-option.create.success: Valalternativet har skapats
 select-option.update.success: Valalternativet har uppdaterats
 select-option.delete.success: Valalternativet har tagits bort
+select-option.import.title: Importera valalternativ
+select-option.import.success: Valalternativet har importerats
 select-option.tree.all: Alla
 select-option.tree.search: Sök valalternativ
 select-option.tree.actions.select-option: Valalternativ
@@ -385,6 +387,8 @@ aria.notification.action-list.toggle-collapse: Växla lista med åtgärder
 aria.notification.action-list.cancel-all: Avbryt alla pågående åtgärder
 aria.notification.action-list.cancel: Avbryt åtgärd
 aria.stack-list.drag-handle: Dra för att sortera om
+aria.horizontal-scroll.scroll-left: Rulla åt vänster
+aria.horizontal-scroll.scroll-right: Rulla åt höger
 asset.image.editor.zoom.reset: Återställ
 aria.asset.image.editor.zoom.reset: Återställ zoom
 aria.asset.image.editor.zoom.zoom-in: Zooma in
@@ -531,6 +535,7 @@ version.versions: Versioner
 version.version: Version
 version.publish: Publicera
 version.coauthored-by: 'Medförfattad av {{type}} {{name}}'
+version.deleted-relation: 'Borttaget element ({{type}} ID {{id}})'
 version.published: Publicerad
 version.autosaved: Automatiskt sparad
 version.schedule-for: Schemalagd för

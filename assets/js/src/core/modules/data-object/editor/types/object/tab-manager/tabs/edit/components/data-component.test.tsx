@@ -118,4 +118,20 @@ describe('DataComponent', () => {
     expect(item).toHaveAttribute('data-technical-name', 'weight')
     expect(item).toHaveAttribute('data-passes-technical-name-on', 'false')
   })
+
+  it('addresses a classification store key as store.group.key', () => {
+    mockCombinedFieldName = { combinedFieldNameParent: ['someStore', '172'], fieldPathParent: ['someStore', '172'] }
+
+    expect(renderField({ name: 5102 })).toHaveAttribute('data-combined-field-name', 'someStore.172.5102')
+  })
+
+  it('keeps the key id for a wrapped delegate mounted under a form name of its own', () => {
+    mockCombinedFieldName = { combinedFieldNameParent: ['someStore', '172'], fieldPathParent: ['someStore', '172'] }
+
+    const item = renderField({ name: 'v', combinedFieldName: 'someStore.172.5102' })
+
+    // the entry is bound to `v`, but the backend field it addresses is still the key
+    expect(item).toHaveAttribute('data-form-field-name', JSON.stringify(['v']))
+    expect(item).toHaveAttribute('data-combined-field-name', 'someStore.172.5102')
+  })
 })
