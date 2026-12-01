@@ -97,7 +97,7 @@ export const XlsxModal = (props: XlsxModalProps): React.JSX.Element => {
 
   function onFinish (values: XLSXFormValues): void {
     const isFolderExport = numberedSelectedRows.length === 0
-    const job = new XlsxDownloadJob({ action: async () => await getDownloadAction(values.header), isFolderExport, context: getExportContextName(element?.fullPath) })
+    const job = new XlsxDownloadJob({ action: async () => await getDownloadAction(values.header), isFolderExport, context: getExportContextName(element?.fullPath, selectedClassDefinition?.name) })
     void executionEngine.runJob(job)
 
     props.setOpen(false)

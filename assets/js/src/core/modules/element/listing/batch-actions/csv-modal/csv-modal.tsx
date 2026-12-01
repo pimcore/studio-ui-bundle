@@ -98,7 +98,7 @@ export const CsvModal = (props: CsvModalProps): React.JSX.Element => {
 
   function onFinish (values: CSVFormValues): void {
     const isFolderExport = numberedSelectedRows.length === 0
-    const job = new CsvDownloadJob({ action: async () => await getDownloadAction(values.delimiter, values.header), isFolderExport, context: getExportContextName(element?.fullPath) })
+    const job = new CsvDownloadJob({ action: async () => await getDownloadAction(values.delimiter, values.header), isFolderExport, context: getExportContextName(element?.fullPath, selectedClassDefinition?.name) })
     void executionEngine.runJob(job)
 
     props.setOpen(false)
