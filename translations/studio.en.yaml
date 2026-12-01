@@ -118,6 +118,7 @@ areablock.paste: Paste
 areablock.cut: Cut
 areablock.settings: Settings
 areablock.delete: Delete
+areablock.type-limit-reached: The maximum number of blocks of this type has been reached.
 document.highlight-editables: Highlight editables
 document.link.target: Link Target
 document.hardlink.source: Source Document
@@ -344,6 +345,8 @@ aria.notification.action-list.toggle-collapse: Toggle list of actions
 aria.notification.action-list.cancel-all: Cancel all currently running action
 aria.notification.action-list.cancel: Cancel action
 aria.stack-list.drag-handle: Drag to reorder
+aria.horizontal-scroll.scroll-left: Scroll left
+aria.horizontal-scroll.scroll-right: Scroll right
 asset.image.editor.zoom.reset: Reset
 aria.asset.image.editor.zoom.reset: Reset zoom
 aria.asset.image.editor.zoom.zoom-in: Zoom in
@@ -484,6 +487,7 @@ version.versions: Versions
 version.version: Version
 version.publish: Publish
 version.coauthored-by: 'Co-authored by {{type}} {{name}}'
+version.deleted-relation: 'Deleted element ({{type}} ID {{id}})'
 version.published: Published
 version.autosaved: Auto saved
 version.schedule-for: Scheduled for
@@ -2257,6 +2261,7 @@ widget.email-log.tab.html: HTML
 widget.email-log.tab.parameters: Parameters
 widget.email-log.grid.name: Name
 widget.email-log.grid.value: Value
+email-log.label: Email Log
 email-log.subject: Subject
 email-log.tooltip.resend: Resend email
 email-log.tooltip.forward: Forward email

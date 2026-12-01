@@ -116,6 +116,7 @@ areablock.paste: Klistra in
 areablock.cut: Klipp ut
 areablock.settings: Inställningar
 areablock.delete: Ta bort
+areablock.type-limit-reached: Det maximala antalet block av den här typen har uppnåtts.
 document.highlight-editables: Markera redigerbara
 document.link.target: Länkmål
 document.hardlink.source: Källdokument
@@ -342,6 +343,8 @@ aria.notification.action-list.toggle-collapse: Växla lista med åtgärder
 aria.notification.action-list.cancel-all: Avbryt alla pågående åtgärder
 aria.notification.action-list.cancel: Avbryt åtgärd
 aria.stack-list.drag-handle: Dra för att sortera om
+aria.horizontal-scroll.scroll-left: Rulla åt vänster
+aria.horizontal-scroll.scroll-right: Rulla åt höger
 asset.image.editor.zoom.reset: Återställ
 aria.asset.image.editor.zoom.reset: Återställ zoom
 aria.asset.image.editor.zoom.zoom-in: Zooma in
@@ -482,6 +485,7 @@ version.versions: Versioner
 version.version: Version
 version.publish: Publicera
 version.coauthored-by: 'Medförfattad av {{type}} {{name}}'
+version.deleted-relation: 'Borttaget element ({{type}} ID {{id}})'
 version.published: Publicerad
 version.autosaved: Automatiskt sparad
 version.schedule-for: Schemalagd för
@@ -2253,6 +2257,7 @@ widget.email-log.tab.html: HTML
 widget.email-log.tab.parameters: Parametrar
 widget.email-log.grid.name: Namn
 widget.email-log.grid.value: Värde
+email-log.label: E-postlogg
 email-log.subject: Ämne
 email-log.tooltip.resend: Skicka om e-post
 email-log.tooltip.forward: Vidarebefordra e-post

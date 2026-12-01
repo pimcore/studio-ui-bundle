@@ -116,6 +116,7 @@ areablock.paste: Plakken
 areablock.cut: Knippen
 areablock.settings: Instellingen
 areablock.delete: Verwijderen
+areablock.type-limit-reached: Het maximale aantal blokken van dit type is bereikt.
 document.highlight-editables: Bewerkbare velden markeren
 document.link.target: Linkdoel
 document.hardlink.source: Brondocument
@@ -342,6 +343,8 @@ aria.notification.action-list.toggle-collapse: Actielijst in-/uitklappen
 aria.notification.action-list.cancel-all: Alle lopende acties annuleren
 aria.notification.action-list.cancel: Actie annuleren
 aria.stack-list.drag-handle: Sleep om te herschikken
+aria.horizontal-scroll.scroll-left: Naar links scrollen
+aria.horizontal-scroll.scroll-right: Naar rechts scrollen
 asset.image.editor.zoom.reset: Herstellen
 aria.asset.image.editor.zoom.reset: Zoom herstellen
 aria.asset.image.editor.zoom.zoom-in: Inzoomen
@@ -482,6 +485,7 @@ version.versions: Versies
 version.version: Versie
 version.publish: Publiceren
 version.coauthored-by: "Mede-bewerkt door {{type}} {{name}}"
+version.deleted-relation: 'Verwijderd element ({{type}} ID {{id}})'
 version.published: Gepubliceerd
 version.autosaved: Automatisch opgeslagen
 version.schedule-for: Gepland voor
@@ -2253,6 +2257,7 @@ widget.email-log.tab.html: HTML
 widget.email-log.tab.parameters: Parameters
 widget.email-log.grid.name: Naam
 widget.email-log.grid.value: Waarde
+email-log.label: E-maillog
 email-log.subject: Onderwerp
 email-log.tooltip.resend: E-mail opnieuw versturen
 email-log.tooltip.forward: E-mail doorsturen

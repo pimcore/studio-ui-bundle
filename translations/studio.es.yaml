@@ -116,6 +116,7 @@ areablock.paste: Pegar
 areablock.cut: Cortar
 areablock.settings: Configuración
 areablock.delete: Eliminar
+areablock.type-limit-reached: Se ha alcanzado el número máximo de bloques de este tipo.
 document.highlight-editables: Resaltar editables
 document.link.target: Destino del enlace
 document.hardlink.source: Documento de origen
@@ -342,6 +343,8 @@ aria.notification.action-list.toggle-collapse: Alternar lista de acciones
 aria.notification.action-list.cancel-all: Cancelar todas las acciones en ejecución
 aria.notification.action-list.cancel: Cancelar acción
 aria.stack-list.drag-handle: Arrastrar para reordenar
+aria.horizontal-scroll.scroll-left: Desplazar a la izquierda
+aria.horizontal-scroll.scroll-right: Desplazar a la derecha
 asset.image.editor.zoom.reset: Restablecer
 aria.asset.image.editor.zoom.reset: Restablecer zoom
 aria.asset.image.editor.zoom.zoom-in: Acercar
@@ -482,6 +485,7 @@ version.versions: Versiones
 version.version: Versión
 version.publish: Publicar
 version.coauthored-by: 'Coautoría de {{type}} {{name}}'
+version.deleted-relation: 'Elemento eliminado ({{type}} ID {{id}})'
 version.published: Publicado
 version.autosaved: Guardado automáticamente
 version.schedule-for: Programado para
@@ -2253,6 +2257,7 @@ widget.email-log.tab.html: HTML
 widget.email-log.tab.parameters: Parámetros
 widget.email-log.grid.name: Nombre
 widget.email-log.grid.value: Valor
+email-log.label: Log del correo
 email-log.subject: Asunto
 email-log.tooltip.resend: Reenviar correo electrónico
 email-log.tooltip.forward: Reenviar correo electrónico

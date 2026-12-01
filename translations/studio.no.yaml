@@ -116,6 +116,7 @@ areablock.paste: Lim inn
 areablock.cut: Klipp ut
 areablock.settings: Innstillinger
 areablock.delete: Slett
+areablock.type-limit-reached: Maksimalt antall blokker av denne typen er nådd.
 document.highlight-editables: Marker redigerbare
 document.link.target: Lenke-mål
 document.hardlink.source: Kildedokument
@@ -342,6 +343,8 @@ aria.notification.action-list.toggle-collapse: Slå av/på liste over handlinger
 aria.notification.action-list.cancel-all: Avbryt alle pågående handlinger
 aria.notification.action-list.cancel: Avbryt handling
 aria.stack-list.drag-handle: Dra for å sortere på nytt
+aria.horizontal-scroll.scroll-left: Rull til venstre
+aria.horizontal-scroll.scroll-right: Rull til høyre
 asset.image.editor.zoom.reset: Tilbakestill
 aria.asset.image.editor.zoom.reset: Tilbakestill zoom
 aria.asset.image.editor.zoom.zoom-in: Zoom inn
@@ -482,6 +485,7 @@ version.versions: Versjoner
 version.version: Versjon
 version.publish: Publiser
 version.coauthored-by: 'Medforfattet av {{type}} {{name}}'
+version.deleted-relation: 'Slettet element ({{type}} ID {{id}})'
 version.published: Publisert
 version.autosaved: Automatisk lagret
 version.schedule-for: Planlagt for
@@ -2253,6 +2257,7 @@ widget.email-log.tab.html: HTML
 widget.email-log.tab.parameters: Parametere
 widget.email-log.grid.name: Navn
 widget.email-log.grid.value: Verdi
+email-log.label: E-postlogg
 email-log.subject: Emne
 email-log.tooltip.resend: Send e-post på nytt
 email-log.tooltip.forward: Videresend e-post
