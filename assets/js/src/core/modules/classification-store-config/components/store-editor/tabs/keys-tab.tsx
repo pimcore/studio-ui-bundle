@@ -612,11 +612,11 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
               <SearchInput
                 key={ view }
                 loading={ isFetching }
+                maxWidth={ 160 }
                 onSearch={ (value) => {
                   setSearchTerm(value)
                   setPage(1)
                 } }
-                maxWidth={ 160 }
                 placeholder={ t('search') }
               />
             </Flex>
