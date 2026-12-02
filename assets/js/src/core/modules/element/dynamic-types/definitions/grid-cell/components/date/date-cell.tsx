@@ -25,6 +25,10 @@ export interface DateCellConfig {
   nullWhenCleared?: boolean
 }
 
+// Typed input has to match one of these; without them a date and time is only taken with seconds.
+// The first one is shown in the input.
+const DATE_TIME_INPUT_FORMATS = ['YYYY-MM-DD HH:mm', 'YYYY-MM-DD HH:mm:ss']
+
 export const DateCell = (props: DefaultCellProps): React.JSX.Element => {
   const { isInEditMode, disableEditMode, fireOnUpdateCellDataEvent } = useEditMode(props)
   const [open, setOpen] = useState<boolean>(false)
@@ -65,6 +69,7 @@ export const DateCell = (props: DefaultCellProps): React.JSX.Element => {
 
     return (
       <DatePicker
+        format={ showTime ? DATE_TIME_INPUT_FORMATS : undefined }
         needConfirm
         onChange={ (date: Dayjs | null) => {
           saveValue(date === null && config?.nullWhenCleared === true ? null : pickerValueToUnix(date))

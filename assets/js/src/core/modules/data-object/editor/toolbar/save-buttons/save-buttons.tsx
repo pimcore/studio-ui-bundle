@@ -36,7 +36,7 @@ import { isNil } from 'lodash'
 import React, { type ReactElement, useContext, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useHandleKeyBindings } from '@Pimcore/modules/app/hook/use-handle-keybindings'
-import { useWorkflowSave } from './use-workflow-save'
+import { getWorkflowSaveTask, useWorkflowSave } from './use-workflow-save'
 
 export const EditorToolbarSaveButtons = (): React.JSX.Element => {
   const { t } = useTranslation()
@@ -101,24 +101,10 @@ export const EditorToolbarSaveButtons = (): React.JSX.Element => {
     void saveDataAndSchedules(task, onFinish)
   }
 
-  // A transition with unsavedChangesBehaviour "save" saves through this same flow, using the
-  // task of the primary button. A user's own save that is still running is not queued behind.
+  // A transition with unsavedChangesBehaviour "save" saves through this same flow, as a draft for a
+  // published object (never publishing). A user's own save that is still running is not queued behind.
   useWorkflowSave({
-    getTask: () => {
-      if (dataObject?.changes === undefined) {
-        return undefined
-      }
-
-      if (!isNil(runningTaskRef?.current) && runningTaskRef?.current !== SaveTaskType.AutoSave) {
-        return undefined
-      }
-
-      if (!dataObject.published) {
-        return SaveTaskType.Save
-      }
-
-      return checkElementPermission(dataObject.permissions, 'publish') ? SaveTaskType.Publish : undefined
-    },
+    getTask: () => getWorkflowSaveTask(dataObject, runningTaskRef?.current),
     startSave: saveDataAndSchedules
   })
 
