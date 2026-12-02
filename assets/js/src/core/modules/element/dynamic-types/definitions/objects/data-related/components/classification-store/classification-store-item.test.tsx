@@ -236,6 +236,17 @@ const resolvedTitleLayout = {
   ]
 } as any
 
+// A key whose tooltip the backend composed from stored label rows, beside one that carries none:
+// the tooltip flag has to travel with each key, the same way the title flag does.
+const resolvedTooltipLayout = {
+  id: 10,
+  name: 'Dimensions',
+  keys: [
+    { id: 101, name: 'ef000101', tooltipTranslated: true, definition: { datatype: 'data' } },
+    { id: 102, name: 'ef000102', definition: { datatype: 'data' } }
+  ]
+} as any
+
 // The same pair without the localization: their labels stay plain strings the field label looks
 // up itself, so the flag has to travel with them.
 const plainResolvedTitleLayout = {
@@ -443,6 +454,21 @@ describe('ClassificationStoreItem', () => {
     // the label stays a plain string either way; the flag is what the field label branches on
     expect(propsOfKey(91)).toMatchObject({ title: 'Bauhöhe', titleTranslated: true })
     expect(propsOfKey(92)).toMatchObject({ title: TRANSLATED_TITLE, titleTranslated: false })
+  })
+
+  it('hands the tooltip provenance of every key on to the field', () => {
+    render(
+      <ClassificationStoreItem
+        classificationStoreName='store'
+        currentLayoutData={ [resolvedTooltipLayout] }
+        groupLayout={ resolvedTooltipLayout }
+        updateCurrentLayoutData={ jest.fn() }
+      />
+    )
+
+    expect(propsOfKey(101)).toMatchObject({ tooltipTranslated: true })
+    // a key layout that publishes no such member leaves the shared translations in play
+    expect(propsOfKey(102)).toMatchObject({ tooltipTranslated: false })
   })
 
   it('renders the keys under their sub-group heading in the order of the layout', () => {

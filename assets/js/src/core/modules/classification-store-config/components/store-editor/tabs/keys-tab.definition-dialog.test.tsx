@@ -84,7 +84,8 @@ jest.mock('./keys/key-definition-modal', () => ({
   }
 }))
 jest.mock('./shared/metadata-modal', () => ({ MetadataModal: stub }))
-jest.mock('./shared/titles-modal', () => ({ TitlesModal: stub }))
+jest.mock('./shared/labels-modal', () => ({ LabelsModal: stub }))
+jest.mock('./shared/option-labels-modal', () => ({ OptionLabelsModal: stub }))
 jest.mock('./shared/pair-actions', () => ({ PairActions: stub }))
 jest.mock('@Pimcore/modules/classification-store-config/hooks/use-store-engine', () => ({
   useStoreEngine: () => ({ engine: 'document', engineCapabilities: [] })

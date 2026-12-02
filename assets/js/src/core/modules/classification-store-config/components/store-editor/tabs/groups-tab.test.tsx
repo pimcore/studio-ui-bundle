@@ -299,7 +299,7 @@ describe('GroupsTab delete dialog', () => {
 describe('GroupsTab pair actions', () => {
   const PAIR_VALUE = 'classification-store.pair-value'
   const EDIT_METADATA = 'classification-store.aria.edit-metadata:measurements'
-  const EDIT_TITLES = 'classification-store.aria.edit-titles:measurements'
+  const EDIT_LABELS = 'classification-store.aria.edit-labels:measurements'
   const ROW_NAME = 'measurements'
 
   const originalFetch = globalThis.fetch
@@ -350,7 +350,7 @@ describe('GroupsTab pair actions', () => {
     globalThis.fetch = originalFetch
   })
 
-  it('puts the metadata and titles actions before delete, named after the row', async () => {
+  it('puts the metadata and labels actions before delete, named after the row', async () => {
     renderTab()
     expect(await screen.findByDisplayValue(ROW_NAME, undefined, WAIT_BUDGET)).toBeInTheDocument()
 
@@ -358,10 +358,10 @@ describe('GroupsTab pair actions', () => {
 
     expect(labels.slice(0, 2)).toEqual([
       EDIT_METADATA,
-      EDIT_TITLES
+      EDIT_LABELS
     ])
     expect(labels).toHaveLength(3)
-    expect(screen.getByLabelText('classification-store.aria.edit-titles:weights')).toBeInTheDocument()
+    expect(screen.getByLabelText('classification-store.aria.edit-labels:weights')).toBeInTheDocument()
   })
 
   it('counts the generic pairs on the metadata button only and shows no number for none', async () => {
@@ -406,21 +406,6 @@ describe('GroupsTab pair actions', () => {
       description: null,
       customMetadata: { a: '12', 'localized_internal_title.de': 'x' }
     })
-  })
-
-  it('sends the title editor payload with the generic pairs kept', async () => {
-    const user = userEvent.setup({ delay: null })
-
-    renderTab()
-    expect(await screen.findByDisplayValue(ROW_NAME, undefined, WAIT_BUDGET)).toBeInTheDocument()
-
-    await user.click(screen.getByLabelText(EDIT_TITLES))
-    await user.type(screen.getAllByLabelText(rowLabel('classification-store.pair-title'))[0], 'y')
-    await user.click(screen.getByTestId('modal-ok'))
-
-    await waitFor(() => { expect(updates).toHaveLength(1) }, WAIT_BUDGET)
-
-    expect(updates[0].customMetadata).toEqual({ a: '1', 'localized_internal_title.de': 'xy' })
   })
 
   it('opens an empty editor for an entity without pairs', async () => {

@@ -46,7 +46,7 @@ import { KeyGroupRelationsGrid } from './groups/key-group-relations-grid'
 import { NoContent } from '@Pimcore/components/no-content/no-content'
 import { useStoreImport } from '@Pimcore/modules/classification-store-config/components/store-editor/store-import-provider'
 import { MetadataModal } from './shared/metadata-modal'
-import { TitlesModal } from './shared/titles-modal'
+import { LabelsModal } from './shared/labels-modal'
 import { PairActions } from './shared/pair-actions'
 import { getScrollAffordanceStyle } from './shared/scroll-affordance'
 import { type PairMap } from './shared/pairs'
@@ -59,7 +59,7 @@ interface IGroupsTabProps {
 
 /** The pair editor being open, and the row it was opened on. */
 interface PairEditorState {
-  kind: 'metadata' | 'titles'
+  kind: 'metadata' | 'labels'
   row: ClassificationStoreConfigurationGroupDetail
 }
 
@@ -392,8 +392,8 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
           <PairActions
             customMetadata={ info.row.original.customMetadata }
             name={ info.row.original.name }
+            onEditLabels={ () => { setPairEditorRef.current({ kind: 'labels', row: info.row.original }) } }
             onEditMetadata={ () => { setPairEditorRef.current({ kind: 'metadata', row: info.row.original }) } }
-            onEditTitles={ () => { setPairEditorRef.current({ kind: 'titles', row: info.row.original }) } }
           />
           <IconButton
             icon={ { value: 'trash' } }
@@ -596,13 +596,13 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
         open={ pairEditor?.kind === 'metadata' }
         value={ pairEditor?.row.customMetadata }
       />
-      <TitlesModal
-        confirmLoading={ false }
+      <LabelsModal
+        entityId={ pairEditor?.row.id }
         entityName={ pairEditor?.row.name ?? '' }
+        entityType="group"
         onCancel={ handleClosePairEditor }
-        onSave={ handleSavePairs }
-        open={ pairEditor?.kind === 'titles' }
-        value={ pairEditor?.row.customMetadata }
+        open={ pairEditor?.kind === 'labels' }
+        storeId={ storeId }
       />
     </>
   )

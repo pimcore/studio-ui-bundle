@@ -18,11 +18,11 @@ interface IPairActionsProps {
   name: string
   customMetadata: object | null | undefined
   onEditMetadata: () => void
-  onEditTitles: () => void
+  onEditLabels: () => void
 }
 
 /** The two row actions every tab carries; the count rides the metadata button only. */
-export const PairActions = ({ name, customMetadata, onEditMetadata, onEditTitles }: IPairActionsProps): React.JSX.Element => {
+export const PairActions = ({ name, customMetadata, onEditMetadata, onEditLabels }: IPairActionsProps): React.JSX.Element => {
   const { t } = useTranslation()
 
   return (
@@ -41,10 +41,10 @@ export const PairActions = ({ name, customMetadata, onEditMetadata, onEditTitles
         />
       </Badge>
       <IconButton
-        aria-label={ t('classification-store.aria.edit-titles', { name }) }
+        aria-label={ t('classification-store.aria.edit-labels', { name }) }
         icon={ { value: 'translations' } }
-        onClick={ onEditTitles }
-        tooltip={ { title: t('classification-store.action-edit-titles') } }
+        onClick={ onEditLabels }
+        tooltip={ { title: t('classification-store.action-edit-labels') } }
       />
     </>
   )

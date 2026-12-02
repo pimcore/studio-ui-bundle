@@ -1160,6 +1160,22 @@ export type ClassificationStoreConfigurationStoreCreate = {
     /** Name of the store */
     name: string;
 };
+export type ClassificationStoreConfigurationImportReportLabelProposal = {
+    /** The system language the column could mean; proposed, never confirmed */
+    language: string;
+    /** How the column was read to get there, one of "language subtag", "region code" and "language name" */
+    reading: string;
+};
+export type ClassificationStoreConfigurationImportReportLabelColumn = {
+    /** The label column as the file spells it, which is the form a confirmation is sent in */
+    sourceColumn: string;
+    /** What the store's confirmed locale map made of the column; only a bound one is written */
+    state: "bound" | "ambiguous" | "unmapped";
+    /** The language a bound column is written into, and null for every column nothing confirms */
+    language?: string | null;
+    /** The readings proposed for an ambiguous column; empty for a bound or an unmapped one, and never in effect */
+    proposals: ClassificationStoreConfigurationImportReportLabelProposal[];
+};
 export type ClassificationStoreConfigurationImportReport = {
     /** AdditionalAttributes */
     additionalAttributes?: {
@@ -1209,6 +1225,8 @@ export type ClassificationStoreConfigurationImportReport = {
     labelUnmapped?: number | null;
     /** The unmapped label columns, the last element naming how many more there are */
     labelColumnsUnmapped?: string[] | null;
+    /** One entry per label column of the file, in the order the file carries them: what the import decided about each, as fields. The three counts above stay the complete ones; this list stops at the same cap as the sentence lists it accompanies */
+    labelColumns?: ClassificationStoreConfigurationImportReportLabelColumn[] | null;
 };
 export type ClassificationStoreConfigurationStoreTreeNode = {
     /** AdditionalAttributes */
@@ -1367,6 +1385,10 @@ export type ClassificationStoreCollection2 = {
     defaultVariantLabel?: string | null;
     /** Whether `title` came from a stored label row, which is the only case in which it is already written in the requested language. A title taken from the key's own column reports false: the create path fills it with the technical name */
     titleTranslated?: boolean;
+    /** Whether `description` came from a stored label row, which is the only case in which it is already written in the requested language. A description taken from the key's own column reports false: it is written in no particular language */
+    descriptionTranslated?: boolean;
+    /** Whether the tooltip the `definition` carries is already written in the requested language. It is composed from the key's title and its description, so this reports true only where a stored label row supplied every half of it */
+    tooltipTranslated?: boolean;
 };
 export type ClassificationStoreSubGroupLayout = {
     /** Identifier the key assignments name this sub group by */

@@ -599,14 +599,14 @@ describe('SubGroupsTab pair actions', () => {
     globalThis.fetch = originalFetch
   })
 
-  it('puts metadata, titles and delete in that order, named after the row, with the count on metadata', async () => {
+  it('puts metadata, labels and delete in that order, named after the row, with the count on metadata', async () => {
     stubFetch([withPairs, { ...withoutPairs, customMetadata: { 'localized_internal_title.de': 'x' } }])
     renderTab()
     await screen.findByDisplayValue('Dimensions')
 
     expect(rowButtons(1).map((button) => button.getAttribute('aria-label'))).toEqual([
       'classification-store.aria.edit-metadata:Dimensions',
-      'classification-store.aria.edit-titles:Dimensions',
+      'classification-store.aria.edit-labels:Dimensions',
       'classification-store.aria.delete-sub-group:Dimensions'
     ])
     expect(within(screen.getAllByRole('row')[1]).getByText('1')).toBeInTheDocument()

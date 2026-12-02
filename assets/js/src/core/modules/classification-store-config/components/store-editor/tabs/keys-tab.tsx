@@ -53,7 +53,9 @@ import {
 import { useStoreEngine } from '@Pimcore/modules/classification-store-config/hooks/use-store-engine'
 import { KeyDefinitionModal } from './keys/key-definition-modal'
 import { MetadataModal } from './shared/metadata-modal'
-import { TitlesModal } from './shared/titles-modal'
+import { LabelsModal } from './shared/labels-modal'
+import { OptionLabelsModal } from './shared/option-labels-modal'
+import { holdsOptions } from './shared/option-labels'
 import { PairActions } from './shared/pair-actions'
 import { type PairMap } from './shared/pairs'
 
@@ -67,7 +69,7 @@ type KeyRow = ClassificationStoreConfigurationKeyDetail & { title: string | unde
 
 /** The pair editor being open, and the key it was opened on. */
 interface PairEditorState {
-  kind: 'metadata' | 'titles'
+  kind: 'metadata' | 'labels' | 'option-labels'
   row: ClassificationStoreConfigurationKeyDetail
 }
 
@@ -470,7 +472,8 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
     columnHelper.display({
       id: 'actions',
       header: t('classification-store.columns.actions'),
-      size: 156,
+      // Four buttons wide: a select key carries the option-label panel beside the other three.
+      size: 190,
       cell: (info) => (
         <Flex
           align="center"
@@ -484,9 +487,17 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
           <PairActions
             customMetadata={ info.row.original.customMetadata }
             name={ info.row.original.name }
+            onEditLabels={ () => { setPairEditorRef.current({ kind: 'labels', row: info.row.original }) } }
             onEditMetadata={ () => { setPairEditorRef.current({ kind: 'metadata', row: info.row.original }) } }
-            onEditTitles={ () => { setPairEditorRef.current({ kind: 'titles', row: info.row.original }) } }
           />
+          { holdsOptions(info.row.original.type) && (
+            <IconButton
+              aria-label={ t('classification-store.option-labels.aria.show', { name: info.row.original.name }) }
+              icon={ { value: 'list' } }
+              onClick={ () => { setPairEditorRef.current({ kind: 'option-labels', row: info.row.original }) } }
+              tooltip={ { title: t('classification-store.option-labels.action') } }
+            />
+          ) }
           <IconButton
             icon={ { value: 'trash' } }
             onClick={ () => { handleDeleteRef.current(info.row.original) } }
@@ -676,13 +687,20 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
         open={ pairEditor?.kind === 'metadata' }
         value={ pairEditor?.row.customMetadata }
       />
-      <TitlesModal
-        confirmLoading={ false }
+      <LabelsModal
+        entityId={ pairEditor?.row.id }
         entityName={ pairEditor?.row.name ?? '' }
+        entityType="key"
         onCancel={ handleClosePairEditor }
-        onSave={ handleSavePairs }
-        open={ pairEditor?.kind === 'titles' }
-        value={ pairEditor?.row.customMetadata }
+        open={ pairEditor?.kind === 'labels' }
+        storeId={ storeId }
+      />
+      <OptionLabelsModal
+        keyName={ pairEditor?.row.name ?? '' }
+        onCancel={ handleClosePairEditor }
+        open={ pairEditor?.kind === 'option-labels' }
+        options={ pairEditor?.row.options }
+        unavailableReason={ pairEditor?.row.optionsUnavailableReason }
       />
     </>
   )

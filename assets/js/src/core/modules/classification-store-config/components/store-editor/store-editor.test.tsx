@@ -54,6 +54,9 @@ jest.mock('@Pimcore/modules/classification-store-config/components/store-editor/
 jest.mock('@Pimcore/modules/classification-store-config/components/store-editor/tabs/sub-groups-tab', () => ({
   SubGroupsTab: () => <div data-testid="sub-groups-tab" />
 }))
+jest.mock('@Pimcore/modules/classification-store-config/components/store-editor/tabs/labels-tab', () => ({
+  LabelsTab: () => null
+}))
 
 // eslint-disable-next-line import/first
 import React from 'react'
@@ -87,7 +90,8 @@ describe('StoreEditor', () => {
       'classification-store.tabs.keys',
       'classification-store.tabs.sub-groups',
       'classification-store.tabs.groups',
-      'classification-store.tabs.collections'
+      'classification-store.tabs.collections',
+      'classification-store.tabs.labels'
     ])
   })
 
@@ -98,7 +102,8 @@ describe('StoreEditor', () => {
       'group-by-keys',
       'hierarchy',
       'group',
-      'collection'
+      'collection',
+      'translations'
     ])
   })
 
