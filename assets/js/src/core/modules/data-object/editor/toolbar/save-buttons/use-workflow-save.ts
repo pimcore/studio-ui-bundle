@@ -10,7 +10,11 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { isNil } from 'lodash'
-import { type SaveTaskType } from '@Pimcore/modules/data-object/actions/save/use-save'
+import { SaveTaskType } from '@Pimcore/modules/data-object/actions/save/use-save'
+import {
+  checkElementPermission,
+  type ElementPermissions
+} from '@Pimcore/modules/element/permissions/permission-helper'
 import {
   useSaveContext
 } from '@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edit/providers/save-provider/use-save-context'
@@ -23,12 +27,46 @@ export interface UseWorkflowSaveProps {
    * The task the save buttons would use, or undefined when the user cannot save the changes into
    * the object right now (no permission, another save of theirs still running).
    */
-  getTask: () => SaveTaskType.Publish | SaveTaskType.Save | undefined
+  getTask: () => SaveTaskType.Version | SaveTaskType.Save | undefined
   /**
    * Starts the save buttons' own save (data + properties + schedules). `onDataSaved` follows the data
    * save; the returned promise resolves with the outcome of the schedules save.
    */
   startSave: (task: SaveTaskType, onDataSaved: () => void) => Promise<boolean>
+}
+
+/**
+ * The task for saving unsaved changes before a workflow transition, or undefined when the user cannot
+ * save the changes into the object right now (no changes, no save permission, another save of theirs
+ * running).
+ *
+ * Saving before a transition never publishes, as in the classic admin UI: a published object is saved
+ * as a draft (the save buttons' "Save draft"), so the transition decides what happens to the changes —
+ * e.g. a `save_version` transition sends the draft for review instead of the changes going live first.
+ * An unpublished object and a folder are saved as they are. Both tasks need the save permission (the
+ * backend checks it for every task but publish and unpublish).
+ */
+export const getWorkflowSaveTask = (
+  dataObject: { type?: string, changes?: unknown, published?: boolean, permissions?: ElementPermissions } | undefined,
+  runningTask: SaveTaskType | undefined
+): SaveTaskType.Version | SaveTaskType.Save | undefined => {
+  if (dataObject?.changes === undefined) {
+    return undefined
+  }
+
+  if (!isNil(runningTask) && runningTask !== SaveTaskType.AutoSave) {
+    return undefined
+  }
+
+  if (!checkElementPermission(dataObject.permissions, 'save')) {
+    return undefined
+  }
+
+  if (dataObject.type === 'folder' || dataObject.published !== true) {
+    return SaveTaskType.Save
+  }
+
+  return SaveTaskType.Version
 }
 
 interface PendingSave {
