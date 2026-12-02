@@ -246,8 +246,8 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
 
   return useMemo(() => {
     return (
-      <div className={ styles.groupPanel }>
-        <div className={ styles.groupHeaderRow }>
+      <div className={ collapsed ? styles.groupPanelCollapsed : styles.groupPanel }>
+        <div className={ `${styles.groupHeaderRow}${collapsed ? '' : ` ${styles.groupHeaderRowExpanded}`}` }>
           <button
             aria-label={ `Collapse or expand ${groupLayout?.name ?? ''}` }
             className={ styles.groupHeading }
