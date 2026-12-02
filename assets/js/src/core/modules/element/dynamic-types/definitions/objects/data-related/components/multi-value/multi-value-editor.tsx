@@ -115,7 +115,7 @@ const SlotRow = ({ slot, isFirst, ...props }: SlotsProps & { slot: MultiValueSlo
           key={ `${slotKeyOf(slot)}-${position}` }
           style={ {
             display: 'flex',
-            alignItems: 'flex-start',
+            alignItems: 'center',
             gap: token.marginSM,
             padding: `${token.paddingXS}px 0`,
             ...(!isFirst || position > 0 ? { borderTop: `1px solid ${token.colorBorderSecondary}` } : {})
