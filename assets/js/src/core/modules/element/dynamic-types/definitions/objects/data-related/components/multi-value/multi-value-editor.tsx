@@ -129,7 +129,8 @@ const SlotRow = ({ slot, isFirst, ...props }: SlotsProps & { slot: MultiValueSlo
             alignItems: 'center',
             minHeight: token.controlHeight,
             padding: '2px 0'
-          } }>
+          } }
+          >
             {label !== null && (
               <h6
                 style={ {
@@ -157,7 +158,10 @@ const SlotRow = ({ slot, isFirst, ...props }: SlotsProps & { slot: MultiValueSlo
                 />
                 )
               : (
-                <Flex align='center' gap='extra-small'>
+                <Flex
+                  align='center'
+                  gap='extra-small'
+                >
                   <Text>{storedValueText(entries[index].v)}</Text>
                   <Text type='warning'>{t('classification-store.multi-value.unreadable-entry')}</Text>
                 </Flex>
