@@ -45,9 +45,19 @@ export const KeyRelationsSection = ({
       vertical
     >
       { heading !== undefined && (
-        <Flex align="baseline" gap="mini" style={ { paddingTop: token.paddingXS } }>
-          <Text strong style={ { fontSize: 13, color: token.colorTextSidebarTitle } }>{ heading }</Text>
-          <Text type="secondary" style={ { fontSize: token.fontSize } }>{ `${relations.length} keys` }</Text>
+        <Flex
+          align="baseline"
+          gap="mini"
+          style={ { paddingTop: token.paddingXS } }
+        >
+          <Text
+            strong
+            style={ { fontSize: 13, color: token.colorTextSidebarTitle } }
+          >{ heading }</Text>
+          <Text
+            style={ { fontSize: token.fontSize } }
+            type="secondary"
+          >{ `${relations.length} keys` }</Text>
         </Flex>
       ) }
       <Grid

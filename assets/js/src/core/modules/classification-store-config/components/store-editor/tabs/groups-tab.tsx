@@ -452,7 +452,10 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
                     gap='extra-small'
                     wrap="wrap"
                   >
-                    <Title level={ 5 } style={ { margin: 0 } }>{t('classification-store.tabs.groups')}</Title>
+                    <Title
+                      level={ 5 }
+                      style={ { margin: 0 } }
+                    >{t('classification-store.tabs.groups')}</Title>
                     <IconTextButton
                       icon={ { value: 'new' } }
                       onClick={ handleAdd }
@@ -462,11 +465,11 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
                   </Flex>
                   <SearchInput
                     loading={ isFetching }
+                    maxWidth={ 160 }
                     onSearch={ (value) => {
                       setSearchTerm(value)
                       setPage(1)
                     } }
-                    maxWidth={ 160 }
                     placeholder={ t('search') }
                     withPrefix={ false }
                     withoutAddon={ false }
@@ -531,9 +534,15 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
                       justify="space-between"
                       style={ { marginBottom: token.marginXS } }
                     >
-                      <Title level={ 5 } style={ { color: token.colorPrimary, margin: 0 } }>{activeGroup.name}</Title>
+                      <Title
+                        level={ 5 }
+                        style={ { color: token.colorPrimary, margin: 0 } }
+                      >{activeGroup.name}</Title>
                       {activeGroup.identifier != null && (
-                        <Flex align="center" gap="mini">
+                        <Flex
+                          align="center"
+                          gap="mini"
+                        >
                           <Text type="secondary">{t('classification-store.columns.matching-id')}</Text>
                           <Text type="secondary">{activeGroup.identifier}</Text>
                         </Flex>

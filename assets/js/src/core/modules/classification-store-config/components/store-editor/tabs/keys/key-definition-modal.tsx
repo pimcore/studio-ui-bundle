@@ -457,14 +457,20 @@ export const KeyDefinitionModal = ({
                   gap="mini"
                   style={ { marginLeft: 'auto' } }
                 >
-                  <Text strong type="secondary">{t('classification-store.columns.matching-id')}</Text>
+                  <Text
+                    strong
+                    type="secondary"
+                  >{t('classification-store.columns.matching-id')}</Text>
                   <Text type="secondary">{keyDetail.identifier}</Text>
                 </Flex>
               )}
             </Flex>
             {localization === INHERIT
               ? (
-                <Text style={ { fontSize: 13 } } type="secondary">{t('classification-store.key-localization.inherit-description')}</Text>
+                <Text
+                  style={ { fontSize: 13 } }
+                  type="secondary"
+                >{t('classification-store.key-localization.inherit-description')}</Text>
                 )
               : (
                 <>
@@ -483,7 +489,10 @@ export const KeyDefinitionModal = ({
                       value={ localization }
                     />
                   </Flex>
-                  <Text style={ { fontSize: 13 } } type="secondary">{t('classification-store.key-localization.override-description')}</Text>
+                  <Text
+                    style={ { fontSize: 13 } }
+                    type="secondary"
+                  >{t('classification-store.key-localization.override-description')}</Text>
                 </>
                 )}
           </Flex>
