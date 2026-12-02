@@ -715,7 +715,7 @@ mcp-servers.save-success: Zapisano serwer MCP
 mcp-servers.access.users-count: "Użytkownicy: {{number}}"
 mcp-servers.access.roles-count: "Role: {{number}}"
 mcp-servers.access.service-users-count: 'Użytkownicy serwisowi: {{number}}'
-mcp-servers.access.unclassified-users-count: "Użytkownicy i użytkownicy usługi: {{number}}"
+mcp-servers.access.unclassified-users-count: "Użytkownicy i użytkownicy serwisowi: {{number}}"
 mcp-servers.access.global-extra: dowolny uwierzytelniony użytkownik
 mcp-servers.access.nobody: "Jeszcze nikt"
 mcp-servers.badge.read: Odczyt
@@ -750,7 +750,7 @@ mcp-servers.sharing.service-users: Użytkownicy serwisowi
 mcp-servers.sharing.add-service-user: Dodaj użytkownika serwisowego…
 mcp-servers.sharing.service-users-hint: Użytkownicy serwisowi mogą się tylko łączyć; nie mogą odczytywać ani edytować konfiguracji.
 mcp-servers.sharing.service-users-unavailable: Użytkownicy serwisowi nie są wyświetlani, ponieważ nie masz uprawnienia do zarządzania użytkownikami. Ich dotychczasowy dostęp zostaje zachowany.
-mcp-servers.sharing.user-types-unknown: "Nie można odróżnić użytkowników od użytkowników usługi, ponieważ brakuje uprawnień do użytkowników. Wszyscy są wymienieni tutaj, a ich dostęp zostaje zachowany."
+mcp-servers.sharing.user-types-unknown: "Nie można odróżnić użytkowników od użytkowników serwisowych, ponieważ brakuje uprawnień do użytkowników. Wszyscy są wymienieni tutaj, a ich dostęp zostaje zachowany."
 mcp-servers.sharing.inactive: nieaktywny
 mcp-servers.sharing.name: Nazwa
 mcp-servers.sharing.config-read: Odczyt konfiguracji
