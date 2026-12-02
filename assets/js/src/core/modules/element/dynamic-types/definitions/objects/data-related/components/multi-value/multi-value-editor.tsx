@@ -160,7 +160,7 @@ const Slots = (props: SlotsProps): React.JSX.Element => {
     if (!document.getElementById(MV_STYLE_ID)) {
       const style = document.createElement('style')
       style.id = MV_STYLE_ID
-      style.textContent = '.mv-slots .ant-form-item-label{padding:0!important}.mv-slots .ant-form-item{margin-bottom:0!important}'
+      style.textContent = '.mv-slots .ant-form-item-label{padding:0!important}.mv-slots .ant-form-item{margin-bottom:0!important}.mv-slots .virtual-item__label{display:none!important}'
       document.head.appendChild(style)
     }
   }, [])
