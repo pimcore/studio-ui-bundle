@@ -668,7 +668,7 @@ export type User2 = {
     perspectives: string[];
     /** Theme of the User */
     theme?: string;
-    /** Welcome screen opened after login, as `<provider>:<id>`. Omitted or null keeps the stored target, an empty string clears it */
+    /** Welcome screen after login as `<provider>:<id>`; omit or null keeps it, empty clears it */
     welcomeScreenTarget?: string | null;
 };
 export type UserPermission = {
@@ -734,7 +734,7 @@ export type UserProfile = {
     keyBindings: KeyBindingForAUser[];
     /** Theme of the User */
     theme?: string;
-    /** Welcome screen opened after login, as `<provider>:<id>`. Omitted or null keeps the stored target, an empty string clears it */
+    /** Welcome screen after login as `<provider>:<id>`; omit or null keeps it, empty clears it */
     welcomeScreenTarget?: string | null;
 };
 export const {
