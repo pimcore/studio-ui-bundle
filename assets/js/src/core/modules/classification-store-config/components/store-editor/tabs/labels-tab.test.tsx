@@ -8,6 +8,12 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
+// trackError runs for real and ends at this service, which needs the application shell's modal
+// instance. Only the sink is replaced, so what is asserted is a reported error.
+jest.mock('@Pimcore/modules/app/error-handler/services/error-modal-service', () => ({
+  ErrorModalService: { setModalInstance: jest.fn(), showError: jest.fn() }
+}))
+
 // antd-style ships untranspiled ESM, which jest does not transform
 jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
   createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
@@ -20,10 +26,25 @@ jest.mock('@Pimcore/modules/ant-design/hooks/use-css-component-hash', () => ({
   useCssComponentHash: () => ''
 }))
 
+// The grid styles reach antd-style directly, which needs the antd theme token
+jest.mock('@Pimcore/components/grid/grid.styles', () => ({
+  useStyles: () => ({ styles: { grid: 'grid', disabledGrid: 'disabled-grid', headerRow: 'header-row' } })
+}))
+
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
   initReactI18next: { type: '3rdParty', init: () => {} }
 }))
+
+// The SDK barrels pull in the whole application down to untranspiled ESM; the grid reaches them
+// through the shared components it is built from.
+jest.mock('@sdk/components', () => jest.requireActual('@test-utils/mocks/sdk-barrel-mock').sdkComponentsMock)
+jest.mock('@sdk/modules/app', () => jest.requireActual('@test-utils/mocks/sdk-barrel-mock').sdkModulesAppMock)
+jest.mock('@sdk/app', () => ({
+  ...jest.requireActual('@test-utils/mocks/sdk-barrel-mock').sdkAppMock,
+  useInjection: () => ({ getDynamicType: () => undefined })
+}))
+jest.mock('@sdk/modules/element', () => ({}))
 
 jest.mock('@Pimcore/components/icon/icon', () => ({ Icon: () => <span /> }))
 
@@ -31,38 +52,24 @@ jest.mock('@Pimcore/app/depency-injection', () => ({
   useInjection: () => ({ getDynamicType: () => undefined })
 }))
 
-// The installation of this test has enabled these three.
+// The installation of this test has enabled these two.
 jest.mock('@Pimcore/modules/classification-store-config/hooks/use-configured-languages', () => ({
-  useConfiguredLanguages: () => ({ languages: ['en', 'de', 'fr'], defaultLanguage: 'de' })
-}))
-
-let mockStoredLanguages: string[]
-let mockStoreIdAsked = 0
-jest.mock('./labels/use-store-label-languages', () => ({
-  useStoreLabelLanguages: (storeId: number) => {
-    mockStoreIdAsked = storeId
-
-    return { languages: mockStoredLanguages, isLoading: false }
-  }
-}))
-
-jest.mock('./labels/use-label-entity-collection', () => ({
-  useLabelEntityCollection: () => ({ entities: [], total: 0, isLoading: false, isFetching: false })
-}))
-
-jest.mock('./labels/label-translation-row', () => ({
-  LabelTranslationRow: () => <div />
+  useConfiguredLanguages: () => ({ languages: ['en', 'de'], defaultLanguage: 'en' })
 }))
 
 // The real picker is antd's; a native select is the same contract and is readable from a test.
 jest.mock('@Pimcore/components/select/select', () => ({
-  Select: ({ options, value, onChange, placeholder, ...rest }: any) => (
+  Select: ({ options, value, onChange, placeholder, mode, ...rest }: any) => (
     <select
       aria-label={ rest['aria-label'] }
-      onChange={ (event) => { onChange(event.target.value) } }
-      value={ value ?? '' }
+      multiple={ mode === 'multiple' }
+      onChange={ (event) => {
+        const picked = [...event.target.selectedOptions].map((option) => option.value)
+        onChange(mode === 'multiple' ? picked : picked[0])
+      } }
+      value={ value ?? (mode === 'multiple' ? [] : '') }
     >
-      <option value="">{placeholder}</option>
+      {mode !== 'multiple' && <option value="">{placeholder}</option>}
       {(options ?? []).map((option: any) => (
         <option
           key={ option.value }
@@ -88,97 +95,195 @@ jest.mock('@Pimcore/components/pagination/pagination', () => ({ Pagination: () =
 
 jest.mock('@Pimcore/components/search-input/search-input', () => ({ SearchInput: () => <div /> }))
 
+// The real cell resolves its renderer through the dynamic type registry. This stand-in shows the
+// value, says whether the column declared itself editable, and reports an edit the way the
+// registered input cell does.
+jest.mock('@Pimcore/components/grid/columns/default-cell', () => ({
+  DefaultCell: (props: any) => {
+    if (props.column.columnDef.meta?.editable !== true) {
+      return <span data-testid={ `ro-${String(props.column.id)}` }>{String(props.getValue() ?? '')}</span>
+    }
+
+    return (
+      <input
+        aria-label={ `${String(props.column.id)}-${String(props.row.original.rowId)}` }
+        onChange={ (event: { target: { value: string } }) => {
+          props.table.options.meta.onUpdateCellData({
+            rowIndex: props.row.index,
+            columnId: props.column.id,
+            value: event.target.value,
+            rowData: props.row.original
+          })
+        } }
+        value={ String(props.getValue() ?? '') }
+      />
+    )
+  }
+}))
+
 // eslint-disable-next-line import/first
 import React from 'react'
 // eslint-disable-next-line import/first
-import { render, screen } from '@testing-library/react'
+import { App } from 'antd'
+// eslint-disable-next-line import/first
+import { Provider } from 'react-redux'
+// eslint-disable-next-line import/first
+import { configureStore } from '@reduxjs/toolkit'
+// eslint-disable-next-line import/first
+import { render, screen, waitFor } from '@testing-library/react'
 // eslint-disable-next-line import/first
 import userEvent from '@testing-library/user-event'
 // eslint-disable-next-line import/first
+import { api } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
+// eslint-disable-next-line import/first
 import { LabelsTab } from './labels-tab'
 
-jest.setTimeout(30000)
+jest.setTimeout(60000)
 
-const STORE_ID = 3
-const SOURCE = 'classification-store.labels.source-language'
-const TARGET = 'classification-store.labels.target-language'
+const WAIT_BUDGET = { timeout: 15000 }
 
-beforeEach(() => {
-  // 'nl' is a locale this installation has not enabled: it got in by import, and the store holds it.
-  mockStoredLanguages = ['en', 'nl']
-  mockStoreIdAsked = 0
+const STORE_ID = 1
+const KEYS_URL = `/pimcore-studio/api/classification-store/configuration/stores/${STORE_ID}/keys`
+const LANGUAGES_URL = `/pimcore-studio/api/classification-store/labels/stores/${STORE_ID}/languages`
+const BATCH_URL = `/pimcore-studio/api/classification-store/labels/stores/${STORE_ID}/entities/key`
+const WRITE_URL = '/pimcore-studio/api/classification-store/labels/key/11'
+const FIELD_PICKER = 'classification-store.labels.field'
+const ADD_LANGUAGE = 'classification-store.labels.add-language'
+
+const KEY = { storeId: STORE_ID, type: 'input', enabled: true }
+const KEYS = [
+  { ...KEY, id: 11, name: 'weight', title: 'Weight', description: 'In kilograms' },
+  { ...KEY, id: 12, name: 'colour', title: null, description: 'The paint' }
+]
+
+/** Every request the tab made, so the cost of a page can be counted rather than assumed. */
+let requests: Array<{ url: string, method: string, body: unknown }>
+/** What the batch read answers; the blocker case is the one where every list is empty. */
+let batchItems: Array<{ entityType: string, entityId: number, labels: unknown[] }>
+let storedLanguages: string[]
+
+const jsonResponse = (payload: unknown, status = 200): Response => new Response(JSON.stringify(payload), {
+  status,
+  headers: { 'Content-Type': 'application/json' }
 })
 
-const picker = (label: string): HTMLSelectElement => screen.getByLabelText<HTMLSelectElement>(label)
+const createStore = (): ReturnType<typeof configureStore> => configureStore({
+  reducer: { [api.reducerPath]: api.reducer },
+  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(api.middleware)
+})
 
-/** What a picker offers, leaving out the empty placeholder entry. */
-const offered = (label: string): string[] =>
-  [...picker(label).options].map((option) => option.value).filter((value) => value !== '')
+// The toolbar watches its own width through an observer jsdom does not provide
+beforeAll(() => {
+  Object.defineProperty(globalThis, 'ResizeObserver', {
+    writable: true,
+    value: class {
+      observe (): void {}
+      unobserve (): void {}
+      disconnect (): void {}
+    }
+  })
+})
 
-const renderTab = (): ReturnType<typeof render> => render(<LabelsTab storeId={ STORE_ID } />)
+beforeEach(() => {
+  requests = []
+  storedLanguages = []
+  batchItems = KEYS.map((key) => ({ entityType: 'key', entityId: key.id, labels: [] }))
 
-describe('the labels tab language pickers', () => {
-  it('reads the languages of the store it is showing', () => {
+  globalThis.fetch = jest.fn(async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    // RTK Query hands a Request through, so the url, the method and the body are read off it
+    const request = input instanceof Request ? input : undefined
+    const url = request?.url ?? String(input)
+    const method = request?.method ?? init?.method ?? 'GET'
+    const body = request === undefined ? init?.body : await request.clone().text()
+    requests.push({ url, method, body })
+
+    if (url.startsWith(LANGUAGES_URL)) {
+      return jsonResponse({ storeId: STORE_ID, languages: storedLanguages })
+    }
+
+    if (url.startsWith(BATCH_URL)) {
+      return jsonResponse({ storeId: STORE_ID, entityType: 'key', items: batchItems })
+    }
+
+    if (url.startsWith(KEYS_URL)) {
+      return jsonResponse({ totalItems: KEYS.length, items: KEYS })
+    }
+
+    if (url.startsWith(WRITE_URL)) {
+      return jsonResponse({ entityType: 'key', entityId: 11, labels: [] })
+    }
+
+    return jsonResponse({}, 404)
+  }) as unknown as typeof fetch
+})
+
+const renderTab = (): void => {
+  render(
+    <Provider store={ createStore() }>
+      <App>
+        <LabelsTab storeId={ STORE_ID } />
+      </App>
+    </Provider>
+  )
+}
+
+const cell = (language: string, entityId: number): HTMLInputElement =>
+  screen.getByLabelText<HTMLInputElement>(`_${language}-${entityId}`)
+
+describe('a store that holds no label at all', () => {
+  /**
+   * The blocker, and the reason the screen was rebuilt: five of seven stores on the demo hold no
+   * label. The old screen answered such a store with "no language to translate from" and nothing
+   * else.
+   */
+  it('still draws a row per entity, with the entity own text, and a cell per language', async () => {
     renderTab()
 
-    expect(mockStoreIdAsked).toBe(STORE_ID)
+    await waitFor(() => { expect(screen.getByText('weight')).toBeInTheDocument() }, WAIT_BUDGET)
+
+    expect(screen.getByText('colour')).toBeInTheDocument()
+    expect(screen.getByText('Weight')).toBeInTheDocument()
+
+    expect(cell('en', 11).value).toBe('')
+    expect(cell('de', 11).value).toBe('')
+    expect(cell('en', 12).value).toBe('')
+    expect(cell('de', 12).value).toBe('')
   })
 
-  it('offers as the source only the languages the store holds', () => {
+  it('opens on the languages the installation enabled and on nothing else', async () => {
     renderTab()
 
-    expect(offered(SOURCE)).toEqual(['en', 'nl'])
+    await waitFor(() => { expect(screen.getByText('weight')).toBeInTheDocument() }, WAIT_BUDGET)
+
+    expect(screen.queryByLabelText('_fr-11')).not.toBeInTheDocument()
   })
 
-  it('offers as the target what the store holds plus what the installation has enabled', () => {
-    renderTab()
-
-    expect(offered(TARGET)).toEqual(['de', 'en', 'fr', 'nl'])
-  })
-
-  it('takes no free text for either language', () => {
-    renderTab()
-
-    expect(picker(SOURCE).tagName).toBe('SELECT')
-    expect(picker(TARGET).tagName).toBe('SELECT')
-  })
-
-  // Listed second on purpose: picking the default must not be the same as picking the first.
-  it('opens on the default language once the store turns out to hold it', () => {
-    mockStoredLanguages = ['en', 'de']
-    renderTab()
-
-    expect(picker(SOURCE).value).toBe('de')
-  })
-
-  it('opens on the first language the store holds where the default is not one of them', () => {
-    renderTab()
-
-    expect(picker(SOURCE).value).toBe('en')
-  })
-
-  it('starts with no target picked, so nothing is written into a language nobody chose', () => {
-    renderTab()
-
-    expect(picker(TARGET).value).toBe('')
-    expect(screen.getByText('classification-store.labels.pick-languages')).toBeInTheDocument()
-  })
-
-  it('says so rather than offering an empty picker when the store holds no labels at all', () => {
-    mockStoredLanguages = []
-    renderTab()
-
-    expect(screen.getByText('classification-store.labels.no-stored-language')).toBeInTheDocument()
-    expect(offered(SOURCE)).toEqual([])
-  })
-
-  it('shows the two columns once both languages are picked', async () => {
+  it('writes the language of the cell and nothing else', async () => {
     const user = userEvent.setup({ delay: null })
     renderTab()
 
-    await user.selectOptions(picker(TARGET), 'nl')
+    await waitFor(() => { expect(screen.getByText('weight')).toBeInTheDocument() }, WAIT_BUDGET)
+    await user.type(cell('de', 11), 'G')
 
-    expect(screen.queryByText('classification-store.labels.pick-languages')).not.toBeInTheDocument()
-    expect(screen.getByText('classification-store.labels.no-entities')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(requests.some((request) => request.method === 'PUT')).toBe(true)
+    }, WAIT_BUDGET)
+
+    const write = requests.find((request) => request.method === 'PUT')!
+    expect(write.url).toBe(WRITE_URL)
+    expect(JSON.parse(String(write.body))).toEqual({
+      labels: [{ language: 'de', title: 'G', description: '' }]
+    })
+  })
+
+  it('reads the labels of the whole page in one request rather than one per row', async () => {
+    renderTab()
+
+    await waitFor(() => { expect(screen.getByText('weight')).toBeInTheDocument() }, WAIT_BUDGET)
+
+    const batchReads = requests.filter((request) => request.url.startsWith(BATCH_URL))
+    expect(batchReads).toHaveLength(1)
+    expect(batchReads[0].url).toContain('entityIds=11%2C12')
+    expect(requests.filter((request) => /\/labels\/key\/\d+$/.test(request.url))).toHaveLength(0)
   })
 })

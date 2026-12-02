@@ -16,7 +16,7 @@ import {
   useClassificationStoreConfigurationSubGroupCollectionQuery
 } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 import { type ListedLabelEntityType } from '../shared/labels'
-import { type LabelTranslationEntity } from './label-translation-row'
+import { type LabelEntity } from './label-entity'
 
 interface IUseLabelEntityCollectionArgs {
   storeId: number
@@ -27,14 +27,32 @@ interface IUseLabelEntityCollectionArgs {
 }
 
 interface LabelEntityCollection {
-  entities: LabelTranslationEntity[]
+  entities: LabelEntity[]
   total: number
   isLoading: boolean
   isFetching: boolean
 }
 
+/** A listed entity carries a name and a description; only a key carries a title of its own. */
+interface ListedEntity {
+  id: number
+  name: string
+  title?: string | null
+  description?: string | null
+}
+
+const toEntity = (item: ListedEntity): LabelEntity => ({
+  id: item.id,
+  name: item.name,
+  title: item.title ?? '',
+  description: item.description ?? ''
+})
+
 /**
- * The entities of one kind the two-column editor works through.
+ * The entities of one kind the grid draws a row for.
+ *
+ * The configuration's own texts are carried along rather than dropped: they are the first column,
+ * and on a store holding no label at all they are the only thing there is to translate from.
  *
  * All four listings are subscribed and three are skipped, because a hook cannot be called
  * conditionally; `store` is not among them, as a store is a single entity and has no listing.
@@ -67,7 +85,7 @@ export const useLabelEntityCollection = ({
   const active = { key: keys, group: groups, subgroup: subGroups, collection: collections }[entityType]
 
   return {
-    entities: (active.data?.items ?? []).map((item) => ({ id: item.id, name: item.name })),
+    entities: ((active.data?.items ?? []) as ListedEntity[]).map(toEntity),
     total: active.data?.totalItems ?? 0,
     isLoading: active.isLoading,
     isFetching: active.isFetching

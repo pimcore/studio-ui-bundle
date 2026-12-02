@@ -2422,6 +2422,14 @@ classification-store.labels.no-entities: "No entities of this kind in this store
 classification-store.labels.no-stored-language: "This store holds no labels yet, so there is no language to translate from. Add a label on an entity, or import a file."
 classification-store.labels.two-column-hint: "Saving a row writes the target language only; the source language and every other language the entity stores are left alone. Clearing both fields removes the target language."
 classification-store.labels.aria.save-row: "Save the {{language}} labels of this row"
+classification-store.labels.columns.entity: "Entity"
+classification-store.labels.field: "Field"
+classification-store.labels.field.title: "Title"
+classification-store.labels.field.description: "Description"
+classification-store.labels.show-hide-language: "Show/hide language"
+classification-store.labels.add-language: "Add a language column"
+classification-store.labels.language-to-add: "Language to add"
+classification-store.labels.no-language-column: "No language column is shown. Pick one, or add a language to start it."
 
 # Option labels: a label per option per language, saved in one request
 classification-store.option-labels.title: "Option labels: {{name}}"

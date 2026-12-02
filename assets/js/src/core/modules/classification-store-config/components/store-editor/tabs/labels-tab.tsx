@@ -12,7 +12,6 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { theme } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { appConfig } from '@Pimcore/app/config/app-config'
-import { Alert } from '@Pimcore/components/alert/alert'
 import { ContentLayout } from '@Pimcore/components/content-layout/content-layout'
 import { Flex } from '@Pimcore/components/flex/flex'
 import { Header } from '@Pimcore/components/header/header'
@@ -20,11 +19,13 @@ import { NoContent } from '@Pimcore/components/no-content/no-content'
 import { Pagination } from '@Pimcore/components/pagination/pagination'
 import { SearchInput } from '@Pimcore/components/search-input/search-input'
 import { Select } from '@Pimcore/components/select/select'
-import { Text } from '@Pimcore/components/text/text'
 import { Toolbar } from '@Pimcore/components/toolbar/toolbar'
 import { useConfiguredLanguages } from '@Pimcore/modules/classification-store-config/hooks/use-configured-languages'
 import { type ListedLabelEntityType, writableLanguages } from './shared/labels'
-import { LabelTranslationRow, type LabelTranslationEntity } from './labels/label-translation-row'
+import { LABEL_FIELDS, type LabelField } from './labels/label-entity'
+import { LabelsGrid } from './labels/labels-grid'
+import { LanguageColumns } from './labels/language-columns'
+import { useEntityLabelBatch } from './labels/use-entity-label-batch'
 import { useLabelEntityCollection } from './labels/use-label-entity-collection'
 import { useStoreLabelLanguages } from './labels/use-store-label-languages'
 
@@ -34,29 +35,23 @@ interface ILabelsTabProps {
 
 const ENTITY_TYPES: ListedLabelEntityType[] = ['key', 'group', 'subgroup', 'collection']
 
-const toOptions = (languages: string[]): Array<{ label: string, value: string }> =>
-  languages.map((language) => ({ label: language, value: language }))
-
 /**
- * Working through many entities in one language: the source language beside the target.
+ * Filling in a table, not translating one language into another.
  *
- * It reads and writes the same label endpoints as the per-entity editor. A save names the target
- * language only, so nothing the source language or any other language stores is touched.
- *
- * Both pickers are data-driven. You can only read a language the store actually holds, so the
- * source offers exactly those; the target offers those plus the installation's configured
- * languages, because those are the ones you may add. Neither takes free text: a locale outside
- * both sets enters by import, and once it has, the store holds it and both pickers offer it.
+ * The rows are the store's own entities, so the screen works on a store that holds no label at all,
+ * which is most of them. The first column is the entity's own text from the configuration, the one
+ * source that is always there. A column per language holds the field the toolbar names, and a cell
+ * saves itself.
  */
 export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
   const { t } = useTranslation()
   const { token } = theme.useToken()
-  const { languages, defaultLanguage } = useConfiguredLanguages()
+  const { languages: configuredLanguages, defaultLanguage } = useConfiguredLanguages()
   const { languages: storedLanguages, isLoading: languagesLoading } = useStoreLabelLanguages(storeId)
 
   const [entityType, setEntityType] = useState<ListedLabelEntityType>('key')
-  const [sourceLanguage, setSourceLanguage] = useState<string>('')
-  const [targetLanguage, setTargetLanguage] = useState<string>('')
+  const [field, setField] = useState<LabelField>('title')
+  const [visibleLanguages, setVisibleLanguages] = useState<string[] | null>(null)
   const [page, setPage] = useState<number>(1)
   const [pageSize, setPageSize] = useState<number>(appConfig.defaultPageSize)
   const [searchTerm, setSearchTerm] = useState<string>('')
@@ -69,65 +64,53 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
     searchTerm
   })
 
-  // The source is what the store holds; the target is that plus what the installation has enabled.
-  const sourceOptions = useMemo(() => toOptions(storedLanguages), [storedLanguages])
-  const targetOptions = useMemo(
-    () => toOptions(writableLanguages(storedLanguages, languages)),
-    [storedLanguages, languages]
+  const entityIds = useMemo(() => entities.map((entity) => entity.id), [entities])
+  const { labels, isFetching: labelsFetching } = useEntityLabelBatch(storeId, entityType, entityIds)
+
+  // a column may be shown for anything the store holds or the installation enabled, plus whatever
+  // the user has added, which stays on the list for as long as its column is up
+  const available = useMemo(
+    () => writableLanguages(storedLanguages, configuredLanguages, visibleLanguages ?? []),
+    [storedLanguages, configuredLanguages, visibleLanguages]
   )
 
-  // The store's languages arrive after the first render, so the default is picked once they do.
+  // the store's languages arrive after the first render, so the opening columns are picked once they do
   useEffect(() => {
-    if (sourceLanguage !== '' || storedLanguages.length === 0) return
+    if (visibleLanguages !== null || languagesLoading) return
 
-    const fallback = storedLanguages[0]
-    setSourceLanguage(
-      defaultLanguage !== undefined && storedLanguages.includes(defaultLanguage) ? defaultLanguage : fallback
-    )
-  }, [storedLanguages, defaultLanguage, sourceLanguage])
+    const opening = storedLanguages.length > 0 ? storedLanguages : configuredLanguages
+    const fallback = defaultLanguage === undefined ? [] : [defaultLanguage]
+
+    setVisibleLanguages(opening.length > 0 ? opening : fallback)
+  }, [storedLanguages, configuredLanguages, defaultLanguage, languagesLoading, visibleLanguages])
+
+  const languages = visibleLanguages ?? []
 
   const entityTypeOptions = useMemo(
     () => ENTITY_TYPES.map((type) => ({ label: t(`classification-store.labels.entity-type.${type}`), value: type })),
     [t]
   )
 
-  // Entity, source language, target language.
-  const gridStyle: React.CSSProperties = {
-    display: 'grid',
-    gridTemplateColumns: 'minmax(0, 220px) minmax(0, 1fr) minmax(0, 1fr)',
-    columnGap: token.margin,
-    alignItems: 'start'
-  }
+  const fieldOptions = useMemo(
+    () => LABEL_FIELDS.map((name) => ({ label: t(`classification-store.labels.field.${name}`), value: name })),
+    [t]
+  )
 
-  const ready = targetLanguage.trim() !== '' && sourceLanguage.trim() !== ''
-
-  const renderRows = (): React.JSX.Element => {
-    // Nothing to translate from: the source picker can only offer what the store already holds.
-    if (!languagesLoading && storedLanguages.length === 0) {
-      return <NoContent text={ t('classification-store.labels.no-stored-language') } />
+  const renderGrid = (): React.JSX.Element => {
+    if (!isLoading && entities.length === 0) {
+      return <NoContent text={ t('classification-store.labels.no-entities') } />
     }
 
-    if (!ready) return <NoContent text={ t('classification-store.labels.pick-languages') } />
-    if (!isLoading && entities.length === 0) return <NoContent text={ t('classification-store.labels.no-entities') } />
+    if (languages.length === 0) return <NoContent text={ t('classification-store.labels.no-language-column') } />
 
     return (
-      <>
-        <div style={ { ...gridStyle, marginBottom: token.marginXS } }>
-          <Text strong>{t('classification-store.labels.entity')}</Text>
-          <Text strong>{sourceLanguage}</Text>
-          <Text strong>{targetLanguage}</Text>
-        </div>
-        { entities.map((entity: LabelTranslationEntity) => (
-          <LabelTranslationRow
-            entity={ entity }
-            entityType={ entityType }
-            gridStyle={ gridStyle }
-            key={ `${entityType}:${entity.id}` }
-            sourceLanguage={ sourceLanguage }
-            targetLanguage={ targetLanguage }
-          />
-        )) }
-      </>
+      <LabelsGrid
+        entities={ entities }
+        entityType={ entityType }
+        field={ field }
+        labels={ labels }
+        languages={ languages }
+      />
     )
   }
 
@@ -159,6 +142,7 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
           <Flex
             align="center"
             gap="small"
+            wrap="wrap"
           >
             <Header title={ t('classification-store.tabs.labels') } />
             <Select
@@ -171,24 +155,20 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
               value={ entityType }
             />
             <Select
-              aria-label={ t('classification-store.labels.source-language') }
-              loading={ languagesLoading }
-              onChange={ setSourceLanguage }
-              options={ sourceOptions }
-              placeholder={ t('classification-store.labels.source-language') }
-              value={ sourceLanguage === '' ? undefined : sourceLanguage }
+              aria-label={ t('classification-store.labels.field') }
+              onChange={ (value: LabelField) => { setField(value) } }
+              options={ fieldOptions }
+              value={ field }
             />
-            <Select
-              aria-label={ t('classification-store.labels.target-language') }
+            <LanguageColumns
+              available={ available }
               loading={ languagesLoading }
-              onChange={ setTargetLanguage }
-              options={ targetOptions }
-              placeholder={ t('classification-store.labels.target-language') }
-              value={ targetLanguage === '' ? undefined : targetLanguage }
+              onChange={ setVisibleLanguages }
+              visible={ languages }
             />
           </Flex>
           <SearchInput
-            loading={ isFetching }
+            loading={ isFetching || labelsFetching }
             onSearch={ (value) => {
               setSearchTerm(value)
               setPage(1)
@@ -203,12 +183,7 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
         style={ { height: '100%', padding: '0 16px' } }
         vertical
       >
-        <Alert
-          message={ t('classification-store.labels.two-column-hint') }
-          showIcon
-          type="info"
-        />
-        { renderRows() }
+        { renderGrid() }
       </Flex>
     </ContentLayout>
   )
