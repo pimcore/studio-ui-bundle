@@ -173,7 +173,11 @@ const groupWithLocalizedKey = {
   ]
 }
 
-const localizationSwitches = (): HTMLElement[] => screen.queryAllByText(CURRENT_LANGUAGE_OPTION)
+// The control is a single toggle button labelled with the column it currently shows: "Default" or
+// the current language. Counting those buttons counts the controls, whichever column is active.
+const localizationSwitches = (): HTMLElement[] => screen.queryAllByRole('button', {
+  name: (name) => name === DEFAULT_OPTION || name === CURRENT_LANGUAGE_OPTION
+})
 
 const itemProps = (): Array<Record<string, any>> => mockItem.mock.calls.map(([props]) => props)
 
@@ -377,7 +381,10 @@ describe('ClassificationStoreContent', () => {
 
     renderContent({ localized: true })
 
-    await userEvent.click(screen.getByText(CURRENT_LANGUAGE_OPTION))
+    // the toggle shows the active column; clicking it switches to the current language
+    await userEvent.click(screen.getByRole('button', { name: DEFAULT_OPTION }))
+
+    expect(screen.getByRole('button', { name: CURRENT_LANGUAGE_OPTION })).toBeInTheDocument()
 
     expect(itemProps().at(-1)?.localizationGroup).toBe(LANGUAGE)
   })

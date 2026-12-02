@@ -68,21 +68,29 @@ jest.mock('@sdk/app', () => jest.requireActual('@test-utils/mocks/sdk-barrel-moc
 
 // The key definition dialog stays closed here. The pair editors open, and their footer buttons are
 // the stand-in's own.
+// The pair editors put their add button into a custom footer, so the stand-in renders that
+// footer when one is given, handing it the ok button.
 jest.mock('@Pimcore/components/modal/modal', () => ({
-  Modal: ({ children, open, onOk }: any) => (open === true
-    ? (
-      <div>
-        {children}
-        <button
-          data-testid="modal-ok"
-          onClick={ onOk }
-          type="button"
-        >
-          ok
-        </button>
-      </div>
-      )
-    : null)
+  Modal: ({ children, open, onOk, footer }: any) => {
+    const OkBtn = (): React.JSX.Element => (
+      <button
+        data-testid="modal-ok"
+        onClick={ onOk }
+        type="button"
+      >
+        ok
+      </button>
+    )
+
+    return open === true
+      ? (
+        <div>
+          {children}
+          {typeof footer === 'function' ? footer(null, { OkBtn, CancelBtn: () => null }) : <OkBtn />}
+        </div>
+        )
+      : null
+  }
 }))
 
 // The real cell resolves its renderer through the dynamic type registry. This stand-in shows
@@ -599,7 +607,7 @@ describe('SubGroupsTab pair actions', () => {
     globalThis.fetch = originalFetch
   })
 
-  it('puts metadata, titles and delete in that order, named after the row, with the count on metadata', async () => {
+  it('puts metadata, titles and delete in that order, named after the row, without a pair count', async () => {
     stubFetch([withPairs, { ...withoutPairs, customMetadata: { 'localized_internal_title.de': 'x' } }])
     renderTab()
     await screen.findByDisplayValue('Dimensions')
@@ -609,8 +617,9 @@ describe('SubGroupsTab pair actions', () => {
       'classification-store.aria.edit-titles:Dimensions',
       'classification-store.aria.delete-sub-group:Dimensions'
     ])
-    expect(within(screen.getAllByRole('row')[1]).getByText('1')).toBeInTheDocument()
-    expect(rowButtons(1)[1].closest('.ant-badge')).toBeNull()
+    expect(within(screen.getAllByRole('row')[1]).queryByText('1')).not.toBeInTheDocument()
+    expect(rowButtons(1)[0].closest('.ant-badge')).toBeNull()
+    expect(screen.getAllByRole('row')[1].querySelector('.ant-scroll-number')).toBeNull()
     expect(screen.getAllByRole('row')[2].querySelector('.ant-scroll-number')).toBeNull()
     expect(screen.getByText('classification-store.columns.actions').closest('th')!.style.width).toBe('124px')
   })
