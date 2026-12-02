@@ -143,7 +143,7 @@ export const McpServerEditor = ({
     onResync: applyServerSnapshot
   })
 
-  const derivedScopes = advertisedScopes(selectedTools, tools, server?.scopes ?? [])
+  const derivedScopes = advertisedScopes(selectedTools, tools, server)
 
   const handleSave = (): void => {
     form

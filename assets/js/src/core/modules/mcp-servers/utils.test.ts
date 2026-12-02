@@ -108,12 +108,19 @@ describe('advertisedScopes', () => {
     { name: 'create_tag', title: 'Create Tag', description: '', requiredScope: 'mcp:write', readOnly: false, destructive: false }
   ]
 
+  const saved = { tools: ['ping', 'create_tag'], scopes: ['mcp:read', 'mcp:write'] }
+
   it('derives the scopes of the selected tools from the catalogue', () => {
-    expect(advertisedScopes(['create_tag'], tools, ['mcp:read'])).toEqual(['mcp:write'])
-    expect(advertisedScopes([], tools, ['mcp:read'])).toEqual([])
+    expect(advertisedScopes(['create_tag'], tools, saved)).toEqual(['mcp:write'])
+    expect(advertisedScopes([], tools, saved)).toEqual([])
   })
 
-  it('shows the saved scopes without a catalogue', () => {
-    expect(advertisedScopes(['ping'], [], ['mcp:read'])).toEqual(['mcp:read'])
+  it('shows the saved scopes without a catalogue while the saved tools are selected, in any order', () => {
+    expect(advertisedScopes(['create_tag', 'ping'], [], saved)).toEqual(['mcp:read', 'mcp:write'])
+  })
+
+  it('does not know the scopes without a catalogue once the selection differs', () => {
+    expect(advertisedScopes(['ping'], [], saved)).toBeUndefined()
+    expect(advertisedScopes([], [], saved)).toBeUndefined()
   })
 })

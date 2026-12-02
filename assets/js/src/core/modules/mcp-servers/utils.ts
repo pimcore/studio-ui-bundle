@@ -9,6 +9,7 @@
  */
 
 import { type TFunction } from 'i18next'
+import { isEmpty, xor } from 'lodash'
 import { type McpServer, type McpServerAccessGrant, type McpTool } from './mcp-servers-api-slice.gen'
 
 /**
@@ -39,11 +40,21 @@ export const deriveScopes = (toolNames: string[], tools: McpTool[]): string[] =>
 }
 
 /**
- * The scopes the editor shows: derived from the selection, or the server's saved ones when
- * there is no catalogue to derive them from.
+ * The scopes the editor shows: derived from the selection. Without a catalogue to derive them
+ * from, the server's saved ones hold only while the saved tools are selected; otherwise they
+ * are unknown (undefined).
  */
-export const advertisedScopes = (toolNames: string[], tools: McpTool[], savedScopes: string[]): string[] =>
-  tools.length === 0 ? savedScopes : deriveScopes(toolNames, tools)
+export const advertisedScopes = (
+  toolNames: string[],
+  tools: McpTool[],
+  server: Pick<McpServer, 'tools' | 'scopes'> | null
+): string[] | undefined => {
+  if (!isEmpty(tools)) {
+    return deriveScopes(toolNames, tools)
+  }
+
+  return isEmpty(xor(toolNames, server?.tools ?? [])) ? server?.scopes ?? [] : undefined
+}
 
 /**
  * Service users share the `sharedUsers` list with human users; they are told apart
