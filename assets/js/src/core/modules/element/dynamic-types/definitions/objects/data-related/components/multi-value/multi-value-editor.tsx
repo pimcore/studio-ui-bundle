@@ -99,9 +99,9 @@ const SlotView = ({ slot, ...props }: SlotsProps & { slot: MultiValueSlot }): Re
   }
 
   return (
-    <div style={ { display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 } }>
+    <div style={ { display: 'flex', flexDirection: 'column', gap: 0, minWidth: 0 } }>
       {heading !== null && (
-        <div style={ { display: 'flex', alignItems: 'center', gap: 6, height: 24, fontSize: 12, color: 'rgba(0,0,0,.65)' } }>
+        <div style={ { display: 'flex', alignItems: 'center', gap: 6, height: 22, fontSize: 12, color: 'rgba(0,0,0,.65)', marginBottom: 2 } }>
           <span style={ { display: 'inline-block', whiteSpace: 'nowrap', fontWeight: slot.declared ? 400 : 600 } }>{heading}</span>
           {!slot.declared && <Tag>{t('classification-store.multi-value.not-declared')}</Tag>}
           <span style={ { flex: 1 } } />
@@ -164,7 +164,7 @@ const Slots = (props: SlotsProps): React.JSX.Element => {
       {slots.map((slot) => (
         <div
           key={ slotKeyOf(slot) }
-          style={ { flex: '1 1 200px', minWidth: 0 } }
+          style={ { flex: '0 1 auto', minWidth: 200 } }
         >
           <SlotView
             { ...props }
