@@ -15,15 +15,18 @@ import { useHideParentWhenHidden } from './hooks/use-hide-parent-when-hidden'
 export interface AutoHideEmptyContentProps {
   children: React.ReactNode
   contentSelector: string
+  /** Hides the content as well when this matches inside it, for content that is empty without being `:empty` */
+  emptySelector?: string
   parentSelector?: string
 }
 
 export const AutoHideEmptyContent = ({
   children,
   contentSelector,
+  emptySelector,
   parentSelector
 }: AutoHideEmptyContentProps): React.JSX.Element => {
-  const { styles } = useStyles({ contentSelector })
+  const { styles } = useStyles({ contentSelector, emptySelector })
   const { ref } = useHideParentWhenHidden<HTMLDivElement>({
     parentSelector
   })

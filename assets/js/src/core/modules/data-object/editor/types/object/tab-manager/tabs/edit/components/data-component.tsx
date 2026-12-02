@@ -58,9 +58,15 @@ export const DataComponent = (props: DataComponentProps): React.JSX.Element => {
   const combinedParentName = useCombinedFieldName()
   const derivedCombinedFieldName: string[] = combinedParentName !== undefined ? [...combinedParentName.combinedFieldNameParent, name] : [name]
   // A delegate mounted under a form name of its own — a multiValue entry is bound to `v` — still addresses the backend field of the key that wraps it, so an explicitly supplied name wins over the derived one.
-  const combinedFieldName: string = typeof props.combinedFieldName === 'string' && props.combinedFieldName !== ''
-    ? props.combinedFieldName
+  const isWrappedDelegate = typeof props.combinedFieldName === 'string' && props.combinedFieldName !== ''
+  const combinedFieldName: string = isWrappedDelegate
+    ? props.combinedFieldName as string
     : derivedCombinedFieldName.join('.')
+  // the same path with the index of each block or field collection item, so field addons can tell items apart
+  const fieldPath: Array<string | number> = combinedParentName !== undefined ? [...combinedParentName.fieldPathParent, name] : [name]
+  // Addons belong to the field: a wrapped delegate is only the input of the key that wraps it, which carries them,
+  // and outside a form (e.g. the version detail view) there are none.
+  const addonFieldPath = isNil(form) || isWrappedDelegate ? undefined : fieldPath
 
   if (groupContext !== undefined) {
     virtualFieldName = [...(isArray(groupContext.name) ? groupContext.name : [groupContext.name]), ...virtualFieldName]
@@ -131,6 +137,7 @@ export const DataComponent = (props: DataComponentProps): React.JSX.Element => {
     return (
       <DataComponentFormItem
         _props={ _props }
+        fieldPath={ addonFieldPath }
         formFieldName={ formFieldName }
         objectDataType={ objectDataType }
         technicalName={ technicalName ?? name }

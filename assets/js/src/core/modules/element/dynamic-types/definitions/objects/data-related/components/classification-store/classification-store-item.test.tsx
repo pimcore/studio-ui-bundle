@@ -118,12 +118,13 @@ jest.mock('@Pimcore/components/form/form', () => ({
 }))
 jest.mock('@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edit/components/object-component', () => {
   const { useFormGroupOptional } = jest.requireActual('@Pimcore/components/form/group/provider/use-form-group-optional')
+  const { useCombinedFieldName } = jest.requireActual('@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edit/providers/combined-field-name-provider/use-combined-field-name')
 
   return {
     // The label is rendered: the real field renders the title as its form item label, and the
     // per-key localization indicator is part of that node.
     ObjectComponent: (props: Record<string, unknown>) => {
-      mockObjectComponent({ ...props, groupName: useFormGroupOptional()?.name })
+      mockObjectComponent({ ...props, groupName: useFormGroupOptional()?.name, fieldPathParent: useCombinedFieldName()?.fieldPathParent })
 
       return <>{props.title as React.ReactNode}</>
     }
@@ -297,6 +298,14 @@ describe('ClassificationStoreItem', () => {
 
       expect(renderedKeyIds()).toEqual([2, 3])
     })
+  })
+
+  // the field addons get the ids Pimcore addresses a key value by, as numbers: store, group id, key id
+  it('hands its keys the field path of the store and the numeric group id', () => {
+    renderMixedGroup(false, LANGUAGE_INDEPENDENT)
+
+    expect(propsOfKey(41).fieldPathParent).toEqual(['store', GROUP_ID])
+    expect(propsOfKey(41).name).toBe(41)
   })
 
   it('asks for confirmation when the group is deleted', async () => {

@@ -39,7 +39,7 @@ import { getHiddenKeyIds } from './utils/hide-empty-data'
 import { getKeyLabel } from './utils/key-label'
 import { multiValueMembersOf } from './utils/multi-value-members'
 import { useStyles } from './classification-store-item.styles'
-import { getKeyCombinedFieldNameParent } from './utils/combined-field-name'
+import { getKeyCombinedFieldNameParent, getKeyFieldPathParent } from './utils/combined-field-name'
 
 /** The language independent slot every key that is not localized is bound to. */
 const LANGUAGE_INDEPENDENT = 'default'
@@ -233,6 +233,11 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
     [classificationStoreName, groupLayout?.id]
   )
 
+  const fieldPathParent = useMemo(
+    () => getKeyFieldPathParent(classificationStoreName, groupLayout?.id ?? ''),
+    [classificationStoreName, groupLayout?.id]
+  )
+
   const handleClose: (e: React.MouseEvent<HTMLButtonElement>) => void = (e) => {
     e.stopPropagation()
 
@@ -270,7 +275,10 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
         theme='border-highlight'
         title={ groupLayout?.name }
       >
-        <CombinedFieldNameProvider combinedFieldNameParent={ combinedFieldNameParent }>
+        <CombinedFieldNameProvider
+          combinedFieldNameParent={ combinedFieldNameParent }
+          fieldPathParent={ fieldPathParent }
+        >
           <Panel>
             { subGroupSections === undefined
               ? visibleKeys.map(renderKey)
@@ -288,5 +296,5 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
     // tooltip and the accessible labels as already translated nodes, and i18next hands out a new
     // `t` when the interface language changes. Without it the group kept serving the previous
     // language until one of the others happened to move.
-  }, [groupLayout, id, fieldName, currentLayoutData, visibleKeys, subGroupSections, disallowDelete, localizationGroup, fieldLocalized, isLocalizationGroupEditable, t, combinedFieldNameParent])
+  }, [groupLayout, id, fieldName, currentLayoutData, visibleKeys, subGroupSections, disallowDelete, localizationGroup, fieldLocalized, isLocalizationGroupEditable, t, combinedFieldNameParent, fieldPathParent])
 }
