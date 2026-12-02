@@ -303,7 +303,40 @@ const tooltipControl = (): HTMLElement => screen.getByLabelText('tooltip')
 
 const indexedControl = (): HTMLElement => screen.getByLabelText('classification-store.key-indexed')
 
+/**
+ * The localization control is a switch that overrides the inherited state, and, once on, a
+ * Localized / Not localized choice. Off is inherit; turning it on starts at not localized.
+ */
+const overrideSwitch = (): HTMLElement => screen.getByRole('switch')
+
 const option = (name: string): HTMLElement => screen.getByRole('radio', { name })
+
+/** Moves the control to one of the three states, the way a user gets there. */
+const choose = (state: string): void => {
+  const isOverridden = overrideSwitch().getAttribute('aria-checked') === 'true'
+
+  if (state === INHERIT) {
+    if (isOverridden) fireEvent.click(overrideSwitch())
+
+    return
+  }
+
+  if (!isOverridden) fireEvent.click(overrideSwitch())
+  fireEvent.click(option(state))
+}
+
+/** Asserts the control shows the given one of the three states. */
+const expectState = (state: string): void => {
+  if (state === INHERIT) {
+    expect(overrideSwitch()).not.toBeChecked()
+    expect(screen.queryByRole('radio')).toBeNull()
+
+    return
+  }
+
+  expect(overrideSwitch()).toBeChecked()
+  expect(option(state)).toBeChecked()
+}
 
 const save = (): void => { fireEvent.click(screen.getByText('save')) }
 
@@ -392,10 +425,7 @@ describe('KeyDefinitionModal', () => {
   ])('seeds the localization control from %s', (_name, localized, expected) => {
     renderLocalized(localized)
 
-    expect(option(expected)).toBeChecked()
-    expect(option(INHERIT)).toBeInTheDocument()
-    expect(option(LOCALIZED)).toBeInTheDocument()
-    expect(option(NOT_LOCALIZED)).toBeInTheDocument()
+    expectState(expected)
   })
 
   it.each([
@@ -406,7 +436,7 @@ describe('KeyDefinitionModal', () => {
     // Each row moves the control, because an unchanged control sends no member at all.
     renderLocalized(STORED_LOCALIZED[from])
 
-    fireEvent.click(option(selected))
+    choose(selected)
     await saveConfirmingWarning()
 
     const payload = await savedPayload()
@@ -444,8 +474,8 @@ describe('KeyDefinitionModal', () => {
   it('omits the localized member again when the control is moved back to the stored state', async () => {
     renderLocalized(true)
 
-    fireEvent.click(option(NOT_LOCALIZED))
-    fireEvent.click(option(LOCALIZED))
+    choose(NOT_LOCALIZED)
+    choose(LOCALIZED)
     save()
 
     expect(sendsLocalized(await savedPayload())).toBe(false)
@@ -483,7 +513,7 @@ describe('KeyDefinitionModal', () => {
   it('still sends the state the control was moved to when a same-key refresh arrives after it', async () => {
     const patchCache = renderLocalized(null)
 
-    fireEvent.click(option(LOCALIZED))
+    choose(LOCALIZED)
     patchCache(false)
 
     await saveConfirmingWarning()
@@ -492,7 +522,7 @@ describe('KeyDefinitionModal', () => {
 
     expect(sendsLocalized(payload)).toBe(true)
     expect(payload.localized).toBe(true)
-    expect(option(LOCALIZED)).toBeChecked()
+    expectState(LOCALIZED)
   })
 
   // The three transitions that can leave values in other languages unreachable warn; the other
@@ -510,7 +540,7 @@ describe('KeyDefinitionModal', () => {
   ])('warns on %s to %s: %s', async (from, to, warns) => {
     renderLocalized(STORED_LOCALIZED[from])
 
-    fireEvent.click(option(to))
+    choose(to)
     save()
 
     if (!warns) {
@@ -539,7 +569,7 @@ describe('KeyDefinitionModal', () => {
 
     renderLocalized(true)
 
-    fireEvent.click(option(NOT_LOCALIZED))
+    choose(NOT_LOCALIZED)
     save()
 
     await waitFor(() => { expect(confirmWarning).toHaveBeenCalledTimes(1) })
@@ -574,7 +604,7 @@ describe('KeyDefinitionModal', () => {
     const answer = saveInFlight()
     const patchCache = renderLocalized(null)
 
-    fireEvent.click(option(LOCALIZED))
+    choose(LOCALIZED)
     save()
 
     expect((await savedPayload()).localized).toBe(true)
@@ -610,7 +640,7 @@ describe('KeyDefinitionModal', () => {
 
     renderLocalized(true)
 
-    fireEvent.click(option(NOT_LOCALIZED))
+    choose(NOT_LOCALIZED)
     save()
 
     await waitFor(() => { expect(confirmWarning).toHaveBeenCalledTimes(1) })
