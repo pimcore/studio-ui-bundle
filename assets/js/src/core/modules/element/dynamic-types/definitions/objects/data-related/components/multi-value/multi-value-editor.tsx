@@ -76,6 +76,9 @@ const EntryInput = ({ index, ...props }: SlotsProps & { index: number }): React.
 
 const storedValueText = (value: unknown): string => typeof value === 'string' ? value : JSON.stringify(value)
 
+/** Types small enough to render inline with the label instead of below it. */
+const INLINE_TYPES = new Set(['checkbox', 'booleanSelect'])
+
 const SlotView = ({ slot, ...props }: SlotsProps & { slot: MultiValueSlot }): React.JSX.Element => {
   const { t } = useTranslation()
   const { token } = theme.useToken()
@@ -86,6 +89,7 @@ const SlotView = ({ slot, ...props }: SlotsProps & { slot: MultiValueSlot }): Re
   const isEditable = props.noteditable !== true
   const hasVariants = declaredVariantsOf(props.variants).length > 0
   const heading = slot.label ?? (hasVariants || !slot.declared ? t('classification-store.multi-value.default-variant') : null)
+  const isInline = INLINE_TYPES.has(props.delegateDatatype)
 
   const canReadEntry = (index: number): boolean => objectDataRegistry.getDynamicType(props.delegateDatatype).canReadValue(entries[index].v)
 
@@ -99,22 +103,37 @@ const SlotView = ({ slot, ...props }: SlotsProps & { slot: MultiValueSlot }): Re
     operations.remove(index)
   }
 
+  // Inline types (checkbox): label and control on the same row
+  if (isInline) {
+    return (
+      <div style={ { display: 'flex', flexDirection: 'column', gap: 0, minWidth: 0 } }>
+        {indexes.map((index, position) => (
+          <div
+            key={ `${slotKeyOf(slot)}-${position}` }
+            style={ { display: 'flex', alignItems: 'center', gap: token.marginXS, minWidth: 0 } }
+          >
+            {canReadEntry(index) && (
+              <EntryInput
+                { ...props }
+                index={ index }
+              />
+            )}
+            {heading !== null && (
+              <span style={ { fontSize: token.fontSize, color: token.colorTextTreeElement, fontWeight: token.fontWeightStrong, whiteSpace: 'nowrap' } }>{heading}</span>
+            )}
+            {!slot.declared && <Tag>{t('classification-store.multi-value.not-declared')}</Tag>}
+          </div>
+        ))}
+      </div>
+    )
+  }
+
   return (
     <div style={ { display: 'flex', flexDirection: 'column', gap: 0, minWidth: 0 } }>
       {heading !== null && (
         <div style={ { display: 'flex', alignItems: 'center', gap: 6, fontSize: token.fontSize, color: token.colorTextTreeElement, marginBottom: 0 } }>
           <span style={ { display: 'inline-block', whiteSpace: 'nowrap', fontWeight: token.fontWeightStrong } }>{heading}</span>
           {!slot.declared && <Tag>{t('classification-store.multi-value.not-declared')}</Tag>}
-          <span style={ { flex: 1 } } />
-          {isEditable && indexes.length > 0 && (
-            <IconButton
-              icon={ { value: 'trash' } }
-              onClick={ () => { clear(indexes[0]) } }
-              size='small'
-              tooltip={ { title: t('delete') } }
-              type='link'
-            />
-          )}
         </div>
       )}
 
