@@ -715,6 +715,7 @@ mcp-servers.save-success: MCP-server lagret
 mcp-servers.access.users-count: "Brukere: {{number}}"
 mcp-servers.access.roles-count: "Roller: {{number}}"
 mcp-servers.access.service-users-count: 'Tjenestebrukere: {{number}}'
+mcp-servers.access.unclassified-users-count: "Brukere og tjenestebrukere: {{number}}"
 mcp-servers.access.global-extra: alle autentiserte brukere
 mcp-servers.access.nobody: "Ingen ennå"
 mcp-servers.badge.read: Les
@@ -749,6 +750,7 @@ mcp-servers.sharing.service-users: Tjenestebrukere
 mcp-servers.sharing.add-service-user: Legg til en tjenestebruker…
 mcp-servers.sharing.service-users-hint: Tjenestebrukere kan bare koble til; de kan ikke lese eller redigere konfigurasjonen.
 mcp-servers.sharing.service-users-unavailable: Tjenestebrukere vises ikke fordi du mangler tillatelsen til brukeradministrasjon. Deres eksisterende tilgang beholdes.
+mcp-servers.sharing.user-types-unknown: "Brukere og tjenestebrukere kan ikke skilles fordi du mangler brukertillatelsene. Alle vises her, og tilgangen deres beholdes."
 mcp-servers.sharing.inactive: inaktiv
 mcp-servers.sharing.name: Navn
 mcp-servers.sharing.config-read: Konfigurasjonslesing

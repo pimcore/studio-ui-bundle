@@ -47,7 +47,7 @@ export const SharingFields = ({
 }: SharingFieldsProps): React.JSX.Element => {
   const { t } = useTranslation()
 
-  const { data: userList, isLoading: loadingUsers } = useUserGetShareCollectionQuery()
+  const { data: userList, isLoading: loadingUsers, isError: shareListUnavailable } = useUserGetShareCollectionQuery()
   const { data: roleList } = useRoleGetShareCollectionQuery()
 
   const shareListNames = useMemo<string[]>(
@@ -60,14 +60,19 @@ export const SharingFields = ({
     isError: serviceUsersUnavailable
   } = useServiceUserGetCollectionQuery()
   const serviceUsers = serviceUserList?.items
+  // Without either list nothing tells a user from a service user.
+  const userTypesUnknown = serviceUsersUnavailable && shareListUnavailable
   // Listing service users needs the user management permission, sharing does not. Without the
   // list, every grant that is not for a human user from the share list is kept as a service-user
   // grant: it is passed through unchanged on every write and counted as such in the summary.
+  // Without the share list too, no grant is treated as a service-user grant.
   const serviceUserNames = useMemo<string[]>(
-    () => serviceUsersUnavailable
-      ? sharedUsers.map((grant) => grant.name).filter((name) => !shareListNames.includes(name))
-      : (serviceUsers ?? []).map((serviceUser) => serviceUser.name),
-    [serviceUsersUnavailable, sharedUsers, shareListNames, serviceUsers]
+    () => {
+      if (!serviceUsersUnavailable) return (serviceUsers ?? []).map((serviceUser) => serviceUser.name)
+      if (shareListUnavailable) return []
+      return sharedUsers.map((grant) => grant.name).filter((name) => !shareListNames.includes(name))
+    },
+    [serviceUsersUnavailable, shareListUnavailable, sharedUsers, shareListNames, serviceUsers]
   )
   // Until it is known which grants are service users, a write from either grid would drop them.
   const grantsDisabled = disabled || loadingServiceUsers || (serviceUsersUnavailable && loadingUsers)
@@ -89,7 +94,7 @@ export const SharingFields = ({
   )
 
   // Who can connect, not who can see the configuration: see describeAccess().
-  const summary = describeAccess({ shareGlobal, sharedUsers, sharedRoles }, t, serviceUserNames)
+  const summary = describeAccess({ shareGlobal, sharedUsers, sharedRoles }, t, serviceUserNames, userTypesUnknown)
 
   return (
     <Flex
@@ -116,6 +121,7 @@ export const SharingFields = ({
       {!shareGlobal && (
         <>
           <Title level={ 5 }>{t('mcp-servers.sharing.users')}</Title>
+          {userTypesUnknown && <Text type="secondary">{t('mcp-servers.sharing.user-types-unknown')}</Text>}
           <SharingGrid
             addPlaceholder={ t('mcp-servers.sharing.add-user') }
             candidateNames={ userNames }
@@ -134,23 +140,27 @@ export const SharingFields = ({
             value={ sharedRoles }
           />
 
-          <Title level={ 5 }>{t('mcp-servers.sharing.service-users')}</Title>
-          {serviceUsersUnavailable
-            ? <Text type="secondary">{t('mcp-servers.sharing.service-users-unavailable')}</Text>
-            : (
-              <>
-                <Text type="secondary">{t('mcp-servers.sharing.service-users-hint')}</Text>
-                <SharingGrid
-                  accessOnly
-                  addPlaceholder={ t('mcp-servers.sharing.add-service-user') }
-                  candidateNames={ serviceUserNames }
-                  disabled={ grantsDisabled }
-                  inactiveNames={ inactiveServiceUserNames }
-                  onChange={ (next) => { onSharedUsersChange([...humanGrants, ...next]) } }
-                  value={ serviceUserGrants }
-                />
-              </>
-              )}
+          {!userTypesUnknown && (
+            <>
+              <Title level={ 5 }>{t('mcp-servers.sharing.service-users')}</Title>
+              {serviceUsersUnavailable
+                ? <Text type="secondary">{t('mcp-servers.sharing.service-users-unavailable')}</Text>
+                : (
+                  <>
+                    <Text type="secondary">{t('mcp-servers.sharing.service-users-hint')}</Text>
+                    <SharingGrid
+                      accessOnly
+                      addPlaceholder={ t('mcp-servers.sharing.add-service-user') }
+                      candidateNames={ serviceUserNames }
+                      disabled={ grantsDisabled }
+                      inactiveNames={ inactiveServiceUserNames }
+                      onChange={ (next) => { onSharedUsersChange([...humanGrants, ...next]) } }
+                      value={ serviceUserGrants }
+                    />
+                  </>
+                  )}
+            </>
+          )}
         </>
       )}
 

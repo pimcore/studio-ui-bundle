@@ -21,8 +21,11 @@ jest.mock('react-i18next', () => ({
 // The users share list holds a service user name here on purpose: the Users grid must not
 // rely on the backend filtering service users out of it.
 const mockUserShareCollection = { items: [{ username: 'owner' }, { username: 'jane' }, { username: 'svc-c' }] }
+let mockShareListFails = false
 jest.mock('@Pimcore/modules/user/user-api-slice-enhanced', () => ({
-  useUserGetShareCollectionQuery: () => ({ data: mockUserShareCollection, isLoading: false })
+  useUserGetShareCollectionQuery: () => mockShareListFails
+    ? { data: undefined, isLoading: false, isError: true }
+    : { data: mockUserShareCollection, isLoading: false, isError: false }
 }))
 
 const serviceUsersLoaded = {
@@ -134,6 +137,7 @@ const renderUsers = (sharedUsers: McpServerAccessGrant[], disabled = false, onSh
 describe('SharingFields', () => {
   beforeEach(() => {
     mockServiceUsersResult = serviceUsersLoaded
+    mockShareListFails = false
   })
 
   // The owner's row is locked: removing it would drop the owner's MCP Server Access
@@ -255,6 +259,27 @@ describe('SharingFields', () => {
         expect(screen.getByText(/mcp-servers.access.users-count/)).toBeInTheDocument()
         expect(screen.getByText(/mcp-servers.access.service-users-count/)).toBeInTheDocument()
       })
+    })
+
+    describe('when neither the share list nor the service users can be loaded', () => {
+      beforeEach(() => { mockServiceUsersResult = serviceUsersForbidden; mockShareListFails = true })
+
+      it('lists, counts and keeps every grant without calling one a service user', () => {
+        const onChange = jest.fn()
+        renderUsers([grant('jane'), svc('svc-x')], false, onChange)
+        expect(grids()).toHaveLength(2)
+        expect(names(grids()[0])).toEqual(['jane', 'svc-x'])
+        expect(screen.getByText('mcp-servers.sharing.user-types-unknown')).toBeInTheDocument()
+        expect(screen.getByText(/mcp-servers.access.unclassified-users-count/)).toBeInTheDocument()
+        expect(screen.queryByText(/service-users/)).not.toBeInTheDocument()
+        fireEvent.click(screen.getAllByTestId('row-action')[0])
+        expect(onChange).toHaveBeenCalledWith([svc('svc-x')])
+      })
+    })
+    it('keeps the service users apart when only the share list cannot be loaded', () => {
+      mockShareListFails = true
+      renderUsers([grant('jane'), svc('svc-a')])
+      expect([names(grids()[0]), names(grids()[2])]).toEqual([['jane'], ['svc-a']])
     })
 
     it('counts service users separately in the summary', () => {
