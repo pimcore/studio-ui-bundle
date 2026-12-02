@@ -21,7 +21,7 @@ import { useMessage } from '@Pimcore/components/message/useMessage'
 import { useUser } from '@Pimcore/modules/auth/hooks/use-user'
 import { copyToClipboardWithFeedback } from '@Pimcore/utils/clipboard'
 import { type McpServer, type McpServerAccessGrant, type McpTool } from '../../mcp-servers-api-slice.gen'
-import { deriveScopes, slugify } from '../../utils'
+import { advertisedScopes, slugify } from '../../utils'
 import { useMcpServerDirty, type McpServerSnapshot } from '../../hooks/use-mcp-server-dirty'
 import { GeneralFields } from './general-fields'
 import { SharingFields } from './sharing-fields'
@@ -143,7 +143,7 @@ export const McpServerEditor = ({
     onResync: applyServerSnapshot
   })
 
-  const derivedScopes = deriveScopes(selectedTools, tools)
+  const derivedScopes = advertisedScopes(selectedTools, tools, server?.scopes ?? [])
 
   const handleSave = (): void => {
     form

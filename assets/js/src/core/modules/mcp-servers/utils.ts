@@ -39,6 +39,13 @@ export const deriveScopes = (toolNames: string[], tools: McpTool[]): string[] =>
 }
 
 /**
+ * The scopes the editor shows: derived from the selection, or the server's saved ones when
+ * there is no catalogue to derive them from.
+ */
+export const advertisedScopes = (toolNames: string[], tools: McpTool[], savedScopes: string[]): string[] =>
+  tools.length === 0 ? savedScopes : deriveScopes(toolNames, tools)
+
+/**
  * Service users share the `sharedUsers` list with human users; they are told apart
  * by name against the service user collection.
  */

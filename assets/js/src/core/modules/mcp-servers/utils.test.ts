@@ -9,7 +9,7 @@
  */
 
 import i18next, { type TFunction } from 'i18next'
-import { describeAccess, splitSharedUsers } from './utils'
+import { advertisedScopes, describeAccess, splitSharedUsers } from './utils'
 
 const grants = (count: number, canAccess = true): Array<{ name: string, canRead: boolean, canAccess: boolean, canEdit: boolean }> =>
   Array.from({ length: count }, (_, index) => ({ name: `u${index}`, canRead: true, canAccess, canEdit: false }))
@@ -99,5 +99,21 @@ describe('splitSharedUsers', () => {
   it('splits by name and keeps unknown names with the humans', () => {
     const [a, b, c] = grants(3)
     expect(splitSharedUsers([a, b, c], ['u1'])).toEqual({ humanGrants: [a, c], serviceUserGrants: [b] })
+  })
+})
+
+describe('advertisedScopes', () => {
+  const tools = [
+    { name: 'ping', title: 'Ping', description: '', requiredScope: 'mcp:read', readOnly: true, destructive: false },
+    { name: 'create_tag', title: 'Create Tag', description: '', requiredScope: 'mcp:write', readOnly: false, destructive: false }
+  ]
+
+  it('derives the scopes of the selected tools from the catalogue', () => {
+    expect(advertisedScopes(['create_tag'], tools, ['mcp:read'])).toEqual(['mcp:write'])
+    expect(advertisedScopes([], tools, ['mcp:read'])).toEqual([])
+  })
+
+  it('shows the saved scopes without a catalogue', () => {
+    expect(advertisedScopes(['ping'], [], ['mcp:read'])).toEqual(['mcp:read'])
   })
 })
