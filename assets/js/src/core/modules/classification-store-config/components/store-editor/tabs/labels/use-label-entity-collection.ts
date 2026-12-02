@@ -31,6 +31,8 @@ interface LabelEntityCollection {
   total: number
   isLoading: boolean
   isFetching: boolean
+  /** Re-reads the current page, for the toolbar's refresh. */
+  refetch: () => void
 }
 
 /** A listed entity carries a name and a description; only a key carries a title of its own. */
@@ -88,6 +90,7 @@ export const useLabelEntityCollection = ({
     entities: ((active.data?.items ?? []) as ListedEntity[]).map(toEntity),
     total: active.data?.totalItems ?? 0,
     isLoading: active.isLoading,
-    isFetching: active.isFetching
+    isFetching: active.isFetching,
+    refetch: () => { void active.refetch() }
   }
 }

@@ -8,13 +8,14 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { theme } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { appConfig } from '@Pimcore/app/config/app-config'
 import { ContentLayout } from '@Pimcore/components/content-layout/content-layout'
 import { Flex } from '@Pimcore/components/flex/flex'
 import { Header } from '@Pimcore/components/header/header'
+import { IconButton } from '@Pimcore/components/icon-button/icon-button'
 import { NoContent } from '@Pimcore/components/no-content/no-content'
 import { Pagination } from '@Pimcore/components/pagination/pagination'
 import { SearchInput } from '@Pimcore/components/search-input/search-input'
@@ -51,12 +52,16 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
 
   const [entityType, setEntityType] = useState<ListedLabelEntityType>('key')
   const [field, setField] = useState<LabelField>('title')
-  const [visibleLanguages, setVisibleLanguages] = useState<string[] | null>(null)
+  // Which languages the user narrowed the view to, as the Translations grid has it: nothing chosen
+  // means every available language has a column, rather than none.
+  const [shownLanguages, setShownLanguages] = useState<string[]>([])
+  // a language started here keeps its column for as long as the screen is open
+  const [addedLanguages, setAddedLanguages] = useState<string[]>([])
   const [page, setPage] = useState<number>(1)
   const [pageSize, setPageSize] = useState<number>(appConfig.defaultPageSize)
   const [searchTerm, setSearchTerm] = useState<string>('')
 
-  const { entities, total, isLoading, isFetching } = useLabelEntityCollection({
+  const { entities, total, isLoading, isFetching, refetch } = useLabelEntityCollection({
     storeId,
     entityType,
     page,
@@ -65,26 +70,26 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
   })
 
   const entityIds = useMemo(() => entities.map((entity) => entity.id), [entities])
-  const { labels, isFetching: labelsFetching } = useEntityLabelBatch(storeId, entityType, entityIds)
-
-  // a column may be shown for anything the store holds or the installation enabled, plus whatever
-  // the user has added, which stays on the list for as long as its column is up
-  const available = useMemo(
-    () => writableLanguages(storedLanguages, configuredLanguages, visibleLanguages ?? []),
-    [storedLanguages, configuredLanguages, visibleLanguages]
+  const { labels, isFetching: labelsFetching, refetch: refetchLabels } = useEntityLabelBatch(
+    storeId,
+    entityType,
+    entityIds
   )
 
-  // the store's languages arrive after the first render, so the opening columns are picked once they do
-  useEffect(() => {
-    if (visibleLanguages !== null || languagesLoading) return
+  // a column may be shown for anything the store holds or the installation enabled, plus whatever
+  // the user has started here; a store with neither still opens on the default language
+  const available = useMemo(() => {
+    const writable = writableLanguages(storedLanguages, configuredLanguages, addedLanguages)
+    if (writable.length > 0 || defaultLanguage === undefined) return writable
 
-    const opening = storedLanguages.length > 0 ? storedLanguages : configuredLanguages
-    const fallback = defaultLanguage === undefined ? [] : [defaultLanguage]
+    return [defaultLanguage]
+  }, [storedLanguages, configuredLanguages, addedLanguages, defaultLanguage])
 
-    setVisibleLanguages(opening.length > 0 ? opening : fallback)
-  }, [storedLanguages, configuredLanguages, defaultLanguage, languagesLoading, visibleLanguages])
-
-  const languages = visibleLanguages ?? []
+  // narrowing to nothing is not narrowing, so an empty choice shows every available language
+  const languages = useMemo(
+    () => (shownLanguages.length === 0 ? available : available.filter((one) => shownLanguages.includes(one))),
+    [available, shownLanguages]
+  )
 
   const entityTypeOptions = useMemo(
     () => ENTITY_TYPES.map((type) => ({ label: t(`classification-store.labels.entity-type.${type}`), value: type })),
@@ -118,6 +123,20 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
     <ContentLayout
       renderToolbar={
         <Toolbar theme="secondary">
+          { isLoading
+            ? null
+            : (
+              <IconButton
+                aria-label={ t('refresh') }
+                icon={ { value: 'refresh' } }
+                loading={ isFetching || labelsFetching }
+                onClick={ () => {
+                  refetch()
+                  refetchLabels()
+                } }
+                tooltip={ { title: t('refresh') } }
+              />
+              ) }
           <Pagination
             current={ page }
             defaultPageSize={ pageSize }
@@ -163,8 +182,10 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
             <LanguageColumns
               available={ available }
               loading={ languagesLoading }
-              onChange={ setVisibleLanguages }
-              visible={ languages }
+              onAdd={ (language) => { setAddedLanguages((current) => [...current, language]) } }
+              onChange={ setShownLanguages }
+              shown={ shownLanguages }
+              withColumns={ languages }
             />
           </Flex>
           <SearchInput

@@ -8,48 +8,71 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Flex } from '@Pimcore/components/flex/flex'
 import { IconButton } from '@Pimcore/components/icon-button/icon-button'
-import { Input } from '@Pimcore/components/input/input'
 import { Select } from '@Pimcore/components/select/select'
+import { useLanguageLookup } from '@Pimcore/modules/translations/hooks/use-language-lookup'
 
 interface ILanguageColumnsProps {
   /** Every language a column may be shown for: what the store holds, plus what the installation enabled. */
   available: string[]
-  /** The languages that currently have a column, in the order they are shown. */
-  visible: string[]
+  /** What the view is narrowed to; empty means every available language has a column. */
+  shown: string[]
+  /** The languages that actually have a column, which is what a new one is told apart from. */
+  withColumns: string[]
   onChange: (languages: string[]) => void
+  onAdd: (language: string) => void
   loading?: boolean
+}
+
+/** Matches an option by its display name as well as by its locale, so "German" and "de" both find `de`. */
+const matchesOption = (input: string, option?: { label?: unknown, value?: unknown }): boolean => {
+  const needle = input.toLowerCase()
+  const label = String(option?.label ?? '').toLowerCase()
+  const value = String(option?.value ?? '').toLowerCase()
+
+  return label.includes(needle) || value.includes(needle)
 }
 
 /**
  * Which languages have a column, and how a new one is started.
  *
- * The picker hides and shows; the box beside it adds. They are two gestures because they are two
- * decisions: hiding a column is a view, and starting a language is a deliberate act - which is why
- * the add path takes free text and the picker does not. A locale the installation has not enabled
- * is addable on purpose: the endpoints store any locale verbatim, and translations for a locale
- * that is switched on later is exactly the case this screen exists for.
+ * Both controls read the installation's supported locales - the same list the Translations screen
+ * names its columns from - so a language is picked here rather than typed: a locale the store has
+ * never held is still addable, but only one the installation would recognise.
  */
 export const LanguageColumns = ({
   available,
-  visible,
+  shown,
+  withColumns,
   onChange,
+  onAdd,
   loading = false
 }: ILanguageColumnsProps): React.JSX.Element => {
   const { t } = useTranslation()
-  const [draft, setDraft] = useState('')
+  const { lookupMap, getDisplayName, isLoading: lookupLoading } = useLanguageLookup()
+  const [draft, setDraft] = useState<string | undefined>()
 
-  const trimmed = draft.trim()
-  const addable = trimmed !== '' && !visible.includes(trimmed)
+  const shownOptions = useMemo(
+    () => available.map((language) => ({ value: language, label: getDisplayName(language) })),
+    [available, lookupMap]
+  )
+
+  // a language that already has a column is not offered again
+  const addableOptions = useMemo(
+    () => Object.entries(lookupMap)
+      .filter(([locale]) => !withColumns.includes(locale))
+      .map(([locale, displayName]) => ({ value: locale, label: displayName })),
+    [lookupMap, withColumns]
+  )
 
   const add = (): void => {
-    if (!addable) return
+    if (draft === undefined || draft === '' || withColumns.includes(draft)) return
 
-    onChange([...visible, trimmed])
-    setDraft('')
+    onAdd(draft)
+    setDraft(undefined)
   }
 
   return (
@@ -58,27 +81,36 @@ export const LanguageColumns = ({
       gap="extra-small"
     >
       <Select
-        aria-label={ t('classification-store.labels.show-hide-language') }
-        loading={ loading }
+        allowClear
+        aria-label={ t('translations.show-hide-locale') }
+        dropdownStyle={ { minWidth: 250 } }
+        filterOption={ matchesOption }
+        loading={ loading || lookupLoading }
         maxTagCount="responsive"
         mode="multiple"
         onChange={ onChange }
-        options={ available.map((language) => ({ label: language, value: language })) }
-        placeholder={ t('classification-store.labels.show-hide-language') }
+        options={ shownOptions }
+        placeholder={ t('translations.show-hide-locale') }
+        showSearch
         style={ { minWidth: 220 } }
-        value={ visible }
+        value={ shown }
       />
-      <Input
+      <Select
+        allowClear
         aria-label={ t('classification-store.labels.language-to-add') }
-        onChange={ (event) => { setDraft(event.target.value) } }
-        onPressEnter={ add }
+        dropdownStyle={ { minWidth: 250 } }
+        filterOption={ matchesOption }
+        loading={ lookupLoading }
+        onChange={ (value: string | undefined) => { setDraft(value) } }
+        options={ addableOptions }
         placeholder={ t('classification-store.labels.language-to-add') }
-        style={ { width: 140 } }
+        showSearch
+        style={ { minWidth: 180 } }
         value={ draft }
       />
       <IconButton
         aria-label={ t('classification-store.labels.add-language') }
-        disabled={ !addable }
+        disabled={ draft === undefined || draft === '' }
         icon={ { value: 'new' } }
         onClick={ add }
         tooltip={ { title: t('classification-store.labels.add-language') } }

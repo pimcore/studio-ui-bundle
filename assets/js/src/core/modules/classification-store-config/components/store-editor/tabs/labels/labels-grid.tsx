@@ -18,6 +18,7 @@ import { useMessage } from '@Pimcore/components/message/useMessage'
 import trackError, { ApiError } from '@Pimcore/modules/app/error-handler'
 import { useClassificationStoreLabelUpdateMutation } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 import { LanguageColumnHeader } from '@Pimcore/modules/translations/table/language-column-header'
+import { useLanguageLookup } from '@Pimcore/modules/translations/hooks/use-language-lookup'
 import { type ListedLabelEntityType } from '../shared/labels'
 import {
   type EntityLabelMap,
@@ -60,6 +61,8 @@ export const LabelsGrid = ({
   field
 }: ILabelsGridProps): React.JSX.Element => {
   const { t } = useTranslation()
+  // the same display names the Translations grid heads its columns with
+  const { lookupMap, getDisplayName } = useLanguageLookup()
   const messageApi = useMessage()
   const [updateLabels] = useClassificationStoreLabelUpdateMutation()
   const [edits, setEdits] = useState<EntityLabelMap>({})
@@ -104,7 +107,7 @@ export const LabelsGrid = ({
         id: languageColumnId(language),
         header: () => (
           <LanguageColumnHeader
-            display={ language }
+            display={ getDisplayName(language) }
             language={ language }
           />
         ),
@@ -112,7 +115,7 @@ export const LabelsGrid = ({
         size: COLUMN_WIDTH
       })
     )
-  ], [languages, field, t])
+  ], [languages, field, t, lookupMap])
 
   const onUpdateCellData = async ({ columnId, value, rowData }: {
     columnId: string

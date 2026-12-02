@@ -58,6 +58,8 @@ export interface EntityLabelBatch {
   labels: EntityLabelMap
   isLoading: boolean
   isFetching: boolean
+  /** Re-reads the labels of the current page, for the toolbar's refresh. */
+  refetch: () => void
 }
 
 const toMap = (items: ClassificationStoreEntityLabels[]): EntityLabelMap => {
@@ -95,12 +97,12 @@ export const useEntityLabelBatch = (
     [storeId, entityType, key]
   )
 
-  const { data, isLoading, isFetching } = useClassificationStoreLabelStoreEntitiesQuery(
+  const { data, isLoading, isFetching, refetch } = useClassificationStoreLabelStoreEntitiesQuery(
     args,
     { skip: key === '' }
   )
 
   const labels = useMemo(() => toMap(data?.items ?? []), [data])
 
-  return { labels, isLoading, isFetching }
+  return { labels, isLoading, isFetching, refetch: () => { void refetch() } }
 }

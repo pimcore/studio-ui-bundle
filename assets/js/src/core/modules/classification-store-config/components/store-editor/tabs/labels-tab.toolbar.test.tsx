@@ -145,6 +145,11 @@ const WAIT_BUDGET = { timeout: 15000 }
 const STORE_ID = 1
 const KEYS_URL = `/pimcore-studio/api/classification-store/configuration/stores/${STORE_ID}/keys`
 const LANGUAGES_URL = `/pimcore-studio/api/classification-store/labels/stores/${STORE_ID}/languages`
+const LOCALES_URL = '/pimcore-studio/api/translations/available-locales'
+
+/** What the installation supports; `es_MX` is supported but neither enabled nor held by the store. */
+const SUPPORTED_LOCALES = [['de', 'German'], ['en', 'English'], ['es_MX', 'Spanish (Mexico)']]
+  .map(([locale, displayName]) => ({ locale, displayName }))
 const BATCH_URL = `/pimcore-studio/api/classification-store/labels/stores/${STORE_ID}/entities/key`
 const WRITE_URL = '/pimcore-studio/api/classification-store/labels/key/11'
 const FIELD_PICKER = 'classification-store.labels.field'
@@ -212,6 +217,10 @@ beforeEach(() => {
     const method = request?.method ?? init?.method ?? 'GET'
     const body = request === undefined ? init?.body : await request.clone().text()
     requests.push({ url, method, body })
+
+    if (url.startsWith(LOCALES_URL)) {
+      return jsonResponse(SUPPORTED_LOCALES)
+    }
 
     if (url.startsWith(LANGUAGES_URL)) {
       return jsonResponse({ storeId: STORE_ID, languages: storedLanguages })
@@ -282,7 +291,8 @@ describe('starting a language', () => {
 
     await waitFor(() => { expect(screen.getByText('weight')).toBeInTheDocument() }, WAIT_BUDGET)
 
-    await user.type(screen.getByLabelText(LANGUAGE_TO_ADD), 'es_MX')
+    // the control offers what the installation supports, so the locale is picked rather than typed
+    await user.selectOptions(screen.getByLabelText(LANGUAGE_TO_ADD), 'es_MX')
     await user.click(screen.getByRole('button', { name: ADD_LANGUAGE }))
 
     await waitFor(() => { expect(cell('es_MX', 11)).toBeInTheDocument() }, WAIT_BUDGET)
