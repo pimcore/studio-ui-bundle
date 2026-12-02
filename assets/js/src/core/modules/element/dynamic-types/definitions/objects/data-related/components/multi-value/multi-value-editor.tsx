@@ -136,11 +136,7 @@ const SlotView = ({ slot, ...props }: SlotsProps & { slot: MultiValueSlot }): Re
     <div style={ { display: 'flex', flexDirection: 'column', gap: 0, minWidth: 0 } }>
       {heading !== null && (
         <div style={ { display: 'flex', alignItems: 'center', gap: 6, fontSize: token.fontSize, color: token.colorTextTreeElement, marginBottom: 0 } }>
-          <span
-            aria-level={ 6 }
-            role="heading"
-            style={ { display: 'inline-block', whiteSpace: 'nowrap', fontWeight: token.fontWeightStrong } }
-          >{heading}</span>
+          <h6 style={ { display: 'inline-block', margin: 0, fontSize: 'inherit', lineHeight: 'inherit', color: 'inherit', whiteSpace: 'nowrap', fontWeight: token.fontWeightStrong } }>{heading}</h6>
           {!slot.declared && <Tag>{t('classification-store.multi-value.not-declared')}</Tag>}
         </div>
       )}
