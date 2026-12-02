@@ -112,7 +112,7 @@ const SlotView = ({ slot, ...props }: SlotsProps & { slot: MultiValueSlot }): Re
               onClick={ () => { clear(indexes[0]) } }
               size='small'
               tooltip={ { title: t('delete') } }
-              type='text'
+              type='link'
             />
           )}
         </div>
