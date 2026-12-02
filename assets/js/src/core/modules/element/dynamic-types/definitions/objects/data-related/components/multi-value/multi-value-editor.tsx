@@ -8,8 +8,9 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Alert, theme } from 'antd'
+import React, { useEffect, useMemo, useState } from 'react'
+import { Alert } from 'antd'
+import { useTheme } from 'antd-style'
 import { isEqual, isNil, omit } from 'lodash'
 import { useTranslation } from 'react-i18next'
 import { Flex } from '@Pimcore/components/flex/flex'
@@ -84,7 +85,7 @@ const INLINE_TYPES = new Set(['checkbox', 'booleanSelect'])
 
 const SlotView = ({ slot, ...props }: SlotsProps & { slot: MultiValueSlot }): React.JSX.Element => {
   const { t } = useTranslation()
-  const { token } = theme.useToken()
+  const token = useTheme()
   const objectDataRegistry = useInjection<DynamicTypeObjectDataRegistry>(serviceIds['DynamicTypes/ObjectDataRegistry'])
   const { values, operations } = useNumberedList()
   const entries = values as ClassificationStoreMultiValueEntry[]
@@ -135,7 +136,11 @@ const SlotView = ({ slot, ...props }: SlotsProps & { slot: MultiValueSlot }): Re
     <div style={ { display: 'flex', flexDirection: 'column', gap: 0, minWidth: 0 } }>
       {heading !== null && (
         <div style={ { display: 'flex', alignItems: 'center', gap: 6, fontSize: token.fontSize, color: token.colorTextTreeElement, marginBottom: 0 } }>
-          <span role="heading" aria-level={ 6 } style={ { display: 'inline-block', whiteSpace: 'nowrap', fontWeight: token.fontWeightStrong } }>{heading}</span>
+          <span
+            aria-level={ 6 }
+            role="heading"
+            style={ { display: 'inline-block', whiteSpace: 'nowrap', fontWeight: token.fontWeightStrong } }
+          >{heading}</span>
           {!slot.declared && <Tag>{t('classification-store.multi-value.not-declared')}</Tag>}
         </div>
       )}
@@ -171,13 +176,11 @@ const MV_STYLE_ID = 'mv-slots-style'
 
 const Slots = (props: SlotsProps): React.JSX.Element => {
   const { values } = useNumberedList()
-  const { token } = theme.useToken()
+  const token = useTheme()
   const entries = values as ClassificationStoreMultiValueEntry[]
   const slots = buildSlots(props.variants, entries, props)
-  const containerRef = useRef<HTMLDivElement>(null)
 
-  // Inject a scoped style that removes the Form.Item label padding and margin
-  // inside the multivalue slots container. Runs after mount when the form items exist.
+  // Inject a scoped style that removes the Form.Item label padding and margin inside the multivalue slots container.
   useEffect(() => {
     if (!document.getElementById(MV_STYLE_ID)) {
       const style = document.createElement('style')
@@ -190,7 +193,6 @@ const Slots = (props: SlotsProps): React.JSX.Element => {
   return (
     <div
       className="mv-slots"
-      ref={ containerRef }
       style={ {
         background: token.colorBgContainer,
         border: `1px solid ${token.colorBorderTertiary}`,
