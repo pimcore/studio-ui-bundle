@@ -10,6 +10,7 @@
 
 import React from 'react'
 import { theme } from 'antd'
+import { useTranslation } from 'react-i18next'
 import { type RowSelectionState } from '@tanstack/react-table'
 import { Flex } from '@Pimcore/components/flex/flex'
 import { Grid } from '@Pimcore/components/grid/grid'
@@ -38,6 +39,7 @@ export const KeyRelationsSection = ({
   onUpdateCellData
 }: IKeyRelationsSectionProps): React.JSX.Element => {
   const { token } = theme.useToken()
+  const { t } = useTranslation()
 
   return (
     <Flex
@@ -57,7 +59,7 @@ export const KeyRelationsSection = ({
           <Text
             style={ { fontSize: token.fontSize } }
             type="secondary"
-          >{ `${relations.length} keys` }</Text>
+          >{ t('classification-store.key-count', { count: relations.length }) }</Text>
         </Flex>
       ) }
       <Grid
