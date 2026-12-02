@@ -78,6 +78,7 @@ const storedValueText = (value: unknown): string => typeof value === 'string' ? 
 
 const SlotView = ({ slot, ...props }: SlotsProps & { slot: MultiValueSlot }): React.JSX.Element => {
   const { t } = useTranslation()
+  const { token } = theme.useToken()
   const objectDataRegistry = useInjection<DynamicTypeObjectDataRegistry>(serviceIds['DynamicTypes/ObjectDataRegistry'])
   const { values, operations } = useNumberedList()
   const entries = values as ClassificationStoreMultiValueEntry[]
@@ -101,8 +102,8 @@ const SlotView = ({ slot, ...props }: SlotsProps & { slot: MultiValueSlot }): Re
   return (
     <div style={ { display: 'flex', flexDirection: 'column', gap: 0, minWidth: 0 } }>
       {heading !== null && (
-        <div style={ { display: 'flex', alignItems: 'center', gap: 6, height: 22, fontSize: 12, color: 'rgba(0,0,0,.65)', marginBottom: 2 } }>
-          <span style={ { display: 'inline-block', whiteSpace: 'nowrap', fontWeight: slot.declared ? 400 : 600 } }>{heading}</span>
+        <div style={ { display: 'flex', alignItems: 'center', gap: 6, fontSize: token.fontSize, color: token.colorTextTreeElement, marginBottom: 0 } }>
+          <span style={ { display: 'inline-block', whiteSpace: 'nowrap', fontWeight: token.fontWeightStrong } }>{heading}</span>
           {!slot.declared && <Tag>{t('classification-store.multi-value.not-declared')}</Tag>}
           <span style={ { flex: 1 } } />
           {isEditable && indexes.length > 0 && (
@@ -120,6 +121,7 @@ const SlotView = ({ slot, ...props }: SlotsProps & { slot: MultiValueSlot }): Re
       {indexes.map((index, position) => (
         <div
           key={ `${slotKeyOf(slot)}-${position}` }
+          style={ { marginTop: -4 } }
         >
           {canReadEntry(index)
             ? (
