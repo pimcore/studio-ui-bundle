@@ -31,4 +31,17 @@ describe('getExportContextName', () => {
     expect(getExportContextName(undefined)).toBeUndefined()
     expect(getExportContextName('')).toBeUndefined()
   })
+
+  it('appends the class name so grids of one folder can be told apart', () => {
+    expect(getExportContextName('/Products', 'Car')).toBe('Products - Car')
+    expect(getExportContextName('/Products', 'Accessory')).toBe('Products - Accessory')
+  })
+
+  it('names the export by its class when the path is not known', () => {
+    expect(getExportContextName(undefined, 'Car')).toBe('Car')
+  })
+
+  it('ignores an empty class name', () => {
+    expect(getExportContextName('/Products', '')).toBe('Products')
+  })
 })
