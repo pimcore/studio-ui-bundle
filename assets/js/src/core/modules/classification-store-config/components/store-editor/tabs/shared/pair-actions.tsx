@@ -16,11 +16,10 @@ interface IPairActionsProps {
   name: string
   customMetadata: object | null | undefined
   onEditMetadata: () => void
-  onEditLabels: () => void
 }
 
-/** The two row actions every tab carries; the count rides the metadata button only. */
-export const PairActions = ({ name, customMetadata, onEditMetadata, onEditLabels }: IPairActionsProps): React.JSX.Element => {
+/** The row action every tab carries. Labels are authored on the store's Localization tab. */
+export const PairActions = ({ name, customMetadata, onEditMetadata }: IPairActionsProps): React.JSX.Element => {
   const { t } = useTranslation()
 
   return (
@@ -30,12 +29,6 @@ export const PairActions = ({ name, customMetadata, onEditMetadata, onEditLabels
         icon={ { value: 'custom-metadata' } }
         onClick={ onEditMetadata }
         tooltip={ { title: t('classification-store.action-edit-metadata') } }
-      />
-      <IconButton
-        aria-label={ t('classification-store.aria.edit-labels', { name }) }
-        icon={ { value: 'translations' } }
-        onClick={ onEditLabels }
-        tooltip={ { title: t('classification-store.action-edit-labels') } }
       />
     </>
   )

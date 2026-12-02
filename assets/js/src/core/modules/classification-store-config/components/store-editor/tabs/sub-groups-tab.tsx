@@ -41,7 +41,6 @@ import {
   useClassificationStoreConfigurationSubGroupUpdateMutation
 } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 import { MetadataModal } from './shared/metadata-modal'
-import { LabelsModal } from './shared/labels-modal'
 import { PairActions } from './shared/pair-actions'
 import { type PairMap } from './shared/pairs'
 
@@ -59,7 +58,7 @@ interface SubGroupDraft {
 
 /** The pair editor being open, and the row it was opened on. */
 interface PairEditorState {
-  kind: 'metadata' | 'labels'
+  kind: 'metadata'
   row: ClassificationStoreConfigurationSubGroupDetail
 }
 
@@ -365,7 +364,6 @@ export const SubGroupsTab = ({ storeId }: ISubGroupsTabProps): React.JSX.Element
           <PairActions
             customMetadata={ info.row.original.customMetadata }
             name={ info.row.original.name }
-            onEditLabels={ () => { setPairEditorRef.current({ kind: 'labels', row: info.row.original }) } }
             onEditMetadata={ () => { setPairEditorRef.current({ kind: 'metadata', row: info.row.original }) } }
           />
           <IconButton
@@ -481,14 +479,6 @@ export const SubGroupsTab = ({ storeId }: ISubGroupsTabProps): React.JSX.Element
         onSave={ handleSavePairs }
         open={ pairEditor?.kind === 'metadata' }
         value={ pairEditor?.row.customMetadata }
-      />
-      <LabelsModal
-        entityId={ pairEditor?.row.id }
-        entityName={ pairEditor?.row.name ?? '' }
-        entityType="subgroup"
-        onCancel={ handleClosePairEditor }
-        open={ pairEditor?.kind === 'labels' }
-        storeId={ storeId }
       />
     </>
   )

@@ -45,7 +45,6 @@ import { CollectionGroupRelationsGrid } from './collections/collection-group-rel
 import { NoContent } from '@Pimcore/components/no-content/no-content'
 import { useStoreImport } from '@Pimcore/modules/classification-store-config/components/store-editor/store-import-provider'
 import { MetadataModal } from './shared/metadata-modal'
-import { LabelsModal } from './shared/labels-modal'
 import { PairActions } from './shared/pair-actions'
 import { getScrollAffordanceStyle } from './shared/scroll-affordance'
 import { type PairMap } from './shared/pairs'
@@ -56,7 +55,7 @@ interface ICollectionsTabProps {
 
 /** The pair editor being open, and the row it was opened on. */
 interface PairEditorState {
-  kind: 'metadata' | 'labels'
+  kind: 'metadata'
   row: ClassificationStoreConfigurationCollectionDetail
 }
 
@@ -376,7 +375,6 @@ export const CollectionsTab = ({ storeId }: ICollectionsTabProps): React.JSX.Ele
           <PairActions
             customMetadata={ info.row.original.customMetadata }
             name={ info.row.original.name }
-            onEditLabels={ () => { setPairEditorRef.current({ kind: 'labels', row: info.row.original }) } }
             onEditMetadata={ () => { setPairEditorRef.current({ kind: 'metadata', row: info.row.original }) } }
           />
           <IconButton
@@ -583,14 +581,6 @@ export const CollectionsTab = ({ storeId }: ICollectionsTabProps): React.JSX.Ele
         onSave={ handleSavePairs }
         open={ pairEditor?.kind === 'metadata' }
         value={ pairEditor?.row.customMetadata }
-      />
-      <LabelsModal
-        entityId={ pairEditor?.row.id }
-        entityName={ pairEditor?.row.name ?? '' }
-        entityType="collection"
-        onCancel={ handleClosePairEditor }
-        open={ pairEditor?.kind === 'labels' }
-        storeId={ storeId }
       />
     </>
   )

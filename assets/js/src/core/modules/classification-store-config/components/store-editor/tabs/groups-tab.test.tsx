@@ -299,7 +299,6 @@ describe('GroupsTab delete dialog', () => {
 describe('GroupsTab pair actions', () => {
   const PAIR_VALUE = 'classification-store.pair-value'
   const EDIT_METADATA = 'classification-store.aria.edit-metadata:measurements'
-  const EDIT_LABELS = 'classification-store.aria.edit-labels:measurements'
   const ROW_NAME = 'measurements'
 
   const originalFetch = globalThis.fetch
@@ -350,18 +349,16 @@ describe('GroupsTab pair actions', () => {
     globalThis.fetch = originalFetch
   })
 
-  it('puts the metadata and labels actions before delete, named after the row', async () => {
+  it('puts the metadata action before delete, named after the row', async () => {
     renderTab()
     expect(await screen.findByDisplayValue(ROW_NAME, undefined, WAIT_BUDGET)).toBeInTheDocument()
 
     const labels = rowButtons(1).map((button) => button.getAttribute('aria-label'))
 
-    expect(labels.slice(0, 2)).toEqual([
-      EDIT_METADATA,
-      EDIT_LABELS
-    ])
-    expect(labels).toHaveLength(3)
-    expect(screen.getByLabelText('classification-store.aria.edit-labels:weights')).toBeInTheDocument()
+    expect(labels.slice(0, 1)).toEqual([EDIT_METADATA])
+    expect(labels).toHaveLength(2)
+    // labels are authored on the store's Localization tab, not from the row
+    expect(screen.queryByLabelText('classification-store.aria.edit-labels:weights')).not.toBeInTheDocument()
   })
 
   it('counts the generic pairs on the metadata button only and shows no number for none', async () => {

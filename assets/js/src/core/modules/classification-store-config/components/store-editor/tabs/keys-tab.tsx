@@ -53,7 +53,6 @@ import {
 import { useStoreEngine } from '@Pimcore/modules/classification-store-config/hooks/use-store-engine'
 import { KeyDefinitionModal } from './keys/key-definition-modal'
 import { MetadataModal } from './shared/metadata-modal'
-import { LabelsModal } from './shared/labels-modal'
 import { OptionLabelsModal } from './shared/option-labels-modal'
 import { holdsOptions } from './shared/option-labels'
 import { PairActions } from './shared/pair-actions'
@@ -69,7 +68,7 @@ type KeyRow = ClassificationStoreConfigurationKeyDetail & { title: string | unde
 
 /** The pair editor being open, and the key it was opened on. */
 interface PairEditorState {
-  kind: 'metadata' | 'labels' | 'option-labels'
+  kind: 'metadata' | 'option-labels'
   row: ClassificationStoreConfigurationKeyDetail
 }
 
@@ -495,7 +494,6 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
           <PairActions
             customMetadata={ info.row.original.customMetadata }
             name={ info.row.original.name }
-            onEditLabels={ () => { setPairEditorRef.current({ kind: 'labels', row: info.row.original }) } }
             onEditMetadata={ () => { setPairEditorRef.current({ kind: 'metadata', row: info.row.original }) } }
           />
           { holdsOptions(info.row.original.type) && (
@@ -704,14 +702,6 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
         onSave={ handleSavePairs }
         open={ pairEditor?.kind === 'metadata' }
         value={ pairEditor?.row.customMetadata }
-      />
-      <LabelsModal
-        entityId={ pairEditor?.row.id }
-        entityName={ pairEditor?.row.name ?? '' }
-        entityType="key"
-        onCancel={ handleClosePairEditor }
-        open={ pairEditor?.kind === 'labels' }
-        storeId={ storeId }
       />
       <OptionLabelsModal
         keyId={ pairEditor?.row.id }

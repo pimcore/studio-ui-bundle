@@ -809,7 +809,6 @@ describe('KeysTab pair actions', () => {
     expect(labels).toEqual([
       null,
       'classification-store.aria.edit-metadata:height',
-      'classification-store.aria.edit-labels:height',
       null
     ])
   })

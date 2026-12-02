@@ -606,7 +606,6 @@ describe('SubGroupsTab pair actions', () => {
 
     expect(rowButtons(1).map((button) => button.getAttribute('aria-label'))).toEqual([
       'classification-store.aria.edit-metadata:Dimensions',
-      'classification-store.aria.edit-labels:Dimensions',
       'classification-store.aria.delete-sub-group:Dimensions'
     ])
     expect(within(screen.getAllByRole('row')[1]).getByText('1')).toBeInTheDocument()
