@@ -15,11 +15,7 @@ import {
   type SelectOption
 } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 
-/** The key types that carry an option vocabulary at all. */
-const OPTION_KEY_TYPES = ['select', 'multiselect']
-
-export const holdsOptions = (keyType: string | null | undefined): boolean =>
-  keyType !== null && keyType !== undefined && OPTION_KEY_TYPES.includes(keyType)
+export { holdsOptions } from './option-key-types'
 
 /**
  * Where an option's label came from.

@@ -2423,6 +2423,9 @@ classification-store.labels.no-language-column: "No language column is shown. Pi
 # Option labels: a label per option per language, saved in one request
 classification-store.option-labels.title: "Option labels: {{name}}"
 classification-store.option-labels.action: "Option labels"
+classification-store.option-labels.edit: "Edit labels"
+classification-store.option-labels.option-count: "{{count}} option"
+classification-store.option-labels.option-count_other: "{{count}} options"
 classification-store.option-labels.aria.show: "Open the option labels of \"{{name}}\""
 classification-store.option-labels.value: "Value"
 classification-store.option-labels.label: "Label"

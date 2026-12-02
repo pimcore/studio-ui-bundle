@@ -29,6 +29,8 @@ import { KeyDefinitionModal } from './key-definition-modal'
 const updateKey = jest.fn()
 const confirmWarning = jest.fn()
 
+// the option labels keep their own dialog; this file is about the definition
+jest.mock('../shared/option-labels-modal', () => ({ OptionLabelsModal: () => null }))
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string, params?: Record<string, string>) => params?.name !== undefined ? `${key}:${params.name}` : key })
 }))

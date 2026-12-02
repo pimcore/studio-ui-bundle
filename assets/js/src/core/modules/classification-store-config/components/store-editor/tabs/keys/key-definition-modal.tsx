@@ -12,6 +12,9 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@Pimcore/components/button/button'
+import { OptionLabelsModal } from '../shared/option-labels-modal'
+import { holdsOptions } from '../shared/option-key-types'
 import { Modal } from '@Pimcore/components/modal/modal'
 import { useFormModal } from '@Pimcore/components/modal/form-modal/hooks/use-form-modal'
 import { Flex } from '@Pimcore/components/flex/flex'
@@ -256,6 +259,8 @@ export const KeyDefinitionModal = ({
   }, [seededKeyId])
 
   // Refs to the getLayout function and the form — updated by KeyDefinitionFormBridge
+  // the option labels keep their own dialog and their own save; this is only a way in
+  const [optionLabelsOpen, setOptionLabelsOpen] = useState<boolean>(false)
   const getLayoutRef = useRef<(() => Layout | undefined) | null>(null)
   const formRef = useRef<formInstanceType | null>(null)
 
@@ -437,6 +442,24 @@ export const KeyDefinitionModal = ({
 
       {keyDetail !== undefined && !isReloading && (
         <>
+          {holdsOptions(keyDetail.type) && (
+            <Flex
+              align="center"
+              gap="small"
+              style={ { marginBottom: 8 } }
+            >
+              <Text strong>{t('classification-store.option-labels.action')}</Text>
+              <Text type="secondary">
+                {t('classification-store.option-labels.option-count', { count: keyDetail.options?.length ?? 0 })}
+              </Text>
+              <Button
+                onClick={ () => { setOptionLabelsOpen(true) } }
+                style={ { marginLeft: 'auto' } }
+              >
+                {t('classification-store.option-labels.edit')}
+              </Button>
+            </Flex>
+          )}
           {/* outside the definition form on purpose: it is a column of the key, not part of the blob */}
           <Flex
             gap='small'
@@ -526,6 +549,16 @@ export const KeyDefinitionModal = ({
             </AreaProvider>
           </MultiValueEngineContext.Provider>
         </>
+      )}
+      {keyDetail !== undefined && holdsOptions(keyDetail.type) && (
+        <OptionLabelsModal
+          keyId={ keyDetail.id }
+          keyName={ keyDetail.name }
+          onCancel={ () => { setOptionLabelsOpen(false) } }
+          open={ optionLabelsOpen }
+          options={ keyDetail.options ?? undefined }
+          unavailableReason={ keyDetail.optionsUnavailableReason ?? undefined }
+        />
       )}
     </Modal>
   )
