@@ -12,11 +12,14 @@ import { Flex } from '@Pimcore/components/flex/flex'
 import { Toolbar } from '@Pimcore/components/toolbar/toolbar'
 import { ProvidedTypeSelect } from '@Pimcore/modules/element/components/type-select/provided-type-select'
 import { SearchTermFilter } from '@Pimcore/modules/element/listing/decorators/general-filters/view-layer/components/search/search-term-filter'
+import { useSearchInputFocus } from '@Pimcore/modules/search/modal/search-input-focus'
 import { useSearch } from '@Pimcore/modules/search/provider/use-search'
+import { elementTypes } from '@Pimcore/types/enums/element/element-type'
 import React from 'react'
 
 export const TopBar = (): React.JSX.Element => {
   const { isOpen, setSearchTerm } = useSearch()
+  const searchInputRef = useSearchInputFocus(elementTypes.document)
 
   return (
     <Toolbar
@@ -29,7 +32,10 @@ export const TopBar = (): React.JSX.Element => {
         gap={ 'extra-small' }
       >
         <ProvidedTypeSelect />
-        <SearchTermFilter onCommit={ isOpen ? setSearchTerm : undefined } />
+        <SearchTermFilter
+          onCommit={ isOpen ? setSearchTerm : undefined }
+          searchInputRef={ searchInputRef }
+        />
       </Flex>
     </Toolbar>
   )

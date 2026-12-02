@@ -8,6 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
+import { type InputRef } from 'antd'
 import React, { useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useGeneralFiltersConfig } from '../../../context-layer/provider/general-filters-config/use-general-filters-config'
@@ -27,9 +28,10 @@ export interface SearchTermFilterProps {
   onCommit?: (searchTerm: string) => void
   /** Same row, left of the search input (e.g. the search modal's type and class selects). */
   prefixControls?: React.ReactNode
+  searchInputRef?: React.RefObject<InputRef>
 }
 
-export const SearchTermFilter = ({ onCommit, prefixControls }: SearchTermFilterProps): React.JSX.Element => {
+export const SearchTermFilter = ({ onCommit, prefixControls, searchInputRef }: SearchTermFilterProps): React.JSX.Element => {
   const { t } = useTranslation()
   const { values, setValues: setAppliedValues } = useAppliedFilters()
   const appliedSearchTerm = readElementFilterValues(values).searchTerm
@@ -136,6 +138,7 @@ export const SearchTermFilter = ({ onCommit, prefixControls }: SearchTermFilterP
         onChange={ onChange }
         onSearch={ onSearch }
         placeholder={ searchMode?.activeMode !== undefined ? t('listing.search-mode.smart-placeholder') : 'Search' }
+        ref={ searchInputRef }
         value={ value }
       />
     </SearchBar>
