@@ -19,7 +19,6 @@ import { Flex } from '@Pimcore/components/flex/flex'
 import { IconButton } from '@Pimcore/components/icon-button/icon-button'
 import { IconTextButton } from '@Pimcore/components/icon-text-button/icon-text-button'
 import { Segmented } from '@Pimcore/components/segmented/segmented'
-import { SearchInput } from '@Pimcore/components/search-input/search-input'
 import { useMessage } from '@Pimcore/components/message/useMessage'
 import { Tooltip } from '@Pimcore/components/tooltip/tooltip'
 import { Tag } from '@Pimcore/components/tag/tag'
@@ -210,9 +209,12 @@ export const KeyGroupRelationsGrid = ({
   }, [])
 
   const selectedRelations = useMemo(() => relations.filter((relation) => {
-    const rows = selectedRowsBySection[subGroupOf(relation) ?? '']
+    // In flat 'keys' view, all selections are stored under the '' key.
+    // In 'organised' view, selections are keyed by sub-group identifier.
+    const sectionKey = viewMode === 'keys' ? '' : (subGroupOf(relation) ?? '')
+    const rows = selectedRowsBySection[sectionKey]
     return rows?.[String(relation.keyId)] ?? false
-  }), [relations, selectedRowsBySection])
+  }), [relations, selectedRowsBySection, viewMode])
 
   /**
    * Reports the sub groups the given keys were the last ones of in this group.
@@ -585,12 +587,7 @@ export const KeyGroupRelationsGrid = ({
                 ] }
                 value={ viewMode }
               />
-              <SearchInput
-                loading={ isFetching }
-                maxWidth={ 160 }
-                onSearch={ () => {} }
-                placeholder={ t('classification-store.search-keys') }
-              />
+              {/* Search will be enabled when the API supports filtering key-group relations by name */}
             </Flex>
             <Flex
               align="center"

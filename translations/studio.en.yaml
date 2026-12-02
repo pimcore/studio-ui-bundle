@@ -3390,3 +3390,4 @@ classification-store.multi-value.no-writable-slot: "This key declares no variant
 classification-store.multi-value.unreadable-entry: "This value is not a number the input can show; it is kept as stored until it is cleared."
 focus-view.open-in-studio: "Open in Pimcore Studio"
 focus-view.nothing-to-show: "Nothing to show here. Open the link again or continue in Pimcore Studio."
+classification-store.key-count: "{{count}} keys"
