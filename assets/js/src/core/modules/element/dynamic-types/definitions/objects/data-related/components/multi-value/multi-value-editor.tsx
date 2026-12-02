@@ -164,18 +164,7 @@ const SlotRow = ({ slot, isFirst, ...props }: SlotsProps & { slot: MultiValueSlo
                 )}
           </div>
 
-          {/* Delete column */}
-          {isEditable && (
-            <div style={ { flex: 'none', display: 'flex', alignItems: 'center', minHeight: token.controlHeight } }>
-              <IconButton
-                icon={ { value: 'trash' } }
-                onClick={ () => { clear(index) } }
-                size='small'
-                tooltip={ { title: t('delete') } }
-                type='text'
-              />
-            </div>
-          )}
+          {/* No slot-level delete — each delegate provides its own clear if the component supports it */}
         </div>
       ))}
     </>

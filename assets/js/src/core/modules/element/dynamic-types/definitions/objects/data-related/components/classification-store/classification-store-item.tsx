@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 import { isArray } from 'lodash'
 import { useTranslation } from 'react-i18next'
 import { useItem } from '@Pimcore/components/form/item/provider/item/use-item'
@@ -81,6 +81,7 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
   const modal = useFormModal()
   const { styles } = useStyles()
   const { t } = useTranslation()
+  const [collapsed, setCollapsed] = useState(false)
 
   const fieldName: string = isArray(name) ? name[name.length - 1] : name
 
@@ -250,10 +251,11 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
           <button
             aria-label={ `Collapse or expand ${groupLayout?.name ?? ''}` }
             className={ styles.groupHeading }
+            onClick={ () => { setCollapsed((prev) => !prev) } }
             type='button'
           >
             { groupLayout?.name }
-            <Icon value='chevron-up' />
+            <Icon value={ collapsed ? 'chevron-down' : 'chevron-up' } />
           </button>
           <span style={ { flex: 1 } } />
           { !disallowDelete && (
@@ -266,6 +268,7 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
             />
           ) }
         </div>
+        { !collapsed && (
         <CombinedFieldNameProvider combinedFieldNameParent={ combinedFieldNameParent }>
           <div className={ styles.fieldGap }>
             { subGroupSections === undefined
@@ -284,6 +287,7 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
                 )) }
           </div>
         </CombinedFieldNameProvider>
+        ) }
       </div>
     )
     // `t` is a dependency: the memo retains the key titles, the sub-group headings, the indicator
