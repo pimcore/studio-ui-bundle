@@ -17,22 +17,25 @@ jest.mock('@Pimcore/modules/element/editor/shared-tab-manager/tabs/schedule/sche
   useScheduleUpdateForElementByTypeAndIdMutation: jest.fn()
 }))
 jest.mock('@Pimcore/modules/element/hooks/use-element-draft', () => ({ useElementDraft: jest.fn() }))
-jest.mock('@Pimcore/components/message/useMessage', () => ({ useMessage: () => ({ success: jest.fn(), error: jest.fn() }) }))
+const showError = jest.fn()
+jest.mock('@Pimcore/components/message/useMessage', () => ({ useMessage: () => ({ success: jest.fn(), error: showError }) }))
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
 // The mutation's state as the hook sees it on the next render.
 const mutationState = { isLoading: false, isSuccess: false, isError: false, error: undefined }
 const updateSchedules = jest.fn()
 let scheduleChanges: Record<string, boolean> = {}
+let draftSchedules: Array<{ id: number, date: number, action: string, active: boolean }> = []
 
 beforeEach(() => {
   jest.clearAllMocks()
   Object.assign(mutationState, { isLoading: false, isSuccess: false, isError: false, error: undefined })
   scheduleChanges = {}
+  draftSchedules = []
   ;(useScheduleUpdateForElementByTypeAndIdMutation as jest.Mock).mockImplementation(() => [updateSchedules, mutationState])
   ;(useElementDraft as jest.Mock).mockImplementation(() => ({
     element: { changes: scheduleChanges },
-    schedules: [],
+    schedules: draftSchedules,
     resetSchedulesChanges: jest.fn()
   }))
 })
@@ -82,5 +85,54 @@ describe('useSaveSchedules', () => {
     await act(async () => { saved = await result.current.saveSchedules() })
 
     expect(saved).toBe(false)
+  })
+
+  // A stored date 0 is overdue: such a task would run at the next scheduled tasks run.
+  it.each([
+    ['a new active task', { id: -1764081234000, date: 0, active: true }],
+    ['a new inactive task', { id: -1764081234000, date: 0, active: false }],
+    ['a stored active task', { id: 5, date: 0, active: true }]
+  ])('does not save %s without a date and says so, also without notifications', async (_name, schedule) => {
+    scheduleChanges = { schedules: true }
+    draftSchedules = [
+      { id: 4, date: 1893456000, action: 'publish', active: true },
+      { ...schedule, action: 'delete' }
+    ]
+    const { result } = renderHook(() => useSaveSchedules('data-object', 7, false))
+
+    let saved: boolean | undefined
+    await act(async () => { saved = await result.current.saveSchedules() })
+
+    expect(saved).toBe(false)
+    expect(result.current.isSuccess).toBe(false)
+    expect(updateSchedules).not.toHaveBeenCalled()
+    expect(showError).toHaveBeenCalledWith('schedule.missing-date')
+  })
+
+  it('does not keep reporting an earlier success when a task has no date', async () => {
+    const { result, rerender } = renderHook(() => useSaveSchedules('data-object', 7, false))
+    await act(async () => { await result.current.saveSchedules() })
+    expect(result.current.isSuccess).toBe(true)
+
+    scheduleChanges = { schedules: true }
+    draftSchedules = [{ id: -1, date: 0, action: 'delete', active: true }]
+    rerender()
+    await act(async () => { await result.current.saveSchedules() })
+
+    expect(result.current.isSuccess).toBe(false)
+  })
+
+  it('saves a stored inactive task without a date along with the others', async () => {
+    scheduleChanges = { schedules: true }
+    draftSchedules = [{ id: 5, date: 0, action: 'delete', active: false }]
+    updateSchedules.mockResolvedValue({ data: {} })
+    const { result } = renderHook(() => useSaveSchedules('data-object', 7, false))
+
+    let saved: boolean | undefined
+    await act(async () => { saved = await result.current.saveSchedules() })
+
+    expect(saved).toBe(true)
+    expect(updateSchedules).toHaveBeenCalledTimes(1)
+    expect(showError).not.toHaveBeenCalled()
   })
 })
