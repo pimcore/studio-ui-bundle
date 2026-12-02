@@ -24,7 +24,7 @@ import { IconButton } from '@Pimcore/components/icon-button/icon-button'
 import { IconTextButton } from '@Pimcore/components/icon-text-button/icon-text-button'
 import { Grid } from '@Pimcore/components/grid/grid'
 import { Input } from '@Pimcore/components/input/input'
-import { Segmented } from '@Pimcore/components/segmented/segmented'
+import { Select } from '@Pimcore/components/select/select'
 import { SearchInput } from '@Pimcore/components/search-input/search-input'
 import { createColumnHelper, type SortingState } from '@tanstack/react-table'
 import { ContentLayout } from '@Pimcore/components/content-layout/content-layout'
@@ -117,11 +117,17 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
   const [searchTerm, setSearchTerm] = useState<string>('')
   const [sorting, setSorting] = useState<SortingState>([])
   const [view, setView] = useState<KeysView>('active')
+  const [idDisplay, setIdDisplay] = useState<string>('id-only')
   const isDeletedView = view === 'deleted'
 
   const viewOptions = useMemo(() => [
     { label: t('classification-store.keys-view.active'), value: 'active' },
     { label: t('classification-store.keys-view.deleted'), value: 'deleted' }
+  ], [t])
+
+  const idDisplayOptions = useMemo(() => [
+    { label: t('classification-store.id-display.id-only'), value: 'id-only' },
+    { label: t('classification-store.id-display.id-and-unique'), value: 'id-and-unique' }
   ], [t])
 
   const onViewChange = useCallback((newView: string) => {
@@ -440,10 +446,12 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
       header: t('classification-store.columns.id'),
       size: 60
     }),
-    columnHelper.accessor('identifier', {
-      header: t('classification-store.columns.matching-id'),
-      size: 180
-    }),
+    ...(idDisplay === 'id-and-unique'
+      ? [columnHelper.accessor('identifier', {
+          header: t('classification-store.columns.matching-id'),
+          size: 180
+        })]
+      : []),
     columnHelper.accessor('name', {
       header: t('classification-store.columns.name'),
       size: 160,
@@ -466,7 +474,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
     columnHelper.accessor('description', {
       header: t('classification-store.columns.description'),
       size: 200,
-      meta: { type: 'input', editable: true }
+      meta: { type: 'input', editable: true, autoWidth: true }
     }),
 
     columnHelper.display({
@@ -506,7 +514,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
         </Flex>
       )
     })
-  ], [t, columnHelper, typeSelectOptions])
+  ], [t, columnHelper, typeSelectOptions, idDisplay])
 
   // A deleted key is a recycle bin row: read-only cells, and Restore as its one action.
   const deletedColumns = useMemo(() => [
@@ -529,7 +537,8 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
     }),
     columnHelper.accessor('description', {
       header: t('classification-store.columns.description'),
-      size: 200
+      size: 200,
+      meta: { autoWidth: true }
     }),
     columnHelper.display({
       id: 'actions',
@@ -585,7 +594,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
           >
             <Flex
               align="center"
-              gap="small"
+              gap="mini"
             >
               <Header title={ t('classification-store.tabs.keys') } />
               <IconTextButton
@@ -597,16 +606,24 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
             </Flex>
             <Flex
               align="center"
-              gap="small"
+              gap="mini"
             >
-              <Segmented
+              <Select
+                onChange={ (value: string) => { setIdDisplay(value) } }
+                options={ idDisplayOptions }
+                style={ { minWidth: 120 } }
+                value={ idDisplay }
+              />
+              <Select
                 onChange={ onViewChange }
-                options={ viewOptions }
+                options={ viewOptions.map((opt) => typeof opt === 'string' ? { label: opt, value: opt } : opt) }
+                style={ { minWidth: 120 } }
                 value={ view }
               />
               <SearchInput
                 key={ view }
                 loading={ isFetching }
+                maxWidth={ 160 }
                 onSearch={ (value) => {
                   setSearchTerm(value)
                   setPage(1)
@@ -618,10 +635,11 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
         }
       >
         <Flex
-          style={ { height: '100%', padding: '0 16px' } }
+          style={ { height: '100%', padding: `0 ${token.padding}px` } }
           vertical
         >
           <Grid
+            autoWidth
             columns={ isDeletedView ? deletedColumns : columns }
             data={ gridData }
             enableSorting

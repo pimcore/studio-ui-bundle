@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import { Segmented, type SegmentedProps } from '@Pimcore/components/segmented/segmented'
+import { Button } from '@Pimcore/components/button/button'
 import { useLanguageSelection } from '@Pimcore/components/language-selection/provider/use-language-selection'
 import React, { useState } from 'react'
 
@@ -27,30 +27,34 @@ export const LocalizationSwitch = (props: LocalizationSwitchProps): React.JSX.El
   const { currentLanguage } = useLanguageSelection()
   const [value, setValue] = useState<string>(props.initialValue ?? 'default')
 
-  const onChange: SegmentedProps['onChange'] = (value) => {
-    setValue(value)
-    props.onChange?.(value)
+  const toggle = (): void => {
+    const next = value === 'default' ? 'current-language' : 'default'
+    setValue(next)
+    props.onChange?.(next)
   }
 
-  const options = [
-    {
-      value: 'current-language',
-      label: `Current language (${currentLanguage.toUpperCase()})`
-    }
-  ]
+  const label = value === 'current-language'
+    ? `Current language (${currentLanguage.toUpperCase()})`
+    : 'Default'
 
-  if (allowLanguageIndependentValue) {
-    options.unshift({
-      value: 'default',
-      label: 'Default'
-    })
+  if (!allowLanguageIndependentValue) {
+    return (
+      <Button
+        size='small'
+        type='default'
+      >
+        {`Current language (${currentLanguage.toUpperCase()})`}
+      </Button>
+    )
   }
 
   return (
-    <Segmented
-      onChange={ onChange }
-      options={ options }
-      value={ value }
-    />
+    <Button
+      onClick={ toggle }
+      size='small'
+      type='default'
+    >
+      {label}
+    </Button>
   )
 }

@@ -2243,13 +2243,13 @@ classification-store.tabs.keys: Sleutels
 classification-store.add-store: Opslag toevoegen
 classification-store.rename-store: Opslag hernoemen
 classification-store.delete-store: 'Opslag "{{storeName}}" verwijderen?'
-classification-store.add-group: Groep toevoegen
+classification-store.add-group: Nieuw
 classification-store.rename-group: Groep hernoemen
 classification-store.delete-group: 'Groep "{{groupName}}" verwijderen?'
-classification-store.add-collection: Collectie toevoegen
+classification-store.add-collection: Nieuw
 classification-store.rename-collection: Collectie hernoemen
 classification-store.delete-collection: 'Collectie "{{collectionName}}" verwijderen?'
-classification-store.add-key: Sleutel toevoegen
+classification-store.add-key: Nieuw
 classification-store.rename-key: Sleutel hernoemen
 classification-store.delete-key: 'Sleutel "{{keyName}}" uit elke groep verwijderen?'
 classification-store.delete-key-relation: 'Sleutel "{{keyName}}" uit deze groep verwijderen?'
@@ -2260,6 +2260,8 @@ classification-store.delete-key-relation-consequence: "De sleutel wordt alleen u
 classification-store.delete-key-consequence: 'De sleutel wordt verwijderd uit elke groep waartoe hij behoort en wordt nergens meer aangeboden. Niets wat een object bewaart, wordt verwijderd, maar die waarden blijven onbereikbaar totdat de sleutel is hersteld en opnieuw aan een groep is toegewezen. Zijn groepstoewijzingen, hun volgorde, hun verplichtvlaggen en hun overschrijvingen per groep komen niet met hem terug.'
 classification-store.keys-view.active: Actief
 classification-store.keys-view.deleted: Verwijderd
+classification-store.id-display.id-only: Alleen ID
+classification-store.id-display.id-and-unique: ID en uniek ID
 classification-store.restore-key: Herstellen
 classification-store.restore-key-question: 'Sleutel "{{keyName}}" herstellen?'
 classification-store.restore-key-consequence: 'De sleutel komt terug zonder tot een groep te behoren. Zijn groepstoewijzingen, hun volgorde, hun verplichtvlaggen en hun overschrijvingen per groep zijn verloren en kunnen niet worden hersteld. Wijs de sleutel opnieuw aan een groep toe om zijn waarden weer bereikbaar te maken.'
@@ -2269,7 +2271,7 @@ classification-store.delete-group-relation-consequence: "De groep wordt alleen u
 classification-store.edit-definition: Definitie bewerken
 classification-store.edit-key-definition: "Sleuteldefinitie bewerken: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "Koppel-ID"
+classification-store.columns.matching-id: "Uniek ID:"
 classification-store.columns.name: Naam
 classification-store.columns.title: Titel
 classification-store.columns.type: Type
@@ -2294,7 +2296,7 @@ classification-store.engine.eav: "EAV"
 classification-store.engine.document: "Document"
 classification-store.key-type-needs-document-engine: "De engine van deze store kan dit sleuteltype niet bevatten. Het vereist de documentengine."
 classification-store.keys-without-field-filter: "Voor deze sleutels is geen veldfilter beschikbaar, daarom zijn ze niet toegevoegd: {{keyNames}}"
-classification-store.add-sub-group: Subgroep toevoegen
+classification-store.add-sub-group: Nieuw
 classification-store.delete-sub-group: "Subgroep \"{{subGroupName}}\" verwijderen?"
 classification-store.add-sub-group-store-hint: Een subgroep hoort bij de store, dus een nieuwe komt beschikbaar voor elke groep van deze store.
 classification-store.key-indexed: Opnemen in de zoekindex van de Classification Store
@@ -2303,8 +2305,15 @@ classification-store.delete-sub-group-in-use-hint: Maak eerst de toewijzing van 
 classification-store.no-sub-groups: Deze store heeft nog geen subgroepen
 classification-store.select-sub-group: Subgroep selecteren
 classification-store.search-sub-groups: Subgroepen zoeken…
-classification-store.assign-sub-group: Subgroep toewijzen
+classification-store.assign-sub-group: Toewijzen aan subgroep
 classification-store.unassign-sub-group: Toewijzing opheffen
+classification-store.view-keys: "Sleutels ({{count}})"
+classification-store.view-organised: Ingedeeld in subgroepen
+classification-store.filter-keys: Sleutels filteren
+classification-store.add-keys: Sleutels toevoegen
+classification-store.remove-from-group: Uit groep verwijderen
+classification-store.reassign-sub-group: Opnieuw toewijzen aan subgroep
+classification-store.remove-from-sub-group: Uit subgroep verwijderen
 classification-store.select-keys-hint: Selecteer eerst minstens één sleutel
 classification-store.no-sub-group: Geen subgroep
 classification-store.sub-group-with-count: "{{name}} ({{keyCount}})"
@@ -2362,7 +2371,7 @@ classification-store.pair-key: "Sleutel"
 classification-store.pair-value: "Waarde"
 classification-store.pair-locale: "Taal"
 classification-store.pair-title: "Interne titel"
-classification-store.pair-no-content: "Nog geen paren"
+classification-store.pair-no-content: "Nog geen items. Klik op Nieuw om er een toe te voegen."
 classification-store.pair-key-duplicate: "Deze sleutel wordt al door een ander paar gebruikt"
 classification-store.pair-key-reserved: "Dit voorvoegsel is gereserveerd voor interne titels. Gebruik het dialoogvenster \"Interne titels bewerken\" of een andere sleutel"
 classification-store.pair-locale-duplicate: "Deze taal wordt al door een andere titel gebruikt"

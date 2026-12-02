@@ -2247,13 +2247,13 @@ classification-store.tabs.keys: Keys
 classification-store.add-store: Add store
 classification-store.rename-store: Rename store
 classification-store.delete-store: "Delete store \"{{storeName}}\"?"
-classification-store.add-group: Add group
+classification-store.add-group: New
 classification-store.rename-group: Rename group
 classification-store.delete-group: "Delete group \"{{groupName}}\"?"
-classification-store.add-collection: Add collection
+classification-store.add-collection: New
 classification-store.rename-collection: Rename collection
 classification-store.delete-collection: "Delete collection \"{{collectionName}}\"?"
-classification-store.add-key: Add key
+classification-store.add-key: New
 classification-store.rename-key: Rename key
 classification-store.delete-key: "Remove key \"{{keyName}}\" from every group?"
 classification-store.delete-key-relation: "Remove key \"{{keyName}}\" from this group?"
@@ -2264,6 +2264,8 @@ classification-store.delete-key-relation-consequence: "The key is removed from t
 classification-store.delete-key-consequence: "The key is removed from every group it belongs to and is no longer offered anywhere. Nothing an object holds is deleted, but those values stay out of reach until the key is restored and assigned to a group again. Its group assignments, their order, their mandatory flags and their per-group overrides do not come back with it."
 classification-store.keys-view.active: Active
 classification-store.keys-view.deleted: Deleted
+classification-store.id-display.id-only: ID only
+classification-store.id-display.id-and-unique: ID and Unique ID
 classification-store.restore-key: Restore
 classification-store.restore-key-question: "Restore key \"{{keyName}}\"?"
 classification-store.restore-key-consequence: "The key comes back belonging to no group. Its group assignments, their order, their mandatory flags and their per-group overrides are gone and cannot be recovered, so assign the key to a group again before its values are reachable."
@@ -2273,7 +2275,7 @@ classification-store.delete-group-relation-consequence: "The group is removed fr
 classification-store.edit-definition: Edit definition
 classification-store.edit-key-definition: "Edit key definition: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "Matching ID"
+classification-store.columns.matching-id: "Unique ID:"
 classification-store.columns.name: Name
 classification-store.columns.title: Title
 classification-store.columns.type: Type
@@ -2298,7 +2300,7 @@ classification-store.engine.eav: "EAV"
 classification-store.engine.document: "Document"
 classification-store.key-type-needs-document-engine: "The engine of this store cannot hold this key type. It needs the document engine."
 classification-store.keys-without-field-filter: "No field filter is available for these keys, so they were not added: {{keyNames}}"
-classification-store.add-sub-group: Add sub group
+classification-store.add-sub-group: New
 classification-store.delete-sub-group: "Delete sub group \"{{subGroupName}}\"?"
 classification-store.add-sub-group-store-hint: A sub group belongs to the store, so a new one becomes available to every group of this store.
 classification-store.key-indexed: Include in the Classification Store search index
@@ -2307,8 +2309,15 @@ classification-store.delete-sub-group-in-use-hint: Unassign the keys from this s
 classification-store.no-sub-groups: This store has no sub groups yet
 classification-store.select-sub-group: Select sub group
 classification-store.search-sub-groups: Search sub groups…
-classification-store.assign-sub-group: Assign sub group
+classification-store.assign-sub-group: Assign to sub group
 classification-store.unassign-sub-group: Unassign
+classification-store.view-keys: "Keys ({{count}})"
+classification-store.view-organised: Organised into sub groups
+classification-store.filter-keys: Filter keys
+classification-store.add-keys: Add keys
+classification-store.remove-from-group: Remove from group
+classification-store.reassign-sub-group: Reassign to sub group
+classification-store.remove-from-sub-group: Remove from sub group
 classification-store.select-keys-hint: Select at least one key first
 classification-store.no-sub-group: No sub group
 classification-store.sub-group-with-count: "{{name}} ({{keyCount}})"
@@ -2366,7 +2375,7 @@ classification-store.pair-key: "Key"
 classification-store.pair-value: "Value"
 classification-store.pair-locale: "Locale"
 classification-store.pair-title: "Internal title"
-classification-store.pair-no-content: "No pairs yet"
+classification-store.pair-no-content: "No entries yet. Click New to add one."
 classification-store.pair-key-duplicate: "This key is already used by another pair"
 classification-store.pair-key-reserved: "This prefix is reserved for the internal titles stored before labels existed. It is no longer edited here - use a different key"
 classification-store.pair-locale-duplicate: "This locale is already used by another title"
@@ -3443,3 +3452,4 @@ classification-store.multi-value.no-writable-slot: "This key declares no variant
 classification-store.multi-value.unreadable-entry: "This value is not a number the input can show; it is kept as stored until it is cleared."
 focus-view.open-in-studio: "Open in Pimcore Studio"
 focus-view.nothing-to-show: "Nothing to show here. Open the link again or continue in Pimcore Studio."
+classification-store.key-count: "{{count}} keys"

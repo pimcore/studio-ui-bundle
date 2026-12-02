@@ -339,10 +339,6 @@ export const SubGroupsTab = ({ storeId }: ISubGroupsTabProps): React.JSX.Element
       header: t('classification-store.columns.id'),
       size: 80
     }),
-    columnHelper.accessor('identifier', {
-      header: t('classification-store.columns.matching-id'),
-      size: 180
-    }),
     columnHelper.accessor('name', {
       header: t('classification-store.columns.name'),
       size: 220,
@@ -422,7 +418,7 @@ export const SubGroupsTab = ({ storeId }: ISubGroupsTabProps): React.JSX.Element
           >
             <Flex
               align="center"
-              gap="small"
+              gap="mini"
             >
               <Header title={ t('classification-store.tabs.sub-groups') } />
               <IconTextButton
@@ -434,6 +430,7 @@ export const SubGroupsTab = ({ storeId }: ISubGroupsTabProps): React.JSX.Element
             </Flex>
             <SearchInput
               loading={ isFetching }
+              maxWidth={ 160 }
               onSearch={ (value) => {
                 setSearchTerm(value)
                 setPage(1)
@@ -444,7 +441,7 @@ export const SubGroupsTab = ({ storeId }: ISubGroupsTabProps): React.JSX.Element
         }
       >
         <Flex
-          style={ { height: '100%', padding: '0 16px' } }
+          style={ { height: '100%', padding: `0 ${token.padding}px` } }
           vertical
         >
           { /* Only a response that arrived can say the store has no sub groups. */ }

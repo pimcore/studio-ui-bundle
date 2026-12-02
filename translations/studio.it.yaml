@@ -2243,13 +2243,13 @@ classification-store.tabs.keys: Chiavi
 classification-store.add-store: Aggiungi store
 classification-store.rename-store: Rinomina store
 classification-store.delete-store: "Eliminare lo store \"{{storeName}}\"?"
-classification-store.add-group: Aggiungi gruppo
+classification-store.add-group: Nuovo
 classification-store.rename-group: Rinomina gruppo
 classification-store.delete-group: "Eliminare il gruppo \"{{groupName}}\"?"
-classification-store.add-collection: Aggiungi collection
+classification-store.add-collection: Nuovo
 classification-store.rename-collection: Rinomina collection
 classification-store.delete-collection: "Eliminare la collection \"{{collectionName}}\"?"
-classification-store.add-key: Aggiungi chiave
+classification-store.add-key: Nuovo
 classification-store.rename-key: Rinomina chiave
 classification-store.delete-key: "Rimuovere la chiave \"{{keyName}}\" da tutti i gruppi?"
 classification-store.delete-key-relation: "Rimuovere la chiave \"{{keyName}}\" da questo gruppo?"
@@ -2260,6 +2260,8 @@ classification-store.delete-key-relation-consequence: "La chiave viene rimossa s
 classification-store.delete-key-consequence: "La chiave viene rimossa da ogni gruppo a cui appartiene e non viene più offerta da nessuna parte. Nulla di ciò che un oggetto conserva viene eliminato, ma quei valori restano irraggiungibili finché la chiave non viene ripristinata e assegnata di nuovo a un gruppo. Le sue assegnazioni ai gruppi, il loro ordine, i loro flag di obbligatorietà e i loro override per gruppo non tornano con essa."
 classification-store.keys-view.active: Attive
 classification-store.keys-view.deleted: Eliminate
+classification-store.id-display.id-only: Solo ID
+classification-store.id-display.id-and-unique: ID e ID univoco
 classification-store.restore-key: Ripristina
 classification-store.restore-key-question: "Ripristinare la chiave \"{{keyName}}\"?"
 classification-store.restore-key-consequence: "La chiave torna senza appartenere ad alcun gruppo. Le sue assegnazioni ai gruppi, il loro ordine, i loro flag di obbligatorietà e i loro override per gruppo sono andati persi e non possono essere recuperati. Assegna di nuovo la chiave a un gruppo per rendere nuovamente raggiungibili i suoi valori."
@@ -2269,7 +2271,7 @@ classification-store.delete-group-relation-consequence: "Il gruppo viene rimosso
 classification-store.edit-definition: Modifica definizione
 classification-store.edit-key-definition: "Modifica definizione chiave: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "ID di corrispondenza"
+classification-store.columns.matching-id: "ID univoco:"
 classification-store.columns.name: Nome
 classification-store.columns.title: Titolo
 classification-store.columns.type: Tipo
@@ -2294,7 +2296,7 @@ classification-store.engine.eav: "EAV"
 classification-store.engine.document: "Documento"
 classification-store.key-type-needs-document-engine: "Il motore di questo store non può contenere questo tipo di chiave. Richiede il motore documenti."
 classification-store.keys-without-field-filter: "Per queste chiavi non è disponibile alcun filtro di campo, quindi non sono state aggiunte: {{keyNames}}"
-classification-store.add-sub-group: Aggiungi sottogruppo
+classification-store.add-sub-group: Nuovo
 classification-store.delete-sub-group: "Eliminare il sottogruppo \"{{subGroupName}}\"?"
 classification-store.add-sub-group-store-hint: Un sottogruppo appartiene allo store, quindi uno nuovo diventa disponibile per ogni gruppo di questo store.
 classification-store.key-indexed: "Includi nell'indice di ricerca del Classification Store"
@@ -2303,8 +2305,15 @@ classification-store.delete-sub-group-in-use-hint: Rimuovi prima l'assegnazione 
 classification-store.no-sub-groups: Questo store non ha ancora sottogruppi
 classification-store.select-sub-group: Seleziona sottogruppo
 classification-store.search-sub-groups: Cerca sottogruppi…
-classification-store.assign-sub-group: Assegna sottogruppo
+classification-store.assign-sub-group: Assegna a sottogruppo
 classification-store.unassign-sub-group: Rimuovi assegnazione
+classification-store.view-keys: "Chiavi ({{count}})"
+classification-store.view-organised: Organizzate in sottogruppi
+classification-store.filter-keys: Filtra chiavi
+classification-store.add-keys: Aggiungi chiavi
+classification-store.remove-from-group: Rimuovi dal gruppo
+classification-store.reassign-sub-group: Riassegna a sottogruppo
+classification-store.remove-from-sub-group: Rimuovi dal sottogruppo
 classification-store.select-keys-hint: Seleziona prima almeno una chiave
 classification-store.no-sub-group: Nessun sottogruppo
 classification-store.sub-group-with-count: "{{name}} ({{keyCount}})"
@@ -2362,7 +2371,7 @@ classification-store.pair-key: "Chiave"
 classification-store.pair-value: "Valore"
 classification-store.pair-locale: "Lingua"
 classification-store.pair-title: "Titolo interno"
-classification-store.pair-no-content: "Ancora nessuna coppia"
+classification-store.pair-no-content: "Nessuna voce ancora. Fare clic su Nuovo per aggiungerne una."
 classification-store.pair-key-duplicate: "Questa chiave è già usata da un'altra coppia"
 classification-store.pair-key-reserved: "Questo prefisso è riservato ai titoli interni. Usa la finestra \"Modifica titoli interni\" o una chiave diversa"
 classification-store.pair-locale-duplicate: "Questa lingua è già usata da un altro titolo"

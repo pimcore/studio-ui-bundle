@@ -10,7 +10,7 @@
 
 /* eslint-disable max-lines */
 
-import { MatchingId } from '@Pimcore/modules/classification-store-config/components/store-editor/tabs/shared/matching-id'
+import { Text } from '@Pimcore/components/text/text'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { appConfig } from '@Pimcore/app/config/app-config'
 import { theme } from 'antd'
@@ -436,7 +436,10 @@ export const CollectionsTab = ({ storeId }: ICollectionsTabProps): React.JSX.Ele
                     gap='extra-small'
                     wrap="wrap"
                   >
-                    <Title>{t('classification-store.tabs.collections')}</Title>
+                    <Title
+                      level={ 5 }
+                      style={ { margin: 0 } }
+                    >{t('classification-store.tabs.collections')}</Title>
                     <IconTextButton
                       icon={ { value: 'new' } }
                       onClick={ handleAdd }
@@ -446,6 +449,7 @@ export const CollectionsTab = ({ storeId }: ICollectionsTabProps): React.JSX.Ele
                   </Flex>
                   <SearchInput
                     loading={ isFetching }
+                    maxWidth={ 160 }
                     onSearch={ (value) => {
                       setSearchTerm(value)
                       setPage(1)
@@ -458,7 +462,7 @@ export const CollectionsTab = ({ storeId }: ICollectionsTabProps): React.JSX.Ele
               }
             >
               <Flex
-                style={ { height: '100%', padding: '0 16px', ...getScrollAffordanceStyle(token.colorBgContainer, token.colorBorder) } }
+                style={ { height: '100%', padding: '0 4px', ...getScrollAffordanceStyle(token.colorBgContainer, token.colorBorder) } }
                 vertical
               >
                 <Grid
@@ -503,48 +507,61 @@ export const CollectionsTab = ({ storeId }: ICollectionsTabProps): React.JSX.Ele
             : (
               <ContentLayout
                 renderTopBar={
-                  <Header >
-                    <Title>{activeCollection.name}</Title>
-                  </Header>
+                  <Flex
+                    style={ { padding: `${token.paddingXS}px ${token.padding}px` } }
+                    vertical
+                  >
+                    <Flex
+                      align="center"
+                      justify="space-between"
+                      style={ { marginBottom: token.marginXS } }
+                    >
+                      <Title
+                        level={ 5 }
+                        style={ { color: token.colorPrimary, margin: 0 } }
+                      >{activeCollection.name}</Title>
+                      {activeCollection.identifier != null && (
+                        <Flex
+                          align="center"
+                          gap="mini"
+                        >
+                          <Text type="secondary">{t('classification-store.columns.matching-id')}</Text>
+                          <Text type="secondary">{activeCollection.identifier}</Text>
+                        </Flex>
+                      )}
+                    </Flex>
+                    <FormKit
+                      formProps={ {
+                        form: detailForm,
+                        onValuesChange: handleDetailFormChange
+                      } }
+                      wrapInPanel={ false }
+                    >
+                      <Flex gap="small">
+                        <Form.Item
+                          label={ t('classification-store.columns.name') }
+                          name="name"
+                          rules={ [{ required: true }] }
+                          style={ { flex: 1, marginBottom: 0 } }
+                        >
+                          <Input />
+                        </Form.Item>
+                        <Form.Item
+                          label={ t('classification-store.columns.description') }
+                          name="description"
+                          style={ { flex: 1, marginBottom: 0 } }
+                        >
+                          <Input />
+                        </Form.Item>
+                      </Flex>
+                    </FormKit>
+                  </Flex>
                 }
               >
                 <Flex
                   style={ { height: '100%' } }
                   vertical
                 >
-                  <FormKit
-                    formProps={ {
-                      form: detailForm,
-                      onValuesChange: handleDetailFormChange
-                    } }
-                    wrapInPanel={ false }
-                  >
-                    <Flex
-                      gap="small"
-                      style={ { padding: `${token.paddingXS}px ${token.padding}px` } }
-                      vertical
-                    >
-                      <Form.Item
-                        label={ t('classification-store.columns.name') }
-                        name="name"
-                        rules={ [{ required: true }] }
-                      >
-                        <Input />
-                      </Form.Item>
-                      <Form.Item
-                        label={ t('classification-store.columns.description') }
-                        name="description"
-                      >
-                        <Input />
-                      </Form.Item>
-                      <Form.Item label={ t('classification-store.columns.matching-id') }>
-                        <MatchingId
-                          alignWithInputText
-                          identifier={ activeCollection.identifier }
-                        />
-                      </Form.Item>
-                    </Flex>
-                  </FormKit>
                   <Flex style={ { flex: 1, minWidth: 0, ...getScrollAffordanceStyle(token.colorBgContainer, token.colorBorder) } }>
                     <CollectionGroupRelationsGrid
                       colId={ activeCollection.id }

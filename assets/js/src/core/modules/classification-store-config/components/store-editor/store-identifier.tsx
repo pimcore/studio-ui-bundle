@@ -13,7 +13,6 @@ import { useTranslation } from 'react-i18next'
 import { isNil } from 'lodash'
 import { Flex } from '@Pimcore/components/flex/flex'
 import { Text } from '@Pimcore/components/text/text'
-import { MatchingId } from '@Pimcore/modules/classification-store-config/components/store-editor/tabs/shared/matching-id'
 import { useStoreIdentifier } from '@Pimcore/modules/classification-store-config/hooks/use-store-identifier'
 
 interface IStoreIdentifierProps {
@@ -33,8 +32,11 @@ export const StoreIdentifier = ({ storeId }: IStoreIdentifierProps): React.JSX.E
       align="center"
       gap="mini"
     >
-      <Text strong>{t('classification-store.columns.matching-id')}</Text>
-      <MatchingId identifier={ identifier } />
+      <Text
+        strong
+        type="secondary"
+      >{t('classification-store.columns.matching-id')}</Text>
+      <Text type="secondary">{ identifier }</Text>
     </Flex>
   )
 }

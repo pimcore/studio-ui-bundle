@@ -17,6 +17,58 @@ export const useStyles = createStyles(({ css, token }) => {
         width: auto;
         padding-inline: ${token.paddingSM}px;
       }
+    `,
+
+    groupPanel: css`
+      background: ${token.colorBgContainer};
+      border: 1px solid ${token.colorBorderTertiary};
+      border-radius: ${token.borderRadiusLG}px;
+      padding: 0 ${token.paddingSM}px ${token.paddingSM}px;
+      display: flex;
+      flex-direction: column;
+      gap: ${token.paddingXS}px;
+    `,
+
+    groupHeaderRow: css`
+      display: flex;
+      align-items: center;
+      gap: ${token.marginXS}px;
+      min-height: 44px;
+      margin: 0 -${token.paddingSM}px;
+      padding: 0 ${token.paddingXS}px 0 ${token.paddingSM}px;
+      border-bottom: 1px solid ${token.colorSplit};
+    `,
+
+    groupHeading: css`
+      all: unset;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: ${token.paddingXS}px;
+      font-size: 13px;
+      font-weight: ${token.fontWeightStrong};
+      color: ${token.colorTextTreeElement};
+    `,
+
+    subGroupSection: css`
+      margin: ${token.marginXXS}px 0 0;
+      background: ${token.colorBgFieldset};
+      border-radius: ${token.borderRadius}px;
+      padding: ${token.paddingXS}px ${token.paddingSM}px ${token.padding}px;
+      min-width: 0;
+    `,
+
+    subGroupHeading: css`
+      font-size: 13px;
+      font-weight: 700;
+      color: ${token.colorTextSidebarTitle};
+      margin-bottom: ${token.marginXS}px;
+    `,
+
+    fieldGap: css`
+      display: flex;
+      flex-direction: column;
+      gap: ${token.margin}px;
     `
   }
 })

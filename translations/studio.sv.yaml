@@ -2243,13 +2243,13 @@ classification-store.tabs.keys: Nycklar
 classification-store.add-store: Lägg till store
 classification-store.rename-store: Byt namn på store
 classification-store.delete-store: "Ta bort store \"{{storeName}}\"?"
-classification-store.add-group: Lägg till grupp
+classification-store.add-group: Ny
 classification-store.rename-group: Byt namn på grupp
 classification-store.delete-group: "Ta bort grupp \"{{groupName}}\"?"
-classification-store.add-collection: Lägg till samling
+classification-store.add-collection: Ny
 classification-store.rename-collection: Byt namn på samling
 classification-store.delete-collection: "Ta bort samling \"{{collectionName}}\"?"
-classification-store.add-key: Lägg till nyckel
+classification-store.add-key: Ny
 classification-store.rename-key: Byt namn på nyckel
 classification-store.delete-key: "Ta bort nyckel \"{{keyName}}\" från alla grupper?"
 classification-store.delete-key-relation: "Ta bort nyckel \"{{keyName}}\" från den här gruppen?"
@@ -2260,6 +2260,8 @@ classification-store.delete-key-relation-consequence: "Nyckeln tas bara bort fr�
 classification-store.delete-key-consequence: "Nyckeln tas bort från varje grupp den tillhör och erbjuds inte längre någonstans. Inget som ett objekt har sparat tas bort, men dessa värden förblir onåbara tills nyckeln har återställts och tilldelats en grupp igen. Dess gruppkopplingar, deras ordning, deras obligatoriska flaggor och deras åsidosättanden per grupp kommer inte tillbaka med den."
 classification-store.keys-view.active: Aktiva
 classification-store.keys-view.deleted: Borttagna
+classification-store.id-display.id-only: Endast ID
+classification-store.id-display.id-and-unique: ID och unikt ID
 classification-store.restore-key: Återställ
 classification-store.restore-key-question: "Återställa nyckel \"{{keyName}}\"?"
 classification-store.restore-key-consequence: "Nyckeln kommer tillbaka utan att tillhöra någon grupp. Dess gruppkopplingar, deras ordning, deras obligatoriska flaggor och deras åsidosättanden per grupp är borta och kan inte återställas. Tilldela nyckeln till en grupp igen för att göra dess värden åtkomliga igen."
@@ -2269,7 +2271,7 @@ classification-store.delete-group-relation-consequence: "Gruppen tas bara bort f
 classification-store.edit-definition: Redigera definition
 classification-store.edit-key-definition: "Redigera nyckeldefinition: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "Matchnings-ID"
+classification-store.columns.matching-id: "Unikt ID:"
 classification-store.columns.name: Namn
 classification-store.columns.title: Titel
 classification-store.columns.type: Typ
@@ -2294,7 +2296,7 @@ classification-store.engine.eav: "EAV"
 classification-store.engine.document: "Dokument"
 classification-store.key-type-needs-document-engine: "Den här storens motor kan inte lagra den här nyckeltypen. Den kräver dokumentmotorn."
 classification-store.keys-without-field-filter: "Inget fältfilter är tillgängligt för dessa nycklar, så de lades inte till: {{keyNames}}"
-classification-store.add-sub-group: Lägg till undergrupp
+classification-store.add-sub-group: Ny
 classification-store.delete-sub-group: "Ta bort undergruppen \"{{subGroupName}}\"?"
 classification-store.add-sub-group-store-hint: En undergrupp hör till lagret, så en ny blir tillgänglig för alla grupper i detta lager.
 classification-store.key-indexed: Inkludera i Classification Store-sökindexet
@@ -2303,8 +2305,15 @@ classification-store.delete-sub-group-in-use-hint: Ta först bort kopplingen mel
 classification-store.no-sub-groups: Detta lager har inga undergrupper än
 classification-store.select-sub-group: Välj undergrupp
 classification-store.search-sub-groups: Sök undergrupper…
-classification-store.assign-sub-group: Koppla undergrupp
+classification-store.assign-sub-group: Tilldela undergrupp
 classification-store.unassign-sub-group: Ta bort koppling
+classification-store.view-keys: "Nycklar ({{count}})"
+classification-store.view-organised: Organiserade i undergrupper
+classification-store.filter-keys: Filtrera nycklar
+classification-store.add-keys: Lägg till nycklar
+classification-store.remove-from-group: Ta bort från grupp
+classification-store.reassign-sub-group: Omtilldela undergrupp
+classification-store.remove-from-sub-group: Ta bort från undergrupp
 classification-store.select-keys-hint: Välj minst en nyckel först
 classification-store.no-sub-group: Ingen undergrupp
 classification-store.sub-group-with-count: "{{name}} ({{keyCount}})"
@@ -2362,7 +2371,7 @@ classification-store.pair-key: "Nyckel"
 classification-store.pair-value: "Värde"
 classification-store.pair-locale: "Språk"
 classification-store.pair-title: "Intern titel"
-classification-store.pair-no-content: "Inga par ännu"
+classification-store.pair-no-content: "Inga poster ännu. Klicka på Ny för att lägga till en."
 classification-store.pair-key-duplicate: "Den här nyckeln används redan av ett annat par"
 classification-store.pair-key-reserved: "Det här prefixet är reserverat för interna titlar. Använd dialogen \"Redigera interna titlar\" eller en annan nyckel"
 classification-store.pair-locale-duplicate: "Det här språket används redan av en annan titel"
