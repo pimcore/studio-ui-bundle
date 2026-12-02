@@ -2243,13 +2243,13 @@ classification-store.tabs.keys: Nøkler
 classification-store.add-store: Legg til store
 classification-store.rename-store: Gi nytt navn til store
 classification-store.delete-store: "Slette store \"{{storeName}}\"?"
-classification-store.add-group: Legg til gruppe
+classification-store.add-group: Ny
 classification-store.rename-group: Gi nytt navn til gruppe
 classification-store.delete-group: "Slette gruppe \"{{groupName}}\"?"
-classification-store.add-collection: Legg til samling
+classification-store.add-collection: Ny
 classification-store.rename-collection: Gi nytt navn til samling
 classification-store.delete-collection: "Slette samling \"{{collectionName}}\"?"
-classification-store.add-key: Legg til nøkkel
+classification-store.add-key: Ny
 classification-store.rename-key: Gi nytt navn til nøkkel
 classification-store.delete-key: "Fjerne nøkkel \"{{keyName}}\" fra alle grupper?"
 classification-store.delete-key-relation: "Fjerne nøkkel \"{{keyName}}\" fra denne gruppen?"
@@ -2260,6 +2260,8 @@ classification-store.delete-key-relation-consequence: "Nøkkelen fjernes bare fr
 classification-store.delete-key-consequence: "Nøkkelen fjernes fra alle grupper den tilhører, og tilbys ikke lenger noe sted. Ingenting et objekt har lagret slettes, men disse verdiene forblir utilgjengelige til nøkkelen er gjenopprettet og tildelt en gruppe på nytt. Gruppetilordningene, rekkefølgen deres, de obligatoriske flaggene og overstyringene per gruppe følger ikke med tilbake."
 classification-store.keys-view.active: Aktive
 classification-store.keys-view.deleted: Slettede
+classification-store.id-display.id-only: Kun ID
+classification-store.id-display.id-and-unique: ID og unik ID
 classification-store.restore-key: Gjenopprett
 classification-store.restore-key-question: "Gjenopprette nøkkel \"{{keyName}}\"?"
 classification-store.restore-key-consequence: "Nøkkelen kommer tilbake uten å tilhøre noen gruppe. Gruppetilordningene, rekkefølgen deres, de obligatoriske flaggene og overstyringene per gruppe er borte og kan ikke gjenopprettes. Tildel nøkkelen en gruppe på nytt for at verdiene skal bli tilgjengelige igjen."
@@ -2269,7 +2271,7 @@ classification-store.delete-group-relation-consequence: "Gruppen fjernes bare fr
 classification-store.edit-definition: Rediger definisjon
 classification-store.edit-key-definition: "Rediger nøkkeldefinisjon: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "Samsvars-ID"
+classification-store.columns.matching-id: "Unik ID:"
 classification-store.columns.name: Navn
 classification-store.columns.title: Tittel
 classification-store.columns.type: Type
@@ -2294,7 +2296,7 @@ classification-store.engine.eav: "EAV"
 classification-store.engine.document: "Dokument"
 classification-store.key-type-needs-document-engine: "Motoren til denne storen kan ikke lagre denne nøkkeltypen. Den krever dokumentmotoren."
 classification-store.keys-without-field-filter: "Ingen feltfilter er tilgjengelig for disse nøklene, så de ble ikke lagt til: {{keyNames}}"
-classification-store.add-sub-group: Legg til undergruppe
+classification-store.add-sub-group: Ny
 classification-store.delete-sub-group: "Slette undergruppen \"{{subGroupName}}\"?"
 classification-store.add-sub-group-store-hint: En undergruppe hører til butikken, så en ny blir tilgjengelig for alle grupper i denne butikken.
 classification-store.key-indexed: Ta med i søkeindeksen til Classification Store
@@ -2303,8 +2305,15 @@ classification-store.delete-sub-group-in-use-hint: Fjern først tilknytningen av
 classification-store.no-sub-groups: Denne butikken har ingen undergrupper ennå
 classification-store.select-sub-group: Velg undergruppe
 classification-store.search-sub-groups: Søk i undergrupper…
-classification-store.assign-sub-group: Tilknytt undergruppe
+classification-store.assign-sub-group: Tilordne til undergruppe
 classification-store.unassign-sub-group: Fjern tilknytning
+classification-store.view-keys: "Nøkler ({{count}})"
+classification-store.view-organised: Organisert i undergrupper
+classification-store.filter-keys: Filtrer nøkler
+classification-store.add-keys: Legg til nøkler
+classification-store.remove-from-group: Fjern fra gruppe
+classification-store.reassign-sub-group: Omtilordne til undergruppe
+classification-store.remove-from-sub-group: Fjern fra undergruppe
 classification-store.select-keys-hint: Velg minst én nøkkel først
 classification-store.no-sub-group: Ingen undergruppe
 classification-store.sub-group-with-count: "{{name}} ({{keyCount}})"
@@ -2362,7 +2371,7 @@ classification-store.pair-key: "Nøkkel"
 classification-store.pair-value: "Verdi"
 classification-store.pair-locale: "Språk"
 classification-store.pair-title: "Intern tittel"
-classification-store.pair-no-content: "Ingen par ennå"
+classification-store.pair-no-content: "Ingen poster ennå. Klikk på Ny for å legge til en."
 classification-store.pair-key-duplicate: "Denne nøkkelen brukes allerede av et annet par"
 classification-store.pair-key-reserved: "Dette prefikset er reservert for interne titler. Bruk dialogen \"Rediger interne titler\" eller en annen nøkkel"
 classification-store.pair-locale-duplicate: "Dette språket brukes allerede av en annen tittel"

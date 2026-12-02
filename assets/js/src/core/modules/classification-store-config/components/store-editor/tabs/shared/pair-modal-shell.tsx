@@ -10,14 +10,15 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Flex } from '@Pimcore/components/flex/flex'
+import { IconTextButton } from '@Pimcore/components/icon-text-button/icon-text-button'
 import { Modal } from '@Pimcore/components/modal/modal'
-import { useFormModal } from '@Pimcore/components/modal/form-modal/hooks/use-form-modal'
+import { useStudioModal } from '@Pimcore/components/modal/hooks/use-studio-modal'
 import { useMessage } from '@Pimcore/components/message/useMessage'
 import trackError, { type ApiError } from '@Pimcore/modules/app/error-handler'
 import { PairList, type PairListHandle } from './pair-list'
 import { type PairMap, type PairView } from './pairs'
 
-const DISCARD_KEY = 'classification-store-pairs-discard'
 
 export interface IPairModalProps {
   open: boolean
@@ -52,7 +53,7 @@ export const PairModalShell = ({
 }: IPairModalShellProps): React.JSX.Element => {
   const { t } = useTranslation()
   const messageApi = useMessage()
-  const formModal = useFormModal()
+  const { modal } = useStudioModal()
   const listRef = useRef<PairListHandle>(null)
   const [dirty, setDirty] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -113,11 +114,11 @@ export const PairModalShell = ({
       return
     }
 
-    formModal.confirm({
+    void modal.confirm({
       title: t('unsaved-changes.title'),
       content: t('unsaved-changes.close-message'),
       okText: t('discard-changes'),
-      dontAskAgainKey: DISCARD_KEY,
+      cancelText: t('cancel'),
       onOk: onCancel
     })
   }
@@ -129,6 +130,23 @@ export const PairModalShell = ({
       cancelButtonProps={ { disabled: saving } }
       confirmLoading={ confirmLoading || saving }
       destroyOnClose
+      footer={ (_, { OkBtn, CancelBtn }) => (
+        <Flex
+          align="center"
+          justify="space-between"
+        >
+          <IconTextButton
+            icon={ { value: 'new' } }
+            onClick={ () => { listRef.current?.addPair() } }
+          >
+            {t('new')}
+          </IconTextButton>
+          <Flex gap="small">
+            <CancelBtn />
+            <OkBtn />
+          </Flex>
+        </Flex>
+      ) }
       keyboard={ !saving }
       limitContentHeight
       maskClosable={ !saving }

@@ -51,7 +51,7 @@ export const StoreEditor = ({ storeId, importExportActions }: IStoreEditorProps)
     },
     {
       key: SUB_GROUPS_TAB_KEY,
-      icon: <Icon value='hierarchy' />,
+      icon: <Icon value='subgroups' />,
       label: t('classification-store.tabs.sub-groups'),
       children: (
         <SubGroupsTab storeId={ storeId } />
@@ -84,8 +84,14 @@ export const StoreEditor = ({ storeId, importExportActions }: IStoreEditorProps)
       <ContentLayout
         renderToolbar={ (
           <Toolbar>
-            <Flex gap="mini">
+            <Flex
+              align="center"
+              gap="mini"
+              style={ { width: '100%' } }
+            >
               {importExportActions}
+              <StoreIdentifier storeId={ storeId } />
+              <StoreEngineIndicator storeId={ storeId } />
             </Flex>
           </Toolbar>
         ) }
@@ -96,15 +102,6 @@ export const StoreEditor = ({ storeId, importExportActions }: IStoreEditorProps)
           items={ tabItems }
           noTabBarMargin
           onChange={ setActiveKey }
-          tabBarExtraContent={ (
-            <Flex
-              align="center"
-              gap="small"
-            >
-              <StoreIdentifier storeId={ storeId } />
-              <StoreEngineIndicator storeId={ storeId } />
-            </Flex>
-          ) }
         />
       </ContentLayout>
     </StoreImportProvider>

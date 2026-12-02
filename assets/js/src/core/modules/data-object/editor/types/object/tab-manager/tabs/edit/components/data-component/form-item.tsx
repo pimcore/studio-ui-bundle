@@ -65,7 +65,7 @@ const DataComponentFormItem: React.FC<DataComponentFormItemProps> = ({ objectDat
           <FieldLabelTechnicalNameProvider technicalName={ technicalName }>
             <Form.Item
               { ...effectiveFormItemProps }
-              className={ cn(effectiveFormItemProps.className, inheritanceOverlayStyle, { [styles.labelAfterControl]: objectDataType.labelAfterControl }) }
+              className={ cn(effectiveFormItemProps.className, inheritanceOverlayStyle, styles.formLabelStyle, { [styles.labelAfterControl]: objectDataType.labelAfterControl }) }
               name={ formFieldName }
             >
               { objectDataComponent }

@@ -10,7 +10,7 @@
 
 /* eslint-disable max-lines */
 
-import { MatchingId } from '@Pimcore/modules/classification-store-config/components/store-editor/tabs/shared/matching-id'
+import { Text } from '@Pimcore/components/text/text'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { appConfig } from '@Pimcore/app/config/app-config'
 import { theme } from 'antd'
@@ -452,7 +452,10 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
                     gap='extra-small'
                     wrap="wrap"
                   >
-                    <Title>{t('classification-store.tabs.groups')}</Title>
+                    <Title
+                      level={ 5 }
+                      style={ { margin: 0 } }
+                    >{t('classification-store.tabs.groups')}</Title>
                     <IconTextButton
                       icon={ { value: 'new' } }
                       onClick={ handleAdd }
@@ -462,6 +465,7 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
                   </Flex>
                   <SearchInput
                     loading={ isFetching }
+                    maxWidth={ 160 }
                     onSearch={ (value) => {
                       setSearchTerm(value)
                       setPage(1)
@@ -474,7 +478,7 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
               }
             >
               <Flex
-                style={ { height: '100%', padding: '0 16px', ...getScrollAffordanceStyle(token.colorBgContainer, token.colorBorder) } }
+                style={ { height: '100%', padding: '0 4px', ...getScrollAffordanceStyle(token.colorBgContainer, token.colorBorder) } }
                 vertical
               >
                 <Grid
@@ -522,10 +526,55 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
               <ContentLayout
                 renderTopBar={
                   <Flex
-                    align="center"
                     style={ { padding: `${token.paddingXS}px ${token.padding}px` } }
+                    vertical
                   >
-                    <Header title={ activeGroup.name } />
+                    <Flex
+                      align="center"
+                      justify="space-between"
+                      style={ { marginBottom: token.marginXS } }
+                    >
+                      <Title
+                        level={ 5 }
+                        style={ { color: token.colorPrimary, margin: 0 } }
+                      >{activeGroup.name}</Title>
+                      {activeGroup.identifier != null && (
+                        <Flex
+                          align="center"
+                          gap="mini"
+                        >
+                          <Text type="secondary">{t('classification-store.columns.matching-id')}</Text>
+                          <Text type="secondary">{activeGroup.identifier}</Text>
+                        </Flex>
+                      )}
+                    </Flex>
+                    <FormKit
+                      formProps={ {
+                        form: detailForm,
+                        onValuesChange: handleDetailFormChange
+                      } }
+                      wrapInPanel={ false }
+                    >
+                      <Flex
+                        gap="small"
+                      >
+                        <Form.Item
+                          label={ t('classification-store.columns.name') }
+                          name="name"
+                          rules={ [{ required: true }] }
+                          style={ { flex: 1, marginBottom: 0 } }
+                        >
+                          <Input />
+                        </Form.Item>
+                        <Form.Item
+                          label={ t('classification-store.columns.description') }
+                          name="description"
+                          style={ { flex: 1, marginBottom: 0 } }
+                        >
+                          <Input />
+                        </Form.Item>
+                      </Flex>
+                    </FormKit>
                   </Flex>
                 }
               >
@@ -533,39 +582,6 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
                   style={ { height: '100%' } }
                   vertical
                 >
-                  <FormKit
-                    formProps={ {
-                      form: detailForm,
-                      onValuesChange: handleDetailFormChange
-                    } }
-                    wrapInPanel={ false }
-                  >
-                    <Flex
-                      gap="small"
-                      style={ { padding: `${token.paddingXS}px ${token.padding}px` } }
-                      vertical
-                    >
-                      <Form.Item
-                        label={ t('classification-store.columns.name') }
-                        name="name"
-                        rules={ [{ required: true }] }
-                      >
-                        <Input />
-                      </Form.Item>
-                      <Form.Item
-                        label={ t('classification-store.columns.description') }
-                        name="description"
-                      >
-                        <Input />
-                      </Form.Item>
-                      <Form.Item label={ t('classification-store.columns.matching-id') }>
-                        <MatchingId
-                          alignWithInputText
-                          identifier={ activeGroup.identifier }
-                        />
-                      </Form.Item>
-                    </Flex>
-                  </FormKit>
                   <Flex style={ { flex: 1, minWidth: 0, ...getScrollAffordanceStyle(token.colorBgContainer, token.colorBorder) } }>
                     {/*
                       Keyed by store and group so switching either remounts the grid. Its row

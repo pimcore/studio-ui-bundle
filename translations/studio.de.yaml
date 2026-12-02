@@ -2243,13 +2243,13 @@ classification-store.tabs.keys: Schlüssel
 classification-store.add-store: Store hinzufügen
 classification-store.rename-store: Store umbenennen
 classification-store.delete-store: "Store \"{{storeName}}\" löschen?"
-classification-store.add-group: Gruppe hinzufügen
+classification-store.add-group: Neu
 classification-store.rename-group: Gruppe umbenennen
 classification-store.delete-group: "Gruppe \"{{groupName}}\" löschen?"
-classification-store.add-collection: Collection hinzufügen
+classification-store.add-collection: Neu
 classification-store.rename-collection: Collection umbenennen
 classification-store.delete-collection: "Collection \"{{collectionName}}\" löschen?"
-classification-store.add-key: Schlüssel hinzufügen
+classification-store.add-key: Neu
 classification-store.rename-key: Schlüssel umbenennen
 classification-store.delete-key: "Schlüssel \"{{keyName}}\" aus allen Gruppen entfernen?"
 classification-store.delete-key-relation: "Schlüssel \"{{keyName}}\" aus dieser Gruppe entfernen?"
@@ -2260,6 +2260,8 @@ classification-store.delete-key-relation-consequence: "Der Schlüssel wird nur a
 classification-store.delete-key-consequence: "Der Schlüssel wird aus jeder Gruppe entfernt, zu der er gehört, und wird nirgends mehr angeboten. Nichts, was ein Objekt speichert, wird gelöscht, aber diese Werte bleiben unerreichbar, bis der Schlüssel wiederhergestellt und erneut einer Gruppe zugewiesen wird. Seine Gruppenzuweisungen, deren Reihenfolge, ihre Pflichtfeld-Markierungen und ihre gruppenspezifischen Überschreibungen kommen nicht mit zurück."
 classification-store.keys-view.active: Aktiv
 classification-store.keys-view.deleted: Gelöscht
+classification-store.id-display.id-only: Nur ID
+classification-store.id-display.id-and-unique: ID und eindeutige ID
 classification-store.restore-key: Wiederherstellen
 classification-store.restore-key-question: "Schlüssel \"{{keyName}}\" wiederherstellen?"
 classification-store.restore-key-consequence: "Der Schlüssel kommt ohne Gruppenzugehörigkeit zurück. Seine Gruppenzuweisungen, deren Reihenfolge, ihre Pflichtfeld-Markierungen und ihre gruppenspezifischen Überschreibungen sind verloren und können nicht wiederhergestellt werden. Weisen Sie den Schlüssel erneut einer Gruppe zu, damit seine Werte wieder erreichbar sind."
@@ -2269,7 +2271,7 @@ classification-store.delete-group-relation-consequence: "Die Gruppe wird nur aus
 classification-store.edit-definition: Definition bearbeiten
 classification-store.edit-key-definition: "Schlüsseldefinition bearbeiten: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "Abgleichs-ID"
+classification-store.columns.matching-id: "Eindeutige ID:"
 classification-store.columns.name: Name
 classification-store.columns.title: Titel
 classification-store.columns.type: Typ
@@ -2294,7 +2296,7 @@ classification-store.engine.eav: "EAV"
 classification-store.engine.document: "Dokument"
 classification-store.key-type-needs-document-engine: "Die Engine dieses Stores kann diesen Schlüsseltyp nicht speichern. Er benötigt die Dokument-Engine."
 classification-store.keys-without-field-filter: "Für diese Schlüssel ist kein Feldfilter verfügbar, daher wurden sie nicht hinzugefügt: {{keyNames}}"
-classification-store.add-sub-group: Untergruppe hinzufügen
+classification-store.add-sub-group: Neu
 classification-store.delete-sub-group: "Untergruppe \"{{subGroupName}}\" löschen?"
 classification-store.add-sub-group-store-hint: Eine Untergruppe gehört zum Store, eine neue steht daher jeder Gruppe dieses Stores zur Verfügung.
 classification-store.key-indexed: In den Suchindex des Classification Store aufnehmen
@@ -2303,8 +2305,15 @@ classification-store.delete-sub-group-in-use-hint: Heben Sie die Zuordnung der S
 classification-store.no-sub-groups: Dieser Store hat noch keine Untergruppen
 classification-store.select-sub-group: Untergruppe auswählen
 classification-store.search-sub-groups: Untergruppen suchen…
-classification-store.assign-sub-group: Untergruppe zuordnen
+classification-store.assign-sub-group: Zu Untergruppe zuordnen
 classification-store.unassign-sub-group: Zuordnung aufheben
+classification-store.view-keys: "Schlüssel ({{count}})"
+classification-store.view-organised: In Untergruppen organisiert
+classification-store.filter-keys: Schlüssel filtern
+classification-store.add-keys: Schlüssel hinzufügen
+classification-store.remove-from-group: Aus Gruppe entfernen
+classification-store.reassign-sub-group: Zu Untergruppe erneut zuordnen
+classification-store.remove-from-sub-group: Aus Untergruppe entfernen
 classification-store.select-keys-hint: Wählen Sie zuerst mindestens einen Schlüssel aus
 classification-store.no-sub-group: Keine Untergruppe
 classification-store.sub-group-with-count: "{{name}} ({{keyCount}})"
@@ -2362,7 +2371,7 @@ classification-store.pair-key: "Schlüssel"
 classification-store.pair-value: "Wert"
 classification-store.pair-locale: "Sprache"
 classification-store.pair-title: "Interner Titel"
-classification-store.pair-no-content: "Noch keine Paare"
+classification-store.pair-no-content: "Noch keine Einträge. Klicken Sie auf Neu, um einen hinzuzufügen."
 classification-store.pair-key-duplicate: "Dieser Schlüssel wird bereits von einem anderen Paar verwendet"
 classification-store.pair-key-reserved: "Dieses Präfix ist für interne Titel reserviert. Verwenden Sie den Dialog \"Interne Titel bearbeiten\" oder einen anderen Schlüssel"
 classification-store.pair-locale-duplicate: "Diese Sprache wird bereits von einem anderen Titel verwendet"

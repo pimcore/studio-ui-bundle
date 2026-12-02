@@ -2243,13 +2243,13 @@ classification-store.tabs.keys: Klucze
 classification-store.add-store: Dodaj magazyn
 classification-store.rename-store: Zmień nazwę magazynu
 classification-store.delete-store: 'Usunąć magazyn "{{storeName}}"?'
-classification-store.add-group: Dodaj grupę
+classification-store.add-group: Nowy
 classification-store.rename-group: Zmień nazwę grupy
 classification-store.delete-group: 'Usunąć grupę "{{groupName}}"?'
-classification-store.add-collection: Dodaj kolekcję
+classification-store.add-collection: Nowy
 classification-store.rename-collection: Zmień nazwę kolekcji
 classification-store.delete-collection: 'Usunąć kolekcję "{{collectionName}}"?'
-classification-store.add-key: Dodaj klucz
+classification-store.add-key: Nowy
 classification-store.rename-key: Zmień nazwę klucza
 classification-store.delete-key: 'Usunąć klucz "{{keyName}}" ze wszystkich grup?'
 classification-store.delete-key-relation: 'Usunąć klucz "{{keyName}}" z tej grupy?'
@@ -2260,6 +2260,8 @@ classification-store.delete-key-relation-consequence: "Klucz zostaje usunięty t
 classification-store.delete-key-consequence: 'Klucz zostaje usunięty ze wszystkich grup, do których należy, i nie jest już nigdzie oferowany. Nic, co przechowuje obiekt, nie jest usuwane, ale te wartości pozostają niedostępne, dopóki klucz nie zostanie przywrócony i ponownie przypisany do grupy. Jego przypisania do grup, ich kolejność, flagi obowiązkowości i nadpisania dla poszczególnych grup nie wracają razem z nim.'
 classification-store.keys-view.active: Aktywne
 classification-store.keys-view.deleted: Usunięte
+classification-store.id-display.id-only: Tylko ID
+classification-store.id-display.id-and-unique: ID i unikalny ID
 classification-store.restore-key: Przywróć
 classification-store.restore-key-question: 'Przywrócić klucz "{{keyName}}"?'
 classification-store.restore-key-consequence: 'Klucz wraca bez przynależności do żadnej grupy. Jego przypisania do grup, ich kolejność, flagi obowiązkowości i nadpisania dla poszczególnych grup przepadły i nie można ich odzyskać. Przypisz klucz ponownie do grupy, aby jego wartości znów były dostępne.'
@@ -2269,7 +2271,7 @@ classification-store.delete-group-relation-consequence: "Grupa zostaje usunięta
 classification-store.edit-definition: Edytuj definicję
 classification-store.edit-key-definition: "Edytuj definicję klucza: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "ID dopasowania"
+classification-store.columns.matching-id: "Unikalny ID:"
 classification-store.columns.name: Nazwa
 classification-store.columns.title: Tytuł
 classification-store.columns.type: Typ
@@ -2294,7 +2296,7 @@ classification-store.engine.eav: "EAV"
 classification-store.engine.document: "Dokument"
 classification-store.key-type-needs-document-engine: "Silnik tego store'a nie może przechowywać tego typu klucza. Wymaga silnika dokumentowego."
 classification-store.keys-without-field-filter: "Dla tych kluczy nie jest dostępny żaden filtr pola, więc nie zostały dodane: {{keyNames}}"
-classification-store.add-sub-group: Dodaj podgrupę
+classification-store.add-sub-group: Nowy
 classification-store.delete-sub-group: "Usunąć podgrupę \"{{subGroupName}}\"?"
 classification-store.add-sub-group-store-hint: Podgrupa należy do magazynu, więc nowa staje się dostępna dla każdej grupy tego magazynu.
 classification-store.key-indexed: Uwzględnij w indeksie wyszukiwania Classification Store
@@ -2303,8 +2305,15 @@ classification-store.delete-sub-group-in-use-hint: Najpierw usuń przypisanie kl
 classification-store.no-sub-groups: Ten magazyn nie ma jeszcze podgrup
 classification-store.select-sub-group: Wybierz podgrupę
 classification-store.search-sub-groups: Szukaj podgrup…
-classification-store.assign-sub-group: Przypisz podgrupę
+classification-store.assign-sub-group: Przypisz do podgrupy
 classification-store.unassign-sub-group: Usuń przypisanie
+classification-store.view-keys: "Klucze ({{count}})"
+classification-store.view-organised: Zorganizowane w podgrupy
+classification-store.filter-keys: Filtruj klucze
+classification-store.add-keys: Dodaj klucze
+classification-store.remove-from-group: Usuń z grupy
+classification-store.reassign-sub-group: Ponownie przypisz do podgrupy
+classification-store.remove-from-sub-group: Usuń z podgrupy
 classification-store.select-keys-hint: Najpierw wybierz co najmniej jeden klucz
 classification-store.no-sub-group: Brak podgrupy
 classification-store.sub-group-with-count: "{{name}} ({{keyCount}})"
@@ -2362,7 +2371,7 @@ classification-store.pair-key: "Klucz"
 classification-store.pair-value: "Wartość"
 classification-store.pair-locale: "Język"
 classification-store.pair-title: "Tytuł wewnętrzny"
-classification-store.pair-no-content: "Brak par"
+classification-store.pair-no-content: "Brak wpisów. Kliknij Nowy, aby dodać jeden."
 classification-store.pair-key-duplicate: "Ten klucz jest już używany przez inną parę"
 classification-store.pair-key-reserved: "Ten prefiks jest zarezerwowany dla tytułów wewnętrznych. Użyj okna \"Edytuj tytuły wewnętrzne\" lub innego klucza"
 classification-store.pair-locale-duplicate: "Ten język jest już używany przez inny tytuł"

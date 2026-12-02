@@ -39,6 +39,8 @@ const TYPE_COLUMN_WIDTH = 72
 export interface PairListHandle {
   /** The next map, or undefined when a row is invalid and nothing may be sent. */
   collect: () => { next: PairMap | null } | undefined
+  /** Adds an empty pair row at the end of the list. */
+  addPair: () => void
 }
 
 interface IPairListProps {
@@ -100,7 +102,8 @@ export const PairList = forwardRef<PairListHandle, IPairListProps>(({ value, vie
       }
 
       return { next: buildMap(current, original, view) }
-    }
+    },
+    addPair: handleAdd
   }), [form, original, view])
 
   // Any edit to a row's key or value marks it touched, whatever the text is edited back to.
@@ -193,11 +196,13 @@ export const PairList = forwardRef<PairListHandle, IPairListProps>(({ value, vie
         initialValues={ { pairs: initialRows } }
         layout="vertical"
       >
-        <div style={ { ...rowGridStyle, paddingBottom: token.paddingXXS } }>
-          <Text strong>{t(view.keyLabel)}</Text>
-          <Text strong>{t(view.valueLabel)}</Text>
-          <span />
-        </div>
+        { rows.length > 0 && (
+          <div style={ { ...rowGridStyle, paddingBottom: token.paddingXXS } }>
+            <Text strong>{t(view.keyLabel)}</Text>
+            <Text strong>{t(view.valueLabel)}</Text>
+            <span />
+          </div>
+        ) }
 
         <div
           data-testid="pair-scroll"
@@ -254,9 +259,9 @@ export const PairList = forwardRef<PairListHandle, IPairListProps>(({ value, vie
                             ? t('classification-store.aria.remove-pair', { name: row.key })
                             : t('classification-store.aria.remove-pair-at', { position: index + 1 })
                         }
-                        icon={ { value: 'close' } }
+                        icon={ { value: 'trash' } }
                         onClick={ () => { remove(field.name) } }
-                        tooltip={ { title: t('remove') } }
+                        tooltip={ { title: t('delete') } }
                       />
                     </div>
                   )
@@ -266,12 +271,6 @@ export const PairList = forwardRef<PairListHandle, IPairListProps>(({ value, vie
           </Form.List>
         </div>
 
-        <IconTextButton
-          icon={ { value: 'new' } }
-          onClick={ handleAdd }
-        >
-          {t('classification-store.add-pair')}
-        </IconTextButton>
       </Form>
     </Flex>
   )
