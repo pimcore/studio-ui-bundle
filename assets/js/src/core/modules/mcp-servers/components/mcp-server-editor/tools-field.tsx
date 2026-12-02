@@ -38,6 +38,12 @@ export const ToolsField = ({ tools, value, onChange, disabled = false }: ToolsFi
     label: tool.title
   }))
 
+  // Antd searches the value (the tool name) only; the list shows the title, so match both.
+  const filterOption = (input: string, option?: { value: string, label: string }): boolean => {
+    const search = input.toLowerCase()
+    return [option?.label, option?.value].some((text) => text?.toLowerCase().includes(search) === true)
+  }
+
   const optionRender = (option: { value?: string | number | null }): React.ReactNode => {
     const tool = tools.find((candidate) => candidate.name === option.value)
 
@@ -65,6 +71,7 @@ export const ToolsField = ({ tools, value, onChange, disabled = false }: ToolsFi
   return (
     <Select
       disabled={ disabled }
+      filterOption={ filterOption }
       mode="multiple"
       onChange={ (selected) => { onChange(selected as string[]) } }
       optionRender={ optionRender }
