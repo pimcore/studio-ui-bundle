@@ -696,6 +696,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
         storeId={ storeId }
       />
       <OptionLabelsModal
+        keyId={ pairEditor?.row.id }
         keyName={ pairEditor?.row.name ?? '' }
         onCancel={ handleClosePairEditor }
         open={ pairEditor?.kind === 'option-labels' }

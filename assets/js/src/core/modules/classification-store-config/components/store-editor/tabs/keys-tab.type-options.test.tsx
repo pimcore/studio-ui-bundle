@@ -97,6 +97,8 @@ jest.mock('@Pimcore/modules/classification-store-config/hooks/use-store-engine',
   useStoreEngine: () => storeEngine
 }))
 jest.mock('@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced', () => ({
+  // The option-label module injects its endpoints into this api when it is imported.
+  api: { injectEndpoints: () => ({}) },
   useClassificationStoreConfigurationKeyCollectionQuery: () => ({ data: { items: [], totalItems: 0 }, isLoading: false, isFetching: false, refetch: jest.fn() }),
   useClassificationStoreConfigurationKeyCreateMutation: () => [jest.fn()],
   useClassificationStoreConfigurationKeyDeleteMutation: () => [jest.fn()],
