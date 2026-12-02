@@ -539,6 +539,7 @@ schedule.all: Alles gepland (aankomend & archief)
 schedule.toolbar.filters.active-switch: Alleen actieve
 schedule.toolbar.new: Nieuw
 schedule.toolbar.save-scheduled-tasks: Geplande taken opslaan
+schedule.missing-date: 'Geplande taken zijn niet opgeslagen: stel een datum en tijd in voor elke nieuwe of actieve taak.'
 schedule.action.delete: Verwijderen
 schedule.action.publish: Publiceren
 schedule.action.unpublish: Publicatie ongedaan maken
