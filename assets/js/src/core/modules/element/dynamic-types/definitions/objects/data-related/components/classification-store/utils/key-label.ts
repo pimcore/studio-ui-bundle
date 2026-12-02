@@ -19,3 +19,8 @@ export interface KeyLabelKey {
 export const getKeyLabel = (key: KeyLabelKey): string => {
   return isNonEmptyString(key.title) ? key.title : key.name
 }
+
+/** Heading of a group or sub group: the title the backend resolved for it, or its name when it carries none. */
+export const getLevelHeading = (level: KeyLabelKey): string => {
+  return isNonEmptyString(level.title) ? level.title : level.name
+}

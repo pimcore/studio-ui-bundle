@@ -36,7 +36,7 @@ import {
 import { useClassificationStore } from './provider'
 import { useLanguageEditPermission } from './hooks/use-language-edit-permission'
 import { getHiddenKeyIds } from './utils/hide-empty-data'
-import { getKeyLabel } from './utils/key-label'
+import { getKeyLabel, getLevelHeading } from './utils/key-label'
 import { multiValueMembersOf } from './utils/multi-value-members'
 import { useStyles } from './classification-store-item.styles'
 import { getKeyCombinedFieldNameParent } from './utils/combined-field-name'
@@ -153,8 +153,8 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
     })
   }, [groupLayout, visibleKeys])
 
-  const subGroupNames = useMemo(
-    () => new Map((groupLayout?.subGroups ?? []).map((subGroup) => [subGroup.identifier, subGroup.name])),
+  const subGroupHeadings = useMemo(
+    () => new Map((groupLayout?.subGroups ?? []).map((subGroup) => [subGroup.identifier, getLevelHeading(subGroup)])),
     [groupLayout]
   )
 
@@ -163,7 +163,7 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
       return t('classification-store.no-sub-group')
     }
 
-    return subGroupNames.get(identifier) ?? identifier
+    return subGroupHeadings.get(identifier) ?? identifier
   }
 
   /**
@@ -183,17 +183,20 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
   )
 
   const labelOf = (item: ClassificationStoreCollection2): React.ReactNode => {
+    const label = getKeyLabel(item)
+
     if (!isKeyLocalized(item)) {
-      return getKeyLabel(item)
+      return label
     }
 
     // Translated here: the field label only translates a plain string, so a node would render raw.
+    // A title the backend resolved from a label row already carries the requested language.
     return (
       <Flex
         align='center'
         gap='extra-small'
       >
-        { t(getKeyLabel(item)) }
+        { item.titleTranslated === true ? label : t(label) }
         { localizedIndicator }
       </Flex>
     )
@@ -222,6 +225,7 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
             noteditable={ isReadOnly }
             technicalName={ item.name }
             title={ labelOf(item) }
+            titleTranslated={ item.titleTranslated }
           />
         </RestoreInheritanceLocaleContext.Provider>
       </Form.Group>
@@ -268,7 +272,7 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
             ) }
         extraPosition="start"
         theme='border-highlight'
-        title={ groupLayout?.name }
+        title={ groupLayout === undefined ? undefined : getLevelHeading(groupLayout) }
       >
         <CombinedFieldNameProvider combinedFieldNameParent={ combinedFieldNameParent }>
           <Panel>

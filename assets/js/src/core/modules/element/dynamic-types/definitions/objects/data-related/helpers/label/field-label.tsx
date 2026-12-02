@@ -26,6 +26,8 @@ import { useFieldLabelTechnicalName } from '@Pimcore/modules/element/dynamic-typ
 export interface FieldLabelProps {
   name: FormItemProps['name']
   label?: ReactNode | string
+  /** The label already carries the requested language and is rendered as-is instead of looked up. */
+  labelTranslated?: boolean
   additionalIcons?: ReactNode
 }
 
@@ -35,7 +37,8 @@ export const FieldLabel: React.FC<FieldLabelProps> = (props: FieldLabelProps): R
   const inheritanceState = inheritanceStateContext?.getInheritanceState(itemContext?.name ?? props.name)
   const { t } = useTranslation()
   const technicalName = useFieldLabelTechnicalName()
-  const labelText = <span>{isNonEmptyString(props.label) ? t(props.label) : props.label}</span>
+  // A label that already carries the requested language is rendered as-is; every other one is looked up.
+  const labelText = <span>{isNonEmptyString(props.label) && props.labelTranslated !== true ? t(props.label) : props.label}</span>
 
   return (
     <Flex

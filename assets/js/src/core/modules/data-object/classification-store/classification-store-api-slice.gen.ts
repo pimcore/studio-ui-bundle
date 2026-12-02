@@ -418,6 +418,67 @@ const injectedRtkApi = api
                 query: () => ({ url: `/pimcore-studio/api/classification-store/config/collection` }),
                 providesTags: ["Classification Store"],
             }),
+            classificationStoreConfigurationLabelLocaleMapCollection: build.query<
+                ClassificationStoreConfigurationLabelLocaleMapCollectionApiResponse,
+                ClassificationStoreConfigurationLabelLocaleMapCollectionApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/configuration/stores/${queryArg.storeId}/label-locale-map`,
+                }),
+                providesTags: ["Classification Store"],
+            }),
+            classificationStoreConfigurationLabelLocaleMapConfirm: build.mutation<
+                ClassificationStoreConfigurationLabelLocaleMapConfirmApiResponse,
+                ClassificationStoreConfigurationLabelLocaleMapConfirmApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/configuration/stores/${queryArg.storeId}/label-locale-map`,
+                    method: "PUT",
+                    body: queryArg.classificationStoreLabelLocaleMapConfirm,
+                }),
+                invalidatesTags: ["Classification Store"],
+            }),
+            classificationStoreConfigurationLabelLocaleMapForget: build.mutation<
+                ClassificationStoreConfigurationLabelLocaleMapForgetApiResponse,
+                ClassificationStoreConfigurationLabelLocaleMapForgetApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/configuration/stores/${queryArg.storeId}/label-locale-map`,
+                    method: "DELETE",
+                    body: queryArg.classificationStoreLabelLocaleMapForget,
+                }),
+                invalidatesTags: ["Classification Store"],
+            }),
+            classificationStoreLabelCollection: build.query<
+                ClassificationStoreLabelCollectionApiResponse,
+                ClassificationStoreLabelCollectionApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/labels/${queryArg.entityType}/${queryArg.entityId}`,
+                }),
+                providesTags: ["Classification Store"],
+            }),
+            classificationStoreLabelUpdate: build.mutation<
+                ClassificationStoreLabelUpdateApiResponse,
+                ClassificationStoreLabelUpdateApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/labels/${queryArg.entityType}/${queryArg.entityId}`,
+                    method: "PUT",
+                    body: queryArg.classificationStoreLabelsUpdate,
+                }),
+                invalidatesTags: ["Classification Store"],
+            }),
+            classificationStoreLabelDelete: build.mutation<
+                ClassificationStoreLabelDeleteApiResponse,
+                ClassificationStoreLabelDeleteApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/labels/${queryArg.entityType}/${queryArg.entityId}/${queryArg.language}`,
+                    method: "DELETE",
+                }),
+                invalidatesTags: ["Classification Store"],
+            }),
         }),
         overrideExisting: false,
     });
@@ -772,6 +833,51 @@ export type ClassificationStoreGetConfigCollectionApiResponse =
         items: ClassificationStoreConfiguration[];
     };
 export type ClassificationStoreGetConfigCollectionApiArg = void;
+export type ClassificationStoreConfigurationLabelLocaleMapCollectionApiResponse =
+    /** status 200 The confirmed label columns of the store, ordered by canonical column */ ClassificationStoreLabelLocaleMap;
+export type ClassificationStoreConfigurationLabelLocaleMapCollectionApiArg = {
+    /** ID of the store to read the locale map of */
+    storeId: number;
+};
+export type ClassificationStoreConfigurationLabelLocaleMapConfirmApiResponse =
+    /** status 200 The label locale map of the store after the confirmation */ ClassificationStoreLabelLocaleMap;
+export type ClassificationStoreConfigurationLabelLocaleMapConfirmApiArg = {
+    /** ID of the store to confirm the column for */
+    storeId: number;
+    classificationStoreLabelLocaleMapConfirm: ClassificationStoreLabelLocaleMapConfirm;
+};
+export type ClassificationStoreConfigurationLabelLocaleMapForgetApiResponse = unknown;
+export type ClassificationStoreConfigurationLabelLocaleMapForgetApiArg = {
+    /** ID of the store to forget the column for */
+    storeId: number;
+    classificationStoreLabelLocaleMapForget: ClassificationStoreLabelLocaleMapForget;
+};
+export type ClassificationStoreLabelCollectionApiResponse =
+    /** status 200 Labels of the entity, ordered by language */ ClassificationStoreEntityLabels;
+export type ClassificationStoreLabelCollectionApiArg = {
+    /** One of store, collection, group, subgroup, key */
+    entityType: string;
+    /** ID of the entity the labels address */
+    entityId: number;
+};
+export type ClassificationStoreLabelUpdateApiResponse =
+    /** status 200 Labels of the entity after the write */ ClassificationStoreEntityLabels;
+export type ClassificationStoreLabelUpdateApiArg = {
+    /** One of store, collection, group, subgroup, key */
+    entityType: string;
+    /** ID of the entity the labels address */
+    entityId: number;
+    classificationStoreLabelsUpdate: ClassificationStoreLabelsUpdate;
+};
+export type ClassificationStoreLabelDeleteApiResponse = unknown;
+export type ClassificationStoreLabelDeleteApiArg = {
+    /** One of store, collection, group, subgroup, key */
+    entityType: string;
+    /** ID of the entity the label addresses */
+    entityId: number;
+    /** Language to stop storing a label in */
+    language: string;
+};
 export type ClassificationStoreConfigurationCollectionDetail = {
     /** AdditionalAttributes */
     additionalAttributes?: {
@@ -1091,6 +1197,18 @@ export type ClassificationStoreConfigurationImportReport = {
     removedEntries?: string[] | null;
     /** Whether the import removed, or a dry run would remove, a group and with it stored values */
     storedValuesRemoved?: boolean | null;
+    /** Number of label columns the store's locale map binds to a system language */
+    labelBound?: number | null;
+    /** The bound label columns and the language each one writes, the last element naming how many more there are */
+    labelColumnsBound?: string[] | null;
+    /** Number of label columns nothing confirms and inference can only propose readings for; they are skipped */
+    labelAmbiguous?: number | null;
+    /** The ambiguous label columns with the readings proposed for each, the last element naming how many more there are */
+    labelColumnsAmbiguous?: string[] | null;
+    /** Number of label columns nothing confirms and nothing proposes a reading for; they are skipped */
+    labelUnmapped?: number | null;
+    /** The unmapped label columns, the last element naming how many more there are */
+    labelColumnsUnmapped?: string[] | null;
 };
 export type ClassificationStoreConfigurationStoreTreeNode = {
     /** AdditionalAttributes */
@@ -1247,6 +1365,8 @@ export type ClassificationStoreCollection2 = {
     defaultVariant?: boolean | null;
     /** Default variant label of a `multiValue` key; null where it declares none or for other types */
     defaultVariantLabel?: string | null;
+    /** Whether `title` came from a stored label row, which is the only case in which it is already written in the requested language. A title taken from the key's own column reports false: the create path fills it with the technical name */
+    titleTranslated?: boolean;
 };
 export type ClassificationStoreSubGroupLayout = {
     /** Identifier the key assignments name this sub group by */
@@ -1255,6 +1375,10 @@ export type ClassificationStoreSubGroupLayout = {
     name: string;
     /** Description */
     description: string | null;
+    /** Title of the sub group */
+    title?: string | null;
+    /** Whether `title` came from a stored label row, which is the only case in which it is already written in the requested language. A title that fell back to the sub group name reports false */
+    titleTranslated?: boolean;
 };
 export type ClassificationStoreGroupLayout2 = {
     /** AdditionalAttributes */
@@ -1273,6 +1397,8 @@ export type ClassificationStoreGroupLayout2 = {
     title?: string | null;
     /** Sub groups the keys of this group are assigned to, ordered by their first key */
     subGroups?: ClassificationStoreSubGroupLayout[];
+    /** Whether `title` came from a stored label row, which is the only case in which it is already written in the requested language. A title that fell back to the group name reports false */
+    titleTranslated?: boolean;
 };
 export type ClassificationStoreGroupLayout = {
     /** Groups */
@@ -1287,6 +1413,56 @@ export type ClassificationStoreConfiguration = {
     id: number;
     /** Name */
     name: string;
+};
+export type ClassificationStoreLabelLocaleMapEntry = {
+    /** The canonical form of the confirmed source column, derived by the server; every spelling of the same column reaches this one entry */
+    canonicalColumn: string;
+    /** Language the column is read as, stored as it was confirmed */
+    language: string;
+};
+export type ClassificationStoreLabelLocaleMap = {
+    /** ID of the store the map belongs to */
+    storeId: number;
+    /** One entry per confirmed label column, ordered by canonical column; a column nothing confirms is left out */
+    entries: ClassificationStoreLabelLocaleMapEntry[];
+};
+export type ClassificationStoreLabelLocaleMapConfirm = {
+    /** The label column as the file spells it; never its canonical form */
+    sourceColumn: string;
+    /** Language the column is read as, stored verbatim; it need not be one the installation has enabled yet */
+    language: string;
+};
+export type ClassificationStoreLabelLocaleMapForget = {
+    /** The label column as the file spells it; never its canonical form */
+    sourceColumn: string;
+};
+export type ClassificationStoreLabelDetail = {
+    /** Language the texts are written in */
+    language: string;
+    /** Title stored for this language; null where none is stored */
+    title: string | null;
+    /** Description stored for this language; null where none is stored */
+    description: string | null;
+};
+export type ClassificationStoreEntityLabels = {
+    /** Kind of entity the labels address */
+    entityType: string;
+    /** ID of the entity the labels address */
+    entityId: number;
+    /** One entry per language a label is stored in, ordered by language; a language with nothing stored is left out */
+    labels: ClassificationStoreLabelDetail[];
+};
+export type ClassificationStoreLabelWrite = {
+    /** Language the texts are written in, stored as given; it need not be one the installation has enabled yet */
+    language: string;
+    /** Title to store; null or empty removes the stored title and falls back again */
+    title?: string | null;
+    /** Description to store; null or empty removes the stored description */
+    description?: string | null;
+};
+export type ClassificationStoreLabelsUpdate = {
+    /** One entry per language to write; an entry with neither title nor description removes that language */
+    labels: ClassificationStoreLabelWrite[];
 };
 export const {
     useClassificationStoreConfigurationCollectionCollectionQuery,
@@ -1325,4 +1501,10 @@ export const {
     useClassificationStoreGetLayoutByGroupQuery,
     useClassificationStoreGetLayoutByKeyQuery,
     useClassificationStoreGetConfigCollectionQuery,
+    useClassificationStoreConfigurationLabelLocaleMapCollectionQuery,
+    useClassificationStoreConfigurationLabelLocaleMapConfirmMutation,
+    useClassificationStoreConfigurationLabelLocaleMapForgetMutation,
+    useClassificationStoreLabelCollectionQuery,
+    useClassificationStoreLabelUpdateMutation,
+    useClassificationStoreLabelDeleteMutation,
 } = injectedRtkApi;

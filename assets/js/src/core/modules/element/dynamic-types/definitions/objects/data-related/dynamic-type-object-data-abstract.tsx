@@ -75,6 +75,8 @@ export interface AbstractObjectDataDefinition extends DataComponentProps {
   invisible?: boolean | null
   noteditable?: boolean | null
   title?: ReactNode
+  /** Whether `title` already carries the requested language, which keeps it out of the shared translations. */
+  titleTranslated?: boolean
   defaultFieldWidth: IFieldWidthContext
   combinedFieldName?: string
 }
@@ -161,7 +163,7 @@ export abstract class DynamicTypeObjectDataAbstract implements DynamicTypeAbstra
   getObjectDataFormItemProps (props: AbstractObjectDataDefinition): FormItemProps {
     return {
       className: 'w-full',
-      label: React.createElement(FieldLabel, { label: props.title, name: props.name }),
+      label: React.createElement(FieldLabel, { label: props.title, labelTranslated: props.titleTranslated, name: props.name }),
       required: props.mandatory === true,
       hidden: props.invisible === true,
       tooltip: isNonEmptyString(props.tooltip)
