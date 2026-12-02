@@ -13,6 +13,8 @@ import { useTranslation } from 'react-i18next'
 import { ConfigLayout } from '@Pimcore/components/predefined-layouts/config/config-layout'
 import { useStudioModal } from '@Pimcore/components/modal/hooks/use-studio-modal'
 import { useMessage } from '@Pimcore/components/message/useMessage'
+import { isAllowed } from '@Pimcore/modules/auth/permission-helper'
+import { UserPermission } from '../auth/enums/user-permission'
 import {
   useMcpGetServersQuery,
   useMcpGetToolsQuery,
@@ -43,7 +45,11 @@ export const McpServersContainer = (): React.JSX.Element => {
     error: serversError,
     refetch: refetchServers
   } = useMcpGetServersQuery()
-  const { data: toolsData, error: toolsError } = useMcpGetToolsQuery()
+  // The catalogue is only served with the mcp_servers permission; a user with a per-server
+  // grant may open the page without it.
+  const { data: toolsData, error: toolsError } = useMcpGetToolsQuery(undefined, {
+    skip: !isAllowed(UserPermission.McpServers)
+  })
 
   const [createServer, { isLoading: creating, error: createError }] = useMcpCreateServerMutation()
   const [updateServer, { isLoading: updating, error: updateError }] = useMcpUpdateServerMutation()
