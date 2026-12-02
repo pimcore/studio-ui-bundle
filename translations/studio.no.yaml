@@ -539,6 +539,7 @@ schedule.all: Alle planlagte (kommende og arkiv)
 schedule.toolbar.filters.active-switch: Kun aktive
 schedule.toolbar.new: Ny
 schedule.toolbar.save-scheduled-tasks: Lagre planlagte oppgaver
+schedule.missing-date: 'Planlagte oppgaver ble ikke lagret: angi en dato og et klokkeslett for hver ny eller aktiv oppgift.'
 schedule.action.delete: Slett
 schedule.action.publish: Publiser
 schedule.action.unpublish: Avpubliser

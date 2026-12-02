@@ -539,6 +539,7 @@ schedule.all: Todos los programados (próximos y archivo)
 schedule.toolbar.filters.active-switch: Solo activos
 schedule.toolbar.new: Nuevo
 schedule.toolbar.save-scheduled-tasks: Guardar tareas programadas
+schedule.missing-date: 'Las tareas programadas no se guardaron: establezca una fecha y hora para cada tarea nueva o activa.'
 schedule.action.delete: Eliminar
 schedule.action.publish: Publicar
 schedule.action.unpublish: Anular publicación

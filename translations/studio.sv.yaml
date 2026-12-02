@@ -539,6 +539,7 @@ schedule.all: Alla schemalagda (kommande & arkiv)
 schedule.toolbar.filters.active-switch: Bara aktiva
 schedule.toolbar.new: Ny
 schedule.toolbar.save-scheduled-tasks: Spara schemalagda uppgifter
+schedule.missing-date: 'Schemalagda uppgifter sparades inte: ange ett datum och en tid för varje ny eller aktiv uppgift.'
 schedule.action.delete: Ta bort
 schedule.action.publish: Publicera
 schedule.action.unpublish: Avpublicera

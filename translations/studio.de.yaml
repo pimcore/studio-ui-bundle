@@ -539,6 +539,7 @@ schedule.all: Alle geplant (bevorstehend & Archiv)
 schedule.toolbar.filters.active-switch: Nur aktive
 schedule.toolbar.new: Neu
 schedule.toolbar.save-scheduled-tasks: Geplante Aufgaben speichern
+schedule.missing-date: 'Geplante Aufgaben wurden nicht gespeichert: Legen Sie für jede neue oder aktive Aufgabe ein Datum und eine Uhrzeit fest.'
 schedule.action.delete: Löschen
 schedule.action.publish: Veröffentlichen
 schedule.action.unpublish: Veröffentlichung aufheben
