@@ -11,11 +11,12 @@
 import React from 'react'
 import { render } from '@testing-library/react'
 import { McpServersContainer } from './mcp-servers-container'
+import { UserPermission } from '../auth/enums/user-permission'
 
-let mockMayBrowseTools = true
+const mockIsAllowed = jest.fn((_permission: string) => true)
 const mockToolsQuery = jest.fn((_arg?: unknown, _options?: { skip?: boolean }) => ({ data: undefined, error: undefined }))
 
-jest.mock('@Pimcore/modules/auth/permission-helper', () => ({ isAllowed: () => mockMayBrowseTools }))
+jest.mock('@Pimcore/modules/auth/permission-helper', () => ({ isAllowed: (permission: string) => mockIsAllowed(permission) }))
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@Pimcore/components/predefined-layouts/config/config-layout', () => ({ ConfigLayout: () => null }))
 jest.mock('@Pimcore/components/modal/hooks/use-studio-modal', () => ({ useStudioModal: () => ({ modal: {} }) }))
@@ -40,9 +41,10 @@ describe('McpServersContainer tool catalogue', () => {
     ['requests it for a user who may browse it', true, false],
     ['does not request it for a user without the mcp_servers permission', false, true]
   ])('%s', (_name, allowed, skip) => {
-    mockMayBrowseTools = allowed
+    mockIsAllowed.mockReturnValue(allowed)
     render(<McpServersContainer />)
 
+    expect(mockIsAllowed).toHaveBeenCalledWith(UserPermission.McpServers)
     expect(mockToolsQuery).toHaveBeenLastCalledWith(undefined, { skip })
   })
 })
