@@ -60,16 +60,19 @@ const delegateSettingsOf = (props: Record<string, unknown>): Record<string, unkn
 const EntryInput = ({ index, ...props }: SlotsProps & { index: number }): React.JSX.Element => (
   <Form.Group name={ index }>
     <SuppressEmptyFieldLabelProvider>
-      <DataComponent
-        { ...delegateSettingsOf(props) }
-        { ...props.delegate }
-        datatype='data'
-        fieldType={ props.delegateDatatype }
-        name='v'
-        noteditable={ props.noteditable === true }
-        title=''
-        tooltip=''
-      />
+      {/* Zero out the Form.Item margin that DataComponent carries — the slot's own layout handles spacing. */}
+      <div style={ { marginBottom: -12 } }>
+        <DataComponent
+          { ...delegateSettingsOf(props) }
+          { ...props.delegate }
+          datatype='data'
+          fieldType={ props.delegateDatatype }
+          name='v'
+          noteditable={ props.noteditable === true }
+          title=''
+          tooltip=''
+        />
+      </div>
     </SuppressEmptyFieldLabelProvider>
   </Form.Group>
 )
@@ -121,7 +124,7 @@ const SlotView = ({ slot, ...props }: SlotsProps & { slot: MultiValueSlot }): Re
       {indexes.map((index, position) => (
         <div
           key={ `${slotKeyOf(slot)}-${position}` }
-          style={ { marginTop: -4 } }
+          style={ { marginTop: 0 } }
         >
           {canReadEntry(index)
             ? (
