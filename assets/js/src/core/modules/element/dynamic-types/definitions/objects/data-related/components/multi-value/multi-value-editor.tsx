@@ -8,8 +8,9 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Alert, theme } from 'antd'
+import React, { useEffect, useMemo, useState } from 'react'
+import { Alert } from 'antd'
+import { useTheme } from 'antd-style'
 import { isEqual, isNil, omit } from 'lodash'
 import { useTranslation } from 'react-i18next'
 import { Flex } from '@Pimcore/components/flex/flex'
@@ -46,6 +47,8 @@ export interface MultiValueEditorProps extends ClassificationStoreMultiValueDefi
   noteditable?: boolean | null
   value?: unknown
   onChange?: (value: ClassificationStoreMultiValueEntry[]) => void
+  /** The dot notation of the KEY, "<store>.<groupId>.<keyId>": the delegate addresses the backend under it, not under the `v` its input is bound to. */
+  combinedFieldName?: string
 }
 
 interface SlotsProps extends MultiValueEditorProps {
@@ -63,6 +66,7 @@ const EntryInput = ({ index, ...props }: SlotsProps & { index: number }): React.
       <DataComponent
         { ...delegateSettingsOf(props) }
         { ...props.delegate }
+        combinedFieldName={ props.combinedFieldName }
         datatype='data'
         fieldType={ props.delegateDatatype }
         name='v'
@@ -76,24 +80,25 @@ const EntryInput = ({ index, ...props }: SlotsProps & { index: number }): React.
 
 const storedValueText = (value: unknown): string => typeof value === 'string' ? value : JSON.stringify(value)
 
-/** Types small enough to render inline with the label instead of below it. */
-const INLINE_TYPES = new Set(['checkbox', 'booleanSelect'])
+const LABEL_WIDTH = 168
 
-const SlotView = ({ slot, ...props }: SlotsProps & { slot: MultiValueSlot }): React.JSX.Element => {
+/**
+ * Horizontal variant row: label on the left, input in the center, trash on the right.
+ * Each slot is one row inside the shared bordered container.
+ */
+const SlotRow = ({ slot, isFirst, ...props }: SlotsProps & { slot: MultiValueSlot, isFirst: boolean }): React.JSX.Element => {
   const { t } = useTranslation()
-  const { token } = theme.useToken()
+  const token = useTheme()
   const objectDataRegistry = useInjection<DynamicTypeObjectDataRegistry>(serviceIds['DynamicTypes/ObjectDataRegistry'])
   const { values, operations } = useNumberedList()
   const entries = values as ClassificationStoreMultiValueEntry[]
   const indexes = indexesOf(entries, slot)
   const isEditable = props.noteditable !== true
   const hasVariants = declaredVariantsOf(props.variants).length > 0
-  const heading = slot.label ?? (hasVariants || !slot.declared ? t('classification-store.multi-value.default-variant') : null)
-  const isInline = INLINE_TYPES.has(props.delegateDatatype)
+  const label = slot.label ?? (hasVariants || !slot.declared ? t('classification-store.multi-value.default-variant') : null)
 
   const canReadEntry = (index: number): boolean => objectDataRegistry.getDynamicType(props.delegateDatatype).canReadValue(entries[index].v)
 
-  // Clearing keeps a declared slot's entry as an empty one, which the payload leaves out; a slot only an entry named goes with its last entry.
   const clear = (index: number): void => {
     if (slot.declared && indexes.length === 1) {
       operations.update([index, 'v'], null, false)
@@ -103,64 +108,77 @@ const SlotView = ({ slot, ...props }: SlotsProps & { slot: MultiValueSlot }): Re
     operations.remove(index)
   }
 
-  // Inline types (checkbox): label and control on the same row
-  if (isInline) {
-    return (
-      <div style={ { display: 'flex', flexDirection: 'column', gap: 0, minWidth: 0 } }>
-        {indexes.map((index, position) => (
-          <div
-            key={ `${slotKeyOf(slot)}-${position}` }
-            style={ { display: 'flex', alignItems: 'center', gap: token.marginXS, minWidth: 0 } }
-          >
-            {canReadEntry(index) && (
-              <EntryInput
-                { ...props }
-                index={ index }
-              />
-            )}
-            {heading !== null && (
-              <span style={ { fontSize: token.fontSize, color: token.colorTextTreeElement, fontWeight: token.fontWeightStrong, whiteSpace: 'nowrap' } }>{heading}</span>
-            )}
-            {!slot.declared && <Tag>{t('classification-store.multi-value.not-declared')}</Tag>}
-          </div>
-        ))}
-      </div>
-    )
-  }
-
   return (
-    <div style={ { display: 'flex', flexDirection: 'column', gap: 0, minWidth: 0 } }>
-      {heading !== null && (
-        <div style={ { display: 'flex', alignItems: 'center', gap: 6, fontSize: token.fontSize, color: token.colorTextTreeElement, marginBottom: 0 } }>
-          <span role="heading" aria-level={ 6 } style={ { display: 'inline-block', whiteSpace: 'nowrap', fontWeight: token.fontWeightStrong } }>{heading}</span>
-          {!slot.declared && <Tag>{t('classification-store.multi-value.not-declared')}</Tag>}
-        </div>
-      )}
-
+    <>
       {indexes.map((index, position) => (
         <div
           key={ `${slotKeyOf(slot)}-${position}` }
-          style={ { marginTop: 0, minWidth: 0 } }
+          style={ {
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: token.marginSM,
+            padding: `${token.paddingXS}px 0`,
+            ...(!isFirst || position > 0 ? { borderTop: `1px solid ${token.colorBorderSecondary}` } : {})
+          } }
         >
-          {canReadEntry(index)
-            ? (
-              <EntryInput
-                { ...props }
-                index={ index }
+          {/* Label column */}
+          <div style={ {
+            width: LABEL_WIDTH,
+            flex: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            minHeight: token.controlHeight,
+            padding: '2px 0'
+          } }>
+            {label !== null && (
+              <h6
+                style={ {
+                  margin: 0,
+                  fontSize: token.fontSize,
+                  lineHeight: '16px',
+                  color: token.colorTextSecondary,
+                  fontWeight: 400,
+                  minWidth: 0,
+                  overflowWrap: 'anywhere'
+                } }
+                title={ label }
+              >{label}</h6>
+            )}
+            {!slot.declared && <Tag style={ { marginLeft: 4 } }>{t('classification-store.multi-value.not-declared')}</Tag>}
+          </div>
+
+          {/* Input column */}
+          <div style={ { flex: 1, minWidth: 0 } }>
+            {canReadEntry(index)
+              ? (
+                <EntryInput
+                  { ...props }
+                  index={ index }
+                />
+                )
+              : (
+                <Flex align='center' gap='extra-small'>
+                  <Text>{storedValueText(entries[index].v)}</Text>
+                  <Text type='warning'>{t('classification-store.multi-value.unreadable-entry')}</Text>
+                </Flex>
+                )}
+          </div>
+
+          {/* Delete column */}
+          {isEditable && (
+            <div style={ { flex: 'none', display: 'flex', alignItems: 'center', minHeight: token.controlHeight } }>
+              <IconButton
+                icon={ { value: 'trash' } }
+                onClick={ () => { clear(index) } }
+                size='small'
+                tooltip={ { title: t('delete') } }
+                type='text'
               />
-              )
-            : (
-              <Flex
-                align='center'
-                gap='extra-small'
-              >
-                <Text>{storedValueText(entries[index].v)}</Text>
-                <Text type='warning'>{t('classification-store.multi-value.unreadable-entry')}</Text>
-              </Flex>
-              )}
+            </div>
+          )}
         </div>
       ))}
-    </div>
+    </>
   )
 }
 
@@ -168,13 +186,11 @@ const MV_STYLE_ID = 'mv-slots-style'
 
 const Slots = (props: SlotsProps): React.JSX.Element => {
   const { values } = useNumberedList()
-  const { token } = theme.useToken()
+  const token = useTheme()
   const entries = values as ClassificationStoreMultiValueEntry[]
   const slots = buildSlots(props.variants, entries, props)
-  const containerRef = useRef<HTMLDivElement>(null)
 
-  // Inject a scoped style that removes the Form.Item label padding and margin
-  // inside the multivalue slots container. Runs after mount when the form items exist.
+  // Inject a scoped style that removes the Form.Item label padding and margin inside the multivalue slots container.
   useEffect(() => {
     if (!document.getElementById(MV_STYLE_ID)) {
       const style = document.createElement('style')
@@ -187,28 +203,23 @@ const Slots = (props: SlotsProps): React.JSX.Element => {
   return (
     <div
       className="mv-slots"
-      ref={ containerRef }
       style={ {
         background: token.colorBgContainer,
-        border: `1px solid ${token.colorBorderTertiary}`,
+        border: `1px solid ${token.colorBorderFieldset}`,
         borderRadius: token.borderRadius,
-        padding: `${token.paddingXS}px ${token.paddingSM}px`,
+        padding: `2px ${token.paddingSM}px`,
         display: 'flex',
-        flexWrap: 'wrap',
-        gap: token.paddingSM,
+        flexDirection: 'column',
         maxWidth: '100%'
       } }
     >
-      {slots.map((slot) => (
-        <div
+      {slots.map((slot, index) => (
+        <SlotRow
+          { ...props }
+          isFirst={ index === 0 }
           key={ slotKeyOf(slot) }
-          style={ { flex: '0 1 auto', minWidth: 200 } }
-        >
-          <SlotView
-            { ...props }
-            slot={ slot }
-          />
-        </div>
+          slot={ slot }
+        />
       ))}
     </div>
   )
