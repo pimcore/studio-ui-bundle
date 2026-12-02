@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Alert, theme } from 'antd'
 import { isEqual, isNil, omit } from 'lodash'
 import { useTranslation } from 'react-i18next'
@@ -60,19 +60,16 @@ const delegateSettingsOf = (props: Record<string, unknown>): Record<string, unkn
 const EntryInput = ({ index, ...props }: SlotsProps & { index: number }): React.JSX.Element => (
   <Form.Group name={ index }>
     <SuppressEmptyFieldLabelProvider>
-      {/* Zero out the Form.Item margin that DataComponent carries — the slot's own layout handles spacing. */}
-      <div style={ { marginBottom: -12 } }>
-        <DataComponent
-          { ...delegateSettingsOf(props) }
-          { ...props.delegate }
-          datatype='data'
-          fieldType={ props.delegateDatatype }
-          name='v'
-          noteditable={ props.noteditable === true }
-          title=''
-          tooltip=''
-        />
-      </div>
+      <DataComponent
+        { ...delegateSettingsOf(props) }
+        { ...props.delegate }
+        datatype='data'
+        fieldType={ props.delegateDatatype }
+        name='v'
+        noteditable={ props.noteditable === true }
+        title=''
+        tooltip=''
+      />
     </SuppressEmptyFieldLabelProvider>
   </Form.Group>
 )
@@ -124,7 +121,7 @@ const SlotView = ({ slot, ...props }: SlotsProps & { slot: MultiValueSlot }): Re
       {indexes.map((index, position) => (
         <div
           key={ `${slotKeyOf(slot)}-${position}` }
-          style={ { marginTop: 0 } }
+          style={ { marginTop: 0, minWidth: 0 } }
         >
           {canReadEntry(index)
             ? (
@@ -148,23 +145,40 @@ const SlotView = ({ slot, ...props }: SlotsProps & { slot: MultiValueSlot }): Re
   )
 }
 
+const MV_STYLE_ID = 'mv-slots-style'
+
 const Slots = (props: SlotsProps): React.JSX.Element => {
   const { values } = useNumberedList()
   const { token } = theme.useToken()
   const entries = values as ClassificationStoreMultiValueEntry[]
   const slots = buildSlots(props.variants, entries, props)
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  // Inject a scoped style that removes the Form.Item label padding and margin
+  // inside the multivalue slots container. Runs after mount when the form items exist.
+  useEffect(() => {
+    if (!document.getElementById(MV_STYLE_ID)) {
+      const style = document.createElement('style')
+      style.id = MV_STYLE_ID
+      style.textContent = '.mv-slots .ant-form-item-label{padding:0!important}.mv-slots .ant-form-item{margin-bottom:0!important}'
+      document.head.appendChild(style)
+    }
+  }, [])
 
   return (
-    <div style={ {
-      background: token.colorBgContainer,
-      border: `1px solid ${token.colorBorderTertiary}`,
-      borderRadius: token.borderRadius,
-      padding: `${token.paddingXS}px ${token.paddingSM}px`,
-      display: 'flex',
-      flexWrap: 'wrap',
-      gap: token.paddingSM,
-      maxWidth: '100%'
-    } }
+    <div
+      className="mv-slots"
+      ref={ containerRef }
+      style={ {
+        background: token.colorBgContainer,
+        border: `1px solid ${token.colorBorderTertiary}`,
+        borderRadius: token.borderRadius,
+        padding: `${token.paddingXS}px ${token.paddingSM}px`,
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: token.paddingSM,
+        maxWidth: '100%'
+      } }
     >
       {slots.map((slot) => (
         <div
