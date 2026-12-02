@@ -80,7 +80,7 @@ export const StoreEditor = ({ storeId, importExportActions }: IStoreEditorProps)
     {
       key: 'labels',
       icon: <Icon value='translations' />,
-      label: t('classification-store.tabs.labels'),
+      label: t('classification-store.tabs.localization'),
       children: (
         <LabelsTab storeId={ storeId } />
       )

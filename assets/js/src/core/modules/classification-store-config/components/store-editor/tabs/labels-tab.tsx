@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { theme } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { appConfig } from '@Pimcore/app/config/app-config'
@@ -60,6 +60,8 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
   const [page, setPage] = useState<number>(1)
   const [pageSize, setPageSize] = useState<number>(appConfig.defaultPageSize)
   const [searchTerm, setSearchTerm] = useState<string>('')
+  // the search box spins for the search it started; a refresh is reported by the refresh button
+  const [isSearching, setIsSearching] = useState<boolean>(false)
 
   const { entities, total, isLoading, isFetching, refetch } = useLabelEntityCollection({
     storeId,
@@ -68,6 +70,11 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
     pageSize,
     searchTerm
   })
+
+  // the search is over once the read it started has come back
+  useEffect(() => {
+    if (isSearching && !isFetching) setIsSearching(false)
+  }, [isSearching, isFetching])
 
   const entityIds = useMemo(() => entities.map((entity) => entity.id), [entities])
   const { labels, isFetching: labelsFetching, refetch: refetchLabels } = useEntityLabelBatch(
@@ -163,7 +170,7 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
             gap="small"
             wrap="wrap"
           >
-            <Header title={ t('classification-store.tabs.labels') } />
+            <Header title={ t('classification-store.tabs.localization') } />
             <Select
               aria-label={ t('classification-store.labels.entity-type') }
               onChange={ (value: ListedLabelEntityType) => {
@@ -189,8 +196,9 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
             />
           </Flex>
           <SearchInput
-            loading={ isFetching || labelsFetching }
+            loading={ isSearching && isFetching }
             onSearch={ (value) => {
+              setIsSearching(true)
               setSearchTerm(value)
               setPage(1)
             } }

@@ -91,7 +91,7 @@ describe('StoreEditor', () => {
       'classification-store.tabs.sub-groups',
       'classification-store.tabs.groups',
       'classification-store.tabs.collections',
-      'classification-store.tabs.labels'
+      'classification-store.tabs.localization'
     ])
   })
 

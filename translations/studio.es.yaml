@@ -2291,6 +2291,7 @@ classification-store.search-groups: Buscar grupos…
 classification-store.store-id: "ID: {{id}}"
 classification-store.store-tab-label: "{{name}} (ID: {{id}})"
 classification-store.tabs.sub-groups: Subgrupos
+classification-store.tabs.localization: "Localización"
 classification-store.engine.label: "Motor: {{engine}}"
 classification-store.engine.eav: "EAV"
 classification-store.engine.document: "Documento"
