@@ -24,7 +24,6 @@ import { IconButton } from '@Pimcore/components/icon-button/icon-button'
 import { Flex } from '@Pimcore/components/flex/flex'
 import { Form } from '@Pimcore/components/form/form'
 import { Icon } from '@Pimcore/components/icon/icon'
-import { Tooltip } from '@Pimcore/components/tooltip/tooltip'
 import { useKeyedListContext } from '@Pimcore/components/form/controls/keyed-list/provider/keyed-list/use-keyed-list-value'
 import { useFormModal } from '@Pimcore/components/modal/form-modal/hooks/use-form-modal'
 import { CombinedFieldNameProvider } from '@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edit/providers/combined-field-name-provider/combined-field-name-provider'
@@ -34,7 +33,7 @@ import {
 import { useClassificationStore } from './provider'
 import { useLanguageEditPermission } from './hooks/use-language-edit-permission'
 import { getHiddenKeyIds } from './utils/hide-empty-data'
-import { getKeyLabel, getLevelHeading } from './utils/key-label'
+import { getKeyLabel, getLevelHeading, isLevelHeadingTranslated } from './utils/key-label'
 import { isKeyTooltipTranslated } from './utils/key-tooltip'
 import { multiValueMembersOf } from './utils/multi-value-members'
 import { useStyles } from './classification-store-item.styles'
@@ -153,9 +152,15 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
     })
   }, [groupLayout, visibleKeys])
 
+  // A heading that did not come from a stored label row is the technical name, which is read
+  // through the translations the way a key label is; one that did is already in the language asked
+  // for and must be left alone.
+  const headingTextOf = (level: { name: string, title?: string | null, titleTranslated?: boolean }): string =>
+    isLevelHeadingTranslated(level) ? getLevelHeading(level) : t(getLevelHeading(level))
+
   const subGroupHeadings = useMemo(
-    () => new Map((groupLayout?.subGroups ?? []).map((subGroup) => [subGroup.identifier, getLevelHeading(subGroup)])),
-    [groupLayout]
+    () => new Map((groupLayout?.subGroups ?? []).map((subGroup) => [subGroup.identifier, headingTextOf(subGroup)])),
+    [groupLayout, t]
   )
 
   const headingOf = (identifier: string | null): string => {
@@ -236,7 +241,7 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
   }
 
   // one expression, read by the button's accessible name and by its visible text alike
-  const heading = groupLayout === undefined ? undefined : getLevelHeading(groupLayout)
+  const heading = groupLayout === undefined ? undefined : headingTextOf(groupLayout)
 
   return useMemo(() => {
     return (

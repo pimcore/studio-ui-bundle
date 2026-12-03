@@ -13,6 +13,9 @@ import { isNonEmptyString } from '@Pimcore/utils/type-utils'
 export interface KeyLabelKey {
   name: string
   title?: string | null
+  /** Whether `title` came from a stored label row, the only case in which it is already in the
+   *  requested language. Absent on a payload that predates the flag, which reads as not stored. */
+  titleTranslated?: boolean
 }
 
 /** Label of a classification store key: the title the layout carries for it, or its name when none is set. */
@@ -24,3 +27,13 @@ export const getKeyLabel = (key: KeyLabelKey): string => {
 export const getLevelHeading = (level: KeyLabelKey): string => {
   return isNonEmptyString(level.title) ? level.title : level.name
 }
+
+/**
+ * Whether the heading is already written in the requested language.
+ *
+ * Only a stored label row is, and only where that row is what the heading reads from: a title
+ * that fell back to the technical name is in no language at all, so the caller still has to put
+ * it through `t()` the way a key label is.
+ */
+export const isLevelHeadingTranslated = (level: KeyLabelKey): boolean =>
+  level.titleTranslated === true && isNonEmptyString(level.title)
