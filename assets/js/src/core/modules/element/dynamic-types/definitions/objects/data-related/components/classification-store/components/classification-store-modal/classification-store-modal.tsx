@@ -118,6 +118,7 @@ export const ClassificationStoreModal = (props: ClassificationStoreModalProps): 
           size={ 'XL' }
         >
           <Tabs
+            className={ styles.modalTabs }
             destroyInactiveTabPane
             items={ tabItems }
             noTabBarMargin

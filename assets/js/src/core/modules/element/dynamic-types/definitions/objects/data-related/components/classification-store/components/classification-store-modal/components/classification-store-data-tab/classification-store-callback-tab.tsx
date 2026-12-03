@@ -140,7 +140,10 @@ export const ClassificationStoreCallbackTab = <T,>({ tabId, queryHook, queryArgs
   }
 
   return (
-    <Content loading={ isApplyingSelection }>
+    <Content
+      loading={ isApplyingSelection }
+      style={ { display: 'flex', flexDirection: 'column', height: '100%' } }
+    >
       <ContentLayout
         renderToolbar={
           <Toolbar
