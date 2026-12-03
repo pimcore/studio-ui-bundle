@@ -591,6 +591,7 @@ schedule.all: Wszystkie zaplanowane (nadchodzące i archiwum)
 schedule.toolbar.filters.active-switch: Tylko aktywne
 schedule.toolbar.new: Nowy
 schedule.toolbar.save-scheduled-tasks: Zapisz zaplanowane zadania
+schedule.missing-date: 'Zaplanowane zadania nie zostały zapisane: ustaw datę i godzinę dla każdego nowego lub aktywnego zadania.'
 schedule.action.delete: Usuń
 schedule.action.publish: Opublikuj
 schedule.action.unpublish: Cofnij publikację
@@ -2273,7 +2274,7 @@ classification-store.delete-group-relation-consequence: "Grupa zostaje usunięta
 classification-store.edit-definition: Edytuj definicję
 classification-store.edit-key-definition: "Edytuj definicję klucza: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "Unikalny ID:"
+classification-store.columns.matching-id: "Unikalny ID"
 classification-store.columns.name: Nazwa
 classification-store.columns.title: Tytuł
 classification-store.columns.type: Typ

@@ -591,6 +591,7 @@ schedule.all: Alles gepland (aankomend & archief)
 schedule.toolbar.filters.active-switch: Alleen actieve
 schedule.toolbar.new: Nieuw
 schedule.toolbar.save-scheduled-tasks: Geplande taken opslaan
+schedule.missing-date: 'Geplande taken zijn niet opgeslagen: stel een datum en tijd in voor elke nieuwe of actieve taak.'
 schedule.action.delete: Verwijderen
 schedule.action.publish: Publiceren
 schedule.action.unpublish: Publicatie ongedaan maken
@@ -2273,7 +2274,7 @@ classification-store.delete-group-relation-consequence: "De groep wordt alleen u
 classification-store.edit-definition: Definitie bewerken
 classification-store.edit-key-definition: "Sleuteldefinitie bewerken: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "Uniek ID:"
+classification-store.columns.matching-id: "Uniek ID"
 classification-store.columns.name: Naam
 classification-store.columns.title: Titel
 classification-store.columns.type: Type

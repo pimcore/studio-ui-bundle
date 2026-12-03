@@ -33,7 +33,8 @@ interface GeneralFieldsProps {
   tools: McpTool[]
   selectedTools: string[]
   onToolsChange: (value: string[]) => void
-  derivedScopes: string[]
+  /** Undefined when they cannot be told for the current selection. */
+  derivedScopes?: string[]
   onSlugEdited: () => void
   onCopyUrl: (url: string) => void
 }
@@ -123,17 +124,21 @@ export const GeneralFields = ({
         value={ selectedTools }
       />
 
-      <Text>{t('mcp-servers.editor.scopes')}</Text>
-      <Flex
-        gap="mini"
-        wrap
-      >
-        {derivedScopes.length === 0
-          ? <Text type="secondary">{t('mcp-servers.editor.scopes-empty')}</Text>
-          : derivedScopes.map((scope) => (
-            <Tag key={ scope }>{scope}</Tag>
-            ))}
-      </Flex>
+      {derivedScopes !== undefined && (
+        <>
+          <Text>{t('mcp-servers.editor.scopes')}</Text>
+          <Flex
+            gap="mini"
+            wrap
+          >
+            {derivedScopes.length === 0
+              ? <Text type="secondary">{t('mcp-servers.editor.scopes-empty')}</Text>
+              : derivedScopes.map((scope) => (
+                <Tag key={ scope }>{scope}</Tag>
+                ))}
+          </Flex>
+        </>
+      )}
     </Flex>
   )
 }
