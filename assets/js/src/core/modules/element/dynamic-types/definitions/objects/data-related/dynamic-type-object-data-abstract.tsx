@@ -75,6 +75,10 @@ export interface AbstractObjectDataDefinition extends DataComponentProps {
   invisible?: boolean | null
   noteditable?: boolean | null
   title?: ReactNode
+  /** Whether `title` already carries the requested language, which keeps it out of the shared translations. */
+  titleTranslated?: boolean
+  /** Whether `tooltip` already carries the requested language, which keeps it out of the shared translations. */
+  tooltipTranslated?: boolean
   defaultFieldWidth: IFieldWidthContext
   combinedFieldName?: string
 }
@@ -161,12 +165,13 @@ export abstract class DynamicTypeObjectDataAbstract implements DynamicTypeAbstra
   getObjectDataFormItemProps (props: AbstractObjectDataDefinition): FormItemProps {
     return {
       className: 'w-full',
-      label: React.createElement(FieldLabel, { label: props.title, name: props.name }),
+      label: React.createElement(FieldLabel, { label: props.title, labelTranslated: props.titleTranslated, name: props.name }),
       required: props.mandatory === true,
       hidden: props.invisible === true,
       tooltip: isNonEmptyString(props.tooltip)
         ? {
-            title: respectLineBreak(t(props.tooltip), false),
+            // A tooltip that already carries the requested language is rendered as-is; every other one is looked up.
+            title: respectLineBreak(props.tooltipTranslated === true ? props.tooltip : t(props.tooltip), false),
             icon: <Icon
               options={ { width: 14, height: 14 } }
               value="help-circle"

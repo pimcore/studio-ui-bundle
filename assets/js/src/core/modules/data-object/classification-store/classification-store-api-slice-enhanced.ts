@@ -1596,6 +1596,14 @@ export const {
   useClassificationStoreConfigurationSubGroupCreateMutation,
   useClassificationStoreConfigurationSubGroupUpdateMutation,
   useClassificationStoreConfigurationSubGroupDeleteMutation,
+  // Labels — one entity, many languages per call; a language is cleared by writing it empty
+  useClassificationStoreLabelUpdateMutation,
+  // the labels of a whole page in one request, and the languages a store already holds
+  useClassificationStoreLabelStoreEntitiesQuery,
+  useClassificationStoreLabelStoreLanguagesQuery,
+  // Option labels — addressed by the option's value
+  useClassificationStoreOptionLabelCollectionQuery,
+  useClassificationStoreOptionLabelUpdateMutation,
   // Store / other queries (unchanged)
   useClassificationStoreConfigurationStoreTreeQuery,
   useClassificationStoreConfigurationStoreCreateMutation,

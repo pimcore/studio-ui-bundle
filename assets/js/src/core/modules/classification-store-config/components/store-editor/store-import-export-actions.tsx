@@ -35,6 +35,8 @@ const storeImportExportConfig: ImportExportConfig = {
 export const StoreImportExportActions = ({ storeId }: IStoreImportExportActionsProps): React.JSX.Element => {
   const { notifyImported } = useStoreImport()
   const allowed = isAllowed(UserPermission.ClassificationStore)
+  // The one question the import asks: what the file removes. Only Pimcore locales are accepted in
+  // a file, so there is nothing left to bind a column to.
   const confirmImport = useStoreReplaceWarning(storeId, allowed)
 
   if (!allowed) {

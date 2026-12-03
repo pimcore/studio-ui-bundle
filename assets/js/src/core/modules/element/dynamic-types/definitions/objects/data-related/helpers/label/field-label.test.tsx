@@ -16,7 +16,10 @@ import { CheckboxEditable } from '@Pimcore/modules/element/dynamic-types/definit
 
 let mockIsAdmin = true
 
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
+// One shared translation, so a looked-up label can be told from one rendered as it arrived.
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => (key === 'Width' ? 'Breite' : key) })
+}))
 jest.mock('@Pimcore/modules/auth/hooks/use-user', () => ({ useUser: () => ({ isAdmin: mockIsAdmin }) }))
 jest.mock('@sdk/utils', () => ({
   isNonEmptyString: (value: unknown) => typeof value === 'string' && value !== ''
@@ -75,6 +78,32 @@ describe('FieldLabel', () => {
     renderDataObjectLabel()
 
     expect(tooltipOfLabel('Short description')).toBeNull()
+  })
+
+  // The shared translations localize a label that is only a configured string, which has to keep
+  // working: the flag is a narrowing for the one case where the backend already resolved the label.
+  it('looks up a label that is not declared translated', () => {
+    render(
+      <FieldLabel
+        label="Width"
+        name={ ['width'] }
+      />
+    )
+
+    expect(screen.getByText('Breite')).toBeInTheDocument()
+  })
+
+  it('renders a label declared translated as it arrived', () => {
+    render(
+      <FieldLabel
+        label="Width"
+        labelTranslated
+        name={ ['width'] }
+      />
+    )
+
+    expect(screen.getByText('Width')).toBeInTheDocument()
+    expect(screen.queryByText('Breite')).not.toBeInTheDocument()
   })
 
   it('shows no technical name on the label of a document editable', () => {

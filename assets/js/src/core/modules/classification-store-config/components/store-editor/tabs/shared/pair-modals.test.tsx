@@ -115,13 +115,11 @@ jest.mock('@Pimcore/components/modal/modal', () => ({
 // eslint-disable-next-line import/first
 import React from 'react'
 // eslint-disable-next-line import/first
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 // eslint-disable-next-line import/first
 import userEvent from '@testing-library/user-event'
 // eslint-disable-next-line import/first
 import { genericView, MetadataModal } from './metadata-modal'
-// eslint-disable-next-line import/first
-import { TitlesModal, titlesView } from './titles-modal'
 // eslint-disable-next-line import/first
 import { type IPairModalProps } from './pair-modal-shell'
 // eslint-disable-next-line import/first
@@ -135,8 +133,6 @@ const REMOVE_A = 'classification-store.aria.remove-pair:a'
 const KEY_LIST_MESSAGE = 'classification-store.pair-key-list'
 const KEY_LABEL = 'classification-store.pair-key'
 const VALUE_LABEL = 'classification-store.pair-value'
-const LOCALE_LABEL = 'classification-store.pair-locale'
-const TITLE_LABEL = 'classification-store.pair-title'
 
 const originalFetch = globalThis.fetch
 let onSave: jest.Mock
@@ -169,9 +165,6 @@ const props = (value: object | null, overrides: Partial<IPairModalProps> = {}): 
 const renderMetadata = (value: object | null, overrides: Partial<IPairModalProps> = {}): ReturnType<typeof render> =>
   render(<MetadataModal { ...props(value, overrides) } />)
 
-const renderTitles = (value: object | null, overrides: Partial<IPairModalProps> = {}): ReturnType<typeof render> =>
-  render(<TitlesModal { ...props(value, overrides) } />)
-
 const keyInputs = (): HTMLInputElement[] => screen.queryAllByLabelText(rowLabel(KEY_LABEL))
 const valueInputs = (): HTMLInputElement[] => screen.queryAllByLabelText(rowLabel(VALUE_LABEL))
 const clickOk = async (user: ReturnType<typeof userEvent.setup>): Promise<void> => {
@@ -179,13 +172,12 @@ const clickOk = async (user: ReturnType<typeof userEvent.setup>): Promise<void> 
 }
 
 describe('the pair modals', () => {
-  it('give both shells the same sizing props and no width or styles override', () => {
+  it('give the shell its sizing props and no width or styles override', () => {
     renderMetadata({ a: '1' })
-    renderTitles({ 'localized_internal_title.de': 'x' })
 
     const shells = mockModalProps.filter((modalProps) => modalProps.open === true)
 
-    expect(shells.length).toBeGreaterThanOrEqual(2)
+    expect(shells.length).toBeGreaterThanOrEqual(1)
     shells.forEach((modalProps) => {
       expect(modalProps.size).toBe('L')
       expect(modalProps.limitContentHeight).toBe(true)
@@ -196,18 +188,13 @@ describe('the pair modals', () => {
     expect(mockModalProps[0].title).toBe('classification-store.edit-metadata:weight')
   })
 
-  it('run the same list behaviour through both shells', async () => {
+  it('adds a row through the shell', async () => {
     const user = userEvent.setup({ delay: null })
-    const { unmount } = renderMetadata(null)
+
+    renderMetadata(null)
 
     await user.click(screen.getByRole('button', { name: ADD_PAIR }))
     expect(keyInputs()).toHaveLength(1)
-    unmount()
-
-    renderTitles(null)
-    await user.click(screen.getByRole('button', { name: ADD_PAIR }))
-    expect(screen.queryAllByLabelText(rowLabel(LOCALE_LABEL))).toHaveLength(1)
-    expect(screen.queryAllByLabelText(rowLabel(TITLE_LABEL))).toHaveLength(1)
   })
 
   it('fetch nothing on opening and hand the next map to onSave', async () => {
@@ -373,38 +360,25 @@ describe('the pair modals', () => {
     await waitFor(() => { expect(onSave).toHaveBeenCalledWith(null) })
   })
 
-  it('keep every non-title pair when a title is saved and show only the other pairs in the generic editor', async () => {
-    const user = userEvent.setup({ delay: null })
-    const stored = { externalCode: 'EF1', 'localized_internal_title.de': 'Höhe' }
-    const { unmount } = renderTitles(stored)
+  it('hide the legacy internal-title pairs from the generic editor', () => {
+    renderMetadata({ externalCode: 'EF1', 'localized_internal_title.de': 'Höhe' })
 
-    expect(screen.queryAllByLabelText(rowLabel(LOCALE_LABEL)).map((input) => (input as HTMLInputElement).value)).toEqual(['de'])
-
-    await user.clear(valueInputsOf(TITLE_LABEL)[0])
-    await user.type(valueInputsOf(TITLE_LABEL)[0], 'Hoehe')
-    await clickOk(user)
-
-    await waitFor(() => { expect(onSave).toHaveBeenCalledWith({ externalCode: 'EF1', 'localized_internal_title.de': 'Hoehe' }) })
-    unmount()
-
-    renderMetadata(stored)
     expect(keyInputs().map((input) => input.value)).toEqual(['externalCode'])
   })
 
-  it('split every key between the two views so exactly one includes it', () => {
+  it('leave every legacy internal-title key out of the generic view', () => {
     const keys = [
       'localized_internal_title.de', 'localized_internal_title.', 'localized_internal_title',
       'Localized_Internal_Title.de', 'title.de', 'externalCode', '0'
     ]
 
     keys.forEach((key) => {
-      expect(titlesView.includes(key)).toBe(isTitleKey(key))
       expect(genericView.includes(key)).toBe(!isTitleKey(key))
     })
     expect(keys.filter(isTitleKey)).toEqual(['localized_internal_title.de'])
   })
 
-  it('refuse a reserved key in the generic editor, naming the titles dialog, and accept look-alikes', async () => {
+  it('refuse a reserved key in the generic editor and accept look-alikes', async () => {
     const user = userEvent.setup({ delay: null })
 
     renderMetadata(null)
@@ -421,29 +395,6 @@ describe('the pair modals', () => {
     await clickOk(user)
 
     await waitFor(() => { expect(onSave).toHaveBeenCalledWith({ 'title.de': 'x' }) })
-  })
-
-  it('accept a locale that is not configured, say so in a hint and refuse a second row with the same locale', async () => {
-    const user = userEvent.setup({ delay: null })
-
-    renderTitles({ 'localized_internal_title.de': 'Höhe' })
-    expect(screen.getByText('classification-store.titles-locale-hint')).toBeInTheDocument()
-
-    const add = screen.getByRole('button', { name: ADD_PAIR })
-    await user.click(add)
-    await user.type(screen.getAllByLabelText(rowLabel(LOCALE_LABEL))[1], 'nl-BE')
-    await user.type(screen.getAllByLabelText(rowLabel(TITLE_LABEL))[1], 'Hoogte')
-    await clickOk(user)
-
-    await waitFor(() => { expect(onSave).toHaveBeenCalledWith({ 'localized_internal_title.de': 'Höhe', 'localized_internal_title.nl-BE': 'Hoogte' }) })
-
-    onSave.mockClear()
-    await user.clear(screen.getAllByLabelText(rowLabel(LOCALE_LABEL))[1])
-    await user.type(screen.getAllByLabelText(rowLabel(LOCALE_LABEL))[1], 'de')
-
-    expect(await screen.findAllByText('classification-store.pair-locale-duplicate')).toHaveLength(2)
-    await clickOk(user)
-    expect(onSave).not.toHaveBeenCalled()
   })
 
   it('stay open with the form intact when the save is rejected', async () => {
@@ -504,10 +455,6 @@ describe('the pair modals', () => {
     expect(keyInputs().map((input) => input.value)).toEqual(['a'])
   })
 })
-
-function valueInputsOf (label: string): HTMLInputElement[] {
-  return within(screen.getByRole('dialog')).getAllByLabelText(rowLabel(label))
-}
 
 // Each pair input carries its column heading and its row number.
 const rowLabel = (heading: string): RegExp => new RegExp(`^${heading.replace(/\./g, '\\.')} \\d+$`)
