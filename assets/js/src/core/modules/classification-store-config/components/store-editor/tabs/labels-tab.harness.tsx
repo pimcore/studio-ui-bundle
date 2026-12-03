@@ -71,9 +71,10 @@ export const installLabelsTabHarness = (): void => {
     Object.defineProperty(globalThis, 'ResizeObserver', {
       writable: true,
       value: class {
-        observe (): void {}
-        unobserve (): void {}
-        disconnect (): void {}
+        // jsdom lays nothing out, so there is no size to report and nothing to report it to
+        observe (): void { /* nothing to measure */ }
+        unobserve (): void { /* nothing was measured */ }
+        disconnect (): void { /* nothing to disconnect from */ }
       }
     })
   })
@@ -88,7 +89,8 @@ export const installLabelsTabHarness = (): void => {
     globalThis.fetch = jest.fn(async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
       // RTK Query hands a Request through, so the url, the method and the body are read off it
       const request = input instanceof Request ? input : undefined
-      const url = request?.url ?? String(input)
+      // a Request answers its own url; otherwise it is a string or a URL, never an object
+      const url = request?.url ?? (input instanceof URL ? input.href : String(input))
       const method = request?.method ?? init?.method ?? 'GET'
       const body = request === undefined ? init?.body : await request.clone().text()
       harness.requests.push({ url, method, body })

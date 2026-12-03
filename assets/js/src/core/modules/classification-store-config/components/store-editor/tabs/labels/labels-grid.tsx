@@ -47,6 +47,10 @@ type ModifiedCells = Array<{ rowIndex: number | string, columnId: string }>
 
 const COLUMN_WIDTH = 220
 
+/** The cells still saving, without the one that has just answered. */
+const withoutCell = (cells: ModifiedCells, cell: ModifiedCells[number]): ModifiedCells =>
+  cells.filter((one) => one.columnId !== cell.columnId || one.rowIndex !== cell.rowIndex)
+
 /**
  * One row per entity, one column per language.
  *
@@ -158,9 +162,7 @@ export const LabelsGrid = ({
         classificationStoreLabelsUpdate: { labels: [{ ...next, language }] }
       })
 
-      setModifiedCells((previous) => previous.filter(
-        (one) => one.columnId !== cell.columnId || one.rowIndex !== cell.rowIndex
-      ))
+      setModifiedCells((previous) => withoutCell(previous, cell))
 
       if ('error' in response) {
         // the pair never reached the server, so the next write must not build on it
