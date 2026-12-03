@@ -62,33 +62,50 @@ jest.mock('@Pimcore/components/message/useMessage', () => ({
 }))
 
 const mockConfirm = jest.fn()
-jest.mock('@Pimcore/components/modal/form-modal/hooks/use-form-modal', () => ({
-  useFormModal: () => ({ confirm: mockConfirm })
+jest.mock('@Pimcore/components/modal/hooks/use-studio-modal', () => ({
+  useStudioModal: () => ({ modal: { confirm: mockConfirm } })
 }))
 
-// The stand-in records what the shell hands the modal and renders the footer buttons it was given.
+// The stand-in records what the shell hands the modal and renders the footer it was given,
+// passing it ok and cancel buttons wired to the modal's own handlers.
 const mockModalProps: any[] = []
 jest.mock('@Pimcore/components/modal/modal', () => ({
   Modal: (props: any) => {
     mockModalProps.push(props)
+    const { confirmLoading, onOk, onCancel } = props
+
+    const OkBtn = (): React.JSX.Element => (
+      <button
+        disabled={ confirmLoading }
+        onClick={ onOk }
+        type="button"
+      >
+        ok
+      </button>
+    )
+    const CancelBtn = (): React.JSX.Element => (
+      <button
+        onClick={ onCancel }
+        type="button"
+      >
+        cancel
+      </button>
+    )
 
     return props.open === true
       ? (
         <div role="dialog">
-          {props.children}
-          <button
-            disabled={ props.confirmLoading }
-            onClick={ props.onOk }
-            type="button"
-          >
-            ok
-          </button>
-          <button
-            onClick={ props.onCancel }
-            type="button"
-          >
-            cancel
-          </button>
+          <div data-testid="modal-body">{props.children}</div>
+          <div data-testid="modal-footer">
+            {typeof props.footer === 'function'
+              ? props.footer(null, { OkBtn, CancelBtn })
+              : (
+                <>
+                  <OkBtn />
+                  <CancelBtn />
+                </>
+                )}
+          </div>
         </div>
         )
       : null
@@ -110,7 +127,8 @@ import { isTitleKey } from './pairs'
 
 jest.setTimeout(30000)
 
-const ADD_PAIR = /classification-store.add-pair/
+// The add button sits in the modal footer, labelled with the generic "new".
+const ADD_PAIR = /^new$/
 const REMOVE_A = 'classification-store.aria.remove-pair:a'
 const KEY_LIST_MESSAGE = 'classification-store.pair-key-list'
 const KEY_LABEL = 'classification-store.pair-key'
@@ -210,6 +228,7 @@ describe('the pair modals', () => {
 
     const addButton = screen.getByRole('button', { name: ADD_PAIR })
     expect(screen.getByTestId('pair-scroll')).not.toContainElement(addButton)
+    expect(screen.getByTestId('modal-footer')).toContainElement(addButton)
 
     await user.click(addButton)
     await user.click(addButton)
@@ -223,6 +242,8 @@ describe('the pair modals', () => {
     expect(screen.getByText('classification-store.pair-no-content')).toBeInTheDocument()
     expect(keyInputs()).toHaveLength(0)
     expect(screen.getByRole('button', { name: ADD_PAIR })).toBeInTheDocument()
+    // The column headings only show once there is a row to label.
+    expect(screen.queryByText(KEY_LABEL)).not.toBeInTheDocument()
   })
 
   it('refuse a single pair keyed 0 and accept a non-numeric partner', async () => {
@@ -415,7 +436,7 @@ describe('the pair modals', () => {
     await user.type(valueInputs()[0], 'x')
     await user.click(screen.getByRole('button', { name: 'cancel' }))
 
-    expect(mockConfirm).toHaveBeenCalledWith(expect.objectContaining({ dontAskAgainKey: expect.any(String) }))
+    expect(mockConfirm).toHaveBeenCalledWith(expect.objectContaining({ cancelText: 'cancel', onOk: onCancel }))
     expect(onCancel).toHaveBeenCalledTimes(1)
     expect(onSave).not.toHaveBeenCalled()
   })

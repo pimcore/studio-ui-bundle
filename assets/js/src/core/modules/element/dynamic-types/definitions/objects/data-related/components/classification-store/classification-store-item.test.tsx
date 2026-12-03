@@ -275,7 +275,15 @@ const LANGUAGE_CASE_PROPS = {
   updateCurrentLayoutData: noop
 }
 
-const headings = (): Array<string | null> => [...document.querySelectorAll('h5')].map((heading) => heading.textContent)
+// Each sub group renders as a section named after its heading, whose first child is the visible
+// heading text; both must agree, so the helper reads the visible text of the named sections.
+const headings = (): Array<string | null> => screen.queryAllByRole('region').map((section) => {
+  const heading = section.firstElementChild?.textContent ?? null
+
+  expect(section).toHaveAccessibleName(heading ?? '')
+
+  return heading
+})
 
 const renderedKeyIds = (): unknown[] => mockObjectComponent.mock.calls.map(([props]) => props.name)
 

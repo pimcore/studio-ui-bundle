@@ -591,6 +591,7 @@ schedule.all: Todos los programados (próximos y archivo)
 schedule.toolbar.filters.active-switch: Solo activos
 schedule.toolbar.new: Nuevo
 schedule.toolbar.save-scheduled-tasks: Guardar tareas programadas
+schedule.missing-date: 'Las tareas programadas no se guardaron: establezca una fecha y hora para cada tarea nueva o activa.'
 schedule.action.delete: Eliminar
 schedule.action.publish: Publicar
 schedule.action.unpublish: Anular publicación
@@ -2271,7 +2272,7 @@ classification-store.delete-group-relation-consequence: "El grupo se elimina sol
 classification-store.edit-definition: Editar definición
 classification-store.edit-key-definition: "Editar definición de clave: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "ID único:"
+classification-store.columns.matching-id: "ID único"
 classification-store.columns.name: Nombre
 classification-store.columns.title: Título
 classification-store.columns.type: Tipo

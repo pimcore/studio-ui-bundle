@@ -71,21 +71,29 @@ jest.mock('@sdk/app', () => ({
 
 // The key definition dialog stays closed here. The pair editors open, and their footer buttons are
 // the stand-in's own.
+// The pair editors put their add button into a custom footer, so the stand-in renders that
+// footer when one is given, handing it the ok button.
 jest.mock('@Pimcore/components/modal/modal', () => ({
-  Modal: ({ children, open, onOk }: any) => (open === true
-    ? (
-      <div>
-        {children}
-        <button
-          data-testid="modal-ok"
-          onClick={ onOk }
-          type="button"
-        >
-          ok
-        </button>
-      </div>
-      )
-    : null)
+  Modal: ({ children, open, onOk, footer }: any) => {
+    const OkBtn = (): React.JSX.Element => (
+      <button
+        data-testid="modal-ok"
+        onClick={ onOk }
+        type="button"
+      >
+        ok
+      </button>
+    )
+
+    return open === true
+      ? (
+        <div>
+          {children}
+          {typeof footer === 'function' ? footer(null, { OkBtn, CancelBtn: () => null }) : <OkBtn />}
+        </div>
+        )
+      : null
+  }
 }))
 
 // The real cell resolves its renderer through the dynamic type registry. This stand-in shows
@@ -341,15 +349,16 @@ describe('CollectionsTab pair actions', () => {
     expect(screen.queryByLabelText('classification-store.aria.edit-labels:weights')).not.toBeInTheDocument()
   })
 
-  it('counts the generic pairs on the metadata button only and shows no number for none', async () => {
+  it('shows no pair count on the actions, whether a row has pairs or not', async () => {
     renderTab()
     expect(await screen.findByDisplayValue(ROW_NAME, undefined, WAIT_BUDGET)).toBeInTheDocument()
 
-    expect(within(screen.getAllByRole('row')[1]).getByText('1')).toBeInTheDocument()
-    expect(rowButtons(1)[0].closest('.ant-badge')).not.toBeNull()
+    expect(within(screen.getAllByRole('row')[1]).queryByText('1')).not.toBeInTheDocument()
+    expect(rowButtons(1)[0].closest('.ant-badge')).toBeNull()
     expect(rowButtons(1)[1].closest('.ant-badge')).toBeNull()
-    expect(screen.getAllByRole('row')[2].querySelector('.ant-scroll-number')).toBeNull()
-    expect(screen.getAllByRole('row')[3].querySelector('.ant-scroll-number')).toBeNull()
+    screen.getAllByRole('row').slice(1).forEach((row) => {
+      expect(row.querySelector('.ant-scroll-number')).toBeNull()
+    })
   })
 
   it('declares the widths that leave the name column room in the pane', async () => {
@@ -394,7 +403,7 @@ describe('CollectionsTab pair actions', () => {
     await user.click(screen.getByLabelText('classification-store.aria.edit-metadata:weights'))
 
     expect(screen.getByText('classification-store.pair-no-content')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /classification-store.add-pair/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^new$/ })).toBeInTheDocument()
   })
 
   it('sends the name edited inline after the editor opened', async () => {

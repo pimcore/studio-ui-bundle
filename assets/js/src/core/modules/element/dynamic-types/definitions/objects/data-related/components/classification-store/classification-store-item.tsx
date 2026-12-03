@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 import { isArray } from 'lodash'
 import { useTranslation } from 'react-i18next'
 import { useItem } from '@Pimcore/components/form/item/provider/item/use-item'
@@ -82,6 +82,7 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
   const modal = useFormModal()
   const { styles } = useStyles()
   const { t } = useTranslation()
+  const [collapsed, setCollapsed] = useState(false)
 
   const fieldName: string = isArray(name) ? name[name.length - 1] : name
 
@@ -251,15 +252,17 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
 
   return useMemo(() => {
     return (
-      <div className={ styles.groupPanel }>
-        <div className={ styles.groupHeaderRow }>
+      <div className={ collapsed ? styles.groupPanelCollapsed : styles.groupPanel }>
+        <div className={ [styles.groupHeaderRow, !collapsed && styles.groupHeaderRowExpanded].filter(Boolean).join(' ') }>
           <button
+            aria-expanded={ !collapsed }
             aria-label={ `Collapse or expand ${groupLayout === undefined ? '' : getLevelHeading(groupLayout)}` }
             className={ styles.groupHeading }
+            onClick={ () => { setCollapsed((prev) => !prev) } }
             type='button'
           >
             { groupLayout === undefined ? undefined : getLevelHeading(groupLayout) }
-            <Icon value='chevron-up' />
+            <Icon value={ collapsed ? 'chevron-down' : 'chevron-up' } />
           </button>
           <span style={ { flex: 1 } } />
           { !disallowDelete && (
@@ -272,6 +275,7 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
             />
           ) }
         </div>
+        { !collapsed && (
         <CombinedFieldNameProvider combinedFieldNameParent={ combinedFieldNameParent }>
           <div className={ styles.fieldGap }>
             { subGroupSections === undefined
@@ -290,11 +294,12 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
                 )) }
           </div>
         </CombinedFieldNameProvider>
+        ) }
       </div>
     )
     // `t` is a dependency: the memo retains the key titles, the sub-group headings, the indicator
     // tooltip and the accessible labels as already translated nodes, and i18next hands out a new
     // `t` when the interface language changes. Without it the group kept serving the previous
     // language until one of the others happened to move.
-  }, [groupLayout, id, fieldName, currentLayoutData, visibleKeys, subGroupSections, disallowDelete, localizationGroup, fieldLocalized, isLocalizationGroupEditable, t, combinedFieldNameParent])
+  }, [groupLayout, id, fieldName, currentLayoutData, visibleKeys, subGroupSections, disallowDelete, localizationGroup, fieldLocalized, isLocalizationGroupEditable, t, combinedFieldNameParent, collapsed])
 }

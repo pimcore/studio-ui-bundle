@@ -29,6 +29,13 @@ export const useStyles = createStyles(({ css, token }) => {
       gap: ${token.paddingXS}px;
     `,
 
+    groupPanelCollapsed: css`
+      background: ${token.colorBgContainer};
+      border: 1px solid ${token.colorBorderTertiary};
+      border-radius: ${token.borderRadiusLG}px;
+      padding: 0 ${token.paddingSM}px 0;
+    `,
+
     groupHeaderRow: css`
       display: flex;
       align-items: center;
@@ -36,6 +43,9 @@ export const useStyles = createStyles(({ css, token }) => {
       min-height: 44px;
       margin: 0 -${token.paddingSM}px;
       padding: 0 ${token.paddingXS}px 0 ${token.paddingSM}px;
+    `,
+
+    groupHeaderRowExpanded: css`
       border-bottom: 1px solid ${token.colorSplit};
     `,
 

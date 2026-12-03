@@ -71,7 +71,7 @@ jest.mock('@Pimcore/components/icon-button/icon-button', () => ({ IconButton: st
 jest.mock('@Pimcore/components/icon-text-button/icon-text-button', () => ({ IconTextButton: stub }))
 jest.mock('@Pimcore/components/input/input', () => ({ Input: stub }))
 jest.mock('@Pimcore/components/search-input/search-input', () => ({ SearchInput: stub }))
-jest.mock('@Pimcore/components/segmented/segmented', () => ({ Segmented: stub }))
+jest.mock('@Pimcore/components/select/select', () => ({ Select: stub }))
 jest.mock('@Pimcore/components/text/text', () => ({ Text: stub }))
 jest.mock('@Pimcore/components/content-layout/content-layout', () => ({ ContentLayout: ({ children }: any) => <div>{children}</div> }))
 jest.mock('@Pimcore/components/header/header', () => ({ Header: stub }))
