@@ -2281,6 +2281,7 @@ user-profile.password-old: Gammalt lösenord
 user-profile.password-new: Nytt lösenord
 user-profile.password-repeat: Upprepa lösenord
 user-profile.password-repeat-error: Lösenorden matchar inte
+user-profile.current-password: Nuvarande lösenord
 creatable-select.add-custom-option: Lägg till anpassat alternativ
 creatable-select.add: Lägg till
 creatable-select.option-already-exists: Alternativet finns redan

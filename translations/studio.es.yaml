@@ -2281,6 +2281,7 @@ user-profile.password-old: Contraseña anterior
 user-profile.password-new: Nueva contraseña
 user-profile.password-repeat: Repetir contraseña
 user-profile.password-repeat-error: Las contraseñas no coinciden
+user-profile.current-password: Contraseña actual
 creatable-select.add-custom-option: Añadir opción personalizada
 creatable-select.add: Añadir
 creatable-select.option-already-exists: La opción ya existe

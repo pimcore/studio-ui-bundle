@@ -2281,6 +2281,7 @@ user-profile.password-old: Gammelt passord
 user-profile.password-new: Nytt passord
 user-profile.password-repeat: Gjenta passord
 user-profile.password-repeat-error: Passordene samsvarer ikke
+user-profile.current-password: Nåværende passord
 creatable-select.add-custom-option: Legg til egendefinert alternativ
 creatable-select.add: Legg til
 creatable-select.option-already-exists: Alternativet finnes allerede

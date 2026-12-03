@@ -68,9 +68,17 @@ export const useUserHelper = (): UseUserReturn => {
         memorizeTabs: user.memorizeTabs,
         contentLanguages: user.contentLanguages,
         keyBindings: user.keyBindings,
-        theme: user.theme
+        theme: user.theme,
+        // the current password, asked for when the email changes
+        oldPassword: user.modifiedCells?.emailPassword === '' ? undefined : user.modifiedCells?.emailPassword
       }
     }))
+
+    // a refused profile save ends here: nothing else is changed and the entries stay in the form
+    if (error !== undefined) {
+      await handleNotification(t('user-management.save-user.success'), error)
+      return data
+    }
 
     if (user?.modifiedCells?.password !== undefined || user?.modifiedCells?.passwordConfirmation !== undefined || user?.modifiedCells?.oldPassword !== undefined) {
       const { error: passwordError }: any = await dispatch(api.endpoints.userUpdatePasswordById.initiate({
@@ -87,7 +95,7 @@ export const useUserHelper = (): UseUserReturn => {
       return data
     }
 
-    await handleNotification(t('user-management.save-user.success'), error)
+    await handleNotification(t('user-management.save-user.success'))
 
     if (data !== undefined) {
       dispatch(userProfileUpdated(data))
