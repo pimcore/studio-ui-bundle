@@ -411,6 +411,58 @@ const injectedRtkApi = api
                 }),
                 providesTags: ["Classification Store"],
             }),
+            classificationStoreLabelStoreEntities: build.query<
+                ClassificationStoreLabelStoreEntitiesApiResponse,
+                ClassificationStoreLabelStoreEntitiesApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/labels/stores/${queryArg.storeId}/entities/${queryArg.entityType}`,
+                    params: {
+                        entityIds: queryArg.entityIds,
+                    },
+                }),
+                providesTags: ["Classification Store"],
+            }),
+            classificationStoreLabelStoreLanguages: build.query<
+                ClassificationStoreLabelStoreLanguagesApiResponse,
+                ClassificationStoreLabelStoreLanguagesApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/labels/stores/${queryArg.storeId}/languages`,
+                }),
+                providesTags: ["Classification Store"],
+            }),
+            classificationStoreLabelUpdate: build.mutation<
+                ClassificationStoreLabelUpdateApiResponse,
+                ClassificationStoreLabelUpdateApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/labels/${queryArg.entityType}/${queryArg.entityId}`,
+                    method: "PUT",
+                    body: queryArg.classificationStoreLabelsUpdate,
+                }),
+                invalidatesTags: ["Classification Store"],
+            }),
+            classificationStoreOptionLabelCollection: build.query<
+                ClassificationStoreOptionLabelCollectionApiResponse,
+                ClassificationStoreOptionLabelCollectionApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/option-labels/${queryArg.keyId}`,
+                }),
+                providesTags: ["Classification Store"],
+            }),
+            classificationStoreOptionLabelUpdate: build.mutation<
+                ClassificationStoreOptionLabelUpdateApiResponse,
+                ClassificationStoreOptionLabelUpdateApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/option-labels/${queryArg.keyId}`,
+                    method: "PUT",
+                    body: queryArg.classificationStoreOptionLabelsUpdate,
+                }),
+                invalidatesTags: ["Classification Store"],
+            }),
             classificationStoreGetConfigCollection: build.query<
                 ClassificationStoreGetConfigCollectionApiResponse,
                 ClassificationStoreGetConfigCollectionApiArg
@@ -765,6 +817,44 @@ export type ClassificationStoreGetLayoutByKeyApiArg = {
     groupId: number;
     /** Field Name */
     fieldName: string;
+};
+export type ClassificationStoreLabelStoreEntitiesApiResponse =
+    /** status 200 Labels of the entities asked for, each entity's ordered by language */ ClassificationStoreLabelsOfSeveralEntities;
+export type ClassificationStoreLabelStoreEntitiesApiArg = {
+    /** ID of the store the entities belong to */
+    storeId: number;
+    /** One of collection, group, subgroup, key */
+    entityType: string;
+    /** Comma-separated ids of the entities on the page, at most 500 */
+    entityIds?: string;
+};
+export type ClassificationStoreLabelStoreLanguagesApiResponse =
+    /** status 200 Languages the store holds labels in, ordered by language */ ClassificationStoreLabelLanguagesOfAStore;
+export type ClassificationStoreLabelStoreLanguagesApiArg = {
+    /** ID of the store to read the languages of */
+    storeId: number;
+};
+export type ClassificationStoreLabelUpdateApiResponse =
+    /** status 200 Labels of the entity after the write */ ClassificationStoreEntityLabels;
+export type ClassificationStoreLabelUpdateApiArg = {
+    /** One of store, collection, group, subgroup, key */
+    entityType: string;
+    /** ID of the entity the labels address */
+    entityId: number;
+    classificationStoreLabelsUpdate: ClassificationStoreLabelsUpdate;
+};
+export type ClassificationStoreOptionLabelCollectionApiResponse =
+    /** status 200 Option labels of the key, ordered by option value and language */ ClassificationStoreKeyOptionLabels;
+export type ClassificationStoreOptionLabelCollectionApiArg = {
+    /** ID of the key the option labels belong to */
+    keyId: number;
+};
+export type ClassificationStoreOptionLabelUpdateApiResponse =
+    /** status 200 Option labels of the key after the write */ ClassificationStoreKeyOptionLabels;
+export type ClassificationStoreOptionLabelUpdateApiArg = {
+    /** ID of the key the option labels belong to */
+    keyId: number;
+    classificationStoreOptionLabelsUpdate: ClassificationStoreOptionLabelsUpdate;
 };
 export type ClassificationStoreGetConfigCollectionApiResponse =
     /** status 200 List of classification store configurations */ {
@@ -1247,6 +1337,12 @@ export type ClassificationStoreCollection2 = {
     defaultVariant?: boolean | null;
     /** Default variant label of a `multiValue` key; null where it declares none or for other types */
     defaultVariantLabel?: string | null;
+    /** Whether `title` came from a stored label row, so it is in the requested language */
+    titleTranslated?: boolean;
+    /** Whether `description` came from a stored label row, so it is in the requested language */
+    descriptionTranslated?: boolean;
+    /** Whether the composed tooltip is in the requested language; true only if both halves are */
+    tooltipTranslated?: boolean;
 };
 export type ClassificationStoreSubGroupLayout = {
     /** Identifier the key assignments name this sub group by */
@@ -1255,6 +1351,10 @@ export type ClassificationStoreSubGroupLayout = {
     name: string;
     /** Description */
     description: string | null;
+    /** Title of the sub group */
+    title?: string | null;
+    /** Whether `title` came from a stored label row, so it is in the requested language */
+    titleTranslated?: boolean;
 };
 export type ClassificationStoreGroupLayout2 = {
     /** AdditionalAttributes */
@@ -1273,10 +1373,82 @@ export type ClassificationStoreGroupLayout2 = {
     title?: string | null;
     /** Sub groups the keys of this group are assigned to, ordered by their first key */
     subGroups?: ClassificationStoreSubGroupLayout[];
+    /** Whether `title` came from a stored label row, so it is in the requested language */
+    titleTranslated?: boolean;
 };
 export type ClassificationStoreGroupLayout = {
     /** Groups */
     groups: ClassificationStoreGroupLayout2[];
+};
+export type ClassificationStoreLabelDetail = {
+    /** Language the texts are written in */
+    language: string;
+    /** Title stored for this language; null where none is stored */
+    title: string | null;
+    /** Description stored for this language; null where none is stored */
+    description: string | null;
+};
+export type ClassificationStoreEntityLabels = {
+    /** Kind of entity the labels address */
+    entityType: string;
+    /** ID of the entity the labels address */
+    entityId: number;
+    /** One entry per stored language, ordered by language */
+    labels: ClassificationStoreLabelDetail[];
+};
+export type ClassificationStoreLabelsOfSeveralEntities = {
+    /** ID of the store the entities belong to */
+    storeId: number;
+    /** Kind of entity the labels address */
+    entityType: string;
+    /** One entry per requested entity in this store, ordered by id; no label gives an empty list */
+    items: ClassificationStoreEntityLabels[];
+};
+export type ClassificationStoreLabelLanguagesOfAStore = {
+    /** ID of the store the languages were read for */
+    storeId: number;
+    /** Every language a label row of this store's entities is stored in, each once and ordered */
+    languages: string[];
+};
+export type ClassificationStoreLabelWrite = {
+    /** Language the texts are written in, stored as given; need not be enabled yet */
+    language: string;
+    /** Title to store; null or empty removes the stored title and falls back again */
+    title?: string | null;
+    /** Description to store; null or empty removes the stored description */
+    description?: string | null;
+};
+export type ClassificationStoreLabelsUpdate = {
+    /** One entry per language to write; an entry with neither title nor description removes that language */
+    labels: ClassificationStoreLabelWrite[];
+};
+export type ClassificationStoreOptionLabelDetail = {
+    /** Value of the option the label belongs to */
+    optionValue: string;
+    /** Language the label is written in */
+    language: string;
+    /** Label stored for this option in this language; null where none is stored */
+    label: string | null;
+};
+export type ClassificationStoreKeyOptionLabels = {
+    /** ID of the key the option labels belong to */
+    keyId: number;
+    /** Whether the option list is authored on the key; false for provider- or locale-backed lists */
+    authorsOwnOptions: boolean;
+    /** One entry per stored option/language pair, ordered by value then language */
+    optionLabels: ClassificationStoreOptionLabelDetail[];
+};
+export type ClassificationStoreOptionLabelWrite = {
+    /** Value of the option the label belongs to, as the key's definition spells it */
+    optionValue: string;
+    /** Language the label is written in, stored as given; need not be enabled yet */
+    language: string;
+    /** Label to store; null or empty removes the stored label and falls back again */
+    label?: string | null;
+};
+export type ClassificationStoreOptionLabelsUpdate = {
+    /** One entry per option and language to write; an entry whose label is empty removes that row */
+    optionLabels: ClassificationStoreOptionLabelWrite[];
 };
 export type ClassificationStoreConfiguration = {
     /** AdditionalAttributes */
@@ -1324,5 +1496,10 @@ export const {
     useClassificationStoreGetLayoutByCollectionQuery,
     useClassificationStoreGetLayoutByGroupQuery,
     useClassificationStoreGetLayoutByKeyQuery,
+    useClassificationStoreLabelStoreEntitiesQuery,
+    useClassificationStoreLabelStoreLanguagesQuery,
+    useClassificationStoreLabelUpdateMutation,
+    useClassificationStoreOptionLabelCollectionQuery,
+    useClassificationStoreOptionLabelUpdateMutation,
     useClassificationStoreGetConfigCollectionQuery,
 } = injectedRtkApi;

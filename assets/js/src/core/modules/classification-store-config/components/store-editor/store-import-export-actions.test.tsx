@@ -29,6 +29,8 @@ const isAllowed = jest.fn()
 const success = jest.fn()
 const confirmImport = jest.fn(async () => true)
 const useStoreReplaceWarning = jest.fn((storeId: number, enabled: boolean) => confirmImport)
+/** The confirmation the import modal was last handed; it is the replace warning and nothing else. */
+const importModal: { confirmUpload?: (files: File[]) => Promise<boolean> } = {}
 
 // antd-style ships untranspiled ESM, which jest does not transform.
 jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
@@ -75,17 +77,21 @@ jest.mock('@Pimcore/modules/classification-store-config/components/store-editor/
 // The real modal pulls antd's untranspiled ESM and an axios upload; the upload URL, the title
 // and the success callback are what this surface contributes.
 jest.mock('@Pimcore/components/import-modal/import-modal', () => ({
-  ImportModal: ({ action, confirmUpload, onUploadSuccess, title }: any) => (
-    <button
-      data-action={ action }
-      data-confirmed={ confirmUpload !== undefined }
-      data-testid="import-modal"
-      data-title={ title }
-      onClick={ () => { onUploadSuccess({}) } }
-    >
-      upload
-    </button>
-  )
+  ImportModal: ({ action, confirmUpload, onUploadSuccess, title }: any) => {
+    importModal.confirmUpload = confirmUpload
+
+    return (
+      <button
+        data-action={ action }
+        data-confirmed={ confirmUpload !== undefined }
+        data-testid="import-modal"
+        data-title={ title }
+        onClick={ () => { onUploadSuccess({}) } }
+      >
+        upload
+      </button>
+    )
+  }
 }))
 
 // The dropdown renders its menu where the test can reach it; the trigger is the 'More' button.
@@ -119,6 +125,16 @@ import { UserPermission } from '@Pimcore/modules/auth/enums/user-permission'
 import { api } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 // eslint-disable-next-line import/first
 import { StoreImportExportActions } from './store-import-export-actions'
+
+const confirmedImport = (): ((files: File[]) => Promise<boolean>) => {
+  const { confirmUpload } = importModal
+
+  if (confirmUpload === undefined) {
+    throw new Error('the import was given no confirmation')
+  }
+
+  return confirmUpload
+}
 
 const renderActions = (allowed: boolean): void => {
   isAllowed.mockReturnValue(allowed)
@@ -195,6 +211,27 @@ describe('StoreImportExportActions', () => {
     renderActions(true)
 
     expect(useStoreReplaceWarning).toHaveBeenCalledWith(STORE_ID, true)
+  })
+
+  // Only Pimcore locales are accepted in a file, so what the file removes is the only question
+  // left: the warning is handed to the import as it stands, with nothing chained behind it.
+  it('asks the replace warning and nothing else before it posts', async () => {
+    renderActions(true)
+
+    const files = [new File(['{}'], 'store.json', { type: 'application/json' })]
+
+    await expect(confirmedImport()(files)).resolves.toBe(true)
+    expect(confirmImport).toHaveBeenCalledWith(files)
+    expect(confirmImport).toHaveBeenCalledTimes(1)
+  })
+
+  it('calls the import off when the replace warning is declined', async () => {
+    confirmImport.mockResolvedValueOnce(false as never)
+    renderActions(true)
+
+    const files = [new File(['{}'], 'store.json', { type: 'application/json' })]
+
+    await expect(confirmedImport()(files)).resolves.toBe(false)
   })
 
   it('reports and invalidates what a successful import made stale', () => {

@@ -12,6 +12,11 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { OptionLabelsModal } from '../shared/option-labels-modal'
+import { holdsOptions } from '../shared/option-key-types'
+import { LocalizeOptionsAction } from './localize-options-action'
+import { draftVocabulary, type DraftSelectOption } from '../shared/draft-vocabulary'
+import { ConfiguredOptionsActionProvider } from '@Pimcore/modules/field-definitions/dynamic-types/components/field-definition-options-source-fields/configured-options-action-context'
 import { Modal } from '@Pimcore/components/modal/modal'
 import { useFormModal } from '@Pimcore/components/modal/form-modal/hooks/use-form-modal'
 import { Flex } from '@Pimcore/components/flex/flex'
@@ -240,6 +245,10 @@ export const KeyDefinitionModal = ({
     () => keyDetail?.definition ?? null
   )
 
+  // the option labels keep their own dialog and their own save; this is only a way in. Declared
+  // above the seeding effect, which closes it when the dialog is handed a different key.
+  const [optionLabelsOpen, setOptionLabelsOpen] = useState<boolean>(false)
+
   // Seeded per key, not per mount: the dialog stays mounted between keys, so a key opened after
   // another one would otherwise show the state of the previous one. The baseline is seeded with
   // it, so both only move when the dialog is handed a different key.
@@ -253,9 +262,14 @@ export const KeyDefinitionModal = ({
     setLocalization(seeded)
     setBaselineDefinition(keyDetail?.definition ?? null)
     setRefusals([])
+    // the option labels belong to the key that was open; a new one does not inherit its dialog
+    setOptionLabelsOpen(false)
   }, [seededKeyId])
 
   // Refs to the getLayout function and the form — updated by KeyDefinitionFormBridge
+  // The options the form held when the editor was opened. Read there and not from the key, because
+  // the key carries the SERVER's resolved list and the dialog is where that list is being rewritten.
+  const [optionLabelsVocabulary, setOptionLabelsVocabulary] = useState<DraftSelectOption[]>([])
   const getLayoutRef = useRef<(() => Layout | undefined) | null>(null)
   const formRef = useRef<formInstanceType | null>(null)
 
@@ -266,6 +280,23 @@ export const KeyDefinitionModal = ({
   const handleGetForm = useCallback((form: formInstanceType): void => {
     formRef.current = form
   }, [])
+
+  // Filled only for a key that carries an option vocabulary at all; the shared panel renders
+  // nothing where the slot stands empty, and refuses it outside the classification store anyway.
+  const offersOptionLabels = holdsOptions(keyDetail?.type)
+
+  const renderOptionsAction = useCallback((): React.ReactNode => {
+    if (!offersOptionLabels) return null
+
+    return (
+      <LocalizeOptionsAction
+        onOpen={ (options) => {
+          setOptionLabelsVocabulary(options)
+          setOptionLabelsOpen(true)
+        } }
+      />
+    )
+  }, [offersOptionLabels])
 
   // The form reaches the layout provider through a 300 ms debounce, so a save pressed inside
   // that window would send the values that predate the last change. The live form is read here.
@@ -512,20 +543,35 @@ export const KeyDefinitionModal = ({
                 useDetailUpdateMutation={ useStubMutation }
                 useItemsQuery={ useStubQuery }
               >
-                <LayoutProvider
-                  key={ keyDetail.type ?? 'unknown' }
-                  layout={ layout }
-                >
-                  <KeyDefinitionFormBridge
-                    noPadding
-                    onGetForm={ handleGetForm }
-                    onGetLayout={ handleGetLayout }
-                  />
-                </LayoutProvider>
+                <ConfiguredOptionsActionProvider render={ renderOptionsAction }>
+                  <LayoutProvider
+                    key={ keyDetail.type ?? 'unknown' }
+                    layout={ layout }
+                  >
+                    <KeyDefinitionFormBridge
+                      noPadding
+                      onGetForm={ handleGetForm }
+                      onGetLayout={ handleGetLayout }
+                    />
+                  </LayoutProvider>
+                </ConfiguredOptionsActionProvider>
               </SettingsProvider>
             </AreaProvider>
           </MultiValueEngineContext.Provider>
         </>
+      )}
+      {keyDetail !== undefined && holdsOptions(keyDetail.type) && (
+        <OptionLabelsModal
+          keyId={ keyDetail.id }
+          keyName={ keyDetail.name }
+          onCancel={ () => { setOptionLabelsOpen(false) } }
+          open={ optionLabelsOpen }
+          // The form's vocabulary, carrying each value's reported label state across from the
+          // server where that value still exists. An unresolved server list says nothing about a
+          // list the form is holding, so no reason is passed on.
+          options={ draftVocabulary(optionLabelsVocabulary, keyDetail.options) }
+          unavailableReason={ undefined }
+        />
       )}
     </Modal>
   )

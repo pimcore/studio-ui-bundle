@@ -607,21 +607,20 @@ describe('SubGroupsTab pair actions', () => {
     globalThis.fetch = originalFetch
   })
 
-  it('puts metadata, titles and delete in that order, named after the row, without a pair count', async () => {
+  it('puts metadata and delete in that order, named after the row, without a pair count', async () => {
     stubFetch([withPairs, { ...withoutPairs, customMetadata: { 'localized_internal_title.de': 'x' } }])
     renderTab()
     await screen.findByDisplayValue('Dimensions')
 
     expect(rowButtons(1).map((button) => button.getAttribute('aria-label'))).toEqual([
       'classification-store.aria.edit-metadata:Dimensions',
-      'classification-store.aria.edit-titles:Dimensions',
       'classification-store.aria.delete-sub-group:Dimensions'
     ])
     expect(within(screen.getAllByRole('row')[1]).queryByText('1')).not.toBeInTheDocument()
     expect(rowButtons(1)[0].closest('.ant-badge')).toBeNull()
     expect(screen.getAllByRole('row')[1].querySelector('.ant-scroll-number')).toBeNull()
     expect(screen.getAllByRole('row')[2].querySelector('.ant-scroll-number')).toBeNull()
-    expect(screen.getByText('classification-store.columns.actions').closest('th')!.style.width).toBe('124px')
+    expect(screen.getByText('classification-store.columns.actions').closest('th')!.style.width).toBe('88px')
   })
 
   it('sends the name, the description and the pairs through the update chain', async () => {

@@ -209,6 +209,55 @@ const translatedTitleLayout = {
   ]
 } as any
 
+// A group and its sub groups as the backend resolves them: a title in the requested language on
+// the ones that carry a label row, and none on the ones that fall back to their name.
+const resolvedHeadingLayout = {
+  id: 7,
+  name: 'Specs',
+  title: 'Technische Daten',
+  subGroups: [
+    { identifier: 'sg000001', name: 'Dimensions', description: null, title: 'Abmessungen' },
+    { identifier: 'sg000002', name: 'Weights', description: null, title: null }
+  ],
+  keys: [
+    { id: 71, name: 'ef000071', title: 'Height', subGroup: 'sg000001', definition: { datatype: 'data' } },
+    { id: 72, name: 'ef000072', title: 'Net weight', subGroup: 'sg000002', definition: { datatype: 'data' } }
+  ]
+} as any
+
+// Two localized keys configured with the same title, which is a translation key: the backend
+// resolved it from a label row for one of them, so only the other may still be looked up.
+const resolvedTitleLayout = {
+  id: 8,
+  name: 'Colors',
+  keys: [
+    { id: 81, name: 'ef000081', title: TRANSLATED_TITLE, titleTranslated: true, localized: true, definition: { datatype: 'data' } },
+    { id: 82, name: 'ef000082', title: TRANSLATED_TITLE, titleTranslated: false, localized: true, definition: { datatype: 'data' } }
+  ]
+} as any
+
+// A key whose tooltip the backend composed from stored label rows, beside one that carries none:
+// the tooltip flag has to travel with each key, the same way the title flag does.
+const resolvedTooltipLayout = {
+  id: 10,
+  name: 'Dimensions',
+  keys: [
+    { id: 101, name: 'ef000101', tooltipTranslated: true, definition: { datatype: 'data' } },
+    { id: 102, name: 'ef000102', definition: { datatype: 'data' } }
+  ]
+} as any
+
+// The same pair without the localization: their labels stay plain strings the field label looks
+// up itself, so the flag has to travel with them.
+const plainResolvedTitleLayout = {
+  id: 9,
+  name: 'Colors',
+  keys: [
+    { id: 91, name: 'ef000091', title: 'Bauhöhe', titleTranslated: true, localized: false, definition: { datatype: 'data' } },
+    { id: 92, name: 'ef000092', title: TRANSLATED_TITLE, titleTranslated: false, localized: false, definition: { datatype: 'data' } }
+  ]
+} as any
+
 /** A stable callback, for the cases that render the same props twice. */
 const noop = (): void => {}
 
@@ -365,6 +414,69 @@ describe('ClassificationStoreItem', () => {
     expect(mockObjectComponent).toHaveBeenCalledWith(
       expect.objectContaining({ name: 12, title: 'ef000002' })
     )
+  })
+
+  it('heads a group and its sub groups by the titles the backend resolved, falling back to the name', () => {
+    render(
+      <ClassificationStoreItem
+        classificationStoreName='store'
+        currentLayoutData={ [resolvedHeadingLayout] }
+        groupLayout={ resolvedHeadingLayout }
+        updateCurrentLayoutData={ jest.fn() }
+      />
+    )
+
+    expect(screen.getByText('Technische Daten')).toBeInTheDocument()
+    expect(screen.queryByText('Specs')).not.toBeInTheDocument()
+    expect(headings()).toEqual(['Abmessungen', 'Weights'])
+  })
+
+  // The flag is a narrowing: only a title the backend resolved from a label row is already in the
+  // requested language, and every other one keeps going through the shared translations.
+  it('renders a resolved key title as it arrived and looks the others up', () => {
+    render(
+      <ClassificationStoreItem
+        classificationStoreName='store'
+        currentLayoutData={ [resolvedTitleLayout] }
+        fieldLocalized
+        groupLayout={ resolvedTitleLayout }
+        localizationGroup={ LANGUAGE }
+        updateCurrentLayoutData={ jest.fn() }
+      />
+    )
+
+    expect(screen.getByText(TRANSLATED_TITLE)).toBeInTheDocument()
+    expect(screen.getByText('Blue')).toBeInTheDocument()
+  })
+
+  it('hands the flag on with the label of a key that is not localized', () => {
+    render(
+      <ClassificationStoreItem
+        classificationStoreName='store'
+        currentLayoutData={ [plainResolvedTitleLayout] }
+        groupLayout={ plainResolvedTitleLayout }
+        updateCurrentLayoutData={ jest.fn() }
+      />
+    )
+
+    // the label stays a plain string either way; the flag is what the field label branches on
+    expect(propsOfKey(91)).toMatchObject({ title: 'Bauhöhe', titleTranslated: true })
+    expect(propsOfKey(92)).toMatchObject({ title: TRANSLATED_TITLE, titleTranslated: false })
+  })
+
+  it('hands the tooltip provenance of every key on to the field', () => {
+    render(
+      <ClassificationStoreItem
+        classificationStoreName='store'
+        currentLayoutData={ [resolvedTooltipLayout] }
+        groupLayout={ resolvedTooltipLayout }
+        updateCurrentLayoutData={ jest.fn() }
+      />
+    )
+
+    expect(propsOfKey(101)).toMatchObject({ tooltipTranslated: true })
+    // a key layout that publishes no such member leaves the shared translations in play
+    expect(propsOfKey(102)).toMatchObject({ tooltipTranslated: false })
   })
 
   it('renders the keys under their sub-group heading in the order of the layout', () => {

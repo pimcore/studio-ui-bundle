@@ -287,7 +287,6 @@ describe('CollectionsTab delete dialog', () => {
 describe('CollectionsTab pair actions', () => {
   const PAIR_VALUE = 'classification-store.pair-value'
   const EDIT_METADATA = 'classification-store.aria.edit-metadata:measurements'
-  const EDIT_TITLES = 'classification-store.aria.edit-titles:measurements'
   const ROW_NAME = 'measurements'
 
   const originalFetch = globalThis.fetch
@@ -338,18 +337,16 @@ describe('CollectionsTab pair actions', () => {
     globalThis.fetch = originalFetch
   })
 
-  it('puts the metadata and titles actions before delete, named after the row', async () => {
+  it('puts the metadata action before delete, named after the row', async () => {
     renderTab()
     expect(await screen.findByDisplayValue(ROW_NAME, undefined, WAIT_BUDGET)).toBeInTheDocument()
 
     const labels = rowButtons(1).map((button) => button.getAttribute('aria-label'))
 
-    expect(labels.slice(0, 2)).toEqual([
-      EDIT_METADATA,
-      EDIT_TITLES
-    ])
-    expect(labels).toHaveLength(3)
-    expect(screen.getByLabelText('classification-store.aria.edit-titles:weights')).toBeInTheDocument()
+    expect(labels.slice(0, 1)).toEqual([EDIT_METADATA])
+    expect(labels).toHaveLength(2)
+    // labels are authored on the store's Localization tab, not from the row
+    expect(screen.queryByLabelText('classification-store.aria.edit-labels:weights')).not.toBeInTheDocument()
   })
 
   it('shows no pair count on the actions, whether a row has pairs or not', async () => {
@@ -370,10 +367,10 @@ describe('CollectionsTab pair actions', () => {
 
     const widthOf = (header: string): string => screen.getByText(header).closest('th')!.style.width
 
-    expect(widthOf('classification-store.columns.actions')).toBe('124px')
+    expect(widthOf('classification-store.columns.actions')).toBe('88px')
     expect(widthOf('classification-store.columns.id')).toBe('60px')
-    // 50 selection + 60 id + 120 name floor + 124 actions: a narrower pane scrolls, it never cuts names
-    expect(screen.getByRole('table').style.minWidth).toBe('354px')
+    // 50 selection + 60 id + 120 name floor + 88 actions: a narrower pane scrolls, it never cuts names
+    expect(screen.getByRole('table').style.minWidth).toBe('318px')
     // The table fills a wide pane, which is what hands the spare width to the name column
     expect(screen.getByRole('table').style.width).toBe('100%')
   })
@@ -395,21 +392,6 @@ describe('CollectionsTab pair actions', () => {
       description: null,
       customMetadata: { a: '12', 'localized_internal_title.de': 'x' }
     })
-  })
-
-  it('sends the title editor payload with the generic pairs kept', async () => {
-    const user = userEvent.setup({ delay: null })
-
-    renderTab()
-    expect(await screen.findByDisplayValue(ROW_NAME, undefined, WAIT_BUDGET)).toBeInTheDocument()
-
-    await user.click(screen.getByLabelText(EDIT_TITLES))
-    await user.type(screen.getAllByLabelText(rowLabel('classification-store.pair-title'))[0], 'y')
-    await user.click(screen.getByTestId('modal-ok'))
-
-    await waitFor(() => { expect(updates).toHaveLength(1) }, WAIT_BUDGET)
-
-    expect(updates[0].customMetadata).toEqual({ a: '1', 'localized_internal_title.de': 'xy' })
   })
 
   it('opens an empty editor for an entity without pairs', async () => {

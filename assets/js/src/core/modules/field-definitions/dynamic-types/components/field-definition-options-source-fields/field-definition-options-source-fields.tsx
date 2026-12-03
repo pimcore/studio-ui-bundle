@@ -12,7 +12,11 @@ import { Form, FormKit, Input, Select } from '@sdk/components'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { FieldDefinitionSelectOptionsGrid } from '@Pimcore/modules/field-definitions/dynamic-types/components/field-definition-select-options-grid/field-definition-select-options-grid'
+import { useConfiguredOptionsAction } from '@Pimcore/modules/field-definitions/dynamic-types/components/field-definition-options-source-fields/configured-options-action-context'
+import { useArea } from '@Pimcore/modules/field-definitions/components/editor/area-provider'
 import { useClassSelectOptions } from '@Pimcore/modules/field-definitions/dynamic-types/hooks/use-class-select-options'
+
+const CLASSIFICATION_STORE = 'classification-store'
 
 export interface FieldDefinitionOptionsSourceFieldsProps {
   renderAdditionalConfigureFields?: () => React.ReactNode
@@ -21,6 +25,12 @@ export interface FieldDefinitionOptionsSourceFieldsProps {
 export const FieldDefinitionOptionsSourceFields = (props: FieldDefinitionOptionsSourceFieldsProps): React.JSX.Element => {
   const { t } = useTranslation()
   const selectOptions = useClassSelectOptions()
+  const { area } = useArea()
+  const configuredOptionsAction = useConfiguredOptionsAction()
+  // Offered to the classification store alone: a class definition and a custom layout render this
+  // very panel, and nothing there stands behind the slot. Both halves are required, so neither the
+  // area nor a stray provider can let it through on its own.
+  const optionsAction = area.includes(CLASSIFICATION_STORE) ? configuredOptionsAction?.() : undefined
 
   return (
     <>
@@ -45,6 +55,7 @@ export const FieldDefinitionOptionsSourceFields = (props: FieldDefinitionOptions
           >
             <FieldDefinitionSelectOptionsGrid />
           </Form.Item>
+          {optionsAction}
           {props.renderAdditionalConfigureFields?.()}
         </FormKit.Panel>
       </Form.Conditional>
