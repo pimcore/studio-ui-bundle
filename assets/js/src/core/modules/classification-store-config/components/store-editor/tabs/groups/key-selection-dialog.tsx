@@ -141,6 +141,7 @@ export const KeySelectionDialog = ({
     >
       <Flex
         gap="small"
+        style={ { flex: 1, minHeight: 0, overflow: 'hidden' } }
         vertical
       >
         <Input.Search
