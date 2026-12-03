@@ -30,6 +30,8 @@ export const TypeIconCell = (props: DefaultCellProps): React.JSX.Element => {
         return <IconView value={ 'checkbox' } />
       case 'select':
         return <IconView value={ 'chevron-selector-horizontal' } />
+      case 'date':
+        return <IconView value={ 'calendar' } />
       default:
         return <span></span>
     }

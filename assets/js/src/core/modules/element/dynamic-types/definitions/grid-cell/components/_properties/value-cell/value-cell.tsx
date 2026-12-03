@@ -14,11 +14,23 @@ import { Alert } from 'antd'
 import { useInjection } from '@Pimcore/app/depency-injection'
 import { type DynamicTypeGridCellRegistry } from '../../../dynamic-type-grid-cell-registry'
 import { addColumnConfig } from '@Pimcore/components/grid/columns/helpers'
-import { isString } from 'lodash'
+import { isNumber, isString } from 'lodash'
+import dayjs from 'dayjs'
 
 const typeMapping = {
   text: 'input',
   bool: 'checkbox'
+}
+
+/** The date cell reads Unix timestamps; the API sends ISO text, an edited cell holds a timestamp. */
+const toUnixTimestamp = (value: unknown): number | null => {
+  if (isNumber(value)) {
+    return value
+  }
+
+  const date = isString(value) && value !== '' ? dayjs(value) : null
+
+  return date?.isValid() === true ? date.unix() : null
 }
 
 export const ValueCell = (props: DefaultCellProps): React.JSX.Element => {
@@ -48,6 +60,12 @@ export const ValueCell = (props: DefaultCellProps): React.JSX.Element => {
             )
           : undefined
       })
+    }
+    if (type === 'date') {
+      enrichedProps = {
+        ...addColumnConfig(props, { showTime: true, nullWhenCleared: true }),
+        getValue: <TValue, >() => toUnixTimestamp(props.getValue()) as TValue
+      }
     }
     return dynamicType.getGridCellComponent(enrichedProps)
   }
