@@ -2271,7 +2271,7 @@ classification-store.delete-group-relation-consequence: "Gruppen fjernes bare fr
 classification-store.edit-definition: Rediger definisjon
 classification-store.edit-key-definition: "Rediger nøkkeldefinisjon: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "Unik ID:"
+classification-store.columns.matching-id: "Unik ID"
 classification-store.columns.name: Navn
 classification-store.columns.title: Tittel
 classification-store.columns.type: Type
