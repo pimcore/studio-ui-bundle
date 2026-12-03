@@ -12,9 +12,10 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@Pimcore/components/button/button'
 import { OptionLabelsModal } from '../shared/option-labels-modal'
 import { holdsOptions } from '../shared/option-key-types'
+import { LocalizeOptionsAction } from './localize-options-action'
+import { ConfiguredOptionsActionProvider } from '@Pimcore/modules/field-definitions/dynamic-types/components/field-definition-options-source-fields/configured-options-action-context'
 import { Modal } from '@Pimcore/components/modal/modal'
 import { useFormModal } from '@Pimcore/components/modal/form-modal/hooks/use-form-modal'
 import { Flex } from '@Pimcore/components/flex/flex'
@@ -272,6 +273,16 @@ export const KeyDefinitionModal = ({
     formRef.current = form
   }, [])
 
+  // Filled only for a key that carries an option vocabulary at all; the shared panel renders
+  // nothing where the slot stands empty, and refuses it outside the classification store anyway.
+  const offersOptionLabels = holdsOptions(keyDetail?.type)
+
+  const renderOptionsAction = useCallback((): React.ReactNode => {
+    if (!offersOptionLabels) return null
+
+    return <LocalizeOptionsAction onOpen={ () => { setOptionLabelsOpen(true) } } />
+  }, [offersOptionLabels])
+
   // The form reaches the layout provider through a 300 ms debounce, so a save pressed inside
   // that window would send the values that predate the last change. The live form is read here.
   const readDefinition = (): ClassificationStoreKeyDefinition | null => {
@@ -442,24 +453,6 @@ export const KeyDefinitionModal = ({
 
       {keyDetail !== undefined && !isReloading && (
         <>
-          {holdsOptions(keyDetail.type) && (
-            <Flex
-              align="center"
-              gap="small"
-              style={ { marginBottom: 8 } }
-            >
-              <Text strong>{t('classification-store.option-labels.action')}</Text>
-              <Text type="secondary">
-                {t('classification-store.option-labels.option-count', { count: keyDetail.options?.length ?? 0 })}
-              </Text>
-              <Button
-                onClick={ () => { setOptionLabelsOpen(true) } }
-                style={ { marginLeft: 'auto' } }
-              >
-                {t('classification-store.option-labels.edit')}
-              </Button>
-            </Flex>
-          )}
           {/* outside the definition form on purpose: it is a column of the key, not part of the blob */}
           <Flex
             gap='small'
@@ -535,16 +528,18 @@ export const KeyDefinitionModal = ({
                 useDetailUpdateMutation={ useStubMutation }
                 useItemsQuery={ useStubQuery }
               >
-                <LayoutProvider
-                  key={ keyDetail.type ?? 'unknown' }
-                  layout={ layout }
-                >
-                  <KeyDefinitionFormBridge
-                    noPadding
-                    onGetForm={ handleGetForm }
-                    onGetLayout={ handleGetLayout }
-                  />
-                </LayoutProvider>
+                <ConfiguredOptionsActionProvider render={ renderOptionsAction }>
+                  <LayoutProvider
+                    key={ keyDetail.type ?? 'unknown' }
+                    layout={ layout }
+                  >
+                    <KeyDefinitionFormBridge
+                      noPadding
+                      onGetForm={ handleGetForm }
+                      onGetLayout={ handleGetLayout }
+                    />
+                  </LayoutProvider>
+                </ConfiguredOptionsActionProvider>
               </SettingsProvider>
             </AreaProvider>
           </MultiValueEngineContext.Provider>
