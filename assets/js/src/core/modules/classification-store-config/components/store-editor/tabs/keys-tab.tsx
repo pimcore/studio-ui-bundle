@@ -447,7 +447,19 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
     ...(idDisplay === 'id-and-unique'
       ? [columnHelper.accessor('identifier', {
           header: t('classification-store.columns.matching-id'),
-          size: 220
+          size: 220,
+          cell: (info) => {
+            const value = info.getValue() as string | undefined
+            if (value == null) return null
+            return (
+              <Tooltip title={ value }>
+                <Text
+                  ellipsis
+                  style={ { maxWidth: '100%', display: 'inline-block' } }
+                >{ value }</Text>
+              </Tooltip>
+            )
+          }
         })]
       : []),
     columnHelper.accessor('name', {
