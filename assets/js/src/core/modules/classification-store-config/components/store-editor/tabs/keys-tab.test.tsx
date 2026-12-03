@@ -800,7 +800,7 @@ describe('KeysTab pair actions', () => {
     globalThis.fetch = originalFetch
   })
 
-  it('puts definition, metadata, titles and delete in that order, named after the key', async () => {
+  it('puts definition, metadata, labels and delete in that order, named after the key', async () => {
     renderTab()
     expect(await screen.findByDisplayValue('height', undefined, WAIT_BUDGET)).toBeInTheDocument()
 
@@ -809,7 +809,6 @@ describe('KeysTab pair actions', () => {
     expect(labels).toEqual([
       null,
       'classification-store.aria.edit-metadata:height',
-      'classification-store.aria.edit-titles:height',
       null
     ])
   })
@@ -824,11 +823,22 @@ describe('KeysTab pair actions', () => {
     expect(screen.getAllByRole('row')[2].querySelector('.ant-scroll-number')).toBeNull()
   })
 
-  it('declares the wider actions column', async () => {
+  it('declares the actions column three buttons wide', async () => {
     renderTab()
     expect(await screen.findByDisplayValue('height', undefined, WAIT_BUDGET)).toBeInTheDocument()
 
-    expect(screen.getByText('classification-store.columns.actions').closest('th')!.style.width).toBe('156px')
+    expect(screen.getByText('classification-store.columns.actions').closest('th')!.style.width).toBe('120px')
+  })
+
+  // The option-label editor moved into the key definition dialog, beside the options it addresses.
+  it('carries no option-label action, not even on a select key', async () => {
+    stubFetch([{ ...height, type: 'select' }, width])
+    renderTab()
+    expect(await screen.findByDisplayValue('height', undefined, WAIT_BUDGET)).toBeInTheDocument()
+
+    expect(rowButtons(1)).toHaveLength(3)
+    expect(rowButtons(1).map((button) => button.getAttribute('aria-label')))
+      .not.toContain('classification-store.option-labels.aria.show:height')
   })
 
   it('sends the name and the pairs with the type and the definition left alone', async () => {
