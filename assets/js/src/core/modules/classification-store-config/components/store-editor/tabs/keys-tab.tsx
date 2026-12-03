@@ -53,8 +53,6 @@ import {
 import { useStoreEngine } from '@Pimcore/modules/classification-store-config/hooks/use-store-engine'
 import { KeyDefinitionModal } from './keys/key-definition-modal'
 import { MetadataModal } from './shared/metadata-modal'
-import { OptionLabelsModal } from './shared/option-labels-modal'
-import { holdsOptions } from './shared/option-labels'
 import { PairActions } from './shared/pair-actions'
 import { type PairMap } from './shared/pairs'
 
@@ -68,7 +66,7 @@ type KeyRow = ClassificationStoreConfigurationKeyDetail & { title: string | unde
 
 /** The pair editor being open, and the key it was opened on. */
 interface PairEditorState {
-  kind: 'metadata' | 'option-labels'
+  kind: 'metadata'
   row: ClassificationStoreConfigurationKeyDetail
 }
 
@@ -479,8 +477,9 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
     columnHelper.display({
       id: 'actions',
       header: t('classification-store.columns.actions'),
-      // Four buttons wide: a select key carries the option-label panel beside the other three.
-      size: 190,
+      // Three buttons wide. Option labels are authored from the key definition dialog, beside the
+      // options they belong to, so no row carries a fourth action any more.
+      size: 157,
       cell: (info) => (
         <Flex
           align="center"
@@ -496,14 +495,6 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
             name={ info.row.original.name }
             onEditMetadata={ () => { setPairEditorRef.current({ kind: 'metadata', row: info.row.original }) } }
           />
-          { holdsOptions(info.row.original.type) && (
-            <IconButton
-              aria-label={ t('classification-store.option-labels.aria.show', { name: info.row.original.name }) }
-              icon={ { value: 'list' } }
-              onClick={ () => { setPairEditorRef.current({ kind: 'option-labels', row: info.row.original }) } }
-              tooltip={ { title: t('classification-store.option-labels.action') } }
-            />
-          ) }
           <IconButton
             icon={ { value: 'trash' } }
             onClick={ () => { handleDeleteRef.current(info.row.original) } }
@@ -702,14 +693,6 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
         onSave={ handleSavePairs }
         open={ pairEditor?.kind === 'metadata' }
         value={ pairEditor?.row.customMetadata }
-      />
-      <OptionLabelsModal
-        keyId={ pairEditor?.row.id }
-        keyName={ pairEditor?.row.name ?? '' }
-        onCancel={ handleClosePairEditor }
-        open={ pairEditor?.kind === 'option-labels' }
-        options={ pairEditor?.row.options }
-        unavailableReason={ pairEditor?.row.optionsUnavailableReason }
       />
     </>
   )
