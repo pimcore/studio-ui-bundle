@@ -281,7 +281,18 @@ describe('DataComponent display-only default (password placeholder) inside lists
     expect(onChange).toHaveBeenLastCalledWith({ myBrick: { secret: 'stored-hash', text: 'changed' } })
   })
 
-  it('still shows the placeholder outside of a list', () => {
+  // localized fields, and everything the language comparison view renders: it applies the whole top-level value
+  it('keeps the placeholder out of a field inside a form group', () => {
+    render(
+      <Group name="localizedfields">
+        <DataComponent { ...passwordField } />
+      </Group>
+    )
+
+    expect(mockForm.setFieldValue).not.toHaveBeenCalled()
+  })
+
+  it('still shows the placeholder on a top-level field', () => {
     render(<DataComponent { ...passwordField } />)
 
     expect(mockForm.setFieldValue).toHaveBeenCalledWith(['secret'], '********')
