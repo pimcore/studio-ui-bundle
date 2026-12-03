@@ -23,13 +23,11 @@ export const PairActions = ({ name, customMetadata, onEditMetadata }: IPairActio
   const { t } = useTranslation()
 
   return (
-    <>
-      <IconButton
-        aria-label={ t('classification-store.aria.edit-metadata', { name }) }
-        icon={ { value: 'custom-metadata' } }
-        onClick={ onEditMetadata }
-        tooltip={ { title: t('classification-store.action-edit-metadata') } }
-      />
-    </>
+    <IconButton
+      aria-label={ t('classification-store.aria.edit-metadata', { name }) }
+      icon={ { value: 'custom-metadata' } }
+      onClick={ onEditMetadata }
+      tooltip={ { title: t('classification-store.action-edit-metadata') } }
+    />
   )
 }

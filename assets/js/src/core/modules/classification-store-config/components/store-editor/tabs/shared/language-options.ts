@@ -13,16 +13,21 @@ export interface LanguageOption {
   label: string
 }
 
+/**
+ * The searchable text of one side of an option. Only a string or a number says anything a reader
+ * typed; anything else would stringify to its type name and match every needle it contains.
+ */
+const text = (value: unknown): string =>
+  typeof value === 'string' || typeof value === 'number' ? String(value).toLowerCase() : ''
+
 /** Matches an option by its display name as well as by its locale, so "German" and "de" both find `de`. */
 export const matchesLanguageOption = (
   input: string,
   option?: { label?: unknown, value?: unknown }
 ): boolean => {
   const needle = input.toLowerCase()
-  const label = String(option?.label ?? '').toLowerCase()
-  const value = String(option?.value ?? '').toLowerCase()
 
-  return label.includes(needle) || value.includes(needle)
+  return text(option?.label).includes(needle) || text(option?.value).includes(needle)
 }
 
 /**

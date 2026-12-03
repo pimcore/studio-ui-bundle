@@ -15,7 +15,7 @@
  * options" must not pull the option-label endpoints in behind it.
  */
 
-const OPTION_KEY_TYPES = ['select', 'multiselect']
+const OPTION_KEY_TYPES = new Set(['select', 'multiselect'])
 
 export const holdsOptions = (keyType: string | null | undefined): boolean =>
-  keyType !== null && keyType !== undefined && OPTION_KEY_TYPES.includes(keyType)
+  keyType !== null && keyType !== undefined && OPTION_KEY_TYPES.has(keyType)
