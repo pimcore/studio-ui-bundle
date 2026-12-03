@@ -2437,6 +2437,7 @@ classification-store.option-labels.hint: "Write a label per option for each lang
 classification-store.option-labels.not-authored-hint: "The options of this key are filled by a provider or generated from the configured locales, so their labels belong to whoever produces them and cannot be written here."
 classification-store.option-labels.label-in-language: "Label in {{language}}"
 classification-store.option-labels.add-language: "Add language"
+classification-store.option-labels.language-to-add: "Language to add"
 classification-store.option-labels.remove-language-tooltip: "Remove every label of this language"
 classification-store.option-labels.aria.remove-language: "Remove every label in {{language}}"
 classification-store.option-labels.saved: "Option labels saved"

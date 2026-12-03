@@ -61,6 +61,37 @@ jest.mock('@Pimcore/modules/classification-store-config/hooks/use-configured-lan
   useConfiguredLanguages: () => ({ languages: ['en', 'de', 'fr'], defaultLanguage: 'en' })
 }))
 
+// Every locale the installation knows of. `es_MX` is one it has NOT configured above, which is
+// what the picker still has to offer: the endpoint stores a label in it either way.
+jest.mock('@Pimcore/modules/translations/hooks/use-language-lookup', () => ({
+  useLanguageLookup: () => ({
+    lookupMap: { en: 'English', de: 'German', fr: 'French', es_MX: 'Spanish (Mexico)' },
+    isLoading: false,
+    getDisplayName: (locale: string) => locale
+  })
+}))
+
+// The real picker is antd's; a native select is the same contract and is readable from a test.
+jest.mock('@Pimcore/components/select/select', () => ({
+  Select: ({ options, value, onChange, placeholder, ...rest }: any) => (
+    <select
+      aria-label={ rest['aria-label'] }
+      onChange={ (event) => { onChange(event.target.value) } }
+      value={ value ?? '' }
+    >
+      <option value="">{placeholder}</option>
+      {(options ?? []).map((option: any) => (
+        <option
+          key={ option.value }
+          value={ option.value }
+        >
+          {option.label}
+        </option>
+      ))}
+    </select>
+  )
+}))
+
 // The module under test injects its endpoints into the shared api on import.
 jest.mock('@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced', () => ({
   api: { injectEndpoints: () => ({}) }
@@ -203,10 +234,11 @@ describe('the option labels editor', () => {
     const user = userEvent.setup({ delay: null })
     renderModal()
 
-    await user.type(
-      screen.getByLabelText('classification-store.option-labels.add-language'),
-      'es_MX{Enter}'
+    await user.selectOptions(
+      screen.getByLabelText('classification-store.option-labels.language-to-add'),
+      'es_MX'
     )
+    await user.click(screen.getByRole('button', { name: 'classification-store.option-labels.add-language' }))
     await user.type(
       screen.getByLabelText('classification-store.option-labels.label-in-language:es_MX ' + STEEL),
       'Acero inoxidable'
@@ -250,7 +282,7 @@ describe('the option labels editor', () => {
 
     expect(screen.getByText(NOT_AUTHORED)).toBeInTheDocument()
     expect(screen.queryByLabelText(`${LABEL_EN} ${STEEL}`)).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('classification-store.option-labels.add-language')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('classification-store.option-labels.language-to-add')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'ok' })).not.toBeInTheDocument()
   })
 

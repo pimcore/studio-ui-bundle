@@ -14,6 +14,7 @@ import { Flex } from '@Pimcore/components/flex/flex'
 import { IconButton } from '@Pimcore/components/icon-button/icon-button'
 import { Select } from '@Pimcore/components/select/select'
 import { useLanguageLookup } from '@Pimcore/modules/translations/hooks/use-language-lookup'
+import { addableLanguageOptions, matchesLanguageOption } from '../shared/language-options'
 
 interface ILanguageColumnsProps {
   /** Every language a column may be shown for: what the store holds, plus what the installation enabled. */
@@ -25,15 +26,6 @@ interface ILanguageColumnsProps {
   onChange: (languages: string[]) => void
   onAdd: (language: string) => void
   loading?: boolean
-}
-
-/** Matches an option by its display name as well as by its locale, so "German" and "de" both find `de`. */
-const matchesOption = (input: string, option?: { label?: unknown, value?: unknown }): boolean => {
-  const needle = input.toLowerCase()
-  const label = String(option?.label ?? '').toLowerCase()
-  const value = String(option?.value ?? '').toLowerCase()
-
-  return label.includes(needle) || value.includes(needle)
 }
 
 /**
@@ -62,9 +54,7 @@ export const LanguageColumns = ({
 
   // a language that already has a column is not offered again
   const addableOptions = useMemo(
-    () => Object.entries(lookupMap)
-      .filter(([locale]) => !withColumns.includes(locale))
-      .map(([locale, displayName]) => ({ value: locale, label: displayName })),
+    () => addableLanguageOptions(lookupMap, withColumns),
     [lookupMap, withColumns]
   )
 
@@ -84,7 +74,7 @@ export const LanguageColumns = ({
         allowClear
         aria-label={ t('translations.show-hide-locale') }
         dropdownStyle={ { minWidth: 250 } }
-        filterOption={ matchesOption }
+        filterOption={ matchesLanguageOption }
         loading={ loading || lookupLoading }
         maxTagCount="responsive"
         mode="multiple"
@@ -99,7 +89,7 @@ export const LanguageColumns = ({
         allowClear
         aria-label={ t('classification-store.labels.language-to-add') }
         dropdownStyle={ { minWidth: 250 } }
-        filterOption={ matchesOption }
+        filterOption={ matchesLanguageOption }
         loading={ lookupLoading }
         onChange={ (value: string | undefined) => { setDraft(value) } }
         options={ addableOptions }
