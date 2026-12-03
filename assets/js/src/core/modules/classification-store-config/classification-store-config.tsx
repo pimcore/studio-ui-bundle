@@ -75,18 +75,18 @@ export const ClassificationStoreConfig = (): React.JSX.Element => {
       const targetIndex = previous.findIndex((s) => s.id === storeId)
       const updated = previous.filter((s) => s.id !== storeId)
 
-      // When the closed tab was active, activate its neighbour (or nothing).
-      if (String(storeId) === activeTabKey) {
+      // Use functional updater for activeTabKey too, so Close All doesn't read stale state.
+      setActiveTabKey((currentActive) => {
+        if (String(storeId) !== currentActive) return currentActive
+
         const prevStore = previous[targetIndex - 1]
         const nextStore = previous[targetIndex + 1]
-        const newActiveId = !isUndefined(prevStore)
+        return !isUndefined(prevStore)
           ? String(prevStore.id)
           : !isUndefined(nextStore)
               ? String(nextStore.id)
               : undefined
-
-        setActiveTabKey(newActiveId)
-      }
+      })
 
       return updated
     })
