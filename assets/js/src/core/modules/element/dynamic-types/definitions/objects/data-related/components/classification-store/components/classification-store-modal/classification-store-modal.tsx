@@ -112,6 +112,7 @@ export const ClassificationStoreModal = (props: ClassificationStoreModalProps): 
         <Modal
           closable
           footer={ null }
+          limitContentHeight
           onCancel={ closeModal }
           open={ isOpen }
           size={ 'XL' }
