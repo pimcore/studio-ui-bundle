@@ -38,6 +38,15 @@ const CONFIGURATION_PREFIX = '/pimcore-studio/api/classification-store/configura
 /** The cache tag of one group's still-available keys; see `addTagTypes` below. */
 const AVAILABLE_KEYS_TAG = 'Classification Store Available Keys'
 
+/**
+ * The cache tag of the store tree.
+ *
+ * The tree lists the stores themselves, so only a write that adds, imports or renames a store
+ * changes it. It carried the blanket tag before, which every configuration write invalidates:
+ * editing one label in the Localization grid re-read the whole tree, once per cell.
+ */
+const STORE_TREE_TAG = 'Classification Store Tree'
+
 // ─── Hand-written sub-group contract ────────────────────────────────────────────
 // The sub-group endpoints and the `subGroup` field shipped after this client was last
 // generated. Each declaration below either adds a name the generated slice does not carry
@@ -886,8 +895,27 @@ const isLastPageWithRoom = (args: PagedArgs, draft: { items: unknown[], totalIte
 // configuration mutation is confirmed, so it can re-read the layout it is showing.
 const api = baseApi.enhanceEndpoints({
   // Per group, so an assignment re-reads only that picker's pages and no other cached list
-  addTagTypes: [AVAILABLE_KEYS_TAG],
+  addTagTypes: [AVAILABLE_KEYS_TAG, STORE_TREE_TAG],
   endpoints: {
+
+    // ─── Stores ──────────────────────────────────────────────────────────────
+
+    classificationStoreConfigurationStoreTree: {
+      // not the blanket tag: the tree is answered again only for a write that changes a store
+      providesTags: [STORE_TREE_TAG]
+    },
+
+    classificationStoreConfigurationStoreCreate: {
+      invalidatesTags: ['Classification Store', STORE_TREE_TAG]
+    },
+
+    classificationStoreConfigurationStoreUpdate: {
+      invalidatesTags: ['Classification Store', STORE_TREE_TAG]
+    },
+
+    classificationStoreConfigurationStoreImport: {
+      invalidatesTags: ['Classification Store', STORE_TREE_TAG]
+    },
 
     // ─── Groups ──────────────────────────────────────────────────────────────
 

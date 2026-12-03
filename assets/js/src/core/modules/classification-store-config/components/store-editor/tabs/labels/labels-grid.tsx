@@ -128,7 +128,10 @@ export const LabelsGrid = ({
         size: COLUMN_WIDTH
       })
     )
-  ], [languages, field, t, lookupMap])
+    // `editable` belongs here: the cell seeds its own editable state from this meta and only
+    // re-reads it when the column object changes, so leaving it out left the grid at whatever it
+    // was on the first render - permanently read-only for a store whose labels had not arrived.
+  ], [languages, field, t, lookupMap, editable])
 
   const onUpdateCellData = async ({ columnId, value, rowData }: {
     columnId: string

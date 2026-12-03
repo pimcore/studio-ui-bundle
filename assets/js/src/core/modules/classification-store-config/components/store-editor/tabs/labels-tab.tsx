@@ -76,6 +76,11 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
     if (isSearching && !isFetching) setIsSearching(false)
   }, [isSearching, isFetching])
 
+  // Bumped by the toolbar's refresh. The grid lays its own saved cells over what the server said,
+  // so a re-read alone cannot change a cell the user has edited - asking for the server's answer
+  // has to drop that overlay, and the grid is keyed by this so it does.
+  const [refreshNonce, setRefreshNonce] = useState(0)
+
   const entityIds = useMemo(() => entities.map((entity) => entity.id), [entities])
   const {
     labels,
@@ -133,7 +138,7 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
         // the overlay of saved cells is addressed by entity id alone, which only identifies a row
         // within one store and one entity type; a new identity starts a new grid rather than
         // carrying the previous type's overlay onto rows that happen to share an id
-        key={ `${storeId}:${entityType}` }
+        key={ `${storeId}:${entityType}:${refreshNonce}` }
         labels={ labels }
         languages={ languages }
       />
@@ -154,6 +159,7 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
                 onClick={ () => {
                   refetch()
                   refetchLabels()
+                  setRefreshNonce((previous) => previous + 1)
                 } }
                 tooltip={ { title: t('refresh') } }
               />
