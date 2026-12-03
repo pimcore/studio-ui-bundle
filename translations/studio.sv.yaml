@@ -2275,7 +2275,7 @@ classification-store.delete-group-relation-consequence: "Gruppen tas bara bort f
 classification-store.edit-definition: Redigera definition
 classification-store.edit-key-definition: "Redigera nyckeldefinition: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "Unikt ID:"
+classification-store.columns.matching-id: "Unikt ID"
 classification-store.columns.name: Namn
 classification-store.columns.title: Titel
 classification-store.columns.type: Typ

@@ -2275,7 +2275,7 @@ classification-store.delete-group-relation-consequence: "Il gruppo viene rimosso
 classification-store.edit-definition: Modifica definizione
 classification-store.edit-key-definition: "Modifica definizione chiave: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "ID univoco:"
+classification-store.columns.matching-id: "ID univoco"
 classification-store.columns.name: Nome
 classification-store.columns.title: Titolo
 classification-store.columns.type: Tipo
