@@ -751,7 +751,7 @@ mcp-servers.sharing.service-users: Servicegebruikers
 mcp-servers.sharing.add-service-user: Servicegebruiker toevoegen…
 mcp-servers.sharing.service-users-hint: Servicegebruikers kunnen alleen verbinding maken; ze kunnen de configuratie niet lezen of bewerken.
 mcp-servers.sharing.service-users-unavailable: Servicegebruikers worden niet weergegeven omdat je het recht voor gebruikersbeheer niet hebt. Hun bestaande toegang blijft behouden.
-mcp-servers.sharing.user-types-unknown: "Gebruikers en servicegebruikers kunnen niet worden onderscheiden omdat je de gebruikersrechten mist. Ze staan allemaal hier en hun toegang blijft behouden."
+mcp-servers.sharing.user-types-unknown: "Gebruikers en servicegebruikers kunnen niet worden onderscheiden omdat je de gebruikersrechten mist. Ze staan allemaal hier en hun toegang blijft behouden. Configuratie lezen en Configuratie bewerken kunnen niet worden gewijzigd."
 mcp-servers.sharing.inactive: inactief
 mcp-servers.sharing.name: Naam
 mcp-servers.sharing.config-read: Configuratie lezen

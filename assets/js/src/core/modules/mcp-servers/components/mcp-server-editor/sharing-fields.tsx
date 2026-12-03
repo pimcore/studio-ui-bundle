@@ -125,6 +125,8 @@ export const SharingFields = ({
           <SharingGrid
             addPlaceholder={ t('mcp-servers.sharing.add-user') }
             candidateNames={ userNames }
+            // A row may be a service user, whose config rights the backend does not keep.
+            configLocked={ userTypesUnknown }
             disabled={ grantsDisabled }
             onChange={ (next) => { onSharedUsersChange([...next, ...serviceUserGrants]) } }
             ownerName={ ownerName }

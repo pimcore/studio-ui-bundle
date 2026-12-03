@@ -751,7 +751,7 @@ mcp-servers.sharing.service-users: Tjänsteanvändare
 mcp-servers.sharing.add-service-user: Lägg till en tjänsteanvändare…
 mcp-servers.sharing.service-users-hint: Tjänsteanvändare kan bara ansluta; de kan inte läsa eller redigera konfigurationen.
 mcp-servers.sharing.service-users-unavailable: Tjänsteanvändare visas inte eftersom du saknar behörighet för användarhantering. Deras befintliga åtkomst behålls.
-mcp-servers.sharing.user-types-unknown: "Användare och tjänsteanvändare kan inte skiljas åt eftersom du saknar användarbehörigheterna. Alla visas här och deras åtkomst behålls."
+mcp-servers.sharing.user-types-unknown: "Användare och tjänsteanvändare kan inte skiljas åt eftersom du saknar användarbehörigheterna. Alla visas här och deras åtkomst behålls. Konfigurationsläsning och Konfigurationsredigering kan inte ändras."
 mcp-servers.sharing.inactive: inaktiv
 mcp-servers.sharing.name: Namn
 mcp-servers.sharing.config-read: Konfigurationsläsning

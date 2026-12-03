@@ -28,6 +28,7 @@ const translator = async (lng: string): Promise<TFunction> => {
         translation: {
           'mcp-servers.access.users-count': 'Users: {{number}}',
           'mcp-servers.access.roles-count': 'Roles: {{number}}',
+          'mcp-servers.access.unclassified-users-count': 'Users and service users: {{number}}',
           'mcp-servers.access.service-users-count': 'Service users: {{number}}',
           'mcp-servers.access.global-extra': 'any authenticated user',
           'mcp-servers.access.nobody': 'Nobody yet'
@@ -50,6 +51,13 @@ describe('describeAccess', () => {
 
     expect(describeAccess({ shareGlobal: false, sharedUsers: grants(1), sharedRoles: grants(2) }, t)).toBe('Users: 1, Roles: 2')
     expect(describeAccess({ shareGlobal: false, sharedUsers: grants(5), sharedRoles: [] }, t)).toBe('Users: 5')
+  })
+
+  it('does not call unclassified grants users only', async () => {
+    const t = await translator('en')
+
+    expect(describeAccess({ shareGlobal: false, sharedUsers: [...grants(2), ...grants(1, false)], sharedRoles: grants(1) }, t, [], true))
+      .toBe('Users and service users: 2, Roles: 1')
   })
 
   // The summary answers who can connect, which only a public server or an explicit

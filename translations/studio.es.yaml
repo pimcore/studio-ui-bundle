@@ -751,7 +751,7 @@ mcp-servers.sharing.service-users: Usuarios de servicio
 mcp-servers.sharing.add-service-user: Agregar un usuario de servicio…
 mcp-servers.sharing.service-users-hint: Los usuarios de servicio solo pueden conectarse; no pueden leer ni editar la configuración.
 mcp-servers.sharing.service-users-unavailable: Los usuarios de servicio no se muestran porque no tiene el permiso de gestión de usuarios. Su acceso existente se conserva.
-mcp-servers.sharing.user-types-unknown: "No se puede distinguir entre usuarios y usuarios de servicio porque no tiene los permisos de usuario. Todos se muestran aquí y su acceso se conserva."
+mcp-servers.sharing.user-types-unknown: "No se puede distinguir entre usuarios y usuarios de servicio porque no tiene los permisos de usuario. Todos se muestran aquí y su acceso se conserva. Lectura de configuración y Edición de configuración no se pueden cambiar."
 mcp-servers.sharing.inactive: inactivo
 mcp-servers.sharing.name: Nombre
 mcp-servers.sharing.config-read: Lectura de configuración

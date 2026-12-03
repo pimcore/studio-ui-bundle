@@ -59,7 +59,7 @@ jest.mock('@Pimcore/components/icon-button/icon-button', () => ({
 // Renders each row's name and actions cells from the real column definitions, the
 // column ids, and the add picker's options, without the grid itself.
 jest.mock('@Pimcore/components/operational-grid/operational-grid', () => {
-  interface Column { id?: string, accessorFn?: unknown, accessorKey?: string, cell?: (info: unknown) => React.ReactNode }
+  interface Column { id?: string, accessorFn?: unknown, accessorKey?: string, cell?: (info: unknown) => React.ReactNode, meta?: { editable?: boolean | ((row: unknown) => boolean) } }
   const Grid = ({ columns, value, onChange, children }: { columns: Column[], value: Array<{ name: string }>, onChange: (next: unknown[]) => void, children: React.ReactNode }): React.JSX.Element => {
     const actions = columns.find((column) => column.id === 'actions')
     const name = columns.find((column) => column.id === 'name')
@@ -67,6 +67,7 @@ jest.mock('@Pimcore/components/operational-grid/operational-grid', () => {
     return (
       <div
         data-columns={ ids.join(',') }
+        data-editable={ columns.filter(({ meta }) => typeof meta?.editable === 'function' ? value.some(meta.editable) : meta?.editable === true).map((column) => column.id ?? column.accessorKey).join(',') }
         data-testid="grid"
       >
         {/* eslint-disable-next-line react/jsx-no-constructed-context-values */}
@@ -176,6 +177,7 @@ describe('SharingFields', () => {
       const [users, , serviceUsers] = grids()
       expect(names(users)).toEqual(['owner', 'jane'])
       expect(names(serviceUsers)).toEqual(['svc-a'])
+      expect(users.dataset.editable).toBe('canEdit,canAccess')
     })
 
     it('hides the Config Read and Config Edit columns for service users only', () => {
@@ -222,7 +224,6 @@ describe('SharingFields', () => {
 
     it('never offers a service user to the users grid, nor a human to the service users grid', () => {
       renderUsers([svc('svc-a')])
-
       const picks = screen.getAllByTestId(/^pick-/).map((button) => button.dataset.testid)
       // users picker: owner, jane (svc-c from the share list is a service user);
       // service users picker: svc-b, svc-c (svc-a is already granted)
@@ -269,6 +270,7 @@ describe('SharingFields', () => {
         renderUsers([grant('jane'), svc('svc-x')], false, onChange)
         expect(grids()).toHaveLength(2)
         expect(names(grids()[0])).toEqual(['jane', 'svc-x'])
+        expect(grids()[0].dataset.editable).toBe('canAccess') // a row may be a service user: no config rights
         expect(screen.getByText('mcp-servers.sharing.user-types-unknown')).toBeInTheDocument()
         expect(screen.getByText(/mcp-servers.access.unclassified-users-count/)).toBeInTheDocument()
         expect(screen.queryByText(/service-users/)).not.toBeInTheDocument()
@@ -284,14 +286,12 @@ describe('SharingFields', () => {
 
     it('counts service users separately in the summary', () => {
       renderUsers([grant('jane'), svc('svc-a'), svc('svc-c')])
-
       expect(screen.getByText(/mcp-servers.access.users-count/)).toBeInTheDocument()
       expect(screen.getByText(/mcp-servers.access.service-users-count/)).toBeInTheDocument()
     })
 
     it('marks a deactivated service user as inactive and keeps the grant', () => {
       renderUsers([svc('svc-a'), svc('svc-b')])
-
       const [activeRow, inactiveRow] = within(grids()[2]).getAllByTestId('grant-row')
       expect(within(activeRow).queryByText('mcp-servers.sharing.inactive')).not.toBeInTheDocument()
       expect(within(inactiveRow).getByText('mcp-servers.sharing.inactive')).toBeInTheDocument()
