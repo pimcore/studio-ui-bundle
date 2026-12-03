@@ -8,10 +8,10 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import { type TypedUseMutation, type TypedUseQuery } from '@reduxjs/toolkit/query/react'
-import { type BaseQuery } from '@Pimcore/app/api/pimcore'
 import {
-  api,
+  type ClassificationStoreKeyOptionLabels as GeneratedKeyOptionLabels,
+  type ClassificationStoreOptionLabelDetail as GeneratedOptionLabelDetail,
+  type ClassificationStoreOptionLabelWrite as GeneratedOptionLabelWrite,
   type SelectOption
 } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 
@@ -46,90 +46,21 @@ export const optionLabelState = (option: SelectOption): OptionLabelState => {
 export const reportsNoLabelState = (options: SelectOption[]): boolean =>
   options.length > 0 && options.every((option) => optionLabelState(option) === 'unknown')
 
-// ─── Hand-written option-label contract ─────────────────────────────────────────
-// The option-label endpoints shipped after this client was last generated, so they are typed and
-// injected here rather than read off the generated slice. The next regeneration supersedes this
-// block by naming them itself.
-
-const OPTION_LABEL_PREFIX = '/pimcore-studio/api/classification-store/option-labels'
+// The option-label endpoints are the generated client's; the shapes below are aliases of the
+// generated types, kept so the editor's own modules read in its own words.
 
 /** One option of one key in one language, as the endpoint answers it. */
-export interface ClassificationStoreOptionLabelDetail {
-  /** Value of the option the label belongs to */
-  optionValue: string
-  /** Language the label is written in */
-  language: string
-  /** Label stored for this option in this language; null where none is stored */
-  label: string | null
-}
+export type ClassificationStoreOptionLabelDetail = GeneratedOptionLabelDetail
 
 /** One option of one key in one language, as a client writes it. */
-export interface ClassificationStoreOptionLabelWrite {
-  optionValue: string
-  language: string
-  /** Null or empty removes the stored label, so the option falls back to the authored one again */
-  label?: string | null
-}
+export type ClassificationStoreOptionLabelWrite = GeneratedOptionLabelWrite
 
-export interface ClassificationStoreKeyOptionLabels {
-  keyId: number
-  /**
-   * Whether the key's option list is its own authored data. False for a provider-backed list and
-   * for a locale-backed one such as country, language or gender, whose labels belong to whoever
-   * fills them; the server refuses a write against those.
-   */
-  authorsOwnOptions: boolean
-  optionLabels: ClassificationStoreOptionLabelDetail[]
-}
+export type ClassificationStoreKeyOptionLabels = GeneratedKeyOptionLabels
 
-export interface ClassificationStoreOptionLabelCollectionApiArg {
-  keyId: number
-}
-
-export interface ClassificationStoreOptionLabelUpdateApiArg {
-  keyId: number
-  classificationStoreOptionLabelsUpdate: { optionLabels: ClassificationStoreOptionLabelWrite[] }
-}
-
-const optionLabelApi = api.injectEndpoints({
-  endpoints: (build) => ({
-    classificationStoreOptionLabelCollection: build.query<
-      ClassificationStoreKeyOptionLabels,
-      ClassificationStoreOptionLabelCollectionApiArg
-    >({
-      query: (queryArg) => ({ url: `${OPTION_LABEL_PREFIX}/${queryArg.keyId}` }),
-      providesTags: ['Classification Store']
-    }),
-    classificationStoreOptionLabelUpdate: build.mutation<
-      ClassificationStoreKeyOptionLabels,
-      ClassificationStoreOptionLabelUpdateApiArg
-    >({
-      query: (queryArg) => ({
-        url: `${OPTION_LABEL_PREFIX}/${queryArg.keyId}`,
-        method: 'PUT',
-        body: queryArg.classificationStoreOptionLabelsUpdate
-      }),
-      // the key listing publishes each option's resolved label and its state flag, so a write
-      // against this key changes what the grid behind the dialog shows
-      invalidatesTags: ['Classification Store']
-    })
-  }),
-  overrideExisting: false
-})
-
-export const useClassificationStoreOptionLabelCollectionQuery =
-  optionLabelApi.useClassificationStoreOptionLabelCollectionQuery as unknown as TypedUseQuery<
-    ClassificationStoreKeyOptionLabels,
-    ClassificationStoreOptionLabelCollectionApiArg,
-    BaseQuery
-  >
-
-export const useClassificationStoreOptionLabelUpdateMutation =
-  optionLabelApi.useClassificationStoreOptionLabelUpdateMutation as unknown as TypedUseMutation<
-    ClassificationStoreKeyOptionLabels,
-    ClassificationStoreOptionLabelUpdateApiArg,
-    BaseQuery
-  >
+export {
+  useClassificationStoreOptionLabelCollectionQuery,
+  useClassificationStoreOptionLabelUpdateMutation
+} from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 
 // ─── The editor's model ─────────────────────────────────────────────────────────
 

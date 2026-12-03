@@ -8,40 +8,13 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import { getPrefix } from '@Pimcore/app/api/pimcore/route'
-import { api } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
-
-// ─── Hand-written store-languages contract ──────────────────────────────────────
-// This endpoint shipped after the client was last generated, so it is declared here rather than
-// imported; the next regeneration supersedes this block by deleting it.
+import {
+  type ClassificationStoreLabelLanguagesOfAStore,
+  useClassificationStoreLabelStoreLanguagesQuery
+} from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 
 /** What the endpoint answers: every language the store already holds a label in. */
-export interface ClassificationStoreStoreLabelLanguages {
-  storeId: number
-  languages: string[]
-}
-
-export interface ClassificationStoreLabelStoreLanguagesApiArg {
-  storeId: number
-}
-
-const storeLanguagesApi = api.injectEndpoints({
-  endpoints: (build) => ({
-    classificationStoreLabelStoreLanguages: build.query<
-      ClassificationStoreStoreLabelLanguages,
-      ClassificationStoreLabelStoreLanguagesApiArg
-    >({
-      query: ({ storeId }) => ({
-        url: `${getPrefix()}/classification-store/labels/stores/${storeId}/languages`
-      }),
-      // the same tag every label write invalidates, so a first label in a new language shows up
-      providesTags: ['Classification Store']
-    })
-  }),
-  overrideExisting: false
-})
-
-const { useClassificationStoreLabelStoreLanguagesQuery } = storeLanguagesApi
+export type ClassificationStoreStoreLabelLanguages = ClassificationStoreLabelLanguagesOfAStore
 
 export interface StoreLabelLanguages {
   /** The languages the store holds labels in, as the server ordered them; empty until it answers. */

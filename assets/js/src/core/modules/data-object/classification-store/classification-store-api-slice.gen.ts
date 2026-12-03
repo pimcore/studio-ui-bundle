@@ -411,12 +411,24 @@ const injectedRtkApi = api
                 }),
                 providesTags: ["Classification Store"],
             }),
-            classificationStoreLabelCollection: build.query<
-                ClassificationStoreLabelCollectionApiResponse,
-                ClassificationStoreLabelCollectionApiArg
+            classificationStoreLabelStoreEntities: build.query<
+                ClassificationStoreLabelStoreEntitiesApiResponse,
+                ClassificationStoreLabelStoreEntitiesApiArg
             >({
                 query: (queryArg) => ({
-                    url: `/pimcore-studio/api/classification-store/labels/${queryArg.entityType}/${queryArg.entityId}`,
+                    url: `/pimcore-studio/api/classification-store/labels/stores/${queryArg.storeId}/entities/${queryArg.entityType}`,
+                    params: {
+                        entityIds: queryArg.entityIds,
+                    },
+                }),
+                providesTags: ["Classification Store"],
+            }),
+            classificationStoreLabelStoreLanguages: build.query<
+                ClassificationStoreLabelStoreLanguagesApiResponse,
+                ClassificationStoreLabelStoreLanguagesApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/labels/stores/${queryArg.storeId}/languages`,
                 }),
                 providesTags: ["Classification Store"],
             }),
@@ -430,25 +442,6 @@ const injectedRtkApi = api
                     body: queryArg.classificationStoreLabelsUpdate,
                 }),
                 invalidatesTags: ["Classification Store"],
-            }),
-            classificationStoreLabelDelete: build.mutation<
-                ClassificationStoreLabelDeleteApiResponse,
-                ClassificationStoreLabelDeleteApiArg
-            >({
-                query: (queryArg) => ({
-                    url: `/pimcore-studio/api/classification-store/labels/${queryArg.entityType}/${queryArg.entityId}/${queryArg.language}`,
-                    method: "DELETE",
-                }),
-                invalidatesTags: ["Classification Store"],
-            }),
-            classificationStoreLabelStoreLanguages: build.query<
-                ClassificationStoreLabelStoreLanguagesApiResponse,
-                ClassificationStoreLabelStoreLanguagesApiArg
-            >({
-                query: (queryArg) => ({
-                    url: `/pimcore-studio/api/classification-store/labels/stores/${queryArg.storeId}/languages`,
-                }),
-                providesTags: ["Classification Store"],
             }),
             classificationStoreOptionLabelCollection: build.query<
                 ClassificationStoreOptionLabelCollectionApiResponse,
@@ -825,13 +818,21 @@ export type ClassificationStoreGetLayoutByKeyApiArg = {
     /** Field Name */
     fieldName: string;
 };
-export type ClassificationStoreLabelCollectionApiResponse =
-    /** status 200 Labels of the entity, ordered by language */ ClassificationStoreEntityLabels;
-export type ClassificationStoreLabelCollectionApiArg = {
-    /** One of store, collection, group, subgroup, key */
+export type ClassificationStoreLabelStoreEntitiesApiResponse =
+    /** status 200 Labels of the entities asked for, each entity's ordered by language */ ClassificationStoreLabelsOfSeveralEntities;
+export type ClassificationStoreLabelStoreEntitiesApiArg = {
+    /** ID of the store the entities belong to */
+    storeId: number;
+    /** One of collection, group, subgroup, key */
     entityType: string;
-    /** ID of the entity the labels address */
-    entityId: number;
+    /** Comma-separated ids of the entities on the page, at most 500 */
+    entityIds?: string;
+};
+export type ClassificationStoreLabelStoreLanguagesApiResponse =
+    /** status 200 Languages the store holds labels in, ordered by language */ ClassificationStoreLabelLanguagesOfAStore;
+export type ClassificationStoreLabelStoreLanguagesApiArg = {
+    /** ID of the store to read the languages of */
+    storeId: number;
 };
 export type ClassificationStoreLabelUpdateApiResponse =
     /** status 200 Labels of the entity after the write */ ClassificationStoreEntityLabels;
@@ -841,21 +842,6 @@ export type ClassificationStoreLabelUpdateApiArg = {
     /** ID of the entity the labels address */
     entityId: number;
     classificationStoreLabelsUpdate: ClassificationStoreLabelsUpdate;
-};
-export type ClassificationStoreLabelDeleteApiResponse = unknown;
-export type ClassificationStoreLabelDeleteApiArg = {
-    /** One of store, collection, group, subgroup, key */
-    entityType: string;
-    /** ID of the entity the label addresses */
-    entityId: number;
-    /** Language to stop storing a label in */
-    language: string;
-};
-export type ClassificationStoreLabelStoreLanguagesApiResponse =
-    /** status 200 Languages the store holds labels in, ordered by language */ ClassificationStoreLabelLanguagesOfAStore;
-export type ClassificationStoreLabelStoreLanguagesApiArg = {
-    /** ID of the store to read the languages of */
-    storeId: number;
 };
 export type ClassificationStoreOptionLabelCollectionApiResponse =
     /** status 200 Option labels of the key, ordered by option value and language */ ClassificationStoreKeyOptionLabels;
@@ -1351,11 +1337,11 @@ export type ClassificationStoreCollection2 = {
     defaultVariant?: boolean | null;
     /** Default variant label of a `multiValue` key; null where it declares none or for other types */
     defaultVariantLabel?: string | null;
-    /** Whether `title` came from a stored label row, which is the only case in which it is already written in the requested language. A title taken from the key's own column reports false: the create path fills it with the technical name */
+    /** Whether `title` came from a stored label row, so it is in the requested language */
     titleTranslated?: boolean;
-    /** Whether `description` came from a stored label row, which is the only case in which it is already written in the requested language. A description taken from the key's own column reports false: it is written in no particular language */
+    /** Whether `description` came from a stored label row, so it is in the requested language */
     descriptionTranslated?: boolean;
-    /** Whether the tooltip the `definition` carries is already written in the requested language. It is composed from the key's title and its description, so this reports true only where a stored label row supplied every half of it */
+    /** Whether the composed tooltip is in the requested language; true only if both halves are */
     tooltipTranslated?: boolean;
 };
 export type ClassificationStoreSubGroupLayout = {
@@ -1367,7 +1353,7 @@ export type ClassificationStoreSubGroupLayout = {
     description: string | null;
     /** Title of the sub group */
     title?: string | null;
-    /** Whether `title` came from a stored label row, which is the only case in which it is already written in the requested language. A title that fell back to the sub group name reports false */
+    /** Whether `title` came from a stored label row, so it is in the requested language */
     titleTranslated?: boolean;
 };
 export type ClassificationStoreGroupLayout2 = {
@@ -1387,7 +1373,7 @@ export type ClassificationStoreGroupLayout2 = {
     title?: string | null;
     /** Sub groups the keys of this group are assigned to, ordered by their first key */
     subGroups?: ClassificationStoreSubGroupLayout[];
-    /** Whether `title` came from a stored label row, which is the only case in which it is already written in the requested language. A title that fell back to the group name reports false */
+    /** Whether `title` came from a stored label row, so it is in the requested language */
     titleTranslated?: boolean;
 };
 export type ClassificationStoreGroupLayout = {
@@ -1407,11 +1393,25 @@ export type ClassificationStoreEntityLabels = {
     entityType: string;
     /** ID of the entity the labels address */
     entityId: number;
-    /** One entry per language a label is stored in, ordered by language; a language with nothing stored is left out */
+    /** One entry per stored language, ordered by language */
     labels: ClassificationStoreLabelDetail[];
 };
+export type ClassificationStoreLabelsOfSeveralEntities = {
+    /** ID of the store the entities belong to */
+    storeId: number;
+    /** Kind of entity the labels address */
+    entityType: string;
+    /** One entry per requested entity in this store, ordered by id; no label gives an empty list */
+    items: ClassificationStoreEntityLabels[];
+};
+export type ClassificationStoreLabelLanguagesOfAStore = {
+    /** ID of the store the languages were read for */
+    storeId: number;
+    /** Every language a label row of this store's entities is stored in, each once and ordered */
+    languages: string[];
+};
 export type ClassificationStoreLabelWrite = {
-    /** Language the texts are written in, stored as given; it need not be one the installation has enabled yet */
+    /** Language the texts are written in, stored as given; need not be enabled yet */
     language: string;
     /** Title to store; null or empty removes the stored title and falls back again */
     title?: string | null;
@@ -1421,12 +1421,6 @@ export type ClassificationStoreLabelWrite = {
 export type ClassificationStoreLabelsUpdate = {
     /** One entry per language to write; an entry with neither title nor description removes that language */
     labels: ClassificationStoreLabelWrite[];
-};
-export type ClassificationStoreLabelLanguagesOfAStore = {
-    /** ID of the store the languages were read for */
-    storeId: number;
-    /** Every language a label row of this store's collections, groups, sub groups or keys is stored in, each once and ordered by language; the store level itself carries no labels and is not read */
-    languages: string[];
 };
 export type ClassificationStoreOptionLabelDetail = {
     /** Value of the option the label belongs to */
@@ -1439,15 +1433,15 @@ export type ClassificationStoreOptionLabelDetail = {
 export type ClassificationStoreKeyOptionLabels = {
     /** ID of the key the option labels belong to */
     keyId: number;
-    /** Whether this key's option list is its own authored data and so may be labelled here. False for a provider-backed list and for a locale-backed one such as country, language or gender, whose labels belong to whoever fills them */
+    /** Whether the option list is authored on the key; false for provider- or locale-backed lists */
     authorsOwnOptions: boolean;
-    /** One entry per option and language a label is stored in, ordered by option value and then by language; a pair with nothing stored is left out */
+    /** One entry per stored option/language pair, ordered by value then language */
     optionLabels: ClassificationStoreOptionLabelDetail[];
 };
 export type ClassificationStoreOptionLabelWrite = {
     /** Value of the option the label belongs to, as the key's definition spells it */
     optionValue: string;
-    /** Language the label is written in, stored as given; it need not be one the installation has enabled yet */
+    /** Language the label is written in, stored as given; need not be enabled yet */
     language: string;
     /** Label to store; null or empty removes the stored label and falls back again */
     label?: string | null;
@@ -1502,10 +1496,9 @@ export const {
     useClassificationStoreGetLayoutByCollectionQuery,
     useClassificationStoreGetLayoutByGroupQuery,
     useClassificationStoreGetLayoutByKeyQuery,
-    useClassificationStoreLabelCollectionQuery,
-    useClassificationStoreLabelUpdateMutation,
-    useClassificationStoreLabelDeleteMutation,
+    useClassificationStoreLabelStoreEntitiesQuery,
     useClassificationStoreLabelStoreLanguagesQuery,
+    useClassificationStoreLabelUpdateMutation,
     useClassificationStoreOptionLabelCollectionQuery,
     useClassificationStoreOptionLabelUpdateMutation,
     useClassificationStoreGetConfigCollectionQuery,
