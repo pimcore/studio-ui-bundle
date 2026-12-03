@@ -85,6 +85,8 @@ export abstract class DynamicTypeObjectDataAbstract implements DynamicTypeAbstra
   abstract readonly id: string
   readonly dynamicTypeFieldFilterType: InstanceType<typeof DynamicTypeFieldFilterAbstract> = container.get(serviceIds['DynamicTypes/FieldFilter/None'])
   isCollectionType: boolean = false
+  /** set when handleDefaultValue writes a placeholder to show, not a value that may be saved */
+  isDefaultValueDisplayOnly: boolean = false
   inheritedMaskOverlay: InheritanceOverlayType = false
   supportsBatchAppendModes: boolean = false
   isAllowedInBatchEdit: boolean = true
