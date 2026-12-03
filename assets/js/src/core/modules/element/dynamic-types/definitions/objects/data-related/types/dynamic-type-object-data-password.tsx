@@ -27,6 +27,7 @@ const PASSWORD_PLACEHOLDER = '********'
 export class DynamicTypeObjectDataPassword extends DynamicTypeObjectDataAbstract {
   id: string = 'password'
   gridCellEditMode: EditMode = 'edit-modal'
+  isDefaultValueDisplayOnly: boolean = true
 
   getObjectDataComponent (props: PasswordObjectDataDefinition): React.ReactElement<AbstractObjectDataDefinition> {
     return (

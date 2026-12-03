@@ -113,7 +113,10 @@ export const DataComponent = (props: DataComponentProps): React.JSX.Element => {
   }, [form, keyedList])
 
   useEffect(() => {
-    if (!objectDataType.isCollectionType) {
+    // a list hands over its whole value on any change, so a default meant for display only must stay out of it
+    const isKeptOutOfList = keyedList !== undefined && objectDataType.isDefaultValueDisplayOnly
+
+    if (!objectDataType.isCollectionType && !isKeptOutOfList) {
       objectDataType.handleDefaultValue(_props, defaultValueForm, virtualFieldName)
     }
   }, [defaultValueForm])
