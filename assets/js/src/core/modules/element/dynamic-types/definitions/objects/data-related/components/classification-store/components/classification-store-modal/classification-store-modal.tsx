@@ -112,10 +112,10 @@ export const ClassificationStoreModal = (props: ClassificationStoreModalProps): 
         <Modal
           closable
           footer={ null }
-          limitContentHeight
           onCancel={ closeModal }
           open={ isOpen }
           size={ 'XL' }
+          styles={ { body: { height: '65vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' } } }
         >
           <Tabs
             className={ styles.modalTabs }
