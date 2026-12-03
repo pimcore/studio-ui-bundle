@@ -108,8 +108,11 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
   const [definitionKeyId, setDefinitionKeyId] = useState<number | undefined>(undefined)
   const [openedDefinitionKey, setOpenedDefinitionKey] = useState<ClassificationStoreConfigurationKeyDetail | undefined>(undefined)
   const [definitionModalOpen, setDefinitionModalOpen] = useState(false)
-  // true only while the dialog's own re-read is in flight; see handleReloadDefinitionKey
-  const [reloadingForDialog, setReloadingForDialog] = useState(false)
+  // true only while the dialog's own re-read is in flight; see handleReloadDefinitionKey.
+  // A ref and not state: the read's own pending state reaches this component through the store,
+  // and React commits that before a setState made in the same breath, so a flag kept in state is
+  // still false in the one render the suppression exists for.
+  const reloadingForDialogRef = useRef(false)
   const [pairEditor, setPairEditor] = useState<PairEditorState | undefined>(undefined)
   const [page, setPage] = useState<number>(1)
   const [pageSize, setPageSize] = useState<number>(appConfig.defaultPageSize)
@@ -288,9 +291,9 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
     // The read this makes is the dialog's, not the user's: it is answering "open this key", so the
     // grid must not report it as a reload. Only a gesture aimed at the grid - the reload button,
     // a search, a page change - is reported there.
-    setReloadingForDialog(true)
+    reloadingForDialogRef.current = true
     const result = await refetchKeyCollection(dispatch, queryArgs)
-      .finally(() => { setReloadingForDialog(false) })
+      .finally(() => { reloadingForDialogRef.current = false })
 
     // Reported here rather than in the dialog, which never sees the raw error; it closes instead.
     if (result.isError) {
@@ -562,7 +565,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
                 <IconButton
                   aria-label={ t('toolbar.reload') }
                   icon={ { value: 'refresh' } }
-                  loading={ isFetching && !reloadingForDialog }
+                  loading={ isFetching && !reloadingForDialogRef.current }
                   onClick={ () => { void refetch() } }
                   tooltip={ { title: t('toolbar.reload') } }
                 />
@@ -618,7 +621,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
               />
               <SearchInput
                 key={ view }
-                loading={ isFetching && !reloadingForDialog }
+                loading={ isFetching && !reloadingForDialogRef.current }
                 maxWidth={ 160 }
                 onSearch={ (value) => {
                   setSearchTerm(value)
@@ -639,7 +642,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
             columns={ isDeletedView ? deletedColumns : columns }
             data={ gridData }
             enableSorting
-            isLoading={ isLoading || (isFetching && !reloadingForDialog) }
+            isLoading={ isLoading || (isFetching && !reloadingForDialogRef.current) }
             manualSorting
             onSortingChange={ onSortingChange }
             onUpdateCellData={ ({ columnId, value, rowData }) => {
