@@ -11,6 +11,7 @@
 import React, { useMemo, useState } from 'react'
 import { isArray } from 'lodash'
 import { useTranslation } from 'react-i18next'
+import { LocalizedKeyIndicator } from './localized-key-indicator'
 import { useItem } from '@Pimcore/components/form/item/provider/item/use-item'
 import { ObjectComponent } from '@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edit/components/object-component'
 import { useElementContext } from '@Pimcore/modules/element/hooks/use-element-context'
@@ -165,22 +166,6 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
     return subGroupHeadings.get(identifier) ?? identifier
   }
 
-  /**
-   * Read-only marker that this key holds a value per language; it cannot change the flag.
-   * The status is carried by an image role rather than by a bare labelled span, which a screen
-   * reader does not reliably announce.
-   */
-  const localizedIndicator = (
-    <Tooltip title={ t('classification-store.key-localized-tooltip') }>
-      <span
-        aria-label={ t('classification-store.key-localized') }
-        role='img'
-      >
-        <Icon value='translate' />
-      </span>
-    </Tooltip>
-  )
-
   const labelOf = (item: ClassificationStoreCollection2): React.ReactNode => {
     const label = getKeyLabel(item)
 
@@ -196,7 +181,7 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
         gap='extra-small'
       >
         { item.titleTranslated === true ? label : t(label) }
-        { localizedIndicator }
+        <LocalizedKeyIndicator />
       </Flex>
     )
   }
@@ -250,18 +235,21 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
     })
   }
 
+  // one expression, read by the button's accessible name and by its visible text alike
+  const heading = groupLayout === undefined ? undefined : getLevelHeading(groupLayout)
+
   return useMemo(() => {
     return (
       <div className={ collapsed ? styles.groupPanelCollapsed : styles.groupPanel }>
         <div className={ [styles.groupHeaderRow, !collapsed && styles.groupHeaderRowExpanded].filter(Boolean).join(' ') }>
           <button
             aria-expanded={ !collapsed }
-            aria-label={ `Collapse or expand ${groupLayout === undefined ? '' : getLevelHeading(groupLayout)}` }
+            aria-label={ `Collapse or expand ${heading ?? ''}` }
             className={ styles.groupHeading }
             onClick={ () => { setCollapsed((prev) => !prev) } }
             type='button'
           >
-            { groupLayout === undefined ? undefined : getLevelHeading(groupLayout) }
+            { heading }
             <Icon value={ collapsed ? 'chevron-down' : 'chevron-up' } />
           </button>
           <span style={ { flex: 1 } } />
