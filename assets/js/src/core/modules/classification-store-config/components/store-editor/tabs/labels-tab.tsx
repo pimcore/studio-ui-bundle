@@ -77,8 +77,8 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
   }, [isSearching, isFetching])
 
   // Bumped by the toolbar's refresh. The grid lays its own saved cells over what the server said,
-  // so a re-read alone cannot change a cell the user has edited - asking for the server's answer
-  // has to drop that overlay, and the grid is keyed by this so it does.
+  // so a re-read alone cannot change a cell the user has edited; this asks it to drop that overlay.
+  // Handed over rather than keyed on, because a key would take the grid's in-flight writes with it.
   const [refreshNonce, setRefreshNonce] = useState(0)
 
   const entityIds = useMemo(() => entities.map((entity) => entity.id), [entities])
@@ -131,6 +131,7 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
         // A cell is written as the whole (entity, language) pair because the endpoint replaces
         // that language. Until this page's labels are here the pair would be read as blank, so the
         // write would clear the field the user is not editing: no editing before they arrive.
+        clearOverlaySignal={ refreshNonce }
         editable={ !labelsPending && !labelsError }
         entities={ entities }
         entityType={ entityType }
@@ -138,7 +139,7 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
         // the overlay of saved cells is addressed by entity id alone, which only identifies a row
         // within one store and one entity type; a new identity starts a new grid rather than
         // carrying the previous type's overlay onto rows that happen to share an id
-        key={ `${storeId}:${entityType}:${refreshNonce}` }
+        key={ `${storeId}:${entityType}` }
         labels={ labels }
         languages={ languages }
       />

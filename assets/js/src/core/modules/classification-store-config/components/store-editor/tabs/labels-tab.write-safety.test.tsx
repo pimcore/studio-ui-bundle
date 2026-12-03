@@ -191,4 +191,33 @@ describe('writing a label', () => {
       labels: [{ language: 'de', title: 'G', description: 'D' }]
     })
   })
+
+  /**
+   * The grid lays the cells it has saved over the server's answer, so a re-read alone cannot
+   * change one the user has edited. Asking for the server's answer has to drop that overlay -
+   * and must not drop the writes still in flight with it.
+   */
+  it('shows the server answer again when the user asks for it', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderTab()
+
+    await waitFor(() => { expect(screen.getByText('weight')).toBeInTheDocument() }, WAIT_BUDGET)
+    await user.type(await editableCell('de', 11), 'G')
+    await waitFor(() => {
+      expect(harness.requests.filter((request) => request.method === 'PUT')).toHaveLength(1)
+    }, WAIT_BUDGET)
+    expect((await editableCell('de', 11)).value).toBe('G')
+
+    // somebody else has written something different since
+    harness.batchItems = [
+      { entityType: 'key', entityId: 11, labels: [{ language: 'de', title: 'Gewicht', description: '' }] },
+      { entityType: 'key', entityId: 12, labels: [] }
+    ]
+
+    await user.click(screen.getByLabelText('refresh'))
+
+    await waitFor(async () => {
+      expect((await editableCell('de', 11)).value).toBe('Gewicht')
+    }, WAIT_BUDGET)
+  })
 })
