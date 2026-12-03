@@ -222,7 +222,10 @@ export const ClassificationStoreDataTab = <T,>({ tabId, queryHook, queryArgs, co
           </Toolbar>
             }
       >
-        <Box padding={ { top: 'small', bottom: 'small' } }>
+        <Box
+          padding={ { top: 'small', bottom: 'small' } }
+          style={ { flex: 1, overflow: 'auto' } }
+        >
           <Grid
             autoWidth
             columns={ columns }

@@ -2277,7 +2277,7 @@ classification-store.delete-group-relation-consequence: "The group is removed fr
 classification-store.edit-definition: Edit definition
 classification-store.edit-key-definition: "Edit key definition: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "Unique ID:"
+classification-store.columns.matching-id: "Unique ID"
 classification-store.columns.name: Name
 classification-store.columns.title: Title
 classification-store.columns.type: Type
