@@ -89,8 +89,11 @@ export const installLabelsTabHarness = (): void => {
     globalThis.fetch = jest.fn(async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
       // RTK Query hands a Request through, so the url, the method and the body are read off it
       const request = input instanceof Request ? input : undefined
-      // a Request answers its own url; otherwise it is a string or a URL, never an object
-      const url = request?.url ?? (input instanceof URL ? input.href : String(input))
+      // each of the three things fetch takes says its own url; none of them is stringified
+      let url = ''
+      if (typeof input === 'string') url = input
+      else if (input instanceof URL) url = input.href
+      else url = input.url
       const method = request?.method ?? init?.method ?? 'GET'
       const body = request === undefined ? init?.body : await request.clone().text()
       harness.requests.push({ url, method, body })
