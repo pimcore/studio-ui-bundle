@@ -12,6 +12,7 @@ import React from 'react'
 import { isNil } from 'lodash'
 import { theme } from 'antd'
 import { Text } from '@Pimcore/components/text/text'
+import { Tooltip } from '@Pimcore/components/tooltip/tooltip'
 
 interface IMatchingIdProps {
   identifier?: string | null
@@ -31,13 +32,22 @@ export const MatchingId = ({ identifier, alignWithInputText = false }: IMatching
     return <></>
   }
 
+  const textElement = (
+    <Tooltip title={ identifier }>
+      <Text
+        ellipsis
+        style={ { maxWidth: '100%', display: 'inline-block' } }
+      >{identifier}</Text>
+    </Tooltip>
+  )
+
   if (!alignWithInputText) {
-    return <Text>{identifier}</Text>
+    return textElement
   }
 
   return (
     <span style={ { paddingInlineStart: token.controlPaddingHorizontal - token.lineWidth } }>
-      <Text>{identifier}</Text>
+      {textElement}
     </span>
   )
 }
