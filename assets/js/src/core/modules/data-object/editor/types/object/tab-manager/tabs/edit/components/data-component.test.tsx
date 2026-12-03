@@ -1,0 +1,201 @@
+/**
+ * This source file is available under the terms of the
+ * Pimcore Open Core License (POCL)
+ * Full copyright and license information is available in
+ * LICENSE.md which is distributed with this source code.
+ *
+ *  @copyright  Copyright (c) Pimcore GmbH (https://www.pimcore.com)
+ *  @license    Pimcore Open Core License (POCL)
+ */
+
+import React, { useEffect } from 'react'
+import { act, render } from '@testing-library/react'
+import { type FormInstance } from 'antd'
+import { type NamePath } from 'antd/es/form/interface'
+import { isArray, isNil } from 'lodash'
+import { DataComponent, type DataComponentProps } from './data-component'
+import { KeyedList } from '@Pimcore/components/form/controls/keyed-list/keyed-list'
+import { useKeyedList } from '@Pimcore/components/form/controls/keyed-list/provider/keyed-list/use-keyed-list'
+import { useKeyedListOptional } from '@Pimcore/components/form/controls/keyed-list/provider/keyed-list/use-keyed-list-optional'
+import { ItemProvider } from '@Pimcore/components/form/item/provider/item/item-provider'
+import { Group } from '@Pimcore/components/form/group/group'
+import { useFormGroupOptional } from '@Pimcore/components/form/group/provider/use-form-group-optional'
+
+const mockForm = {
+  getFieldValue: jest.fn(),
+  setFieldValue: jest.fn()
+}
+
+// the form barrel transitively imports antd-style (untranspiled ESM) — only
+// Form.Group and Form.useFormInstance are needed here
+jest.mock('@Pimcore/components/form/form', () => ({
+  Form: {
+    Group: jest.requireActual('@Pimcore/components/form/group/group').Group,
+    useFormInstance: () => mockForm
+  }
+}))
+
+// mirrors DynamicTypeObjectDataAbstractNumeric.handleDefaultValue: seed the configured
+// default only when the field is empty
+const handleDefaultValue = (props: any, form: FormInstance, fieldName: NamePath): void => {
+  const currentValue = form.getFieldValue(fieldName)
+  if (isNil(currentValue) || currentValue === '') {
+    form.setFieldValue(fieldName, props.defaultValue)
+  }
+}
+
+// the real password type is loaded below: its base class would pull in the whole service container
+jest.mock('@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/dynamic-type-object-data-abstract', () => ({
+  DynamicTypeObjectDataAbstract: class {
+    isCollectionType = false
+    isDefaultValueDisplayOnly = false
+  }
+}))
+
+jest.mock('@Pimcore/components/input-password/input-password', () => ({
+  InputPassword: () => null
+}))
+
+jest.mock('@Pimcore/modules/element/dynamic-types/definitions/objects/grid-cell-preview/grid-cell-cell-preview-wrapper/grid-cell-preview-wrapper', () => ({
+  GridCellPreviewWrapper: () => null
+}))
+
+jest.mock('@Pimcore/app/depency-injection', () => ({
+  useInjection: () => ({
+    hasDynamicType: () => true,
+    getDynamicType: (type: string) => type === 'password'
+      ? new (jest.requireActual('@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/types/dynamic-type-object-data-password').DynamicTypeObjectDataPassword)()
+      : { isCollectionType: false, handleDefaultValue }
+  })
+}))
+
+jest.mock('@Pimcore/app/config/services/service-ids', () => ({
+  serviceIds: { 'DynamicTypes/ObjectDataRegistry': 'DynamicTypes/ObjectDataRegistry' }
+}))
+
+jest.mock('@Pimcore/modules/app/error-boundary/error-boundary', () => ({
+  __esModule: true,
+  default: ({ children }: any) => children
+}))
+
+jest.mock('../providers/form-list-provider/use-form-list', () => ({
+  useFormList: () => undefined
+}))
+
+jest.mock('@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edit/providers/inheritance-state-provider/use-inheritance-state', () => ({
+  useInheritanceState: () => undefined
+}))
+
+jest.mock('@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edit/providers/edit-form-provider/edit-form-provider', () => ({
+  useEditFormContext: () => ({ disabled: false })
+}))
+
+jest.mock('@Pimcore/components/form/localisation/localized-fields/provider/localized-fields-provider/use-localized-fields', () => ({
+  useLocalizedFields: () => undefined
+}))
+
+jest.mock('../../../../../../../../element/dynamic-types/definitions/objects/data-related/providers/field-width/use-field-width', () => ({
+  useFieldWidth: () => ({})
+}))
+
+jest.mock('../providers/combined-field-name-provider/use-combined-field-name', () => ({
+  useCombinedFieldName: () => undefined
+}))
+
+// mimics KeyedFormItemControl: the field registers its initial value (null) in the
+// list state on mount and renders what the list state holds
+jest.mock('@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edit/components/data-component/form-item', () => ({
+  __esModule: true,
+  default: ({ _props }: any) => {
+    const keyedList = useKeyedListOptional()
+    const operations = keyedList?.operations
+    const groupName = useFormGroupOptional()?.name
+    const fieldName = [...(isArray(groupName) ? groupName : [groupName]), ...(isArray(_props.name) ? _props.name : [_props.name])]
+
+    useEffect(() => {
+      if (operations !== undefined && operations.getValue(fieldName) === undefined) {
+        operations.update(fieldName, null, true)
+      }
+    }, [])
+
+    return null
+  }
+}))
+
+// the onChange effect of KeyedList is debounced by 10ms: flush it deterministically
+const flushDebounce = (): void => { act(() => { jest.advanceTimersByTime(20) }) }
+
+const passwordField = { name: 'secret', datatype: 'data', fieldtype: 'password' } as unknown as DataComponentProps
+const textField = { name: 'text', datatype: 'data', fieldtype: 'input', defaultValue: 'preset' } as unknown as DataComponentProps
+
+describe('DataComponent display-only default (password placeholder) inside a KeyedList', () => {
+  beforeEach(() => {
+    jest.useFakeTimers()
+    mockForm.setFieldValue.mockReset()
+  })
+  afterEach(() => { jest.useRealTimers() })
+
+  // object bricks and classification store groups: a KeyedList with one Form.Group per entry
+  let keyedOperations: ReturnType<typeof useKeyedList>['operations']
+
+  const Bricks = ({ keys }: { keys: string[] }): React.JSX.Element => {
+    keyedOperations = useKeyedList().operations
+
+    return (
+      <>
+        {keys.map((key) => (
+          <Group
+            key={ key }
+            name={ key }
+          >
+            <DataComponent { ...passwordField } />
+            <DataComponent { ...textField } />
+          </Group>
+        ))}
+      </>
+    )
+  }
+
+  const bricks = (value: Record<string, any>, onChange: jest.Mock, keys: string[]): React.JSX.Element => (
+    <ItemProvider item={ { name: 'bricks' } }>
+      <KeyedList
+        onChange={ onChange }
+        value={ value }
+      >
+        <Bricks keys={ keys } />
+      </KeyedList>
+    </ItemProvider>
+  )
+
+  it('keeps the placeholder out of a newly added object brick, other defaults still apply', () => {
+    const onChange = jest.fn()
+    const value = {}
+    const { rerender } = render(bricks(value, onChange, []))
+    act(() => { keyedOperations.add('myBrick') })
+    rerender(bricks(value, onChange, ['myBrick']))
+    expect(keyedOperations.getValue(['bricks', 'myBrick', 'text'])).toBe('preset')
+
+    act(() => { keyedOperations.update(['bricks', 'myBrick', 'text'], 'typed', false) })
+    flushDebounce()
+
+    expect(onChange).toHaveBeenLastCalledWith({ myBrick: { secret: null, text: 'typed' } })
+  })
+
+  it('keeps the stored value of a loaded object brick when another field changes', () => {
+    const onChange = jest.fn()
+    render(bricks({ myBrick: { secret: 'stored-hash', text: 'orig' } }, onChange, ['myBrick']))
+    flushDebounce()
+    expect(onChange).not.toHaveBeenCalled()
+
+    act(() => { keyedOperations.update(['bricks', 'myBrick', 'text'], 'changed', false) })
+    flushDebounce()
+
+    expect(onChange).toHaveBeenLastCalledWith({ myBrick: { secret: 'stored-hash', text: 'changed' } })
+  })
+
+  it('still shows the placeholder outside of a list', () => {
+    render(<DataComponent { ...passwordField } />)
+
+    expect(mockForm.setFieldValue).toHaveBeenCalledWith(['secret'], '********')
+  })
+})
