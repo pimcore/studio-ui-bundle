@@ -157,7 +157,8 @@ export abstract class DynamicTypeObjectDataAbstract implements DynamicTypeAbstra
         editComponent: this.getGridCellEditComponent(cellProps),
         formItemProps: this.getObjectDataFormItemProps(cellProps.objectProps),
         editModalSettings: this.gridCellEditModalSettings,
-        handleDefaultValue: this.handleDefaultValue,
+        // the modal applies its whole form value, so a display-only default must not be written into it
+        handleDefaultValue: this.isDefaultValueDisplayOnly ? undefined : this.handleDefaultValue,
         supportsBatchAppendModes: this.supportsBatchAppendModes
       }
     }
