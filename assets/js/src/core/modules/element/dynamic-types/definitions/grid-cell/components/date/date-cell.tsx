@@ -21,6 +21,8 @@ import { pickerValueToUnix } from '@Pimcore/utils/date-time'
 
 export interface DateCellConfig {
   showTime: boolean
+  /** report a cleared picker as null instead of the timestamp 0 */
+  nullWhenCleared?: boolean
 }
 
 // Typed input has to match one of these; without them a date and time is only taken with seconds.
@@ -42,7 +44,7 @@ export const DateCell = (props: DefaultCellProps): React.JSX.Element => {
     }
   }, [isInEditMode])
 
-  function saveValue (value: number): void {
+  function saveValue (value: number | null): void {
     fireOnUpdateCellDataEvent(value)
     disableEditMode()
   }
@@ -69,8 +71,8 @@ export const DateCell = (props: DefaultCellProps): React.JSX.Element => {
       <DatePicker
         format={ showTime ? DATE_TIME_INPUT_FORMATS : undefined }
         needConfirm
-        onChange={ (date: Dayjs) => {
-          saveValue(pickerValueToUnix(date))
+        onChange={ (date: Dayjs | null) => {
+          saveValue(date === null && config?.nullWhenCleared === true ? null : pickerValueToUnix(date))
         } }
         onKeyDown={ onKeyDown }
         onOk={ disableEditMode }
