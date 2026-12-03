@@ -246,6 +246,48 @@ describe('the way into the option-label editor', () => {
     expect(editorProps.keyName).toBe(KEY_NAME)
   })
 
+  it('shows an option added in the form, which the server has never seen', () => {
+    renderModal()
+
+    fireEvent.click(screen.getByTestId('add-option'))
+    fireEvent.click(localizeButton())
+
+    expect(editorProps.options.map((option: any) => option.value))
+      .toEqual(['analogue', 'digital', 'pneumatic'])
+  })
+
+  it('drops an option taken out of the form, which still has a stored label', () => {
+    renderModal()
+
+    fireEvent.click(screen.getByTestId('drop-first-option'))
+    fireEvent.click(localizeButton())
+
+    expect(editorProps.options.map((option: any) => option.value)).toEqual(['digital'])
+  })
+
+  it('reads the form again on every opening, not once', () => {
+    renderModal()
+
+    fireEvent.click(localizeButton())
+    expect(editorProps.options).toHaveLength(2)
+
+    fireEvent.click(screen.getByTestId('add-option'))
+    fireEvent.click(localizeButton())
+
+    expect(editorProps.options).toHaveLength(3)
+  })
+
+  // The label-source column would read "Not reported" for every row if the draft pairs were fed raw.
+  it('carries the reported label state across for the values the server still knows', () => {
+    renderModal()
+
+    fireEvent.click(screen.getByTestId('add-option'))
+    fireEvent.click(localizeButton())
+
+    expect(editorProps.options.map((option: any) => option.labelLocalized))
+      .toEqual([true, false, undefined])
+  })
+
   it('offers nothing for a key type that carries no options', () => {
     renderModal({ ...keyDetail, type: 'input' } as unknown as ClassificationStoreConfigurationKeyDetail)
 

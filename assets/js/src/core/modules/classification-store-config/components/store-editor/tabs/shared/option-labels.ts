@@ -16,6 +16,7 @@ import {
 } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 
 export { holdsOptions } from './option-key-types'
+export { draftVocabulary, type DraftSelectOption } from './draft-vocabulary'
 
 /**
  * Where an option's label came from.

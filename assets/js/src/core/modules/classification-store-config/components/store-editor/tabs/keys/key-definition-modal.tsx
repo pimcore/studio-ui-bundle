@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next'
 import { OptionLabelsModal } from '../shared/option-labels-modal'
 import { holdsOptions } from '../shared/option-key-types'
 import { LocalizeOptionsAction } from './localize-options-action'
+import { draftVocabulary, type DraftSelectOption } from '../shared/draft-vocabulary'
 import { ConfiguredOptionsActionProvider } from '@Pimcore/modules/field-definitions/dynamic-types/components/field-definition-options-source-fields/configured-options-action-context'
 import { Modal } from '@Pimcore/components/modal/modal'
 import { useFormModal } from '@Pimcore/components/modal/form-modal/hooks/use-form-modal'
@@ -262,6 +263,9 @@ export const KeyDefinitionModal = ({
   // Refs to the getLayout function and the form — updated by KeyDefinitionFormBridge
   // the option labels keep their own dialog and their own save; this is only a way in
   const [optionLabelsOpen, setOptionLabelsOpen] = useState<boolean>(false)
+  // The options the form held when the editor was opened. Read there and not from the key, because
+  // the key carries the SERVER's resolved list and the dialog is where that list is being rewritten.
+  const [optionLabelsVocabulary, setOptionLabelsVocabulary] = useState<DraftSelectOption[]>([])
   const getLayoutRef = useRef<(() => Layout | undefined) | null>(null)
   const formRef = useRef<formInstanceType | null>(null)
 
@@ -280,7 +284,14 @@ export const KeyDefinitionModal = ({
   const renderOptionsAction = useCallback((): React.ReactNode => {
     if (!offersOptionLabels) return null
 
-    return <LocalizeOptionsAction onOpen={ () => { setOptionLabelsOpen(true) } } />
+    return (
+      <LocalizeOptionsAction
+        onOpen={ (options) => {
+          setOptionLabelsVocabulary(options)
+          setOptionLabelsOpen(true)
+        } }
+      />
+    )
   }, [offersOptionLabels])
 
   // The form reaches the layout provider through a 300 ms debounce, so a save pressed inside
@@ -551,8 +562,11 @@ export const KeyDefinitionModal = ({
           keyName={ keyDetail.name }
           onCancel={ () => { setOptionLabelsOpen(false) } }
           open={ optionLabelsOpen }
-          options={ keyDetail.options ?? undefined }
-          unavailableReason={ keyDetail.optionsUnavailableReason ?? undefined }
+          // The form's vocabulary, carrying each value's reported label state across from the
+          // server where that value still exists. An unresolved server list says nothing about a
+          // list the form is holding, so no reason is passed on.
+          options={ draftVocabulary(optionLabelsVocabulary, keyDetail.options) }
+          unavailableReason={ undefined }
         />
       )}
     </Modal>
