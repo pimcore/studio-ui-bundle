@@ -366,7 +366,7 @@ export const CollectionsTab = ({ storeId }: ICollectionsTabProps): React.JSX.Ele
     columnHelper.display({
       id: 'actions',
       header: t('classification-store.columns.actions'),
-      size: 124,
+      size: 88,
       cell: (info) => (
         <Flex
           align="center"

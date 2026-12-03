@@ -611,7 +611,7 @@ describe('SubGroupsTab pair actions', () => {
     expect(within(screen.getAllByRole('row')[1]).getByText('1')).toBeInTheDocument()
     expect(rowButtons(1)[1].closest('.ant-badge')).toBeNull()
     expect(screen.getAllByRole('row')[2].querySelector('.ant-scroll-number')).toBeNull()
-    expect(screen.getByText('classification-store.columns.actions').closest('th')!.style.width).toBe('124px')
+    expect(screen.getByText('classification-store.columns.actions').closest('th')!.style.width).toBe('88px')
   })
 
   it('sends the name, the description and the pairs through the update chain', async () => {

@@ -827,7 +827,7 @@ describe('KeysTab pair actions', () => {
     renderTab()
     expect(await screen.findByDisplayValue('height', undefined, WAIT_BUDGET)).toBeInTheDocument()
 
-    expect(screen.getByText('classification-store.columns.actions').closest('th')!.style.width).toBe('157px')
+    expect(screen.getByText('classification-store.columns.actions').closest('th')!.style.width).toBe('120px')
   })
 
   // The option-label editor moved into the key definition dialog, beside the options it addresses.

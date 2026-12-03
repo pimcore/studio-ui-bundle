@@ -352,7 +352,7 @@ export const SubGroupsTab = ({ storeId }: ISubGroupsTabProps): React.JSX.Element
     columnHelper.display({
       id: 'actions',
       header: t('classification-store.columns.actions'),
-      size: 124,
+      size: 88,
       // The label names the row: `IconButton` takes its accessible name from an explicit
       // `aria-label` or from string children, never from `tooltip.title`, so a column of
       // identical "Delete" buttons would not say what each one deletes.

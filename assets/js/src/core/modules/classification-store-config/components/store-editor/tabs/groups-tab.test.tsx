@@ -378,10 +378,10 @@ describe('GroupsTab pair actions', () => {
 
     const widthOf = (header: string): string => screen.getByText(header).closest('th')!.style.width
 
-    expect(widthOf('classification-store.columns.actions')).toBe('124px')
+    expect(widthOf('classification-store.columns.actions')).toBe('88px')
     expect(widthOf('classification-store.columns.id')).toBe('60px')
-    // 50 selection + 60 id + 120 name floor + 124 actions: a narrower pane scrolls, it never cuts names
-    expect(screen.getByRole('table').style.minWidth).toBe('354px')
+    // 50 selection + 60 id + 120 name floor + 88 actions: a narrower pane scrolls, it never cuts names
+    expect(screen.getByRole('table').style.minWidth).toBe('318px')
     // The table fills a wide pane, which is what hands the spare width to the name column
     expect(screen.getByRole('table').style.width).toBe('100%')
   })

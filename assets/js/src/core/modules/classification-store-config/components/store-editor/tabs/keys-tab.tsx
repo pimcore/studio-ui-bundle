@@ -486,7 +486,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
       header: t('classification-store.columns.actions'),
       // Three buttons wide. Option labels are authored from the key definition dialog, beside the
       // options they belong to, so no row carries a fourth action any more.
-      size: 157,
+      size: 120,
       cell: (info) => (
         <Flex
           align="center"
