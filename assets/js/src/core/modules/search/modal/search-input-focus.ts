@@ -13,15 +13,35 @@ import { createContext, type RefObject, useContext, useEffect, useRef } from 're
 
 export const SearchInputFocusContext = createContext<string | undefined>(undefined)
 
+const MAX_FOCUS_ATTEMPTS = 60
+
 export const useSearchInputFocus = (tabKey: string): RefObject<InputRef> => {
   const activeTabKey = useContext(SearchInputFocusContext)
   const inputRef = useRef<InputRef>(null)
   const shouldFocus = activeTabKey === tabKey
 
   useEffect(() => {
-    if (shouldFocus) {
-      inputRef.current?.focus()
+    if (!shouldFocus) {
+      return
     }
+
+    // The tab pane only becomes visible a few frames after the active key changes,
+    // and focus() on a still-hidden input is a silent no-op — retry until it takes.
+    let frameId = 0
+    let attempts = 0
+    const tryFocus = (): void => {
+      const input = inputRef.current?.input
+      if (input != null) {
+        inputRef.current?.focus()
+      }
+      if ((input == null || document.activeElement !== input) && attempts < MAX_FOCUS_ATTEMPTS) {
+        attempts += 1
+        frameId = requestAnimationFrame(tryFocus)
+      }
+    }
+    tryFocus()
+
+    return () => { cancelAnimationFrame(frameId) }
   }, [shouldFocus])
 
   return inputRef

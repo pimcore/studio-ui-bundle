@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { Input } from 'antd'
 import React from 'react'
 import { SearchInputFocusContext, useSearchInputFocus } from './search-input-focus'
@@ -73,5 +73,19 @@ describe('Quick Search input focus', () => {
 
     rerender(<SearchTabs activeTabKey="Data Objects" />)
     expect(screen.getByRole('textbox', { name: 'Data Objects' })).toHaveFocus()
+  })
+
+  it('retries until the input accepts focus when its pane is still hidden', async () => {
+    const { rerender } = render(<SearchTabs />)
+    const dataObjectsInput = screen.getByRole('textbox', { name: 'Data Objects' })
+
+    // Simulate the tab pane still being hidden on the first attempt: focus() is a no-op there.
+    const focusSpy = jest.spyOn(HTMLInputElement.prototype, 'focus').mockImplementationOnce(() => {})
+
+    rerender(<SearchTabs activeTabKey="Data Objects" />)
+    expect(dataObjectsInput).not.toHaveFocus()
+
+    await waitFor(() => { expect(dataObjectsInput).toHaveFocus() })
+    focusSpy.mockRestore()
   })
 })
