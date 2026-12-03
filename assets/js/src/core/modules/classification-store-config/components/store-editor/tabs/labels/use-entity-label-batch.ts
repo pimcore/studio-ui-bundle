@@ -9,55 +9,25 @@
  */
 
 import { useMemo } from 'react'
-import { getPrefix } from '@Pimcore/app/api/pimcore/route'
 import {
   type ClassificationStoreEntityLabels,
-  api
+  type ClassificationStoreLabelsOfSeveralEntities,
+  useClassificationStoreLabelStoreEntitiesQuery
 } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 import { type ListedLabelEntityType } from '../shared/labels'
 import { type EntityLabelMap } from './label-entity'
 
-// ─── Hand-written batch-labels contract ─────────────────────────────────────────
-// This endpoint is newer than the last generation of the client, so it is declared here rather
-// than imported; the next regeneration supersedes this block by deleting it.
-
 /** What the endpoint answers: one entry per entity of the page, each with every language it holds. */
-export interface ClassificationStoreStoreEntityLabels {
-  storeId: number
-  entityType: string
-  items: ClassificationStoreEntityLabels[]
-}
-
-export interface ClassificationStoreLabelStoreEntitiesApiArg {
-  storeId: number
-  entityType: ListedLabelEntityType
-  entityIds: number[]
-}
-
-const entityLabelsApi = api.injectEndpoints({
-  endpoints: (build) => ({
-    classificationStoreLabelStoreEntities: build.query<
-      ClassificationStoreStoreEntityLabels,
-      ClassificationStoreLabelStoreEntitiesApiArg
-    >({
-      query: ({ storeId, entityType, entityIds }) => ({
-        url: `${getPrefix()}/classification-store/labels/stores/${storeId}/entities/${entityType}`,
-        params: { entityIds: entityIds.join(',') }
-      }),
-      // the same tag every label write invalidates, so a saved cell comes back on the next read
-      providesTags: ['Classification Store']
-    })
-  }),
-  overrideExisting: false
-})
-
-const { useClassificationStoreLabelStoreEntitiesQuery } = entityLabelsApi
+export type ClassificationStoreStoreEntityLabels = ClassificationStoreLabelsOfSeveralEntities
 
 export interface EntityLabelBatch {
   /** Every language of every entity of the page; an entity holding nothing is an empty record. */
   labels: EntityLabelMap
   isLoading: boolean
   isFetching: boolean
+  /** True until the labels of THIS page have arrived; an edit before that would write a blank pair. */
+  isPending: boolean
+  isError: boolean
   /** Re-reads the labels of the current page, for the toolbar's refresh. */
   refetch: () => void
 }
@@ -93,16 +63,27 @@ export const useEntityLabelBatch = (
   // the listing hands back a new array every render, so the joined ids are what identify the page
   const key = entityIds.join(',')
   const args = useMemo(
-    () => ({ storeId, entityType, entityIds: key === '' ? [] : key.split(',').map(Number) }),
+    // the generated contract takes the ids as the comma-separated string the endpoint documents
+    () => ({ storeId, entityType, entityIds: key }),
     [storeId, entityType, key]
   )
 
-  const { data, isLoading, isFetching, refetch } = useClassificationStoreLabelStoreEntitiesQuery(
+  // `currentData`, never `data`: while a new page or entity type is being read, `data` still holds
+  // the PREVIOUS answer, and a pair read out of it belongs to rows that are no longer on screen.
+  const { currentData, isLoading, isFetching, isError, refetch } = useClassificationStoreLabelStoreEntitiesQuery(
     args,
     { skip: key === '' }
   )
 
-  const labels = useMemo(() => toMap(data?.items ?? []), [data])
+  const labels = useMemo(() => toMap(currentData?.items ?? []), [currentData])
 
-  return { labels, isLoading, isFetching, refetch: () => { void refetch() } }
+  return {
+    labels,
+    isLoading,
+    isFetching,
+    // a skipped read (no rows to ask about) is not pending - there is nothing to wait for
+    isPending: key !== '' && currentData === undefined && !isError,
+    isError,
+    refetch: () => { void refetch() }
+  }
 }

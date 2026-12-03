@@ -12,7 +12,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { theme } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { appConfig } from '@Pimcore/app/config/app-config'
-import { ContentLayout } from '@Pimcore/components/content-layout/content-layout'
+import { PageLayout } from '@Pimcore/components/page-layout/page-layout'
 import { Flex } from '@Pimcore/components/flex/flex'
 import { Header } from '@Pimcore/components/header/header'
 import { IconButton } from '@Pimcore/components/icon-button/icon-button'
@@ -77,7 +77,13 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
   }, [isSearching, isFetching])
 
   const entityIds = useMemo(() => entities.map((entity) => entity.id), [entities])
-  const { labels, isFetching: labelsFetching, refetch: refetchLabels } = useEntityLabelBatch(
+  const {
+    labels,
+    isFetching: labelsFetching,
+    isPending: labelsPending,
+    isError: labelsError,
+    refetch: refetchLabels
+  } = useEntityLabelBatch(
     storeId,
     entityType,
     entityIds
@@ -117,9 +123,17 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
 
     return (
       <LabelsGrid
+        // A cell is written as the whole (entity, language) pair because the endpoint replaces
+        // that language. Until this page's labels are here the pair would be read as blank, so the
+        // write would clear the field the user is not editing: no editing before they arrive.
+        editable={ !labelsPending && !labelsError }
         entities={ entities }
         entityType={ entityType }
         field={ field }
+        // the overlay of saved cells is addressed by entity id alone, which only identifies a row
+        // within one store and one entity type; a new identity starts a new grid rather than
+        // carrying the previous type's overlay onto rows that happen to share an id
+        key={ `${storeId}:${entityType}` }
         labels={ labels }
         languages={ languages }
       />
@@ -127,7 +141,7 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
   }
 
   return (
-    <ContentLayout
+    <PageLayout
       renderToolbar={
         <Toolbar theme="secondary">
           { isLoading
@@ -206,6 +220,7 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
           />
         </Flex>
       }
+      variant="content"
     >
       <Flex
         gap="small"
@@ -214,6 +229,6 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
       >
         { renderGrid() }
       </Flex>
-    </ContentLayout>
+    </PageLayout>
   )
 }

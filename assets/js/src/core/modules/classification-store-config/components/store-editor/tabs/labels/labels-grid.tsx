@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import { createColumnHelper } from '@tanstack/react-table'
 import { useTranslation } from 'react-i18next'
 import { Flex } from '@Pimcore/components/flex/flex'
@@ -24,6 +24,7 @@ import {
   type EntityLabelMap,
   type LabelEntity,
   type LabelField,
+  type LabelPair,
   pairOf,
   withLabel
 } from './label-entity'
@@ -36,6 +37,8 @@ interface ILabelsGridProps {
   labels: EntityLabelMap
   languages: string[]
   field: LabelField
+  /** False until this page's labels are here; a write before that would send a blank pair. */
+  editable: boolean
 }
 
 /** The cells the grid paints as saving; the shape the Grid prop takes, held locally so the
@@ -58,7 +61,8 @@ export const LabelsGrid = ({
   entities,
   labels,
   languages,
-  field
+  field,
+  editable
 }: ILabelsGridProps): React.JSX.Element => {
   const { t } = useTranslation()
   // the same display names the Translations grid heads its columns with
@@ -67,6 +71,11 @@ export const LabelsGrid = ({
   const [updateLabels] = useClassificationStoreLabelUpdateMutation()
   const [edits, setEdits] = useState<EntityLabelMap>({})
   const [modifiedCells, setModifiedCells] = useState<ModifiedCells>([])
+  // What has been sent for each (entity, language) but is not in `edits` yet, and the tail of the
+  // requests in flight for it. A write sends the whole pair, so two cells of one pair must not be
+  // in flight at once: the second would carry the value the first is still replacing.
+  const pending = useRef(new Map<string, LabelPair>())
+  const queue = useRef(new Map<string, Promise<unknown>>())
 
   // what the server last said, with the cells saved since laid over it
   const shown = useMemo(() => {
@@ -111,7 +120,7 @@ export const LabelsGrid = ({
             language={ language }
           />
         ),
-        meta: { editable: true, type: 'input' },
+        meta: { editable, type: 'input' },
         size: COLUMN_WIDTH
       })
     )
@@ -123,33 +132,50 @@ export const LabelsGrid = ({
     rowData: LabelGridRow
   }): Promise<void> => {
     const language = languageOfColumn(columnId)
-    if (language === undefined) return
+    if (language === undefined || !editable) return
 
     const entityId = rowData.rowId
-    const text = String(value ?? '')
-    const pair = pairOf(shown, entityId, language)
-    if (pair[field] === text) return
+    // an editor cell answers `unknown`; anything that is not text is no edit
+    const text = typeof value === 'string' || typeof value === 'number' ? String(value) : ''
+    const slot = `${entityId}:${language}`
+    // what this pair will be once everything already sent for it has landed, which is what the
+    // next write has to build on - `shown` only catches up when a response has come back
+    const base = pending.current.get(slot) ?? pairOf(shown, entityId, language)
+    if (base[field] === text) return
 
-    setModifiedCells([{ columnId, rowIndex: entityId }])
+    const next: LabelPair = { ...base, [field]: text }
+    pending.current.set(slot, next)
 
-    const response = await updateLabels({
-      entityType,
-      entityId,
-      classificationStoreLabelsUpdate: {
-        labels: [{ ...pair, language, [field]: text }]
+    const cell = { columnId, rowIndex: entityId }
+    setModifiedCells((previous) => [...previous, cell])
+
+    // one pair, one request at a time: the endpoint replaces the language rather than merging it,
+    // so overlapping writes would each carry the other's pre-edit value
+    const send = (queue.current.get(slot) ?? Promise.resolve()).then(async () => {
+      const response = await updateLabels({
+        entityType,
+        entityId,
+        classificationStoreLabelsUpdate: { labels: [{ ...next, language }] }
+      })
+
+      setModifiedCells((previous) => previous.filter(
+        (one) => one.columnId !== cell.columnId || one.rowIndex !== cell.rowIndex
+      ))
+
+      if ('error' in response) {
+        // the pair never reached the server, so the next write must not build on it
+        pending.current.delete(slot)
+        trackError(new ApiError(response.error!))
+
+        return
       }
+
+      setEdits((previous) => withLabel(previous, entityId, language, field, text))
+      messageApi.success(t('classification-store.labels-saved'))
     })
 
-    setModifiedCells([])
-
-    if ('error' in response) {
-      trackError(new ApiError(response.error!))
-
-      return
-    }
-
-    setEdits((previous) => withLabel(previous, entityId, language, field, text))
-    messageApi.success(t('classification-store.labels-saved'))
+    queue.current.set(slot, send)
+    await send
   }
 
   return (
