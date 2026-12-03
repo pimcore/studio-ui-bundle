@@ -108,6 +108,8 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
   const [definitionKeyId, setDefinitionKeyId] = useState<number | undefined>(undefined)
   const [openedDefinitionKey, setOpenedDefinitionKey] = useState<ClassificationStoreConfigurationKeyDetail | undefined>(undefined)
   const [definitionModalOpen, setDefinitionModalOpen] = useState(false)
+  // true only while the dialog's own re-read is in flight; see handleReloadDefinitionKey
+  const [reloadingForDialog, setReloadingForDialog] = useState(false)
   const [pairEditor, setPairEditor] = useState<PairEditorState | undefined>(undefined)
   const [page, setPage] = useState<number>(1)
   const [pageSize, setPageSize] = useState<number>(appConfig.defaultPageSize)
@@ -283,7 +285,12 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
   // update invalidates no tag, and a write made outside this tab never reaches the cache at all. So
   // the dialog asks for the page it is listed on to be re-read before it seeds its form from it.
   const handleReloadDefinitionKey = useCallback(async (): Promise<boolean> => {
+    // The read this makes is the dialog's, not the user's: it is answering "open this key", so the
+    // grid must not report it as a reload. Only a gesture aimed at the grid - the reload button,
+    // a search, a page change - is reported there.
+    setReloadingForDialog(true)
     const result = await refetchKeyCollection(dispatch, queryArgs)
+      .finally(() => { setReloadingForDialog(false) })
 
     // Reported here rather than in the dialog, which never sees the raw error; it closes instead.
     if (result.isError) {
@@ -555,7 +562,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
                 <IconButton
                   aria-label={ t('toolbar.reload') }
                   icon={ { value: 'refresh' } }
-                  loading={ isFetching }
+                  loading={ isFetching && !reloadingForDialog }
                   onClick={ () => { void refetch() } }
                   tooltip={ { title: t('toolbar.reload') } }
                 />
@@ -611,7 +618,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
               />
               <SearchInput
                 key={ view }
-                loading={ isFetching }
+                loading={ isFetching && !reloadingForDialog }
                 maxWidth={ 160 }
                 onSearch={ (value) => {
                   setSearchTerm(value)
@@ -632,7 +639,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
             columns={ isDeletedView ? deletedColumns : columns }
             data={ gridData }
             enableSorting
-            isLoading={ isLoading || isFetching }
+            isLoading={ isLoading || (isFetching && !reloadingForDialog) }
             manualSorting
             onSortingChange={ onSortingChange }
             onUpdateCellData={ ({ columnId, value, rowData }) => {
