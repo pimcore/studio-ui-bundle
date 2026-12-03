@@ -245,6 +245,10 @@ export const KeyDefinitionModal = ({
     () => keyDetail?.definition ?? null
   )
 
+  // the option labels keep their own dialog and their own save; this is only a way in. Declared
+  // above the seeding effect, which closes it when the dialog is handed a different key.
+  const [optionLabelsOpen, setOptionLabelsOpen] = useState<boolean>(false)
+
   // Seeded per key, not per mount: the dialog stays mounted between keys, so a key opened after
   // another one would otherwise show the state of the previous one. The baseline is seeded with
   // it, so both only move when the dialog is handed a different key.
@@ -258,11 +262,11 @@ export const KeyDefinitionModal = ({
     setLocalization(seeded)
     setBaselineDefinition(keyDetail?.definition ?? null)
     setRefusals([])
+    // the option labels belong to the key that was open; a new one does not inherit its dialog
+    setOptionLabelsOpen(false)
   }, [seededKeyId])
 
   // Refs to the getLayout function and the form — updated by KeyDefinitionFormBridge
-  // the option labels keep their own dialog and their own save; this is only a way in
-  const [optionLabelsOpen, setOptionLabelsOpen] = useState<boolean>(false)
   // The options the form held when the editor was opened. Read there and not from the key, because
   // the key carries the SERVER's resolved list and the dialog is where that list is being rewritten.
   const [optionLabelsVocabulary, setOptionLabelsVocabulary] = useState<DraftSelectOption[]>([])

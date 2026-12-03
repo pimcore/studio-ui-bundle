@@ -99,6 +99,8 @@ jest.mock('@Pimcore/modules/data-object/classification-store/classification-stor
 
 const mockUpdate = jest.fn()
 let mockCollection: {
+  /** What the hook answers for the key asked for; the dialog seeds from this and never from `data`. */
+  currentData?: { keyId: number, authorsOwnOptions: boolean, optionLabels: unknown[] }
   data?: { keyId: number, authorsOwnOptions: boolean, optionLabels: unknown[] }
   isFetching: boolean
   isError: boolean
@@ -153,8 +155,11 @@ const answered = (
   optionLabels: Array<{ optionValue: string, language: string, label: string | null }>,
   authorsOwnOptions = true
 ): void => {
+  const answer = { keyId: 7, authorsOwnOptions, optionLabels }
+
   mockCollection = {
-    data: { keyId: 7, authorsOwnOptions, optionLabels },
+    currentData: answer,
+    data: answer,
     isFetching: false,
     isError: false
   }

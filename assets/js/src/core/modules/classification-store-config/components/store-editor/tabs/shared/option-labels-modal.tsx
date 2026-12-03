@@ -71,7 +71,10 @@ export const OptionLabelsModal = ({
   const messageApi = useMessage()
   const formModal = useFormModal()
 
-  const { data, isFetching, isError } = useClassificationStoreOptionLabelCollectionQuery(
+  // `currentData`, never `data`: pointed at another key, `data` still holds the PREVIOUS key's
+  // answer while the new one is read, and the seeding below would open this dialog on it - then
+  // save it under the new key's id.
+  const { currentData: data, isFetching, isError } = useClassificationStoreOptionLabelCollectionQuery(
     { keyId: keyId ?? 0 },
     { skip: !open || keyId === undefined }
   )
