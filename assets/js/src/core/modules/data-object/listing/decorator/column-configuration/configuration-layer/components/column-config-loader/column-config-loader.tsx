@@ -21,7 +21,7 @@ import { type AvailableColumn } from '@Pimcore/modules/element/listing/decorator
 import { useGridConfig } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/context-layer/provider/grid-config/use-grid-config'
 import { uuid } from '@Pimcore/utils/uuid'
 import { useAppliedFiltersOptional } from '@Pimcore/modules/element/listing/decorators/general-filters/element-filters'
-import { restoreFieldFilters } from './restore-field-filters'
+import { restorePql, restoreFieldFilters } from './restore-field-filters'
 
 export interface ColumnConfigLoaderProps {
   Component: AbstractDecoratorProps['ConfigurationComponent']
@@ -131,7 +131,10 @@ export const ColumnConfigLoader = ({ Component }: ColumnConfigLoaderProps): Reac
     restoredFiltersFor.current = initialConfigurationData
 
     if (isConfigurationLoad && initialConfigurationData.saveFilter) {
-      appliedFiltersStore?.setValue('fieldFilters', restoreFieldFilters(initialConfigurationData.filter, availableColumns))
+      appliedFiltersStore?.setValues({
+        fieldFilters: restoreFieldFilters(initialConfigurationData.filter, availableColumns),
+        pql: restorePql(initialConfigurationData.filter)
+      })
     }
 
     setDataLoadingState('config-changed')
