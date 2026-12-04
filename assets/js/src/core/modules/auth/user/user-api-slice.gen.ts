@@ -621,6 +621,8 @@ export type User2 = {
     perspectives: string[];
     /** Theme of the User */
     theme?: string;
+    /** Current password of the logged-in user, needed to change the own email. */
+    oldPassword?: string | null;
 };
 export type UserPermission = {
     /** AdditionalAttributes */

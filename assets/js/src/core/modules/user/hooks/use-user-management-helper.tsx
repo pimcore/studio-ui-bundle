@@ -54,6 +54,7 @@ interface AddItemArgs {
 
 interface IUser extends User {
   password?: string
+  currentPassword?: string
 }
 
 interface UseUserReturn extends
@@ -181,10 +182,12 @@ export const useUserManagementHelper = (): UseUserReturn => {
   }
 
   async function updateUserById (props: { id: number, user: IUser }): Promise<{ data: UserUpdateByIdApiResponse, error: Error }> {
-    const { id, user } = props
+    const { id, user: { currentPassword, ...user } } = props
 
+    const oldPassword = currentPassword === '' ? undefined : currentPassword // asked for the own email and password
     const updateUser: User2 = {
       ...user,
+      oldPassword,
       twoFactorAuthenticationRequired: user?.twoFactorAuthentication?.required ?? false,
       parentId: user.parentId ?? 0,
       dateTimeLocale: user.dateTimeLocale ?? '',
@@ -203,7 +206,8 @@ export const useUserManagementHelper = (): UseUserReturn => {
         id,
         body: {
           password: user.password,
-          passwordConfirmation: user.password
+          passwordConfirmation: user.password,
+          oldPassword
         }
       }))
 

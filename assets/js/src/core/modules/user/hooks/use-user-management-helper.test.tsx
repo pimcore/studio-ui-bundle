@@ -78,6 +78,9 @@ const dispatchedEndpoints = (): unknown[] =>
     .map(([action]) => action?.endpoint)
     .filter((endpoint) => !isUndefined(endpoint))
 
+const requestOf = (endpoint: string): any =>
+  mockDispatch.mock.calls.map(([action]) => action).find((action) => action?.endpoint === endpoint)?.arg
+
 const dispatchedUserUpdated = (): unknown[] =>
   mockDispatch.mock.calls
     .map(([action]) => action)
@@ -136,5 +139,25 @@ describe('useUserManagementHelper.updateUserById', () => {
 
     expect(dispatchedUserUpdated()).toHaveLength(1)
     expect(mockMessageError).toHaveBeenCalledWith('Password too short')
+  })
+
+  it('sends the current password with the user and the password change', async () => {
+    setupDispatch({ userUpdateById: { data: user }, userUpdatePasswordById: { data: null } })
+
+    const { result } = renderHook(() => useUserManagementHelper())
+    await result.current.updateUserById({ id: 1, user: { ...user, password: 'new-password-1', currentPassword: 'current' } })
+
+    expect(requestOf('userUpdateById').updateUser).toMatchObject({ oldPassword: 'current' })
+    expect(requestOf('userUpdateById').updateUser).not.toHaveProperty('currentPassword')
+    expect(requestOf('userUpdatePasswordById').body).toMatchObject({ oldPassword: 'current' })
+  })
+
+  it('sends no current password when none was entered', async () => {
+    setupDispatch({ userUpdateById: { data: user } })
+
+    const { result } = renderHook(() => useUserManagementHelper())
+    await result.current.updateUserById({ id: 1, user: { ...user, currentPassword: '' } })
+
+    expect(requestOf('userUpdateById').updateUser.oldPassword).toBeUndefined()
   })
 })

@@ -9,7 +9,7 @@
  */
 
 import { debounce } from 'lodash'
-import React, { useCallback } from 'react'
+import React, { useCallback, useEffect } from 'react'
 import { Input, Col, Row, Flex, Typography } from 'antd'
 import { Form } from '@Pimcore/components/form/form'
 import { Accordion } from '@Pimcore/components/accordion/accordion'
@@ -47,6 +47,29 @@ const SettingsContainer = ({ ...props }): React.JSX.Element => {
   const permissions = getGroupedPermissions(availablePermissionsData?.items ?? [])
 
   const [passwordType, setPasswordType] = React.useState<'text' | 'password'>('password')
+
+  // the own email and password change only with the current password
+  const email: string | null | undefined = Form.useWatch('email', form)
+  const password: string | undefined = Form.useWatch('password', form)
+  const isOwnAccount = user?.id === openedUser?.id
+  const isOwnEmailChanged = isOwnAccount && (email ?? openedUser?.email ?? '') !== (openedUser?.storedEmail ?? '')
+  const isOwnPasswordEntered = isOwnAccount && (password ?? openedUser?.password ?? '') !== ''
+
+  // entered passwords are gone once the user is saved or reloaded, so the next save does not send them again
+  useEffect(() => {
+    if (openedUser?.modified === false) {
+      form.resetFields(['password', 'currentPassword'])
+    }
+  }, [openedUser?.modified])
+
+  const currentPasswordField = (
+    <Form.Item
+      label={ t('user-profile.current-password') }
+      name={ 'currentPassword' }
+    >
+      <Input.Password autoComplete={ 'current-password' } />
+    </Form.Item>
+  )
 
   const buildFormValues = (): object => ({
     active: openedUser?.active,
@@ -163,6 +186,8 @@ const SettingsContainer = ({ ...props }): React.JSX.Element => {
                     />
                   </Form.Item>
 
+                  {isOwnPasswordEntered && !isOwnEmailChanged && currentPasswordField}
+
                   <Form.Item
                     name={ 'twoFactorAuthenticationRequired' }
                     style={ { marginBottom: '0' } }
@@ -187,7 +212,10 @@ const SettingsContainer = ({ ...props }): React.JSX.Element => {
           <AppearanceBrandingAccordion user={ openedUser } />
         </Col>
         <Col span={ 16 }>
-          <CustomisationAccordion isAdmin={ openedUser?.admin } />
+          <CustomisationAccordion
+            emailPasswordField={ isOwnEmailChanged ? currentPasswordField : null }
+            isAdmin={ openedUser?.admin }
+          />
         </Col>
         <Col span={ 16 }>
           <AdminAccordion isDisabled={ user?.id === openedUser?.id } />
