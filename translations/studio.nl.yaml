@@ -716,6 +716,7 @@ mcp-servers.save-success: MCP-server opgeslagen
 mcp-servers.access.users-count: "Gebruikers: {{number}}"
 mcp-servers.access.roles-count: "Rollen: {{number}}"
 mcp-servers.access.service-users-count: 'Servicegebruikers: {{number}}'
+mcp-servers.access.unclassified-users-count: "Gebruikers en servicegebruikers: {{number}}"
 mcp-servers.access.global-extra: elke geauthenticeerde gebruiker
 mcp-servers.access.nobody: "Nog niemand"
 mcp-servers.badge.read: Lezen
@@ -750,6 +751,7 @@ mcp-servers.sharing.service-users: Servicegebruikers
 mcp-servers.sharing.add-service-user: Servicegebruiker toevoegen…
 mcp-servers.sharing.service-users-hint: Servicegebruikers kunnen alleen verbinding maken; ze kunnen de configuratie niet lezen of bewerken.
 mcp-servers.sharing.service-users-unavailable: Servicegebruikers worden niet weergegeven omdat je het recht voor gebruikersbeheer niet hebt. Hun bestaande toegang blijft behouden.
+mcp-servers.sharing.user-types-unknown: "Gebruikers en servicegebruikers kunnen niet worden onderscheiden omdat je de gebruikersrechten mist. Ze staan allemaal hier en hun toegang blijft behouden. Configuratie lezen en Configuratie bewerken kunnen niet worden gewijzigd."
 mcp-servers.sharing.inactive: inactief
 mcp-servers.sharing.name: Naam
 mcp-servers.sharing.config-read: Configuratie lezen

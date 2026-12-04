@@ -716,6 +716,7 @@ mcp-servers.save-success: Serveur MCP enregistré
 mcp-servers.access.users-count: "Utilisateurs: {{number}}"
 mcp-servers.access.roles-count: "Rôles: {{number}}"
 mcp-servers.access.service-users-count: 'Utilisateurs de service: {{number}}'
+mcp-servers.access.unclassified-users-count: "Utilisateurs et utilisateurs de service: {{number}}"
 mcp-servers.access.global-extra: tout utilisateur authentifié
 mcp-servers.access.nobody: "Personne pour l'instant"
 mcp-servers.badge.read: Lecture
@@ -750,6 +751,7 @@ mcp-servers.sharing.service-users: Utilisateurs de service
 mcp-servers.sharing.add-service-user: Ajouter un utilisateur de service…
 mcp-servers.sharing.service-users-hint: Les utilisateurs de service peuvent uniquement se connecter; ils ne peuvent ni lire ni modifier la configuration.
 mcp-servers.sharing.service-users-unavailable: Les utilisateurs de service ne sont pas listés, car vous ne disposez pas de la permission de gestion des utilisateurs. Leurs accès existants sont conservés.
+mcp-servers.sharing.user-types-unknown: "Les utilisateurs et les utilisateurs de service ne peuvent pas être distingués, car vous ne disposez pas des permissions utilisateur. Tous sont listés ici et leurs accès sont conservés. Lecture de la configuration et Modification de la configuration ne peuvent pas être modifiés."
 mcp-servers.sharing.inactive: inactif
 mcp-servers.sharing.name: Nom
 mcp-servers.sharing.config-read: Lecture de la configuration

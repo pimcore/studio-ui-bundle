@@ -79,7 +79,12 @@ type AccessInfo = Pick<McpServer, 'shareGlobal' | 'sharedUsers' | 'sharedRoles'>
  * neither admins nor the owner get it implicitly, and a grant with only Config Read
  * or Edit connects no one, so only grants with `canAccess` are counted.
  */
-export const describeAccess = (server: AccessInfo, t: TFunction, serviceUserNames: string[] = []): string => {
+export const describeAccess = (
+  server: AccessInfo,
+  t: TFunction,
+  serviceUserNames: string[] = [],
+  userTypesUnknown = false
+): string => {
   if (server.shareGlobal) {
     return t('mcp-servers.access.global-extra')
   }
@@ -96,7 +101,8 @@ export const describeAccess = (server: AccessInfo, t: TFunction, serviceUserName
   // English keys, so a "N user(s)" phrase cannot be right in every language.
   // `number`, not `count`, keeps i18next's plural resolution out of it.
   if (userCount > 0) {
-    parts.push(t('mcp-servers.access.users-count', { number: userCount }))
+    const key = userTypesUnknown ? 'mcp-servers.access.unclassified-users-count' : 'mcp-servers.access.users-count'
+    parts.push(t(key, { number: userCount }))
   }
 
   if (roleCount > 0) {

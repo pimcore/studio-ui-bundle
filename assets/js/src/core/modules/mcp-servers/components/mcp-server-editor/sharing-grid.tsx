@@ -30,6 +30,8 @@ export interface SharingGridProps {
   ownerName?: string | null
   /** Service user grids: only MCP Server Access is offered; new entries carry no config rights. */
   accessOnly?: boolean
+  /** Shows Config Read and Config Edit without letting them be changed. */
+  configLocked?: boolean
   /** Names to mark as inactive (deactivated service users). */
   inactiveNames?: string[]
 }
@@ -42,6 +44,7 @@ export const SharingGrid = ({
   addPlaceholder,
   ownerName,
   accessOnly = false,
+  configLocked = false,
   inactiveNames = []
 }: SharingGridProps): React.JSX.Element => {
   const { t } = useTranslation()
@@ -85,7 +88,7 @@ export const SharingGrid = ({
         size: 130,
         meta: {
           type: 'checkbox',
-          editable: (row: McpServerAccessGrant) => !disabled && !row.canEdit && !isPrivileged(row),
+          editable: (row: McpServerAccessGrant) => !disabled && !configLocked && !row.canEdit && !isPrivileged(row),
           config: { align: 'center' }
         }
       }),
@@ -94,7 +97,7 @@ export const SharingGrid = ({
         size: 130,
         meta: {
           type: 'checkbox',
-          editable: (row: McpServerAccessGrant) => !disabled && !isPrivileged(row),
+          editable: (row: McpServerAccessGrant) => !disabled && !configLocked && !isPrivileged(row),
           config: { align: 'center' }
         }
       })]),
@@ -135,7 +138,7 @@ export const SharingGrid = ({
         )
       })
     ]
-  }, [t, disabled, value, onChange, ownerName, accessOnly, inactiveNames])
+  }, [t, disabled, value, onChange, ownerName, accessOnly, configLocked, inactiveNames])
 
   const options = useMemo(() => {
     const taken = new Set(value.map((grant) => grant.name))
