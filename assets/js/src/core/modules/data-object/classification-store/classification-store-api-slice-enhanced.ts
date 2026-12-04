@@ -38,6 +38,30 @@ const CONFIGURATION_PREFIX = '/pimcore-studio/api/classification-store/configura
 /** The cache tag of one group's still-available keys; see `addTagTypes` below. */
 const AVAILABLE_KEYS_TAG = 'Classification Store Available Keys'
 
+/**
+ * The cache tag of the store tree.
+ *
+ * The tree lists the stores themselves, so only a write that adds, imports or renames a store
+ * changes it. It carried the blanket tag before, which every configuration write invalidates:
+ * editing one label in the Localization grid re-read the whole tree, once per cell.
+ */
+const STORE_TREE_TAG = 'Classification Store Tree'
+
+/**
+ * The cache tag of the labels themselves, and of the configuration listing of ONE kind of entity.
+ *
+ * A label write changes two things: the labels, and the resolved title the listing of that kind
+ * publishes. It changes nothing about the other kinds - a label on a key is not a group's title -
+ * so it names the kind it wrote rather than the blanket tag, which would re-read every listing of
+ * the store for each cell saved in the Localization grid.
+ */
+const LABELS_TAG = 'Classification Store Labels'
+const LABELLED_ENTITY_TAG = 'Classification Store Labelled Entity'
+
+/** The listing that publishes the resolved titles of one kind of entity. */
+const labelledEntity = (entityType: string): { type: typeof LABELLED_ENTITY_TAG, id: string } =>
+  ({ type: LABELLED_ENTITY_TAG, id: entityType })
+
 // ─── Hand-written sub-group contract ────────────────────────────────────────────
 // The sub-group endpoints and the `subGroup` field shipped after this client was last
 // generated. Each declaration below either adds a name the generated slice does not carry
@@ -886,13 +910,48 @@ const isLastPageWithRoom = (args: PagedArgs, draft: { items: unknown[], totalIte
 // configuration mutation is confirmed, so it can re-read the layout it is showing.
 const api = baseApi.enhanceEndpoints({
   // Per group, so an assignment re-reads only that picker's pages and no other cached list
-  addTagTypes: [AVAILABLE_KEYS_TAG],
+  addTagTypes: [AVAILABLE_KEYS_TAG, STORE_TREE_TAG, LABELS_TAG, LABELLED_ENTITY_TAG],
   endpoints: {
+
+    // ─── Stores ──────────────────────────────────────────────────────────────
+
+    // ─── Labels ──────────────────────────────────────────────────────────────
+
+    classificationStoreLabelStoreEntities: { providesTags: [LABELS_TAG] },
+    classificationStoreLabelStoreLanguages: { providesTags: [LABELS_TAG] },
+    classificationStoreOptionLabelCollection: { providesTags: [LABELS_TAG] },
+
+    classificationStoreLabelUpdate: {
+      // the labels, and the listing of the kind written - not every listing of the store
+      invalidatesTags: (result, error, args) => [LABELS_TAG, labelledEntity(args.entityType)]
+    },
+
+    classificationStoreOptionLabelUpdate: {
+      // an option label is a key's, and the key listing publishes each option's resolved label
+      invalidatesTags: () => [LABELS_TAG, labelledEntity('key')]
+    },
+
+    classificationStoreConfigurationStoreTree: {
+      // not the blanket tag: the tree is answered again only for a write that changes a store
+      providesTags: [STORE_TREE_TAG]
+    },
+
+    classificationStoreConfigurationStoreCreate: {
+      invalidatesTags: ['Classification Store', STORE_TREE_TAG]
+    },
+
+    classificationStoreConfigurationStoreUpdate: {
+      invalidatesTags: ['Classification Store', STORE_TREE_TAG]
+    },
+
+    classificationStoreConfigurationStoreImport: {
+      invalidatesTags: ['Classification Store', STORE_TREE_TAG]
+    },
 
     // ─── Groups ──────────────────────────────────────────────────────────────
 
     classificationStoreConfigurationGroupCollection: {
-      providesTags: ['Classification Store']
+      providesTags: ['Classification Store', labelledEntity('group')]
     },
 
     classificationStoreConfigurationGroupUpdate: {
@@ -961,7 +1020,7 @@ const api = baseApi.enhanceEndpoints({
     // ─── Collections ─────────────────────────────────────────────────────────
 
     classificationStoreConfigurationCollectionCollection: {
-      providesTags: ['Classification Store']
+      providesTags: ['Classification Store', labelledEntity('collection')]
     },
 
     classificationStoreConfigurationCollectionUpdate: {
@@ -1031,8 +1090,8 @@ const api = baseApi.enhanceEndpoints({
 
         // the endpoint declares it nullable, and a null narrows nothing just as an absent one does
         return groupId === undefined || groupId === null
-          ? ['Classification Store']
-          : ['Classification Store', { type: AVAILABLE_KEYS_TAG, id: groupId }]
+          ? ['Classification Store', labelledEntity('key')]
+          : ['Classification Store', labelledEntity('key'), { type: AVAILABLE_KEYS_TAG, id: groupId }]
       },
       // Every read of the page is registered for as long as it is in flight, so a key update
       // confirmed while it ran can write its own fields back over the answer (see the read ledger
@@ -1297,7 +1356,7 @@ const api = baseApi.enhanceEndpoints({
     // sub group lands on, which cached searches it belongs to and what each total becomes
     // are the server's decisions, and patching them corrupted pages, searches and totals.
     classificationStoreConfigurationSubGroupCollection: {
-      providesTags: ['Classification Store']
+      providesTags: ['Classification Store', labelledEntity('subgroup')]
     },
     classificationStoreConfigurationSubGroupCreate: {
       invalidatesTags: ['Classification Store']

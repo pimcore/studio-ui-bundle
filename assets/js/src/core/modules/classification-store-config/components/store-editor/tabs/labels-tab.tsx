@@ -76,6 +76,11 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
     if (isSearching && !isFetching) setIsSearching(false)
   }, [isSearching, isFetching])
 
+  // Bumped by the toolbar's refresh. The grid lays its own saved cells over what the server said,
+  // so a re-read alone cannot change a cell the user has edited; this asks it to drop that overlay.
+  // Handed over rather than keyed on, because a key would take the grid's in-flight writes with it.
+  const [refreshNonce, setRefreshNonce] = useState(0)
+
   const entityIds = useMemo(() => entities.map((entity) => entity.id), [entities])
   const {
     labels,
@@ -126,6 +131,7 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
         // A cell is written as the whole (entity, language) pair because the endpoint replaces
         // that language. Until this page's labels are here the pair would be read as blank, so the
         // write would clear the field the user is not editing: no editing before they arrive.
+        clearOverlaySignal={ refreshNonce }
         editable={ !labelsPending && !labelsError }
         entities={ entities }
         entityType={ entityType }
@@ -154,6 +160,7 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
                 onClick={ () => {
                   refetch()
                   refetchLabels()
+                  setRefreshNonce((previous) => previous + 1)
                 } }
                 tooltip={ { title: t('refresh') } }
               />
