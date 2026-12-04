@@ -79,7 +79,7 @@ const ProfileDetail = ({ id, resetPassword = false }: IProfileDetail): React.JSX
 
       setKeyBindingsModified(false)
     }
-  }, [user?.modified])
+  }, [user?.modified, user?.email]) // the email can also be saved in User Management
 
   const handleOnChangeKeyBindings = (name: string, code: object): void => {
     let modifiedKeyBindings: KeyBinding[] = Array.isArray(user?.modifiedCells?.keyBindings)
