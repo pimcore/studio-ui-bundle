@@ -44,6 +44,7 @@ import { useTranslation } from 'react-i18next'
 import type { UseTrackableChangesDraftReturn } from '@Pimcore/modules/user/hooks/use-user-management-trackable-changes'
 import trackError, { ApiError } from '@Pimcore/modules/app/error-handler'
 import { useUser } from '@Pimcore/modules/auth/hooks/use-user'
+import { setUser } from '@Pimcore/modules/auth/user/user-slice'
 import { usePerspectives } from '@Pimcore/modules/perspectives/hooks/use-perspectives'
 import { useMessage } from '@Pimcore/components/message/useMessage'
 
@@ -183,7 +184,6 @@ export const useUserManagementHelper = (): UseUserReturn => {
 
   async function updateUserById (props: { id: number, user: IUser }): Promise<{ data: UserUpdateByIdApiResponse, error: Error }> {
     const { id, user: { currentPassword, ...user } } = props
-
     const oldPassword = currentPassword === '' ? undefined : currentPassword // asked for the own email and password
     const updateUser: User2 = {
       ...user,
@@ -194,10 +194,7 @@ export const useUserManagementHelper = (): UseUserReturn => {
       perspectives: toPerspectiveIds(user.perspectives)
     }
 
-    const { data, error }: any = await dispatch(api.endpoints.userUpdateById.initiate({
-      id,
-      updateUser
-    }))
+    const { data, error }: any = await dispatch(api.endpoints.userUpdateById.initiate({ id, updateUser }))
 
     if (isUndefined(user.password) || !isUndefined(error)) { // no password change after a rejected save
       await handleNotification(t('user-management.save-user.success'), error)
@@ -222,6 +219,7 @@ export const useUserManagementHelper = (): UseUserReturn => {
     if (isUndefined(error) && !isUndefined(data)) {
       const userDraft: UserDraft = { ...data, modified: false, changes: {}, modifiedCells: {} }
       dispatch(userUpdated(userDraft))
+      if (currentUser.id === id) dispatch(setUser({ ...currentUser, email: data.email })) // "My Profile" compares with it
     }
 
     return data

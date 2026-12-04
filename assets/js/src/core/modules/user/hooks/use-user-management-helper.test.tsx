@@ -54,6 +54,10 @@ jest.mock('@Pimcore/modules/auth/hooks/use-user', () => ({
   useUser: () => ({ id: 1, isAdmin: true })
 }))
 
+jest.mock('@Pimcore/modules/auth/user/user-slice', () => ({
+  setUser: (payload: unknown) => ({ type: 'auth/setUser', payload })
+}))
+
 jest.mock('@Pimcore/modules/perspectives/hooks/use-perspectives', () => ({
   usePerspectives: () => ({ refreshPerspectives: jest.fn() })
 }))
@@ -159,5 +163,19 @@ describe('useUserManagementHelper.updateUserById', () => {
     await result.current.updateUserById({ id: 1, user: { ...user, currentPassword: '' } })
 
     expect(requestOf('userUpdateById').updateUser.oldPassword).toBeUndefined()
+  })
+
+  it.each([
+    ['the own account', 1, ['auth/setUser']],
+    ['another user', 42, []]
+  ])('takes a saved email over to the logged-in user for %s only', async (_, id, expected) => {
+    setupDispatch({ userUpdateById: { data: { ...user, id, email: 'new@example.com' } } })
+
+    const { result } = renderHook(() => useUserManagementHelper())
+    await result.current.updateUserById({ id, user })
+
+    const taken = mockDispatch.mock.calls.map(([action]) => action).filter((action) => action?.type === 'auth/setUser')
+    expect(taken.map((action) => action.type)).toEqual(expected)
+    expect(taken.every((action) => action.payload.email === 'new@example.com')).toBe(true)
   })
 })
