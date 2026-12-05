@@ -16,7 +16,11 @@ import { isArray, isNil } from 'lodash'
 import { DataComponent, type DataComponentProps } from './data-component'
 import { NumberedList } from '@Pimcore/components/form/controls/numbered-list/numbered-list'
 import { useNumberedList } from '@Pimcore/components/form/controls/numbered-list/provider/numbered-list/use-numbered-list'
+import { useNumberedListOptional } from '@Pimcore/components/form/controls/numbered-list/provider/numbered-list/use-numbered-list-optional'
 import { useNumberedListSelector } from '@Pimcore/components/form/controls/numbered-list/provider/numbered-list/use-numbered-list-value'
+import { KeyedList } from '@Pimcore/components/form/controls/keyed-list/keyed-list'
+import { useKeyedList } from '@Pimcore/components/form/controls/keyed-list/provider/keyed-list/use-keyed-list'
+import { useKeyedListOptional } from '@Pimcore/components/form/controls/keyed-list/provider/keyed-list/use-keyed-list-optional'
 import { type NumberedListData } from '@Pimcore/components/form/controls/numbered-list/provider/numbered-list/numbered-list-provider'
 import { ItemProvider } from '@Pimcore/components/form/item/provider/item/item-provider'
 import { Group } from '@Pimcore/components/form/group/group'
@@ -45,10 +49,28 @@ const handleDefaultValue = (props: any, form: FormInstance, fieldName: NamePath)
   }
 }
 
+// the real password type is loaded below: its base class would pull in the whole service container
+jest.mock('@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/dynamic-type-object-data-abstract', () => ({
+  DynamicTypeObjectDataAbstract: class {
+    isCollectionType = false
+    isDefaultValueDisplayOnly = false
+  }
+}))
+
+jest.mock('@Pimcore/components/input-password/input-password', () => ({
+  InputPassword: () => null
+}))
+
+jest.mock('@Pimcore/modules/element/dynamic-types/definitions/objects/grid-cell-preview/grid-cell-cell-preview-wrapper/grid-cell-preview-wrapper', () => ({
+  GridCellPreviewWrapper: () => null
+}))
+
 jest.mock('@Pimcore/app/depency-injection', () => ({
   useInjection: () => ({
     hasDynamicType: () => true,
-    getDynamicType: () => ({ isCollectionType: false, handleDefaultValue })
+    getDynamicType: (type: string) => type === 'password'
+      ? new (jest.requireActual('@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/types/dynamic-type-object-data-password').DynamicTypeObjectDataPassword)()
+      : { isCollectionType: false, handleDefaultValue }
   })
 }))
 
@@ -85,17 +107,18 @@ jest.mock('../providers/combined-field-name-provider/use-combined-field-name', (
   useCombinedFieldName: () => undefined
 }))
 
-// mimics NumberedFormItemControl: the field registers its initial value (null) in the
-// list state on mount and renders what the list state holds
+// mimics NumberedFormItemControl / KeyedFormItemControl: the field registers its initial
+// value (null) in the list state on mount and renders what the list state holds
 jest.mock('@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edit/components/data-component/form-item', () => ({
   __esModule: true,
   default: ({ _props }: any) => {
-    const { operations } = useNumberedList()
+    const keyedList = useKeyedListOptional()
+    const operations = (keyedList ?? useNumberedListOptional())?.operations
     const groupName = useFormGroupOptional()?.name
-    const fieldName = [...(isArray(groupName) ? groupName : [groupName]), ..._props.name]
+    const fieldName = [...(isArray(groupName) ? groupName : [groupName]), ...(isArray(_props.name) ? _props.name : [_props.name])]
 
     useEffect(() => {
-      if (operations.getValue(fieldName) === undefined) {
+      if (operations !== undefined && operations.getValue(fieldName) === undefined) {
         operations.update(fieldName, null, true)
       }
     }, [])
@@ -169,5 +192,109 @@ describe('DataComponent default values inside a NumberedList (field collections,
 
     expect(onChange).not.toHaveBeenCalled()
     expect(mockForm.setFieldValue).not.toHaveBeenCalled()
+  })
+})
+
+const passwordField = { name: 'secret', datatype: 'data', fieldtype: 'password' } as unknown as DataComponentProps
+const textField = { name: 'text', datatype: 'data', fieldtype: 'input', defaultValue: 'preset' } as unknown as DataComponentProps
+
+describe('DataComponent display-only default (password placeholder) inside lists', () => {
+  beforeEach(() => {
+    jest.useFakeTimers()
+    mockForm.setFieldValue.mockReset()
+  })
+  afterEach(() => { jest.useRealTimers() })
+
+  it('keeps the placeholder out of a newly added field collection or block item', () => {
+    const onChange = jest.fn()
+    renderFieldCollection([], onChange, passwordField)
+    act(() => { operations.add({ type: 'OfferList' }) })
+    flushDebounce()
+
+    expect(onChange).toHaveBeenLastCalledWith([{ type: 'OfferList', data: { secret: null } }])
+  })
+
+  it('keeps the stored value of a loaded field collection or block item', () => {
+    const onChange = jest.fn()
+    renderFieldCollection([{ type: 'OfferList', data: { secret: 'stored-hash' } }], onChange, passwordField)
+    flushDebounce()
+    expect(onChange).not.toHaveBeenCalled()
+
+    act(() => { operations.update(['content', 0, 'data', 'text'], 'changed', false) })
+    flushDebounce()
+
+    expect(onChange).toHaveBeenLastCalledWith([{ type: 'OfferList', data: { secret: 'stored-hash', text: 'changed' } }])
+  })
+
+  // object bricks and classification store groups: a KeyedList with one Form.Group per entry
+  let keyedOperations: ReturnType<typeof useKeyedList>['operations']
+
+  const Bricks = ({ keys }: { keys: string[] }): React.JSX.Element => {
+    keyedOperations = useKeyedList().operations
+
+    return (
+      <>
+        {keys.map((key) => (
+          <Group
+            key={ key }
+            name={ key }
+          >
+            <DataComponent { ...passwordField } />
+            <DataComponent { ...textField } />
+          </Group>
+        ))}
+      </>
+    )
+  }
+
+  const bricks = (value: Record<string, any>, onChange: jest.Mock, keys: string[]): React.JSX.Element => (
+    <ItemProvider item={ { name: 'bricks' } }>
+      <KeyedList
+        onChange={ onChange }
+        value={ value }
+      >
+        <Bricks keys={ keys } />
+      </KeyedList>
+    </ItemProvider>
+  )
+
+  it('keeps the placeholder out of a newly added object brick, other defaults still apply', () => {
+    const onChange = jest.fn()
+    const value = {}
+    const { rerender } = render(bricks(value, onChange, []))
+    act(() => { keyedOperations.add('myBrick') })
+    rerender(bricks(value, onChange, ['myBrick']))
+    flushDebounce()
+
+    expect(onChange).toHaveBeenLastCalledWith({ myBrick: { secret: null, text: 'preset' } })
+  })
+
+  it('keeps the stored value of a loaded object brick when another field changes', () => {
+    const onChange = jest.fn()
+    render(bricks({ myBrick: { secret: 'stored-hash', text: 'orig' } }, onChange, ['myBrick']))
+    flushDebounce()
+    expect(onChange).not.toHaveBeenCalled()
+
+    act(() => { keyedOperations.update(['bricks', 'myBrick', 'text'], 'changed', false) })
+    flushDebounce()
+
+    expect(onChange).toHaveBeenLastCalledWith({ myBrick: { secret: 'stored-hash', text: 'changed' } })
+  })
+
+  // localized fields, and everything the language comparison view renders: it applies the whole top-level value
+  it('keeps the placeholder out of a field inside a form group', () => {
+    render(
+      <Group name="localizedfields">
+        <DataComponent { ...passwordField } />
+      </Group>
+    )
+
+    expect(mockForm.setFieldValue).not.toHaveBeenCalled()
+  })
+
+  it('still shows the placeholder for a stored password on a top-level field', () => {
+    mockForm.getFieldValue.mockReturnValue('stored-hash')
+    render(<DataComponent { ...passwordField } />)
+    expect(mockForm.setFieldValue).toHaveBeenCalledWith(['secret'], '********')
   })
 })
