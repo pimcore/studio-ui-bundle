@@ -9,7 +9,8 @@
  */
 
 import 'reflect-metadata'
-import { DynamicTypeObjectDataPassword } from './dynamic-type-object-data-password'
+import { type FormInstance } from 'antd'
+import { DynamicTypeObjectDataPassword, type PasswordObjectDataDefinition } from './dynamic-type-object-data-password'
 import { type GetGridCellDefinitionProps, type WithEditModalGridCellDefinition } from '../dynamic-type-object-data-abstract'
 
 jest.mock('@Pimcore/app/depency-injection', () => ({ container: { get: () => undefined } }))
@@ -44,5 +45,22 @@ describe('DynamicTypeObjectDataPassword grid cell', () => {
     const type = new SavedDefaultType()
 
     expect(editModalDefinition(type).handleDefaultValue).toBe(type.handleDefaultValue)
+  })
+})
+
+describe('DynamicTypeObjectDataPassword default value', () => {
+  const applyDefault = (value: unknown): jest.Mock => {
+    const setFieldValue = jest.fn()
+    const form = { getFieldValue: () => value, setFieldValue } as unknown as FormInstance
+    new DynamicTypeObjectDataPassword().handleDefaultValue(gridCellProps.objectProps as PasswordObjectDataDefinition, form, ['secret'])
+    return setFieldValue
+  }
+
+  it('shows the placeholder for a stored password', () => {
+    expect(applyDefault('$2y$10$hash')).toHaveBeenCalledWith(['secret'], '********')
+  })
+
+  it.each([null, undefined, ''])('leaves the field empty when nothing is stored (%p)', (value) => {
+    expect(applyDefault(value)).not.toHaveBeenCalled()
   })
 })

@@ -292,9 +292,9 @@ describe('DataComponent display-only default (password placeholder) inside lists
     expect(mockForm.setFieldValue).not.toHaveBeenCalled()
   })
 
-  it('still shows the placeholder on a top-level field', () => {
+  it('still shows the placeholder for a stored password on a top-level field', () => {
+    mockForm.getFieldValue.mockReturnValue('stored-hash')
     render(<DataComponent { ...passwordField } />)
-
     expect(mockForm.setFieldValue).toHaveBeenCalledWith(['secret'], '********')
   })
 })

@@ -45,7 +45,12 @@ export class DynamicTypeObjectDataPassword extends DynamicTypeObjectDataAbstract
   }
 
   handleDefaultValue (props: PasswordObjectDataDefinition, form: FormInstance, fieldName: NamePath): void {
-    form.setFieldValue(fieldName, PASSWORD_PLACEHOLDER)
+    const storedValue: unknown = form.getFieldValue(fieldName)
+
+    // nothing stored: the field stays empty
+    if (storedValue !== null && storedValue !== undefined && storedValue !== '') {
+      form.setFieldValue(fieldName, PASSWORD_PLACEHOLDER)
+    }
   }
 
   getGridCellPreviewComponent (props: GetGridCellDefinitionProps): React.ReactElement {
