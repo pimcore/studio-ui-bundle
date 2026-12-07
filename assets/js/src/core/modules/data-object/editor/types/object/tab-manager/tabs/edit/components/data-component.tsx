@@ -118,7 +118,12 @@ export const DataComponent = (props: DataComponentProps): React.JSX.Element => {
   }, [form, listOperations])
 
   useEffect(() => {
-    if (!objectDataType.isCollectionType) {
+    // the value of a field in a list or group can be handed over as part of a bigger one (the list on any change, the
+    // group by the language comparison view), so a default meant for display only must stay out of it
+    const isPartOfBiggerValue = listOperations !== undefined || groupContext !== undefined
+    const isKeptOut = isPartOfBiggerValue && objectDataType.isDefaultValueDisplayOnly
+
+    if (!objectDataType.isCollectionType && !isKeptOut) {
       objectDataType.handleDefaultValue(_props, defaultValueForm, virtualFieldName)
     }
   }, [defaultValueForm])
