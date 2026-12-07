@@ -76,6 +76,12 @@ describe('useUserHelper: saving the own profile', () => {
     expect(sent('profile').arg.updateUserProfile.oldPassword).toBeUndefined()
   })
 
+  it('sends no password once the new email was reverted', async () => {
+    await save({ email: 'old@example.com', emailPassword: 'current-password' })
+
+    expect(sent('profile').arg.updateUserProfile.oldPassword).toBeUndefined()
+  })
+
   it('shows a refused save and changes nothing else', async () => {
     profileResult = { error: { data: { message: 'Current password is incorrect' } } }
 

@@ -42,6 +42,8 @@ export const useUserHelper = (): UseUserReturn => {
   }
 
   async function updateUserProfile (user): Promise<{ data: UserUpdateProfileApiResponse, error: Error }> {
+    const storedEmail: string = user.email ?? ''
+
     if (user.modifiedCells !== undefined) {
       const mergedKeyBindings = Array.from(([...(user.keyBindings ?? []), ...(user.modifiedCells.keyBindings ?? [])].reduce(
         (map, item: KeyBindingForAUser) => map.set(item.action, item), new Map<string, KeyBindingForAUser>()) as Map<string, KeyBindingForAUser>
@@ -57,6 +59,9 @@ export const useUserHelper = (): UseUserReturn => {
       }
     }
 
+    // the current password goes along with a changed email only: an entry can outlive a reverted one
+    const emailPassword: string | undefined = (user.email ?? '') === storedEmail ? undefined : user.modifiedCells?.emailPassword
+
     const { data, error }: any = await dispatch(api.endpoints.userUpdateProfile.initiate({
       updateUserProfile: {
         firstname: user.firstname,
@@ -69,8 +74,7 @@ export const useUserHelper = (): UseUserReturn => {
         contentLanguages: user.contentLanguages,
         keyBindings: user.keyBindings,
         theme: user.theme,
-        // the current password, asked for when the email changes
-        oldPassword: user.modifiedCells?.emailPassword === '' ? undefined : user.modifiedCells?.emailPassword
+        oldPassword: emailPassword === '' ? undefined : emailPassword
       }
     }))
 

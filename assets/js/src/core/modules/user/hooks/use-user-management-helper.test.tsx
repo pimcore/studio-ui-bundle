@@ -165,6 +165,17 @@ describe('useUserManagementHelper.updateUserById', () => {
     expect(requestOf('userUpdateById').updateUser.oldPassword).toBeUndefined()
   })
 
+  it('sends no current password once the new email was reverted', async () => {
+    setupDispatch({ userUpdateById: { data: user } })
+    const draft = { ...user, id: 1, email: 'old@example.com', storedEmail: 'old@example.com', currentPassword: 'current' }
+
+    const { result } = renderHook(() => useUserManagementHelper())
+    await result.current.updateUserById({ id: 1, user: draft })
+
+    expect(requestOf('userUpdateById').updateUser.oldPassword).toBeUndefined()
+    expect(requestOf('userUpdateById').updateUser).not.toHaveProperty('storedEmail')
+  })
+
   it('leaves the logged-in user as it is when saving the own account is refused', async () => {
     setupDispatch({ userUpdateById: { error: { status: 422, data: { message: 'Current password is incorrect' } } } })
 
