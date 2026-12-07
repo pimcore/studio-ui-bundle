@@ -2646,6 +2646,7 @@ user-profile.two-factor-authentication.disable.confirmation.title: Inaktivera tv
 user-profile.two-factor-authentication.disable.confirmation.text: Du loggar då bara in med ditt användarnamn och lösenord. Du kan konfigurera tvåfaktorsautentisering igen när som helst.
 user-profile.two-factor-authentication.disable.success: Tvåfaktorsautentisering har inaktiverats
 user-profile.two-factor-authentication.disable.error: Tvåfaktorsautentisering kunde inte inaktiveras
+user-profile.current-password: Nuvarande lösenord
 creatable-select.add-custom-option: Lägg till anpassat alternativ
 creatable-select.press-enter-to-add: Tryck Enter för att lägga till
 creatable-select.option-added: '{{label}} tillagt'

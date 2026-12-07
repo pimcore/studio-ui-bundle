@@ -42,6 +42,8 @@ export const useUserHelper = (): UseUserReturn => {
   }
 
   async function updateUserProfile (user): Promise<{ data: UserUpdateProfileApiResponse, error: Error }> {
+    const storedEmail: string = user.email ?? ''
+
     if (user.modifiedCells !== undefined) {
       const mergedKeyBindings = Array.from(([...(user.keyBindings ?? []), ...(user.modifiedCells.keyBindings ?? [])].reduce(
         (map, item: KeyBindingForAUser) => map.set(item.action, item), new Map<string, KeyBindingForAUser>()) as Map<string, KeyBindingForAUser>
@@ -57,6 +59,9 @@ export const useUserHelper = (): UseUserReturn => {
       }
     }
 
+    // the current password goes along with a changed email only: an entry can outlive a reverted one
+    const emailPassword: string | undefined = (user.email ?? '') === storedEmail ? undefined : user.modifiedCells?.emailPassword
+
     const { data, error }: any = await dispatch(api.endpoints.userUpdateProfile.initiate({
       updateUserProfile: {
         firstname: user.firstname,
@@ -69,9 +74,16 @@ export const useUserHelper = (): UseUserReturn => {
         memorizeTabs: user.memorizeTabs,
         contentLanguages: user.contentLanguages,
         keyBindings: user.keyBindings,
-        theme: user.theme
+        theme: user.theme,
+        oldPassword: emailPassword === '' ? undefined : emailPassword
       }
     }))
+
+    // a refused profile save ends here: nothing else is changed and the entries stay in the form
+    if (error !== undefined) {
+      await handleNotification(t('user-management.save-user.success'), error)
+      return data
+    }
 
     if (user?.modifiedCells?.password !== undefined || user?.modifiedCells?.passwordConfirmation !== undefined || user?.modifiedCells?.oldPassword !== undefined) {
       const { error: passwordError }: any = await dispatch(api.endpoints.userUpdatePasswordById.initiate({
@@ -88,7 +100,7 @@ export const useUserHelper = (): UseUserReturn => {
       return data
     }
 
-    await handleNotification(t('user-management.save-user.success'), error)
+    await handleNotification(t('user-management.save-user.success'))
 
     if (data !== undefined) {
       dispatch(userProfileUpdated(data))

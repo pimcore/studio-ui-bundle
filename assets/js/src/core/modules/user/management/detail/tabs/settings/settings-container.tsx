@@ -49,6 +49,29 @@ const SettingsContainer = ({ ...props }): React.JSX.Element => {
 
   const [passwordType, setPasswordType] = React.useState<'text' | 'password'>('password')
 
+  // the own email and password change only with the current password
+  const email: string | null | undefined = Form.useWatch('email', form)
+  const password: string | undefined = Form.useWatch('password', form)
+  const isOwnAccount = user?.id === openedUser?.id
+  const isOwnEmailChanged = isOwnAccount && (email ?? openedUser?.email ?? '') !== (openedUser?.storedEmail ?? '')
+  const isOwnPasswordEntered = isOwnAccount && (password ?? openedUser?.password ?? '') !== ''
+
+  // entered passwords are gone once the user is saved or reloaded, so the next save does not send them again
+  useEffect(() => {
+    if (openedUser?.modified === false) {
+      form.resetFields(['password', 'currentPassword'])
+    }
+  }, [openedUser?.modified])
+
+  const currentPasswordField = (
+    <Form.Item
+      label={ t('user-profile.current-password') }
+      name={ 'currentPassword' }
+    >
+      <Input.Password autoComplete={ 'current-password' } />
+    </Form.Item>
+  )
+
   const buildFormValues = (): object => ({
     active: openedUser?.active,
     admin: openedUser?.admin,
@@ -174,6 +197,8 @@ const SettingsContainer = ({ ...props }): React.JSX.Element => {
                     />
                   </Form.Item>
 
+                  {isOwnPasswordEntered && !isOwnEmailChanged && currentPasswordField}
+
                   <Form.Item
                     name={ 'twoFactorAuthenticationRequired' }
                     style={ { marginBottom: '0' } }
@@ -206,6 +231,7 @@ const SettingsContainer = ({ ...props }): React.JSX.Element => {
           <CustomisationAccordion
             active={ openedUser?.active }
             email={ openedUser?.email }
+            emailPasswordField={ isOwnEmailChanged ? currentPasswordField : null }
             hasUnsavedChanges={ openedUser?.modified === true }
             isAdmin={ openedUser?.admin }
             lastLogin={ openedUser?.lastLogin }

@@ -44,6 +44,7 @@ import { useTranslation } from 'react-i18next'
 import type { UseTrackableChangesDraftReturn } from '@Pimcore/modules/user/hooks/use-user-management-trackable-changes'
 import trackError, { ApiError } from '@Pimcore/modules/app/error-handler'
 import { useUser } from '@Pimcore/modules/auth/hooks/use-user'
+import { setUser } from '@Pimcore/modules/auth/user/user-slice'
 import { usePerspectives } from '@Pimcore/modules/perspectives/hooks/use-perspectives'
 import { useMessage } from '@Pimcore/components/message/useMessage'
 
@@ -54,6 +55,8 @@ interface AddItemArgs {
 
 interface IUser extends User {
   password?: string
+  currentPassword?: string
+  storedEmail?: string | null
 }
 
 interface UseUserReturn extends
@@ -181,10 +184,12 @@ export const useUserManagementHelper = (): UseUserReturn => {
   }
 
   async function updateUserById (props: { id: number, user: IUser }): Promise<{ data: UserUpdateByIdApiResponse, error: Error }> {
-    const { id, user } = props
-
+    const { id, user: { currentPassword, storedEmail, ...user } } = props
+    const isPasswordNeeded = (user.email ?? '') !== (storedEmail ?? '') || (user.password ?? '') !== '' // not for a reverted email
+    const oldPassword = isPasswordNeeded && currentPassword !== '' ? currentPassword : undefined
     const updateUser: User2 = {
       ...user,
+      oldPassword,
       twoFactorAuthenticationRequired: user?.twoFactorAuthentication?.required ?? false,
       parentId: user.parentId ?? 0,
       dateTimeLocale: user.dateTimeLocale ?? '',
@@ -193,20 +198,14 @@ export const useUserManagementHelper = (): UseUserReturn => {
       welcomeScreenTarget: undefined
     }
 
-    const { data, error }: any = await dispatch(api.endpoints.userUpdateById.initiate({
-      id,
-      updateUser
-    }))
+    const { data, error }: any = await dispatch(api.endpoints.userUpdateById.initiate({ id, updateUser }))
 
     if (isUndefined(user.password) || !isUndefined(error)) { // no password change after a rejected save
       await handleNotification(t('user-management.save-user.success'), error)
     } else {
       const { error: passwordError }: any = await dispatch(api.endpoints.userUpdatePasswordById.initiate({
         id,
-        body: {
-          password: user.password,
-          passwordConfirmation: user.password
-        }
+        body: { password: user.password, passwordConfirmation: user.password, oldPassword }
       }))
 
       await handleNotification(t('user-management.save-user.success'), passwordError)
@@ -220,6 +219,7 @@ export const useUserManagementHelper = (): UseUserReturn => {
     if (isUndefined(error) && !isUndefined(data)) {
       const userDraft: UserDraft = { ...data, modified: false, changes: {}, modifiedCells: {} }
       dispatch(userUpdated(userDraft))
+      if (currentUser.id === id) dispatch(setUser({ ...currentUser, email: data.email })) // "My Profile" compares with it
     }
 
     return data

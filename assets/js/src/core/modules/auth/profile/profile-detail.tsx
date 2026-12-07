@@ -51,6 +51,9 @@ const ProfileDetail = ({ id, resetPassword = false }: IProfileDetail): React.JSX
 
   const [passwordType, setPasswordType] = useState<'text' | 'password'>('password')
 
+  const email: string | null | undefined = Form.useWatch('email', form)
+  const isEmailChanged = (email ?? user?.email ?? '') !== (user?.email ?? '')
+
   const validLocalesOptions = [{ value: '', label: '(system)' },
     ...Object.entries(validLocales as Record<string, string>).map(([key, value]) => ({
       value: key,
@@ -73,12 +76,13 @@ const ProfileDetail = ({ id, resetPassword = false }: IProfileDetail): React.JSX
         theme: user?.theme,
         password: '',
         passwordConfirmation: '',
-        oldPassword: ''
+        oldPassword: '',
+        emailPassword: ''
       })
 
       setKeyBindingsModified(false)
     }
-  }, [user?.modified])
+  }, [user?.modified, user?.email]) // the email can also be saved in User Management
 
   const handleOnChangeKeyBindings = (name: string, code: object): void => {
     let modifiedKeyBindings: KeyBinding[] = Array.isArray(user?.modifiedCells?.keyBindings)
@@ -147,6 +151,15 @@ const ProfileDetail = ({ id, resetPassword = false }: IProfileDetail): React.JSX
                   >
                     <Input type={ 'email' } />
                   </Form.Item>
+
+                  {isEmailChanged && (
+                    <Form.Item
+                      label={ t('user-profile.current-password') }
+                      name={ 'emailPassword' }
+                    >
+                      <Input.Password autoComplete={ 'current-password' } />
+                    </Form.Item>
+                  )}
 
                   <Form.Item
                     label={ t('user-management.language') }

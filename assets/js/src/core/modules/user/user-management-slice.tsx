@@ -20,11 +20,16 @@ import { isUndefined } from 'lodash'
 
 export interface UserDraft extends User, TrackableChangesDraft {
   password?: string
+  currentPassword?: string
+  storedEmail?: string | null
   image?: string
   modified: boolean
 }
 
 export const userAdapter: EntityAdapter<UserDraft, number> = createEntityAdapter<UserDraft>({})
+
+// a loaded or saved user: its email is the stored one and no entered password is pending
+const toStoredUser = (user: UserDraft): UserDraft => ({ ...user, storedEmail: user.email, password: undefined, currentPassword: undefined })
 
 export const slice = createSlice({
   name: 'user',
@@ -56,7 +61,7 @@ export const slice = createSlice({
     },
     userFetched: (state, action: PayloadAction<UserDraft>): void => {
       if (action.payload.id !== undefined) {
-        userAdapter.upsertOne(state, { ...action.payload })
+        userAdapter.upsertOne(state, toStoredUser(action.payload))
       }
     },
     userRemoved: (state, action: PayloadAction<number>): void => {
@@ -93,7 +98,7 @@ export const slice = createSlice({
       userAdapter.updateOne(state, update)
     },
     userUpdated: (state, action: PayloadAction<UserDraft>): void => {
-      userAdapter.upsertOne(state, { ...action.payload })
+      userAdapter.upsertOne(state, toStoredUser(action.payload))
     },
     userAvailablePermissionsFetched: (state, action: PayloadAction<UserGetAvailablePermissionsApiResponse>): void => {
       state.availablePermissions = action.payload.items
