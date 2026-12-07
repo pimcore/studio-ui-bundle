@@ -2646,6 +2646,7 @@ user-profile.two-factor-authentication.disable.confirmation.title: Disattiva aut
 user-profile.two-factor-authentication.disable.confirmation.text: Accederà solo con nome utente e password. Può configurare di nuovo l'autenticazione a due fattori in qualsiasi momento.
 user-profile.two-factor-authentication.disable.success: L'autenticazione a due fattori è stata disattivata
 user-profile.two-factor-authentication.disable.error: Impossibile disattivare l'autenticazione a due fattori
+user-profile.current-password: Password attuale
 creatable-select.add-custom-option: Aggiungi opzione personalizzata
 creatable-select.press-enter-to-add: Premere Invio per aggiungere
 creatable-select.option-added: '{{label}} aggiunto'

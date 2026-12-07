@@ -55,6 +55,10 @@ jest.mock('@Pimcore/modules/auth/hooks/use-user', () => ({
   useUser: () => ({ id: 1, isAdmin: true })
 }))
 
+jest.mock('@Pimcore/modules/auth/user/user-slice', () => ({
+  setUser: (payload: unknown) => ({ type: 'auth/setUser', payload })
+}))
+
 jest.mock('@Pimcore/modules/perspectives/hooks/use-perspectives', () => ({
   usePerspectives: () => ({ refreshPerspectives: jest.fn() })
 }))
@@ -78,6 +82,9 @@ const dispatchedEndpoints = (): unknown[] =>
   mockDispatch.mock.calls
     .map(([action]) => action?.endpoint)
     .filter((endpoint) => !isUndefined(endpoint))
+
+const requestOf = (endpoint: string): any =>
+  mockDispatch.mock.calls.map(([action]) => action).find((action) => action?.endpoint === endpoint)?.arg
 
 const dispatchedUserUpdated = (): unknown[] =>
   mockDispatch.mock.calls
@@ -147,6 +154,61 @@ describe('useUserManagementHelper.updateUserById', () => {
 
     expect(dispatchedUserUpdated()).toHaveLength(1)
     expect(mockMessageError).toHaveBeenCalledWith('Password too short')
+  })
+
+  it('sends the current password with the user and the password change', async () => {
+    setupDispatch({ userUpdateById: { data: user }, userUpdatePasswordById: { data: null } })
+
+    const { result } = renderHook(() => useUserManagementHelper())
+    await result.current.updateUserById({ id: 1, user: { ...user, password: 'new-password-1', currentPassword: 'current' } })
+
+    expect(requestOf('userUpdateById').updateUser).toMatchObject({ oldPassword: 'current' })
+    expect(requestOf('userUpdateById').updateUser).not.toHaveProperty('currentPassword')
+    expect(requestOf('userUpdatePasswordById').body).toMatchObject({ oldPassword: 'current' })
+  })
+
+  it('sends no current password when none was entered', async () => {
+    setupDispatch({ userUpdateById: { data: user } })
+
+    const { result } = renderHook(() => useUserManagementHelper())
+    await result.current.updateUserById({ id: 1, user: { ...user, currentPassword: '' } })
+
+    expect(requestOf('userUpdateById').updateUser.oldPassword).toBeUndefined()
+  })
+
+  it('sends no current password once the new email was reverted', async () => {
+    setupDispatch({ userUpdateById: { data: user } })
+    const draft = { ...user, id: 1, email: 'old@example.com', storedEmail: 'old@example.com', currentPassword: 'current' }
+
+    const { result } = renderHook(() => useUserManagementHelper())
+    await result.current.updateUserById({ id: 1, user: draft })
+
+    expect(requestOf('userUpdateById').updateUser.oldPassword).toBeUndefined()
+    expect(requestOf('userUpdateById').updateUser).not.toHaveProperty('storedEmail')
+  })
+
+  it('leaves the logged-in user as it is when saving the own account is refused', async () => {
+    setupDispatch({ userUpdateById: { error: { status: 422, data: { message: 'Current password is incorrect' } } } })
+
+    const { result } = renderHook(() => useUserManagementHelper())
+    await result.current.updateUserById({ id: 1, user: { ...user, id: 1, email: 'new@example.com', currentPassword: 'wrong' } })
+
+    expect(mockDispatch.mock.calls.map(([action]) => action?.type)).not.toContain('auth/setUser')
+    expect(mockMessageError).toHaveBeenCalledWith('Current password is incorrect')
+  })
+
+  it.each([
+    ['the own account', 1, ['auth/setUser']],
+    ['another user', 42, []]
+  ])('updates the email of the logged-in user as needed after saving %s', async (_, id, expected) => {
+    setupDispatch({ userUpdateById: { data: { ...user, id, email: 'new@example.com' } } })
+
+    const { result } = renderHook(() => useUserManagementHelper())
+    await result.current.updateUserById({ id, user })
+
+    const taken = mockDispatch.mock.calls.map(([action]) => action).filter((action) => action?.type === 'auth/setUser')
+    expect(taken.map((action) => action.type)).toEqual(expected)
+    expect(taken.every((action) => action.payload.email === 'new@example.com')).toBe(true)
   })
 })
 

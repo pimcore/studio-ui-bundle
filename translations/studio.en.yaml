@@ -2656,6 +2656,7 @@ user-profile.two-factor-authentication.disable.confirmation.title: Disable two-f
 user-profile.two-factor-authentication.disable.confirmation.text: You will log in with your username and password only. You can set up two-factor authentication again at any time.
 user-profile.two-factor-authentication.disable.success: Two-factor authentication has been disabled
 user-profile.two-factor-authentication.disable.error: Two-factor authentication could not be disabled
+user-profile.current-password: Current Password
 creatable-select.add-custom-option: Add custom option
 creatable-select.press-enter-to-add: Press Enter to add
 creatable-select.option-added: '{{label}} added'

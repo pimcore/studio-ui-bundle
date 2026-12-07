@@ -2646,6 +2646,7 @@ user-profile.two-factor-authentication.disable.confirmation.title: Wyłącz uwie
 user-profile.two-factor-authentication.disable.confirmation.text: Będziesz logować się tylko za pomocą nazwy użytkownika i hasła. Uwierzytelnianie dwuetapowe możesz ponownie skonfigurować w dowolnym momencie.
 user-profile.two-factor-authentication.disable.success: Uwierzytelnianie dwuetapowe zostało wyłączone
 user-profile.two-factor-authentication.disable.error: Nie udało się wyłączyć uwierzytelniania dwuetapowego
+user-profile.current-password: Aktualne hasło
 creatable-select.add-custom-option: Dodaj niestandardową opcję
 creatable-select.press-enter-to-add: Naciśnij Enter, aby dodać
 creatable-select.option-added: '{{label}} dodane'

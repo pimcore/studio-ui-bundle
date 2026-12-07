@@ -2646,6 +2646,7 @@ user-profile.two-factor-authentication.disable.confirmation.title: Deaktiver tof
 user-profile.two-factor-authentication.disable.confirmation.text: Du logger da bare inn med brukernavn og passord. Du kan sette opp tofaktorautentisering igjen når som helst.
 user-profile.two-factor-authentication.disable.success: Tofaktorautentisering er deaktivert
 user-profile.two-factor-authentication.disable.error: Tofaktorautentisering kunne ikke deaktiveres
+user-profile.current-password: Nåværende passord
 creatable-select.add-custom-option: Legg til egendefinert alternativ
 creatable-select.press-enter-to-add: Trykk Enter for å legge til
 creatable-select.option-added: '{{label}} lagt til'

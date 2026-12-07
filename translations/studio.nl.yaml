@@ -2646,6 +2646,7 @@ user-profile.two-factor-authentication.disable.confirmation.title: Tweefactoraut
 user-profile.two-factor-authentication.disable.confirmation.text: Je logt dan alleen nog in met je gebruikersnaam en wachtwoord. Je kunt tweefactorauthenticatie op elk moment opnieuw instellen.
 user-profile.two-factor-authentication.disable.success: Tweefactorauthenticatie is uitgeschakeld
 user-profile.two-factor-authentication.disable.error: Tweefactorauthenticatie kon niet worden uitgeschakeld
+user-profile.current-password: Huidig wachtwoord
 creatable-select.add-custom-option: Aangepaste optie toevoegen
 creatable-select.press-enter-to-add: Druk op Enter om toe te voegen
 creatable-select.option-added: '{{label}} toegevoegd'

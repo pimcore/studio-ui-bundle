@@ -27,6 +27,7 @@ const PASSWORD_PLACEHOLDER = '********'
 export class DynamicTypeObjectDataPassword extends DynamicTypeObjectDataAbstract {
   id: string = 'password'
   gridCellEditMode: EditMode = 'edit-modal'
+  isDefaultValueDisplayOnly: boolean = true
 
   getObjectDataComponent (props: PasswordObjectDataDefinition): React.ReactElement<AbstractObjectDataDefinition> {
     return (
@@ -44,7 +45,12 @@ export class DynamicTypeObjectDataPassword extends DynamicTypeObjectDataAbstract
   }
 
   handleDefaultValue (props: PasswordObjectDataDefinition, form: FormInstance, fieldName: NamePath): void {
-    form.setFieldValue(fieldName, PASSWORD_PLACEHOLDER)
+    const storedValue: unknown = form.getFieldValue(fieldName)
+
+    // nothing stored: the field stays empty
+    if (storedValue !== null && storedValue !== undefined && storedValue !== '') {
+      form.setFieldValue(fieldName, PASSWORD_PLACEHOLDER)
+    }
   }
 
   getGridCellPreviewComponent (props: GetGridCellDefinitionProps): React.ReactElement {
