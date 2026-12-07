@@ -165,10 +165,20 @@ describe('useUserManagementHelper.updateUserById', () => {
     expect(requestOf('userUpdateById').updateUser.oldPassword).toBeUndefined()
   })
 
+  it('leaves the logged-in user as it is when saving the own account is refused', async () => {
+    setupDispatch({ userUpdateById: { error: { status: 422, data: { message: 'Current password is incorrect' } } } })
+
+    const { result } = renderHook(() => useUserManagementHelper())
+    await result.current.updateUserById({ id: 1, user: { ...user, id: 1, email: 'new@example.com', currentPassword: 'wrong' } })
+
+    expect(mockDispatch.mock.calls.map(([action]) => action?.type)).not.toContain('auth/setUser')
+    expect(mockMessageError).toHaveBeenCalledWith('Current password is incorrect')
+  })
+
   it.each([
     ['the own account', 1, ['auth/setUser']],
     ['another user', 42, []]
-  ])('takes a saved email over to the logged-in user for %s only', async (_, id, expected) => {
+  ])('updates the email of the logged-in user as needed after saving %s', async (_, id, expected) => {
     setupDispatch({ userUpdateById: { data: { ...user, id, email: 'new@example.com' } } })
 
     const { result } = renderHook(() => useUserManagementHelper())
