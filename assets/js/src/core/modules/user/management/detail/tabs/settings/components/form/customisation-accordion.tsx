@@ -21,8 +21,10 @@ import { useLanguageLookup } from '@Pimcore/modules/translations/hooks/use-langu
 
 interface ICustomisationAccordion {
   isAdmin?: boolean
+  /** shown below the email */
+  emailPasswordField?: React.ReactNode
 }
-const CustomisationAccordion = ({ isAdmin, ...props }: ICustomisationAccordion): React.JSX.Element => {
+const CustomisationAccordion = ({ isAdmin, emailPasswordField, ...props }: ICustomisationAccordion): React.JSX.Element => {
   const { t } = useTranslation()
   const { availableAdminLanguages, validLocales } = useSettings()
   const { getDisplayName } = useLanguageLookup()
@@ -101,6 +103,8 @@ const CustomisationAccordion = ({ isAdmin, ...props }: ICustomisationAccordion):
         >
           <Input type={ 'email' } />
         </Form.Item>
+
+        {emailPasswordField}
 
         <Form.Item
           label={ t('user-management.language') }

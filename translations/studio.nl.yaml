@@ -2281,6 +2281,7 @@ user-profile.password-old: Oud wachtwoord
 user-profile.password-new: Nieuw wachtwoord
 user-profile.password-repeat: Wachtwoord herhalen
 user-profile.password-repeat-error: Wachtwoorden komen niet overeen
+user-profile.current-password: Huidig wachtwoord
 creatable-select.add-custom-option: Aangepaste optie toevoegen
 creatable-select.add: Toevoegen
 creatable-select.option-already-exists: Optie bestaat al

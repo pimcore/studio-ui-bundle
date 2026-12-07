@@ -2281,6 +2281,7 @@ user-profile.password-old: Stare hasło
 user-profile.password-new: Nowe hasło
 user-profile.password-repeat: Powtórz hasło
 user-profile.password-repeat-error: Hasła nie są zgodne
+user-profile.current-password: Aktualne hasło
 creatable-select.add-custom-option: Dodaj niestandardową opcję
 creatable-select.add: Dodaj
 creatable-select.option-already-exists: Opcja już istnieje
