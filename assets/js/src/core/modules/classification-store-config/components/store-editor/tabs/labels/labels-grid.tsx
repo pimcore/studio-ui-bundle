@@ -115,17 +115,13 @@ export const LabelsGrid = ({
       meta: { editable: false },
       size: 260,
       cell: (info) => (
-        <Flex
-          gap="mini"
-          style={ { padding: '4px 8px' } }
-          vertical
-        >
+        <Flex vertical>
           <Text strong>{info.row.original.entity}</Text>
           <Text type="secondary">{info.row.original.source}</Text>
         </Flex>
       )
     }),
-    ...languages.map((language) =>
+    ...languages.map((language, index) =>
       columnHelper.accessor(languageColumnId(language), {
         id: languageColumnId(language),
         header: () => (
@@ -134,7 +130,7 @@ export const LabelsGrid = ({
             language={ language }
           />
         ),
-        meta: { editable, type: 'input' },
+        meta: { editable, type: 'input', ...(index === languages.length - 1 ? { autoWidth: true } : {}) },
         size: COLUMN_WIDTH
       })
     )
@@ -194,16 +190,15 @@ export const LabelsGrid = ({
   }
 
   return (
-    <div data-testid="classification-store-labels-grid">
-      <Grid
-        columns={ columns }
-        data={ rows }
-        dataTestId="classification-store-labels-grid-table"
-        modifiedCells={ modifiedCells }
-        onUpdateCellData={ (args) => { void onUpdateCellData(args as never) } }
-        resizable
-        setRowId={ (row: LabelGridRow) => String(row.rowId) }
-      />
-    </div>
+    <Grid
+      autoWidth
+      columns={ columns }
+      data={ rows }
+      dataTestId="classification-store-labels-grid-table"
+      modifiedCells={ modifiedCells }
+      onUpdateCellData={ (args) => { void onUpdateCellData(args as never) } }
+      resizable
+      setRowId={ (row: LabelGridRow) => String(row.rowId) }
+    />
   )
 }

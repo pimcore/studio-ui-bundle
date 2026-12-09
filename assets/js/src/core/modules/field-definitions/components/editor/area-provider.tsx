@@ -12,6 +12,8 @@ import React, { createContext, useContext, useMemo } from 'react'
 
 export interface IAreaContext {
   area: string[]
+  /** Extra fields merged into the FieldDefinitionContext passed to getFormFields. */
+  extraContext?: Record<string, unknown>
 }
 
 export const AreaContext = createContext<IAreaContext | undefined>(undefined)
@@ -19,14 +21,16 @@ export const AreaContext = createContext<IAreaContext | undefined>(undefined)
 export interface AreaProviderProps {
   area: string[]
   children: React.ReactNode
+  /** Extra fields merged into the FieldDefinitionContext passed to getFormFields. */
+  extraContext?: Record<string, unknown>
 }
 
 export const AreaProvider = (props: AreaProviderProps): React.JSX.Element => {
   return useMemo(() => (
-    <AreaContext.Provider value={ { area: props.area } }>
+    <AreaContext.Provider value={ { area: props.area, extraContext: props.extraContext } }>
       {props.children}
     </AreaContext.Provider>
-  ), [props.area, props.children])
+  ), [props.area, props.children, props.extraContext])
 }
 
 export const useArea = (): IAreaContext => {

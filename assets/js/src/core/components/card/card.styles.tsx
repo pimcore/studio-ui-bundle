@@ -103,11 +103,11 @@ export const useStyles = createStyles(({ token, css }) => {
 
         .ant-card-head {
           border-bottom: transparent;
-          padding: ${token.paddingSM}px ${token.paddingSM}px ${token.paddingXXS}px;
+          padding: ${token.paddingXS}px ${token.paddingSM}px 0;
         }
 
         .ant-card-body {
-          padding: ${token.paddingXS}px ${token.paddingSM}px ${token.paddingSM}px;
+          padding: 0;
         }
       }
     `

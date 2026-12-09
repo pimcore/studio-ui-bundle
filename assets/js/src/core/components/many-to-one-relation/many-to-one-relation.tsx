@@ -149,7 +149,7 @@ export const ManyToOneRelation = (props: ManyToOneRelationProps): React.JSX.Elem
         value={ value }
       />
       <Flex
-        gap="extra-small"
+        gap="mini"
         justify={ props.vertical === true ? 'start' : undefined }
       >
         {props.hideOpenButton !== true && (props.allowPathTextInput !== true || props.showOpenForTextInput === true) && !isNull(value) && (
@@ -162,41 +162,6 @@ export const ManyToOneRelation = (props: ManyToOneRelationProps): React.JSX.Elem
               icon={ { value: 'open-folder' } }
               onClick={ clickOpenElement }
               style={ { flex: '0 0 auto' } }
-              type="default"
-            />
-          </Tooltip>
-        )}
-
-        {props.assetInlineDownloadAllowed === true && value?.textInput !== true && (
-          <Tooltip
-            key="download"
-            mouseEnterDelay={ actionTooltipDelay }
-            title={ t('download') }
-          >
-            <IconButton
-              disabled={ value?.type !== 'asset' || value?.subtype === 'folder' }
-              icon={ { value: 'download' } }
-              onClick={ () => {
-                download(
-                  String(value?.id)
-                )
-              } }
-              type="default"
-            />
-          </Tooltip>
-        )}
-
-        {props.allowToClearRelation === true && !(isNull(value) || props.disabled === true) && (
-          <Tooltip
-            key="empty"
-            mouseEnterDelay={ actionTooltipDelay }
-            title={ t('empty') }
-          >
-            <IconButton
-              icon={ { value: 'trash' } }
-              onClick={ () => {
-                handleValueChange(null)
-              } }
               type="default"
             />
           </Tooltip>
@@ -223,6 +188,25 @@ export const ManyToOneRelation = (props: ManyToOneRelationProps): React.JSX.Elem
           />
         )}
 
+        {props.assetInlineDownloadAllowed === true && value?.textInput !== true && (
+          <Tooltip
+            key="download"
+            mouseEnterDelay={ actionTooltipDelay }
+            title={ t('download') }
+          >
+            <IconButton
+              disabled={ value?.type !== 'asset' || value?.subtype === 'folder' }
+              icon={ { value: 'download' } }
+              onClick={ () => {
+                download(
+                  String(value?.id)
+                )
+              } }
+              type="default"
+            />
+          </Tooltip>
+        )}
+
         {isEnabled && props.assetsAllowed === true && props.disableInlineUpload !== true && (
           <ModalUploadButton
             maxItems={ 1 }
@@ -230,6 +214,22 @@ export const ManyToOneRelation = (props: ManyToOneRelationProps): React.JSX.Elem
             onSuccess={ handleAssetUpload }
             targetFolderPath={ props.assetUploadPath ?? undefined }
           />
+        )}
+
+        {props.allowToClearRelation === true && !(isNull(value) || props.disabled === true) && (
+          <Tooltip
+            key="empty"
+            mouseEnterDelay={ actionTooltipDelay }
+            title={ t('empty') }
+          >
+            <IconButton
+              icon={ { value: 'trash' } }
+              onClick={ () => {
+                handleValueChange(null)
+              } }
+              type="default"
+            />
+          </Tooltip>
         )}
 
         {props.additionalButtons?.(value)}
