@@ -117,6 +117,7 @@ const putsOtherLanguagesAtRisk = (from: KeyLocalization, to: KeyLocalization): b
 interface KeyLocalizationContextValue {
   localization: KeyLocalization
   setLocalization: (value: KeyLocalization) => void
+  identifier?: string | null
 }
 const KeyLocalizationContext = createContext<KeyLocalizationContextValue | null>(null)
 
@@ -124,18 +125,35 @@ const KeyLocalizationContext = createContext<KeyLocalizationContextValue | null>
 const KeyLocalizationSection = (): React.JSX.Element => {
   const { t } = useTranslation()
   const ctx = useContext(KeyLocalizationContext)!
-  const { localization, setLocalization } = ctx
+  const { localization, setLocalization, identifier } = ctx
 
   return (
     <Flex
       gap='extra-small'
       vertical
     >
-      <Switch
-        checked={ localization !== INHERIT }
-        labelRight={ t('classification-store.key-localization') }
-        onChange={ (checked) => { setLocalization(checked ? NOT_LOCALIZED : INHERIT) } }
-      />
+      <Flex
+        align='center'
+        justify='space-between'
+      >
+        <Switch
+          checked={ localization !== INHERIT }
+          labelRight={ t('classification-store.key-localization') }
+          onChange={ (checked) => { setLocalization(checked ? NOT_LOCALIZED : INHERIT) } }
+        />
+        {identifier != null && (
+          <Flex
+            align="center"
+            gap="mini"
+          >
+            <Text
+              strong
+              type="secondary"
+            >{t('classification-store.columns.matching-id')}</Text>
+            <Text type="secondary">{identifier}</Text>
+          </Flex>
+        )}
+      </Flex>
       {localization === INHERIT
         ? (
           <Text type="secondary">{t('classification-store.key-localization.inherit-description')}</Text>
@@ -475,8 +493,9 @@ export const KeyDefinitionModal = ({
 
   const localizationContextValue = useMemo(() => ({
     localization,
-    setLocalization
-  }), [localization])
+    setLocalization,
+    identifier: keyDetail?.identifier
+  }), [localization, keyDetail?.identifier])
 
   return (
     <Modal
