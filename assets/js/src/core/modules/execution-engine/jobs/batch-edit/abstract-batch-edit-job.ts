@@ -93,10 +93,12 @@ export abstract class AbstractBatchEditJob implements JobInterface {
   protected abstract executeEditRequest (): Promise<number | null>
 
   protected async handleCompletion (): Promise<void> {
-    await this.refreshGrid()
-
-    if (this.onFinish !== undefined) {
-      await this.onFinish()
+    try {
+      await this.refreshGrid()
+    } finally {
+      if (this.onFinish !== undefined) {
+        await this.onFinish()
+      }
     }
   }
 

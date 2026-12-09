@@ -72,6 +72,16 @@ describe('AbstractBatchEditJob: grid refresh after the job finished', () => {
     expect(calls).toEqual(['refresh', 'finish'])
   })
 
+  it('runs onFinish even when the grid refresh fails', async () => {
+    const refreshGrid = jest.fn().mockRejectedValue(new Error('network'))
+    const onFinish = jest.fn()
+    const onJobCompletion = await runAndGetCompletion(refreshGrid, onFinish)
+
+    await onJobCompletion({ isFinished: true, status: 'finished' })
+
+    expect(onFinish).toHaveBeenCalledTimes(1)
+  })
+
   it('does not refresh the grid when the job did not finish', async () => {
     const refreshGrid = jest.fn().mockResolvedValue(undefined)
     const onJobCompletion = await runAndGetCompletion(refreshGrid)
