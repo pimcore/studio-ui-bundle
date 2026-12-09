@@ -34,6 +34,7 @@ export interface LinkValue {
 
 export interface LinkProps {
   disabled?: boolean
+  id?: string
   inherited?: boolean
   value?: LinkValue | null
   onChange?: (value?: LinkValue | null) => void

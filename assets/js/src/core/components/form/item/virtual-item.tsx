@@ -10,7 +10,7 @@
 
 import { type FormItemProps } from 'antd'
 import React, { useCallback, useEffect, useId, useMemo, useRef } from 'react'
-import { ItemProvider } from './provider/item/item-provider'
+import { ItemProvider, type ItemData } from './provider/item/item-provider'
 import { useStyles } from './virtual-item.styles'
 import { Space } from '@Pimcore/components/space/space'
 import { Tooltip } from '@Pimcore/components/tooltip/tooltip'
@@ -35,12 +35,23 @@ function toNamePath (name: FormItemProps['name']): Array<string | number> {
   return [name]
 }
 
+function focusButtonFromLabel (event: React.MouseEvent<HTMLLabelElement>): void {
+  const control = event.currentTarget.control
+  if (!(control instanceof HTMLButtonElement)) return
+  if (event.target instanceof Element && event.target.closest('button, a') !== null) return
+
+  // A virtual field can use a button to open its editor. Focus it without opening the editor.
+  event.preventDefault()
+  control.focus()
+}
+
 export const VirtualItem = ({ children, ...props }: VirtualItemProps): React.JSX.Element => {
   const { label, className, hidden, id, rules, validateTrigger, name, required } = props
   const { styles } = useStyles()
   const formInstance = useFormInstance()
   const registry = useVirtualValidatorRegistry()
   const mountId = useId()
+  const controlId = id ?? mountId
 
   const fieldName = useMemo(() => nameToString(name), [name])
 
@@ -95,12 +106,14 @@ export const VirtualItem = ({ children, ...props }: VirtualItemProps): React.JSX
     validationState.validateStatus !== '' ? `virtual-item--${validationState.validateStatus}` : ''
   ].filter(Boolean).join(' ')
 
-  const itemWithValidation = useMemo(() => ({
+  const itemWithValidation = useMemo<ItemData>(() => ({
     ...props,
+    id: controlId,
+    isVirtual: true,
     validationState,
     onValidate: validate,
     onUpdateCurrentValue
-  }), [props, validationState, validate, onUpdateCurrentValue])
+  }), [props, controlId, validationState, validate, onUpdateCurrentValue])
 
   return (
     <ItemProvider item={ itemWithValidation }>
@@ -111,7 +124,11 @@ export const VirtualItem = ({ children, ...props }: VirtualItemProps): React.JSX
         {label !== undefined && (
           <div className="virtual-item__label">
             <Space size="mini">
-              <label htmlFor={ id }>
+              {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- The label forwards pointer focus to the field, which is already keyboard accessible. */}
+              <label
+                htmlFor={ props.htmlFor ?? controlId }
+                onClick={ focusButtonFromLabel }
+              >
                 <Space size="extra-small">
                   {label}
 
