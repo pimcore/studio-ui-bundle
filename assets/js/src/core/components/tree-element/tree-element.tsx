@@ -13,6 +13,7 @@ import { Dropdown, type MenuProps, Tree, type TreeDataNode, type TreeProps } fro
 import cn from 'classnames'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '@Pimcore/components/icon/icon'
+import { useSubmenuAim } from '@Pimcore/components/menu/use-submenu-aim'
 import { TreeElementItem } from './tree-element-item'
 import { useStyles } from './tree-element.styles'
 import { type IconColorGroup } from '@sdk/components'
@@ -125,6 +126,7 @@ const TreeElement = (props: ITreeElementProps): React.JSX.Element => {
   const contextMenuItems: MenuProps['items'] = contextMenuNode?.actions !== undefined
     ? buildMenuItems(contextMenuNode, contextMenuNode.actions)
     : []
+  const contextMenuAim = useSubmenuAim(contextMenuItems ?? [], {}, contextMenuOpen)
 
   useEffect(() => {
     if (propSelectedKeys !== undefined) {
@@ -161,7 +163,7 @@ const TreeElement = (props: ITreeElementProps): React.JSX.Element => {
     <>
       {treeData.length > 0 && (
         <Dropdown
-          menu={ { items: contextMenuItems } }
+          menu={ { items: contextMenuItems, ...contextMenuAim } }
           onOpenChange={ (open) => {
             setContextMenuOpen(open && (contextMenuNodeRef.current?.actions?.length ?? 0) > 0)
           } }
