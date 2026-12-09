@@ -29,9 +29,9 @@ export const useContentStyles = createStyles(({ css, token }) => {
       display: inline-flex;
       align-items: center;
       gap: ${token.paddingXS}px;
-      font-size: 13px;
-      font-weight: 700;
-      color: ${token.colorTextTreeElement};
+      font-size: ${token.fontSize}px;
+      font-weight: ${token.fontWeightStrong};
+      color: ${token.itemActiveColor};
     `,
 
     groupsColumn: css`

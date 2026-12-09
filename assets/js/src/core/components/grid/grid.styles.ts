@@ -32,15 +32,23 @@ export const useStyles = createStyles(({ token, css }, { size = 'normal', enable
     ${side}: -${BORDER_WIDTH}px;
     width: 100%;
     height: 100%;
-    background: ${token.colorBgContainer};
+    background: ${token.Table?.headerBg ?? '#fafafa'};
     z-index: -1;
   `
 
   return {
     grid: css`
-      display: flex; 
+      display: flex;
       width: 100%;
       max-width: 100%;
+
+      &.ant-table-wrapper .ant-table {
+        background: transparent;
+      }
+
+      .ant-table-tbody > tr.ant-table-row > td {
+        background: ${token.colorBgContainer};
+      }
 
       table {
         table-layout: fixed;
@@ -157,6 +165,7 @@ export const useStyles = createStyles(({ token, css }, { size = 'normal', enable
         position: sticky;
         top: 0;
         z-index: 1;
+        font-weight: ${token.fontWeightStrong};
 
         .ant-table-cell {
           border-top: ${BORDER_WIDTH}px solid ${token.Table.colorBorderSecondary} !important;

@@ -33,7 +33,7 @@ export const LayoutForm = ({ noPadding = false, form }: ILayoutFormProps): React
   // Capture the active field definition ID at the moment the user types, not when the debounce fires.
   // Without this, switching fields quickly causes the debounced update to write old values to the new field.
   const activeIdRef = useRef(currentFieldDefinitionId)
-  const { area } = useArea()
+  const { area, extraContext } = useArea()
   const dynamicType = useMemo(() => {
     if (fieldDefinition !== undefined && fieldDefinitionRegistry.hasDynamicType(fieldDefinition.fieldtype)) {
       return fieldDefinitionRegistry.getDynamicType(fieldDefinition.fieldtype)
@@ -76,7 +76,7 @@ export const LayoutForm = ({ noPadding = false, form }: ILayoutFormProps): React
               } }
               key={ `${currentFieldDefinitionId}-${dynamicType.id}` }
             >
-              {dynamicType.getFormFields({ area, fieldDefinitions, path: currentFieldDefinitionIdPath! })}
+              {dynamicType.getFormFields({ area, fieldDefinitions, path: currentFieldDefinitionIdPath!, ...extraContext })}
             </FormKit>
           </Content>
           )

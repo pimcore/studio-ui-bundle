@@ -139,7 +139,7 @@ const SUPPORTED_LOCALES = [['de', 'German'], ['en', 'English'], ['es_MX', 'Spani
 const BATCH_URL = `/pimcore-studio/api/classification-store/labels/stores/${STORE_ID}/entities/key`
 const WRITE_URL = '/pimcore-studio/api/classification-store/labels/key/11'
 const FIELD_PICKER = 'classification-store.labels.field'
-const ADD_LANGUAGE = 'classification-store.labels.add-language'
+const ADD_LANGUAGE = 'classification-store.labels.new-language-column'
 const LANGUAGE_TO_ADD = 'classification-store.labels.language-to-add'
 
 const KEYS = [
