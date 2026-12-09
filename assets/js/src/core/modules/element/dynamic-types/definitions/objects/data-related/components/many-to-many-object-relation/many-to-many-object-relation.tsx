@@ -64,6 +64,7 @@ export interface VisibleFieldDefinition {
 export interface ManyToManyObjectRelationProps extends IRelationAllowedTypesDataComponent, ManyToManyObjectRelationClassDefinitionProps {
   combinedFieldName?: string
   disabled?: boolean
+  id?: string
   inherited?: boolean
   value?: ManyToManyRelationValue | null
   onChange?: (value?: ManyToManyRelationValue | null) => void

@@ -9,7 +9,7 @@
  */
 
 import { type Form, type FormItemProps } from 'antd'
-import React, { useMemo } from 'react'
+import React, { isValidElement, useMemo } from 'react'
 import { KeyedFormItemControl } from './keyed-form-item-control'
 import { VirtualItem } from '../../../item/virtual-item'
 
@@ -21,14 +21,19 @@ export interface KeyedFormItemProps {
 const KeyedFormItem = ({ Component, componentProps }: KeyedFormItemProps): React.JSX.Element => {
   const { children, ...baseProps } = componentProps
   const currentChildren = children as unknown as React.ReactNode
+  const childId = isValidElement<{ id?: string }>(currentChildren) ? currentChildren.props.id : undefined
+  const id = childId ?? baseProps.id
 
   return useMemo(() => (
-    <VirtualItem { ...baseProps }>
+    <VirtualItem
+      { ...baseProps }
+      id={ id }
+    >
       <KeyedFormItemControl getValueFromEvent={ baseProps.getValueFromEvent }>
         { currentChildren }
       </KeyedFormItemControl>
     </VirtualItem>
-  ), [baseProps.name, baseProps.rules])
+  ), [baseProps.name, baseProps.rules, id, baseProps.htmlFor])
 }
 
 const memoedKeyedFormItem = React.memo(KeyedFormItem)

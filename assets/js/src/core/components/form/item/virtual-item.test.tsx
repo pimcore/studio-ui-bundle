@@ -9,8 +9,16 @@
  */
 
 import React from 'react'
-import { render } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { Form } from 'antd'
 import { isNull } from 'lodash'
+import { KeyedFormItem } from '../controls/keyed-list/form-item/keyed-form-item'
+import { KeyedList } from '../controls/keyed-list/keyed-list'
+import { NumberedFormItem } from '../controls/numbered-list/form-item/numbered-form-item'
+import { NumberedList } from '../controls/numbered-list/numbered-list'
+import { ItemProvider } from './provider/item/item-provider'
+import { useItem } from './provider/item/use-item'
 import { VirtualItem } from './virtual-item'
 
 // the styling and layout helpers transitively import antd-style (untranspiled ESM);
@@ -29,6 +37,9 @@ jest.mock('@Pimcore/components/icon/icon', () => ({
 }))
 jest.mock('@Pimcore/components/form/use-form', () => ({
   useFormInstance: () => null
+}))
+jest.mock('../form', () => ({
+  Form: { Group: jest.requireActual('../group/group').Group }
 }))
 
 const hasRequiredMarker = (container: HTMLElement): boolean =>
@@ -81,5 +92,99 @@ describe('VirtualItem required marker', () => {
     )
 
     expect(hasRequiredMarker(container)).toBe(false)
+  })
+})
+
+const TextControl = ({ id, onChange, value }: React.ComponentProps<'input'>): React.JSX.Element => (
+  <input
+    id={ id }
+    onChange={ onChange }
+    value={ value ?? '' }
+  />
+)
+
+const ButtonControl = ({ onClick }: { onClick: () => void }): React.JSX.Element => {
+  const { id } = useItem()
+
+  return (
+    <button
+      id={ id }
+      onClick={ onClick }
+      type="button"
+    >
+      Edit
+    </button>
+  )
+}
+
+describe('VirtualItem label association', () => {
+  it('focuses the matching control when an object brick label is clicked', async () => {
+    render(
+      <ItemProvider item={ { name: 'attributes' } }>
+        <KeyedList value={ { dimensions: { height: '80', width: '120' } } }>
+          <KeyedFormItem
+            Component={ Form.Item }
+            componentProps={ { name: ['dimensions', 'height'], label: 'Height', children: <TextControl /> } }
+          />
+          <KeyedFormItem
+            Component={ Form.Item }
+            componentProps={ { name: ['dimensions', 'width'], label: 'Width', children: <TextControl /> } }
+          />
+        </KeyedList>
+      </ItemProvider>
+    )
+
+    expect(screen.getByRole('textbox', { name: 'Height' })).toHaveValue('80')
+    expect(screen.getByRole('textbox', { name: 'Width' })).toHaveValue('120')
+
+    await userEvent.click(screen.getByText('Height'))
+    expect(screen.getByRole('textbox', { name: 'Height' })).toHaveFocus()
+
+    await userEvent.click(screen.getByText('Width'))
+    expect(screen.getByRole('textbox', { name: 'Width' })).toHaveFocus()
+  })
+
+  it('forwards an explicit field ID to a numbered list control', () => {
+    render(
+      <ItemProvider item={ { name: 'dimensions' } }>
+        <NumberedList value={ [{ height: '80' }] }>
+          <NumberedFormItem
+            Component={ Form.Item }
+            componentProps={ { id: 'first-height', name: [0, 'height'], label: 'Height', children: <TextControl /> } }
+          />
+        </NumberedList>
+      </ItemProvider>
+    )
+
+    expect(screen.getByRole('textbox', { name: 'Height' })).toHaveAttribute('id', 'first-height')
+  })
+
+  it('keeps an ID supplied by the control', () => {
+    render(
+      <ItemProvider item={ { name: 'attributes' } }>
+        <KeyedList value={ { dimensions: { height: '80' } } }>
+          <KeyedFormItem
+            Component={ Form.Item }
+            componentProps={ { name: ['dimensions', 'height'], label: 'Height', children: <TextControl id="existing-height" /> } }
+          />
+        </KeyedList>
+      </ItemProvider>
+    )
+
+    expect(screen.getByRole('textbox', { name: 'Height' })).toHaveAttribute('id', 'existing-height')
+  })
+
+  it('focuses an editor button from its label without activating it', () => {
+    const openEditor = jest.fn()
+    render(
+      <VirtualItem label="Link">
+        <ButtonControl onClick={ openEditor } />
+      </VirtualItem>
+    )
+
+    fireEvent.click(screen.getByText('Link'))
+
+    expect(screen.getByRole('button', { name: 'Link' })).toHaveFocus()
+    expect(openEditor).not.toHaveBeenCalled()
   })
 })
