@@ -70,6 +70,7 @@ export const FieldDefinitionQuantityValueFormFields = (props: FieldDefinitionAbs
           >
             <Select
               allowClear
+              optionFilterProp="label"
               options={ getSelectOptions() }
               showSearch
             />
@@ -89,6 +90,7 @@ export const FieldDefinitionQuantityValueFormFields = (props: FieldDefinitionAbs
         >
           <Select
             mode="multiple"
+            optionFilterProp="label"
             options={ getSelectOptions() }
             showSearch
           />

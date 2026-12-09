@@ -60,6 +60,7 @@ export const FieldDefinitionQuantityValueRangeFormFields = (props: FieldDefiniti
       >
         <Select
           allowClear
+          optionFilterProp="label"
           options={ getSelectOptions() }
           showSearch
         />
@@ -71,6 +72,7 @@ export const FieldDefinitionQuantityValueRangeFormFields = (props: FieldDefiniti
       >
         <Select
           mode="multiple"
+          optionFilterProp="label"
           options={ getSelectOptions() }
           showSearch
         />
