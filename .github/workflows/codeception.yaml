@@ -13,6 +13,7 @@ on:
         branches:
             - "[0-9]+.[0-9]+"
             - "[0-9]+.x"
+            - "feature-cs-store-part-2"
 
 env:
     PIMCORE_PROJECT_ROOT: ${{ github.workspace }}
