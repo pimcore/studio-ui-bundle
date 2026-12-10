@@ -41,6 +41,11 @@ jobs:
                     ini-values: display_errors=On, display_startup_errors=On, error_reporting=32767
                     php-version: "${{ matrix.php-version }}"
 
+            - name: "Allow incorrectly ranged advisory in CI"
+              run: >-
+                  composer config --global --json --merge policy.advisories.ignore-id
+                  '{"PKSA-jxkv-3v6v-4yn3":{"on-block":true,"on-audit":false,"reason":"Fixed in Pimcore 11.2.2; Packagist incorrectly marks all later versions as affected."}}'
+
             - name: "Install dependencies with Composer"
               uses: "ramsey/composer-install@v3"
               with:
