@@ -327,6 +327,8 @@ export type Version = {
     coauthorType?: string | null;
     /** coauthor */
     coauthor?: string | null;
+    /** draft: newer than the saved state of the element and not an auto-save version */
+    draft: boolean;
 };
 export const {
     useVersionAssetDownloadByIdQuery,

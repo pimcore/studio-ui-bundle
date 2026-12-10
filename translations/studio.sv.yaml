@@ -538,6 +538,8 @@ version.coauthored-by: 'Medförfattad av {{type}} {{name}}'
 version.deleted-relation: 'Borttaget element ({{type}} ID {{id}})'
 version.published: Publicerad
 version.autosaved: Automatiskt sparad
+version.draft: Utkast
+version.scheduled: Schemalagd
 version.schedule-for: Schemalagd för
 version.note: Anteckning
 version.note.add: Lägg till en anteckning

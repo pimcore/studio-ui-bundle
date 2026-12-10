@@ -538,6 +538,8 @@ version.coauthored-by: 'Coautoría de {{type}} {{name}}'
 version.deleted-relation: 'Elemento eliminado ({{type}} ID {{id}})'
 version.published: Publicado
 version.autosaved: Guardado automáticamente
+version.draft: Borrador
+version.scheduled: Programado
 version.schedule-for: Programado para
 version.note: Nota
 version.note.add: Añadir una nota

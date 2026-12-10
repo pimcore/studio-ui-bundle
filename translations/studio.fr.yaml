@@ -538,6 +538,8 @@ version.coauthored-by: 'Co-rédigé par {{type}} {{name}}'
 version.deleted-relation: 'Élément supprimé ({{type}} ID {{id}})'
 version.published: Publié
 version.autosaved: Enregistré automatiquement
+version.draft: Brouillon
+version.scheduled: Planifié
 version.schedule-for: Planifié pour
 version.note: Note
 version.note.add: Ajouter une note
