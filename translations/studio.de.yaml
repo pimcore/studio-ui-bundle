@@ -37,6 +37,7 @@ error.error_login_token_no_user_password: Für diesen Benutzer kann kein Anmelde
 error.error_invitation_as_admin_non_admin_user: Nur Admin-Benutzer können eine Einladung an einen Admin-Benutzer senden
 error.error_invitation_no_email: Eine Einladung kann nicht gesendet werden, da der Benutzer keine gültige E-Mail-Adresse hat
 error.error_invitation_user_inactive: An einen inaktiven Benutzer kann keine Einladung gesendet werden
+error.error_invitation_no_main_domain: Eine Einladung kann nicht versendet werden, da keine Hauptdomäne in den Systemeinstellungen festgelegt ist
 error.syntax_error: Syntaxfehler
 validation.mandatory: "{{field}} ist ein Pflichtfeld"
 validation.regex_mismatch: "{{field}} entspricht nicht dem erforderlichen Muster {{regex}}"
