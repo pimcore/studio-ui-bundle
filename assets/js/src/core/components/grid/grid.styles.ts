@@ -42,13 +42,8 @@ export const useStyles = createStyles(({ token, css }, { size = 'normal', enable
       width: 100%;
       max-width: 100%;
 
-      &.ant-table-wrapper .ant-table {
-        background: transparent;
-      }
-
-      .ant-table-tbody > tr.ant-table-row > td {
-        background: ${token.colorBgContainer};
-      }
+      &.ant-table-wrapper .ant-table { background: transparent; }
+      .ant-table-tbody > tr.ant-table-row > td { background: ${token.colorBgContainer}; }
 
       table {
         table-layout: fixed;
@@ -255,7 +250,6 @@ export const useStyles = createStyles(({ token, css }, { size = 'normal', enable
           }
         }
       }
-
       &.versionFieldItemHighlight {
         .ant-table-content {
           table {
@@ -263,7 +257,6 @@ export const useStyles = createStyles(({ token, css }, { size = 'normal', enable
           }
         }
       }
-
       .grid__cell-content {
         display: flex;
         width: 100%;

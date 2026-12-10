@@ -115,7 +115,10 @@ export const LabelsGrid = ({
       meta: { editable: false },
       size: 260,
       cell: (info) => (
-        <Flex vertical>
+        <Flex
+          style={ { padding: '4px 8px' } }
+          vertical
+        >
           <Text strong>{info.row.original.entity}</Text>
           <Text type="secondary">{info.row.original.source}</Text>
         </Flex>
