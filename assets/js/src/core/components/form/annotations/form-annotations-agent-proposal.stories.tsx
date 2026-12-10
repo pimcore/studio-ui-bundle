@@ -27,14 +27,9 @@ const config: Meta<typeof FormAnnotationsProvider> = {
   parameters: {
     docs: {
       description: {
-        component: `Demonstrates how the annotation system powers **agent proposals** for class definitions
-and data hub configurations. The agent computes a diff between the current and proposed state, then passes
-it as an annotation map — the same form renders as a review with no code changes.
-
-**Use cases:**
-- An AI agent proposes structural changes to a class definition (add fields, rename, reorder)
-- An AI agent suggests a data hub configuration based on requirements
-- A human reviews the proposal: green = added, gold = changed, blue = moved, red = removed`
+        component: `An agent computes a diff between the current and proposed state of a class definition or
+data hub configuration, then passes it as an annotation map. The same form renders as a review
+without any changes to the form itself.`
       }
     }
   }
@@ -110,9 +105,9 @@ const AllFieldTypeFields = (): React.JSX.Element => (
   </Form>
 )
 
-/** All field types without annotations */
+/** every supported control type, unmarked */
 export const AllFieldTypesBefore: Story = {
-  name: 'All Field Types — Before',
+  name: 'All field types, unmarked',
   render: () => (
     <FormAnnotationsProvider annotations={ {} }>
       <AllFieldTypeFields />
@@ -120,9 +115,9 @@ export const AllFieldTypesBefore: Story = {
   )
 }
 
-/** All field types with every annotation status */
+/** every supported control type with an annotation status and optional hint */
 export const AllFieldTypesAfter: Story = {
-  name: 'All Field Types — After',
+  name: 'All field types, annotated',
   render: () => (
     <FormAnnotationsProvider annotations={ {
       inputField: { status: 'changed', hint: 'was: "Text value"' },
@@ -292,9 +287,9 @@ const ClassDefinitionFields = (): React.JSX.Element => (
   </Form>
 )
 
-/** The form as it normally renders — no annotations, no review markers */
+/** the class definition form, unmarked */
 export const ClassDefinitionBefore: Story = {
-  name: 'Class Definition — Before (no annotations)',
+  name: 'Class definition, unmarked',
   render: () => (
     <FormAnnotationsProvider annotations={ {} }>
       <ClassDefinitionFields />
@@ -324,9 +319,9 @@ const classDefinitionProposal: FormAnnotations = {
   'metaDescription.mandatory': { status: 'added' }
 }
 
-/** The same form with the agent's proposal overlaid — every change is tagged and explained */
+/** the same form with an agent proposal: new SEO fields, SKU uniqueness, group change */
 export const ClassDefinitionAfter: Story = {
-  name: 'Class Definition — After (agent proposal)',
+  name: 'Class definition, agent proposal',
   render: () => (
     <FormAnnotationsProvider annotations={ classDefinitionProposal }>
       <ClassDefinitionFields />
@@ -431,9 +426,9 @@ const DataHubFields = (): React.JSX.Element => (
   </Form>
 )
 
-/** The data hub config form without annotations */
+/** the data hub config form, unmarked */
 export const DataHubBefore: Story = {
-  name: 'Data Hub Config — Before (no annotations)',
+  name: 'Data hub config, unmarked',
   render: () => (
     <FormAnnotationsProvider annotations={ {} }>
       <DataHubFields />
@@ -456,9 +451,9 @@ const dataHubProposal: FormAnnotations = {
   security_allowedOrigins: { status: 'changed', hint: 'was: "*" — restricted to specific domains' }
 }
 
-/** The same form with the agent's data hub proposal overlaid */
+/** the same form with an agent proposal: OAuth2, restricted CORS, expanded schema */
 export const DataHubAfter: Story = {
-  name: 'Data Hub Config — After (agent proposal)',
+  name: 'Data hub config, agent proposal',
   render: () => (
     <FormAnnotationsProvider annotations={ dataHubProposal }>
       <DataHubFields />
@@ -470,16 +465,16 @@ export const DataHubAfter: Story = {
 // Side-by-side comparison
 // ---------------------------------------------------------------------------
 
-/** Before and after rendered side by side for direct visual comparison */
+/** class definition before and after, side by side */
 export const SideBySideClassDefinition: Story = {
-  name: 'Side-by-side — Class Definition',
+  name: 'Side by side, class definition',
   render: () => (
     <Flex gap={ 24 }>
       <div style={ { flex: 1 } }>
         <Text
           strong
           style={ { display: 'block', marginBottom: 12, fontSize: 14 } }
-        >Before (current state)</Text>
+        >Current</Text>
         <FormAnnotationsProvider annotations={ {} }>
           <ClassDefinitionFields />
         </FormAnnotationsProvider>
@@ -488,7 +483,7 @@ export const SideBySideClassDefinition: Story = {
         <Text
           strong
           style={ { display: 'block', marginBottom: 12, fontSize: 14 } }
-        >After (agent proposal)</Text>
+        >Proposed</Text>
         <FormAnnotationsProvider annotations={ classDefinitionProposal }>
           <ClassDefinitionFields />
         </FormAnnotationsProvider>
@@ -497,16 +492,16 @@ export const SideBySideClassDefinition: Story = {
   )
 }
 
-/** Before and after for data hub config */
+/** data hub config before and after, side by side */
 export const SideBySideDataHub: Story = {
-  name: 'Side-by-side — Data Hub Config',
+  name: 'Side by side, data hub config',
   render: () => (
     <Flex gap={ 24 }>
       <div style={ { flex: 1 } }>
         <Text
           strong
           style={ { display: 'block', marginBottom: 12, fontSize: 14 } }
-        >Before (current state)</Text>
+        >Current</Text>
         <FormAnnotationsProvider annotations={ {} }>
           <DataHubFields />
         </FormAnnotationsProvider>
@@ -515,7 +510,7 @@ export const SideBySideDataHub: Story = {
         <Text
           strong
           style={ { display: 'block', marginBottom: 12, fontSize: 14 } }
-        >After (agent proposal)</Text>
+        >Proposed</Text>
         <FormAnnotationsProvider annotations={ dataHubProposal }>
           <DataHubFields />
         </FormAnnotationsProvider>
