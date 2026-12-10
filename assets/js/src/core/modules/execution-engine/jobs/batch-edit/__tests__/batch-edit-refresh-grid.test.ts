@@ -8,9 +8,19 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
+import { store } from '@Pimcore/app/store'
+import { api } from '@Pimcore/modules/element/element-api-slice-enhanced'
+import { tagNames } from '@Pimcore/app/api/pimcore/tags'
+import { AbstractBatchEditJob } from '@Pimcore/modules/execution-engine/jobs/batch-edit/abstract-batch-edit-job'
+import { AbstractFolderBatchEditJob } from '@Pimcore/modules/execution-engine/jobs/batch-edit/abstract-folder-batch-edit-job'
 import { DataObjectBatchEditJob } from '@Pimcore/modules/execution-engine/jobs/batch-edit/data-object-batch-edit-job'
 import { MessageBusJobHandler } from '@Pimcore/modules/execution-engine/message-handlers/message-bus-job/message-bus-job-handler'
 import { type JobRunOptions } from '@Pimcore/modules/execution-engine/jobs/job-interface'
+import { type JobRun } from '@Pimcore/modules/execution-engine/execution-engine-api-slice.gen'
+
+jest.mock('@Pimcore/app/store', () => ({
+  store: { dispatch: jest.fn() }
+}))
 
 jest.mock('@Pimcore/modules/execution-engine/message-handlers/message-bus-job/message-bus-job-handler', () => ({
   MessageBusJobHandler: jest.fn().mockImplementation(() => ({}))
@@ -89,5 +99,49 @@ describe('AbstractBatchEditJob: grid refresh after the job finished', () => {
     await onJobCompletion({ isFinished: false, status: 'failed' })
 
     expect(refreshGrid).not.toHaveBeenCalled()
+  })
+})
+
+/**
+ * A batch edit job that survives a page reload is rebuilt by the static rehydrate(), which has
+ * no grid context. The listings still have to pick up the new values once it finished.
+ */
+describe.each([
+  ['AbstractBatchEditJob', AbstractBatchEditJob, 'studio_ee_job_patch_elements'],
+  ['AbstractFolderBatchEditJob', AbstractFolderBatchEditJob, 'studio_ee_job_patch_folder_elements']
+])('%s: grid refresh after a rehydrated job finished', (_, job, jobName) => {
+  const dispatchMock = store.dispatch as unknown as jest.Mock
+
+  const rehydrateAndGetCompletion = (state: string): ((data: { isFinished: boolean, status: string }) => Promise<void>) | undefined => {
+    job.rehydrate([{ id: 7, jobName, state } as unknown as JobRun])
+
+    const handlerOptions = (MessageBusJobHandler as unknown as jest.Mock).mock.calls.at(-1)?.[0]
+    return handlerOptions.onJobCompletion
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+  })
+
+  it.each(['running', 'queued'])('refreshes the asset and data object grids when a %s job finished', async (state) => {
+    const onJobCompletion = rehydrateAndGetCompletion(state)
+
+    await onJobCompletion?.({ isFinished: true, status: 'finished' })
+
+    expect(dispatchMock.mock.calls.map(([action]) => action)).toEqual([
+      api.util.invalidateTags([tagNames.ASSET_GRID, tagNames.DATA_OBJECT_GRID])
+    ])
+  })
+
+  it('does not refresh the grids when the job did not finish', async () => {
+    const onJobCompletion = rehydrateAndGetCompletion('running')
+
+    await onJobCompletion?.({ isFinished: false, status: 'failed' })
+
+    expect(dispatchMock).not.toHaveBeenCalled()
+  })
+
+  it('does not listen for the completion of a job that is no longer active', () => {
+    expect(rehydrateAndGetCompletion('finished')).toBeUndefined()
   })
 })

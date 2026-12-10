@@ -235,8 +235,8 @@ describe('AbstractBatchEditJob.rehydrate()', () => {
     expect(opts.title).toBe('batch-edit.job-title')
   })
 
-  it('does not pass onJobCompletion (no side-effect callbacks on rehydrate)', () => {
-    AbstractBatchEditJob.rehydrate([jobRun(42, 'studio_ee_job_patch_elements')])
+  it('does not pass onJobCompletion for a job that is no longer active', () => {
+    AbstractBatchEditJob.rehydrate([jobRun(42, 'studio_ee_job_patch_elements', 'finished')])
     const opts = HandlerMock.mock.calls.at(-1)![0]
     expect(opts.onJobCompletion).toBeUndefined()
   })

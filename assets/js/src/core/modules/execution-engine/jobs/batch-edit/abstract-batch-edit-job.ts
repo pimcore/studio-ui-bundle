@@ -9,6 +9,9 @@
  */
 
 import { isNil } from 'lodash'
+import { store } from '@Pimcore/app/store'
+import { tagNames } from '@Pimcore/app/api/pimcore/tags'
+import { api } from '@Pimcore/modules/element/element-api-slice-enhanced'
 import trackError, { GeneralError } from '@Pimcore/modules/app/error-handler'
 import { type JobInterface, type JobRunOptions } from '../job-interface'
 import { MessageBusJobHandler, type JobCompletionData } from '../../message-handlers/message-bus-job/message-bus-job-handler'
@@ -121,9 +124,24 @@ export abstract class AbstractBatchEditJob implements JobInterface {
     })
   }
 
+  // A rehydrated job has no grid context and does not know its element type, so all listings are refreshed.
+  private static invalidateGrids (): void {
+    store.dispatch(api.util.invalidateTags([tagNames.ASSET_GRID, tagNames.DATA_OBJECT_GRID]))
+  }
+
   static rehydrate (jobRuns: JobRunList): MessageBusJobHandler {
     const [parent] = jobRuns
-    return this.buildHandler({ jobRunId: parent.id })
+    const isActive = ['running', 'queued'].includes(parent.state)
+    return this.buildHandler({
+      jobRunId: parent.id,
+      onJobCompletion: isActive
+        ? async (data) => {
+          if (data.isFinished) {
+            AbstractBatchEditJob.invalidateGrids()
+          }
+        }
+        : undefined
+    })
   }
 }
 
