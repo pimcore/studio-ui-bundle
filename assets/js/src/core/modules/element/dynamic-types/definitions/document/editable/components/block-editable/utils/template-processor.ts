@@ -24,6 +24,19 @@ export interface ProcessedTemplate {
   editableDefinitions: AbstractDocumentEditableDefinition[]
 }
 
+// Core renders the template of a new block item with the placeholder key 1000000, also as the value of
+// _block.getCurrentIndex() and of the loop variable. Templates may build editable names from it, e.g.
+// "details" ~ _block.getCurrentIndex(), which leaves the key without delimiters ("details1000000").
+// Only whole numbers are replaced, so a longer number that merely contains the key stays untouched.
+const PLACEHOLDER_KEY_REGEX = /(?<!\d)1000000(?!\d)/g
+
+const replacePlaceholderKey = (value: string, nextKey: number): string =>
+  value.replace(PLACEHOLDER_KEY_REGEX, String(nextKey))
+
+// The attributes of the template html that carry editable names or ids. Their values are replaced as a whole
+// so that the placeholder key in visible content (text, input values) is never touched.
+const NAME_ATTRIBUTE_REGEX = /(\s(?:id|name|data-name|data-real-name|data-block-names)=")([^"]*)(")/g
+
 const processHtmlTemplate = (
   templateHtml: string,
   blockManager: BlockManager,
@@ -48,13 +61,17 @@ const processHtmlTemplate = (
   processedHtml = processedHtml.replace(/_1000000_/g, `_${nextKey}_`)
   processedHtml = processedHtml.replace(/="1000000"/g, `="${nextKey}"`)
   processedHtml = processedHtml.replace(/, 1000000"/g, `, ${nextKey}"`)
+  processedHtml = processedHtml.replace(
+    NAME_ATTRIBUTE_REGEX,
+    (_match, prefix: string, value: string, suffix: string) => `${prefix}${replacePlaceholderKey(value, nextKey)}${suffix}`
+  )
 
   return processedHtml
 }
 
-// The placeholder key (and the key + 1 that core yields as loop variable) is only replaced where it
-// stands between delimiters. Names built by concatenation, e.g. "details" ~ _block.getCurrentIndex(),
-// keep it, so the new item would save its content under a name that is not read after a reload.
+// What is left after the replacement above: names that are computed from the key (e.g. "details" ~ (i + 1) or
+// "details" ~ (i * 2)) and the key + 1 that cores before 2027.1.0 yield as the loop variable. The new item
+// would save its content under a name that is not read after a reload.
 const PLACEHOLDER_KEY_PATTERN = /100000[01]/
 
 const warnAboutUnreplacedPlaceholders = (
@@ -96,6 +113,7 @@ export const processBlockTemplate = (
         `pimcore_editable_${escapedName}_`
       )
       newEditableDef.id = newEditableDef.id.replace(/_1000000_/g, `_${nextKey}_`)
+      newEditableDef.id = replacePlaceholderKey(newEditableDef.id as string, nextKey)
     }
 
     if (!isNil(newEditableDef.name) && newEditableDef.name !== '') {
@@ -104,6 +122,7 @@ export const processBlockTemplate = (
         `${fullName}:`
       )
       newEditableDef.name = newEditableDef.name.replace(/:1000000\./g, `:${nextKey}.`)
+      newEditableDef.name = replacePlaceholderKey(newEditableDef.name as string, nextKey)
     }
 
     if (!isNil(newEditableDef.config?.blockStateStack) && newEditableDef.config.blockStateStack !== '') {
