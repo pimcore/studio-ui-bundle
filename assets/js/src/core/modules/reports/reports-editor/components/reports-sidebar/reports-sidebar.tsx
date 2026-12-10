@@ -98,7 +98,7 @@ export const ReportsSidebar = ({ isLoading, refetch, isFetching, reportsList, ha
 
   const handleReportImported = async (report: BundleCustomReportsDetails): Promise<void> => {
     void loadReportsMenuItems()
-    await openImportedReport({ reportName: report.name, refetch, handleOpenReport })
+    await openImportedReport({ reportName: report.name, dispatch, refetch, handleOpenReport })
   }
 
   const handleReportExport = (report: BundleCustomReportsConfigurationTreeNode): void => {

@@ -9,12 +9,14 @@
  */
 
 import { isNil, isUndefined } from 'lodash'
+import { type AppDispatch } from '@Pimcore/app/store'
 import { ApiError } from '@Pimcore/modules/app/error-handler'
 import { type ApiErrorData } from '@Pimcore/modules/app/error-handler/types'
 import {
+  api,
   type BundleCustomReportsConfigurationTreeNode,
   type CustomReportsConfigGetTreeApiResponse
-} from '@Pimcore/modules/reports/custom-reports-api-slice.gen'
+} from '@Pimcore/modules/reports/custom-reports-api-slice-enhanced'
 import { findReportById } from '@Pimcore/modules/reports/reports-editor/components/helpers'
 
 export interface ReportsTreeRefetchResult {
@@ -24,6 +26,7 @@ export interface ReportsTreeRefetchResult {
 
 interface OpenImportedReportArgs {
   reportName: string
+  dispatch: AppDispatch
   refetch: () => Promise<ReportsTreeRefetchResult>
   handleOpenReport: (report: BundleCustomReportsConfigurationTreeNode) => void
 }
@@ -31,7 +34,10 @@ interface OpenImportedReportArgs {
 /**
  * @throws ApiError when the tree refetch resolves with an error; RTK Query never rejects it.
  */
-export const openImportedReport = async ({ reportName, refetch, handleOpenReport }: OpenImportedReportArgs): Promise<void> => {
+export const openImportedReport = async ({ reportName, dispatch, refetch, handleOpenReport }: OpenImportedReportArgs): Promise<void> => {
+  // The import is a plain upload, not an RTK mutation: without this, a deleted report of the same name is served from the store.
+  dispatch(api.util.invalidateTags(['Bundle Custom Reports']))
+
   const { data: updatedData, error } = await refetch()
 
   if (!isNil(error)) {
