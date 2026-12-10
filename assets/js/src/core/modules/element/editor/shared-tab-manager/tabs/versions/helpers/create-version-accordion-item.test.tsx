@@ -10,8 +10,7 @@
 
 import React from 'react'
 import { render, screen } from '@testing-library/react'
-import { type Version } from '@Pimcore/modules/element/editor/shared-tab-manager/tabs/versions/version-api-slice.gen'
-import { createVersionAccordionItem } from './create-version-accordion-item'
+import { createVersionAccordionItem, type VersionWithDraft } from './create-version-accordion-item'
 
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
@@ -35,7 +34,7 @@ jest.mock('../components/version-item/version-item', () => ({
   VersionItem: () => <div />
 }))
 
-const createVersion = (overrides: Partial<Version>): Version => ({
+const createVersion = (overrides: Partial<VersionWithDraft>): VersionWithDraft => ({
   id: 7,
   cid: 10,
   ctype: 'object',
@@ -51,7 +50,7 @@ const createVersion = (overrides: Partial<Version>): Version => ({
   ...overrides
 })
 
-const renderTags = (overrides: Partial<Version>): string[] => {
+const renderTags = (overrides: Partial<VersionWithDraft>): string[] => {
   const item = createVersionAccordionItem({
     version: createVersion(overrides),
     detailedVersions: [],

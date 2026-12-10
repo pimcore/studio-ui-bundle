@@ -24,8 +24,11 @@ import { Flex } from '@Pimcore/components/flex/flex'
 import { VersionItem } from '../components/version-item/version-item'
 import { type VersionIdentifiers } from '../types/types'
 
+// `draft` is part of the API with pimcore/studio-backend-bundle#2401, the generated `Version` type follows after it
+export type VersionWithDraft = Version & { draft?: boolean }
+
 interface CreateAccordionItemProps {
-  version: Version
+  version: VersionWithDraft
   detailedVersions: VersionIdentifiers[]
   isComparingActive: boolean
   selectVersion: (vId: VersionIdentifiers) => void
