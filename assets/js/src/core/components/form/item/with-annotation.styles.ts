@@ -23,6 +23,13 @@ export const useStyles = createStyles(({ token, css }) => ({
     font-size: ${token.fontSizeSM}px;
     line-height: 1;
   `,
+  // extra breathing room between label+tag and the control below — only for annotated items
+  // with a label, so the tag border does not crowd the input border
+  annotatedLabel: css`
+    .ant-form-item-label {
+      padding-bottom: ${token.paddingXXS}px;
+    }
+  `,
   // a tag with no label sits in the extra slot, which AntD stacks under the control. A compact
   // control leaves room on its own row, so turn that column into a row and keep it there.
   tagOnControlRow: css`
