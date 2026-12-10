@@ -10,7 +10,7 @@
 
 /* eslint-disable max-lines */
 
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { OptionLabelsModal } from '../shared/option-labels-modal'
 import { holdsOptions } from '../shared/option-key-types'
@@ -117,6 +117,75 @@ const localizedValueOf = (localization: KeyLocalization): boolean | null => {
 /** Whether a transition can leave values in other languages unreachable. */
 const putsOtherLanguagesAtRisk = (from: KeyLocalization, to: KeyLocalization): boolean =>
   to !== from && to !== LOCALIZED && from !== NOT_LOCALIZED
+
+/** Context so the localization section re-renders independently of the memoized form tree. */
+interface KeyLocalizationContextValue {
+  localization: KeyLocalization
+  setLocalization: (value: KeyLocalization) => void
+  identifier?: string | null
+}
+const KeyLocalizationContext = createContext<KeyLocalizationContextValue | null>(null)
+
+/** Standalone component that reads localization state from context — not from a captured closure. */
+const KeyLocalizationSection = (): React.JSX.Element => {
+  const { t } = useTranslation()
+  const ctx = useContext(KeyLocalizationContext)!
+  const { localization, setLocalization, identifier } = ctx
+
+  return (
+    <Flex
+      gap='extra-small'
+      vertical
+    >
+      <Flex
+        align='center'
+        justify='space-between'
+      >
+        <Switch
+          checked={ localization !== INHERIT }
+          labelRight={ t('classification-store.key-localization') }
+          onChange={ (checked) => { setLocalization(checked ? NOT_LOCALIZED : INHERIT) } }
+        />
+        {identifier != null && (
+          <Flex
+            align="center"
+            gap="mini"
+          >
+            <Text
+              strong
+              type="secondary"
+            >{t('classification-store.columns.matching-id')}</Text>
+            <Text type="secondary">{identifier}</Text>
+          </Flex>
+        )}
+      </Flex>
+      {localization === INHERIT
+        ? (
+          <Text type="secondary">{t('classification-store.key-localization.inherit-description')}</Text>
+          )
+        : (
+          <>
+            <Flex
+              align='center'
+              gap='small'
+              wrap
+            >
+              <Text>{t('classification-store.key-localization.values-are')}</Text>
+              <Segmented
+                onChange={ (value: string) => { setLocalization(value as KeyLocalization) } }
+                options={ [
+                  { value: LOCALIZED, label: t('classification-store.key-localization.localized') },
+                  { value: NOT_LOCALIZED, label: t('classification-store.key-localization.not-localized') }
+                ] }
+                value={ localization }
+              />
+            </Flex>
+            <Text type="secondary">{t('classification-store.key-localization.override-description')}</Text>
+          </>
+          )}
+    </Flex>
+  )
+}
 
 /**
  * Inner component that sets currentFieldDefinitionId once structure is ready
@@ -386,11 +455,10 @@ export const KeyDefinitionModal = ({
     })
   }
 
-  const localizationOptions = [
-    { value: INHERIT, label: t('classification-store.key-localization.inherit') },
-    { value: LOCALIZED, label: t('classification-store.key-localization.localized') },
-    { value: NOT_LOCALIZED, label: t('classification-store.key-localization.not-localized') }
-  ]
+  /** Stable callback — renders the context-aware component, no captured state. */
+  const renderLocalizationSection = useCallback((): React.ReactNode => (
+    <KeyLocalizationSection />
+  ), [])
 
   /**
    * Build a Layout-compatible object from the key's stored definition.
@@ -450,6 +518,16 @@ export const KeyDefinitionModal = ({
 
   const layout = buildLayout()
 
+  const areaExtraContext = useMemo(() => ({
+    renderAfterTooltip: renderLocalizationSection
+  }), [renderLocalizationSection])
+
+  const localizationContextValue = useMemo(() => ({
+    localization,
+    setLocalization,
+    identifier: keyDetail?.identifier
+  }), [localization, keyDetail?.identifier])
+
   return (
     <Modal
       confirmLoading={ isSaving || isReloading }
@@ -467,67 +545,7 @@ export const KeyDefinitionModal = ({
       {isReloading && <Spin />}
 
       {keyDetail !== undefined && !isReloading && (
-        <>
-          {/* outside the definition form on purpose: it is a column of the key, not part of the blob */}
-          <Flex
-            gap='small'
-            vertical
-          >
-            <Flex
-              align='center'
-              gap='small'
-            >
-              <Switch
-                checked={ localization !== INHERIT }
-                onChange={ (checked) => { setLocalization(checked ? NOT_LOCALIZED : INHERIT) } }
-              />
-              <Text>{t('classification-store.key-localization')}</Text>
-              {keyDetail.identifier != null && (
-                <Flex
-                  align="center"
-                  gap="mini"
-                  style={ { marginLeft: 'auto' } }
-                >
-                  <Text
-                    strong
-                    type="secondary"
-                  >{t('classification-store.columns.matching-id')}</Text>
-                  <Text type="secondary">{keyDetail.identifier}</Text>
-                </Flex>
-              )}
-            </Flex>
-            {localization === INHERIT
-              ? (
-                <Text
-                  style={ { fontSize: 13 } }
-                  type="secondary"
-                >{t('classification-store.key-localization.inherit-description')}</Text>
-                )
-              : (
-                <>
-                  <Flex
-                    align='center'
-                    gap='small'
-                    wrap
-                  >
-                    <Text>{t('classification-store.key-localization.values-are')}</Text>
-                    <Segmented
-                      onChange={ (value: string) => { setLocalization(value as KeyLocalization) } }
-                      options={ [
-                        { value: LOCALIZED, label: t('classification-store.key-localization.localized') },
-                        { value: NOT_LOCALIZED, label: t('classification-store.key-localization.not-localized') }
-                      ] }
-                      value={ localization }
-                    />
-                  </Flex>
-                  <Text
-                    style={ { fontSize: 13 } }
-                    type="secondary"
-                  >{t('classification-store.key-localization.override-description')}</Text>
-                </>
-                )}
-          </Flex>
-
+        <KeyLocalizationContext.Provider value={ localizationContextValue }>
           {refusals.length > 0 && (
             <Alert
               message={ refusals.map((refusal) => <div key={ refusal.id + (refusal.params?.name ?? '') }>{t(refusal.id, refusal.params)}</div>) }
@@ -536,7 +554,10 @@ export const KeyDefinitionModal = ({
           )}
 
           <MultiValueEngineContext.Provider value={ engineCapabilities }>
-            <AreaProvider area={ AREA }>
+            <AreaProvider
+              area={ AREA }
+              extraContext={ areaExtraContext }
+            >
               <SettingsProvider
                 GeneralSettingsFormFields={ NoFormFields }
                 useDetailGeneralSettingsQuery={ useStubQuery }
@@ -558,7 +579,7 @@ export const KeyDefinitionModal = ({
               </SettingsProvider>
             </AreaProvider>
           </MultiValueEngineContext.Provider>
-        </>
+        </KeyLocalizationContext.Provider>
       )}
       {keyDetail !== undefined && holdsOptions(keyDetail.type) && (
         <OptionLabelsModal

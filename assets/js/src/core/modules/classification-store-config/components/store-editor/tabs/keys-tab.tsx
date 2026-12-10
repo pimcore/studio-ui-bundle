@@ -457,17 +457,9 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
       ? [columnHelper.accessor('identifier', {
           header: t('classification-store.columns.matching-id'),
           size: 220,
-          cell: (info) => {
-            const value = info.getValue() as string | undefined
-            if (value == null) return null
-            return (
-              <Tooltip title={ value }>
-                <Text
-                  ellipsis
-                  style={ { maxWidth: '100%', display: 'inline-block' } }
-                >{ value }</Text>
-              </Tooltip>
-            )
+          meta: {
+            autoWidth: true,
+            tooltip: (row: KeyRow) => row.identifier ?? undefined
           }
         })]
       : []),
@@ -493,7 +485,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
     columnHelper.accessor('description', {
       header: t('classification-store.columns.description'),
       size: 200,
-      meta: { type: 'input', editable: true, autoWidth: true }
+      meta: { type: 'input', editable: true, ...(idDisplay !== 'id-and-unique' ? { autoWidth: true } : {}) }
     }),
 
     columnHelper.display({
@@ -646,7 +638,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
         }
       >
         <Flex
-          style={ { height: '100%', padding: `0 ${token.padding}px` } }
+          style={ { height: '100%', paddingLeft: token.padding, paddingRight: token.paddingXS } }
           vertical
         >
           <Grid

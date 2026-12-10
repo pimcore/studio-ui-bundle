@@ -192,7 +192,7 @@ export const Sidebar = ({
     {
       icon: <Icon value="edit" />,
       key: 'rename',
-      label: t('rename'),
+      label: t('element.rename'),
       onClick: handleStoreRename
     }
   ]
