@@ -28,9 +28,12 @@ import { useStyles } from './reports-view.styles'
 
 interface IReportsViewProps {
   reportId?: string
+  /** Handed to the custom view of the report the tab was opened with (see buildReportWidgetConfig) */
+  parameters?: Record<string, unknown>
+  language?: string
 }
 
-export const ReportsView = ({ reportId }: IReportsViewProps): React.JSX.Element => {
+export const ReportsView = ({ reportId, parameters, language }: IReportsViewProps): React.JSX.Element => {
   const [currentReport, setCurrentReport] = useState<string | null>(reportId ?? null)
 
   const hasPermission = isAllowed(UserPermission.Reports)
@@ -116,6 +119,9 @@ export const ReportsView = ({ reportId }: IReportsViewProps): React.JSX.Element 
       <ReportDataProvider name={ currentReport ?? '' }>
         <ReportViewContent
           currentReport={ currentReport }
+          initialReport={ reportId ?? null }
+          language={ language }
+          parameters={ parameters }
           reportsTreeOptions={ reportsTreeOptions }
           setCurrentReport={ setCurrentReport }
         />
