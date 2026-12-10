@@ -126,6 +126,10 @@ export const createVersionAccordionItem = ({
   const Extra = (): React.JSX.Element => {
     const { t } = useTranslation()
 
+    if (!scheduled && !published && !autosaved && !draft) {
+      return <></>
+    }
+
     return (
       <Flex gap={ 'mini' }>
         {scheduled && (

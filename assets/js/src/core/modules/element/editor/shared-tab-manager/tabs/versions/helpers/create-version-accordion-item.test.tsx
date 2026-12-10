@@ -23,7 +23,7 @@ jest.mock('@Pimcore/components/box/box', () => ({
 }))
 
 jest.mock('@Pimcore/components/flex/flex', () => ({
-  Flex: ({ children }: { children: React.ReactNode }) => <div>{children}</div>
+  Flex: ({ children }: { children: React.ReactNode }) => <div data-testid="tags">{children}</div>
 }))
 
 jest.mock('@Pimcore/components/tag/tag', () => ({
@@ -85,7 +85,8 @@ describe('createVersionAccordionItem', () => {
     expect(renderTags({ scheduled: 1712909582 })).toEqual(['version.scheduled'])
   })
 
-  it('shows no tag for an older version', () => {
+  it('shows no tag and no tag container for an older version', () => {
     expect(renderTags({})).toEqual([])
+    expect(screen.queryByTestId('tags')).not.toBeInTheDocument()
   })
 })
