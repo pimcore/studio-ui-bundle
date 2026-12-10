@@ -10,7 +10,7 @@
 
 import type { Meta, StoryObj } from '@storybook/react'
 import React from 'react'
-import { Flex } from 'antd'
+import { Flex, InputNumber } from 'antd'
 import { Form } from '../form'
 import { FormKit } from '../form-kit'
 import { Input } from '../../input/input'
@@ -18,6 +18,7 @@ import { TextArea } from '../../textarea/textarea'
 import { Select } from '../../select/select'
 import { Switch } from '../../switch/switch'
 import { Text } from '../../text/text'
+import { Checkbox } from '../../checkbox/checkbox'
 import { FormAnnotationsProvider, type FormAnnotations } from './form-annotations-provider'
 
 const config: Meta<typeof FormAnnotationsProvider> = {
@@ -42,6 +43,102 @@ it as an annotation map — the same form renders as a review with no code chang
 export default config
 
 type Story = StoryObj<typeof FormAnnotationsProvider>
+
+// ---------------------------------------------------------------------------
+// All Field Types
+// ---------------------------------------------------------------------------
+
+const AllFieldTypeFields = (): React.JSX.Element => (
+  <Form
+    initialValues={ {
+      inputField: 'Text value',
+      textareaField: 'Multi-line text value',
+      selectField: 'a',
+      numberField: 42,
+      switchOn: true,
+      switchOff: false,
+      checkboxChecked: true,
+      checkboxUnchecked: false
+    } }
+    layout="vertical"
+  >
+    <FormKit.Panel title="All Field Types">
+      <Form.Item
+        label="Input"
+        name="inputField"
+      >
+        <Input />
+      </Form.Item>
+
+      <Form.Item
+        label="Textarea"
+        name="textareaField"
+      >
+        <TextArea rows={ 2 } />
+      </Form.Item>
+
+      <Form.Item
+        label="Select"
+        name="selectField"
+      >
+        <Select options={ [{ label: 'Option A', value: 'a' }, { label: 'Option B', value: 'b' }] } />
+      </Form.Item>
+
+      <Form.Item
+        label="Number"
+        name="numberField"
+      >
+        <InputNumber />
+      </Form.Item>
+
+      <Form.Item name="switchOn">
+        <Switch labelRight="Switch (on)" />
+      </Form.Item>
+
+      <Form.Item name="switchOff">
+        <Switch labelRight="Switch (off)" />
+      </Form.Item>
+
+      <Form.Item name="checkboxChecked">
+        <Checkbox>Checkbox (checked)</Checkbox>
+      </Form.Item>
+
+      <Form.Item name="checkboxUnchecked">
+        <Checkbox>Checkbox (unchecked)</Checkbox>
+      </Form.Item>
+    </FormKit.Panel>
+  </Form>
+)
+
+/** All field types without annotations */
+export const AllFieldTypesBefore: Story = {
+  name: 'All Field Types — Before',
+  render: () => (
+    <FormAnnotationsProvider annotations={ {} }>
+      <AllFieldTypeFields />
+    </FormAnnotationsProvider>
+  )
+}
+
+/** All field types with every annotation status */
+export const AllFieldTypesAfter: Story = {
+  name: 'All Field Types — After',
+  render: () => (
+    <FormAnnotationsProvider annotations={ {
+      inputField: { status: 'changed', hint: 'was: "Text value"' },
+      textareaField: { status: 'added' },
+      selectField: { status: 'changed', hint: 'was: "Option A"' },
+      numberField: { status: 'changed', hint: 'was: 42' },
+      switchOn: { status: 'changed', hint: 'was: off' },
+      switchOff: { status: 'removed' },
+      checkboxChecked: { status: 'added' },
+      checkboxUnchecked: { status: 'moved', hint: 'Relocated from "Advanced" panel' }
+    } }
+    >
+      <AllFieldTypeFields />
+    </FormAnnotationsProvider>
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Class Definition Proposal
