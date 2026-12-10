@@ -75,11 +75,29 @@ export interface AbstractObjectDataDefinition extends DataComponentProps {
   invisible?: boolean | null
   noteditable?: boolean | null
   title?: ReactNode
+  /** Whether `title` already carries the requested language, which keeps it out of the shared translations. */
+  titleTranslated?: boolean
+  /** Whether `tooltip` already carries the requested language, which keeps it out of the shared translations. */
+  tooltipTranslated?: boolean
   defaultFieldWidth: IFieldWidthContext
   combinedFieldName?: string
 }
 
 export type GridCellColumnMeta = ColumnMetaType & { type: string }
+
+export interface IPrepareLanguageComparisonValueProps {
+  /** Form value of the whole object, as the language comparison holds it. */
+  value: Record<string, any>
+  /** Columns this type contributed, see extractLocalizedFields. */
+  descriptors: ILocalizedFieldDescriptor[]
+  /** Locales the comparison currently shows. */
+  locales: Array<string | null>
+}
+
+export interface IMergeChangedValuesContext {
+  /** Whether the field, named relative to the changed field, holds an inherited value. */
+  isInherited: (fieldName: string) => boolean
+}
 
 @injectable()
 export abstract class DynamicTypeObjectDataAbstract implements DynamicTypeAbstract {
@@ -97,6 +115,9 @@ export abstract class DynamicTypeObjectDataAbstract implements DynamicTypeAbstra
   isAllowedInBatchEditForField (_fieldDefinition?: Record<string, any>): boolean {
     return this.isAllowedInBatchEdit
   }
+
+  // The edit form shows the label after the control on one row (as for a checkbox) instead of above it.
+  labelAfterControl: boolean = false
 
   gridCellEditMode: EditMode = 'default'
   gridCellEditModalSettings: EditModalSettings = {
@@ -117,19 +138,42 @@ export abstract class DynamicTypeObjectDataAbstract implements DynamicTypeAbstra
     return false
   }
 
+  /**
+   * Makes the loaded value writable in the language comparison, which renders the columns
+   * as plain form items instead of using the control of the type.
+   */
+  prepareLanguageComparisonValue (props: IPrepareLanguageComparisonValueProps): Record<string, any> {
+    return props.value
+  }
+
   getVersionObjectDataComponent (props: AbstractObjectDataDefinition): ReactElement<AbstractObjectDataDefinition> {
     return this.getObjectDataComponent({ ...props, noteditable: true })
+  }
+
+  /**
+   * Value that makes the backend treat the field as empty, used to give an inherited
+   * field back to its origin object (see RestoreInheritanceLabelExtraProvider).
+   * Override it where the API of the type cannot take null.
+   */
+  getEmptyValue (): unknown {
+    return null
+  }
+
+  /** Whether the editor of the type can show the stored value; a type whose editor cannot overrides it. */
+  canReadValue (_value: unknown): boolean {
+    return true
   }
 
   getObjectDataFormItemProps (props: AbstractObjectDataDefinition): FormItemProps {
     return {
       className: 'w-full',
-      label: React.createElement(FieldLabel, { label: props.title, name: props.name }),
+      label: React.createElement(FieldLabel, { label: props.title, labelTranslated: props.titleTranslated, name: props.name }),
       required: props.mandatory === true,
       hidden: props.invisible === true,
       tooltip: isNonEmptyString(props.tooltip)
         ? {
-            title: respectLineBreak(t(props.tooltip), false),
+            // A tooltip that already carries the requested language is rendered as-is; every other one is looked up.
+            title: respectLineBreak(props.tooltipTranslated === true ? props.tooltip : t(props.tooltip), false),
             icon: <Icon
               options={ { width: 14, height: 14 } }
               value="help-circle"
@@ -200,9 +244,10 @@ export abstract class DynamicTypeObjectDataAbstract implements DynamicTypeAbstra
    *
    * @param current  The value currently accumulated for this field's key.
    * @param incoming The new partial value arriving from the form's onValuesChange event.
+   * @param context  Inheritance of the field, when the caller knows it.
    * @returns        The value that should be stored for this field's key.
    */
-  mergeChangedValues?: (current: any, incoming: any) => any
+  mergeChangedValues?: (current: any, incoming: any, context?: IMergeChangedValuesContext) => any
 
   getDefaultGridColumnWidth (props?: AbstractObjectDataDefinition): number | undefined {
     return undefined

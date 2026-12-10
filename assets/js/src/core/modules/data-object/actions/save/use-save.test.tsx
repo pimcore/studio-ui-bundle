@@ -17,9 +17,17 @@ import {
 import { SaveTaskType, useSave } from './use-save'
 
 const saveDataObject = jest.fn()
+let mockMutationInstances = 0
 
+// Every hook instance gets a mutation of its own, like RTK Query hands out, and tags
+// its calls with it, so a test can tell which instance sent a request.
 jest.mock('@Pimcore/modules/data-object/data-object-api-slice-enhanced', () => ({
-  useDataObjectUpdateByIdMutation: () => [async (argument: unknown) => await saveDataObject(argument), { isLoading: false }]
+  useDataObjectUpdateByIdMutation: () => {
+    const { useState } = jest.requireActual<typeof React>('react')
+    const [instance] = useState(() => mockMutationInstances++)
+
+    return [async (argument: unknown) => await saveDataObject(argument, instance), { isLoading: false }]
+  }
 }))
 
 jest.mock('@Pimcore/modules/data-object/hooks/use-data-object-draft', () => ({
@@ -50,10 +58,7 @@ jest.mock('@Pimcore/modules/element/services/edit-lock-gate', () => ({
   awaitEditLockPersistAllowed: async () => true
 }))
 
-/**
- * Hands out a save request that stays open until `finish` is called, so another save
- * can collide with it.
- */
+/** A save the test holds open, so the next one collides with it. */
 const openSave = (): { finish: () => void } => {
   let finish = (): void => {}
   const pending = new Promise<{ data: Record<string, unknown> }>((resolve) => {
@@ -65,9 +70,15 @@ const openSave = (): { finish: () => void } => {
   return { finish }
 }
 
+const sentPayloads = (): Array<Record<string, unknown>> =>
+  saveDataObject.mock.calls.map(([argument]) => argument.body.data)
+
+const sendingInstances = (): number[] => saveDataObject.mock.calls.map(([, instance]) => instance)
+
 /**
- * Starts a save without awaiting it — an open one never settles — and waits until the
- * request left, so the next call sees it as running.
+ * Puts a save in flight and waits until it is, so what follows really collides with
+ * it. Awaiting matters: an auto save waits on the edit-lock gate before it claims the
+ * running slot, so issuing the next call too early would race that instead.
  */
 const startSave = async (
   save: (data: Record<string, unknown>, task: SaveTaskType) => Promise<void>,
@@ -79,9 +90,6 @@ const startSave = async (
   await waitFor(() => { expect(saveDataObject).toHaveBeenCalledTimes(1) })
 }
 
-const sentPayloads = (): Array<Record<string, any>> =>
-  saveDataObject.mock.calls.map(([argument]) => argument.body.data)
-
 const wrapper = ({ children }: { children: React.ReactNode }): React.JSX.Element => (
   <DataObjectContext.Provider value={ { id: 1 } }>
     <SaveProvider>{children}</SaveProvider>
@@ -89,24 +97,102 @@ const wrapper = ({ children }: { children: React.ReactNode }): React.JSX.Element
 )
 
 beforeEach(() => {
+  // Reset, not clear: a mockReturnValueOnce left unconsumed by a test would otherwise
+  // be handed to the next one.
   saveDataObject.mockReset()
   saveDataObject.mockResolvedValue({ data: {} })
 })
 
 describe('useSave', () => {
-  it('runs a task queued behind an auto save with its onFinish', async () => {
+  /**
+   * The regression this guards: restoring a field's inheritance writes the draft
+   * without changing the form, so if that write is dropped nothing follows to carry
+   * it and the draft silently keeps the own value.
+   */
+  it('runs an auto save that collided with a running one once the running one finishes', async () => {
     const running = openSave()
-    const onFinish = jest.fn()
-    const { result } = renderHook(() => ({ editForm: useSave(), toolbar: useSave() }), { wrapper })
+    const { result } = renderHook(() => useSave(), { wrapper })
 
-    await startSave(result.current.editForm.save, { a: 1 }, SaveTaskType.AutoSave)
-    await act(async () => { await result.current.toolbar.save({ a: 1 }, SaveTaskType.Publish, onFinish) })
+    await startSave(result.current.save, { a: 1 }, SaveTaskType.AutoSave)
+    await act(async () => { await result.current.save({ restored: null }, SaveTaskType.AutoSave) })
+
     expect(saveDataObject).toHaveBeenCalledTimes(1)
 
     await act(async () => { running.finish() })
 
     await waitFor(() => { expect(saveDataObject).toHaveBeenCalledTimes(2) })
-    expect(sentPayloads()[1]).toMatchObject({ task: SaveTaskType.Publish, editableData: { a: 1 } })
+    expect(sentPayloads()[1].editableData).toEqual({ restored: null })
+  })
+
+  it('keeps only the latest of several collided auto saves, which carries them all', async () => {
+    const running = openSave()
+    const { result } = renderHook(() => useSave(), { wrapper })
+
+    await startSave(result.current.save, { a: 1 }, SaveTaskType.AutoSave)
+    await act(async () => { await result.current.save({ a: 1, b: 2 }, SaveTaskType.AutoSave) })
+    await act(async () => { await result.current.save({ a: 1, b: 2, c: 3 }, SaveTaskType.AutoSave) })
+
+    await act(async () => { running.finish() })
+
+    await waitFor(() => { expect(saveDataObject).toHaveBeenCalledTimes(2) })
+    expect(sentPayloads()[1].editableData).toEqual({ a: 1, b: 2, c: 3 })
+  })
+
+  it('lets a queued task the user is waiting on keep its place and carry a later auto save', async () => {
+    const running = openSave()
+    const { result } = renderHook(() => useSave(), { wrapper })
+
+    await startSave(result.current.save, { a: 1 }, SaveTaskType.AutoSave)
+    await act(async () => { await result.current.save({ a: 1 }, SaveTaskType.Publish) })
+    await act(async () => { await result.current.save({ a: 1, restored: null }, SaveTaskType.AutoSave) })
+
+    await act(async () => { running.finish() })
+
+    await waitFor(() => { expect(saveDataObject).toHaveBeenCalledTimes(2) })
+    expect(sentPayloads()[1].task).toBe(SaveTaskType.Publish)
+    expect(sentPayloads()[1].editableData).toEqual({ a: 1, restored: null })
+  })
+
+  it('drops an auto save the running task of the user already sends', async () => {
+    const running = openSave()
+    const { result } = renderHook(() => useSave(), { wrapper })
+
+    await startSave(result.current.save, { a: 1 }, SaveTaskType.Publish)
+    await act(async () => { await result.current.save({ a: 1 }, SaveTaskType.AutoSave) })
+
+    await act(async () => { running.finish() })
+
+    await waitFor(() => { expect(saveDataObject).toHaveBeenCalledTimes(1) })
+  })
+
+  it('follows a running task of the user with an auto save that carries more', async () => {
+    const running = openSave()
+    const { result } = renderHook(() => useSave(), { wrapper })
+
+    await startSave(result.current.save, { a: 1 }, SaveTaskType.Publish)
+    await act(async () => { await result.current.save({ a: 1, restored: null }, SaveTaskType.AutoSave) })
+
+    await act(async () => { running.finish() })
+
+    await waitFor(() => { expect(saveDataObject).toHaveBeenCalledTimes(2) })
+    expect(sentPayloads()[1].task).toBe(SaveTaskType.AutoSave)
+    expect(sentPayloads()[1].editableData).toEqual({ a: 1, restored: null })
+  })
+
+  it('runs a queued task through the instance that queued it, with its onFinish', async () => {
+    const running = openSave()
+    const onFinish = jest.fn()
+    // the edit form and the toolbar mount useSave independently
+    const { result } = renderHook(() => ({ editForm: useSave(), toolbar: useSave() }), { wrapper })
+
+    await startSave(result.current.editForm.save, { a: 1 }, SaveTaskType.AutoSave)
+    await act(async () => { await result.current.toolbar.save({ a: 1 }, SaveTaskType.Publish, onFinish) })
+
+    await act(async () => { running.finish() })
+
+    await waitFor(() => { expect(saveDataObject).toHaveBeenCalledTimes(2) })
+    const [autoSaveInstance, publishInstance] = sendingInstances()
+    expect(publishInstance).not.toBe(autoSaveInstance)
     await waitFor(() => { expect(onFinish).toHaveBeenCalledTimes(1) })
   })
 

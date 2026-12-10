@@ -10,6 +10,7 @@
 
 import React, { useMemo, useState } from 'react'
 import { isUndefined } from 'lodash'
+import { useTranslation } from 'react-i18next'
 import { Icon } from '@Pimcore/components/icon/icon'
 import { ConfigLayout } from '@Pimcore/components/predefined-layouts/config/config-layout'
 import { ContentLayout } from '@Pimcore/components/content-layout/content-layout'
@@ -17,6 +18,7 @@ import { Tabs } from '@Pimcore/components/tabs/tabs'
 import { Content } from '@Pimcore/components/content/content'
 import { Sidebar } from '@Pimcore/modules/classification-store-config/components/sidebar/sidebar'
 import { StoreEditor } from '@Pimcore/modules/classification-store-config/components/store-editor/store-editor'
+import { StoreImportExportActions } from '@Pimcore/modules/classification-store-config/components/store-editor/store-import-export-actions'
 import { useClassificationStoreConfigurationStoreTreeQuery } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice.gen'
 import { type ClassificationStoreConfigurationStoreTreeNode } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice.gen'
 import { isAllowed } from '@Pimcore/modules/auth/permission-helper'
@@ -25,6 +27,7 @@ import { useStyles } from '@Pimcore/modules/classification-store-config/classifi
 
 export const ClassificationStoreConfig = (): React.JSX.Element => {
   const hasPermission = isAllowed(UserPermission.ClassificationStore)
+  const { t } = useTranslation()
 
   const { data: storeTree, isLoading, isFetching, refetch } = useClassificationStoreConfigurationStoreTreeQuery(
     undefined,
@@ -47,10 +50,15 @@ export const ClassificationStoreConfig = (): React.JSX.Element => {
       .map((store) => ({
         key: String(store.id),
         icon: <Icon value='classification-store' />,
-        label: store.name,
-        children: <StoreEditor storeId={ store.id } />
+        label: t('classification-store.store-tab-label', { name: store.name, id: store.id }),
+        children: (
+          <StoreEditor
+            importExportActions={ <StoreImportExportActions storeId={ store.id } /> }
+            storeId={ store.id }
+          />
+        )
       }))
-  }, [storeList, openedStores])
+  }, [storeList, openedStores, t])
 
   const handleOpenStore = (store: ClassificationStoreConfigurationStoreTreeNode): void => {
     const isAlreadyOpened = openedStores.some((s) => s.id === store.id)
@@ -63,22 +71,25 @@ export const ClassificationStoreConfig = (): React.JSX.Element => {
   }
 
   const handleCloseStore = (storeId: number): void => {
-    const targetIndex = openedStores.findIndex((s) => s.id === storeId)
-    const updatedOpenedStores = openedStores.filter((s) => s.id !== storeId)
+    setOpenedStores((previous) => {
+      const targetIndex = previous.findIndex((s) => s.id === storeId)
+      const updated = previous.filter((s) => s.id !== storeId)
 
-    if (String(storeId) === activeTabKey) {
-      const prevStore = openedStores[targetIndex - 1]
-      const nextStore = openedStores[targetIndex + 1]
-      const newActiveId = !isUndefined(prevStore)
-        ? String(prevStore.id)
-        : !isUndefined(nextStore)
-            ? String(nextStore.id)
-            : undefined
+      // Use functional updater for activeTabKey too, so Close All doesn't read stale state.
+      setActiveTabKey((currentActive) => {
+        if (String(storeId) !== currentActive) return currentActive
 
-      setActiveTabKey(newActiveId)
-    }
+        const prevStore = previous[targetIndex - 1]
+        const nextStore = previous[targetIndex + 1]
+        return !isUndefined(prevStore)
+          ? String(prevStore.id)
+          : !isUndefined(nextStore)
+              ? String(nextStore.id)
+              : undefined
+      })
 
-    setOpenedStores(updatedOpenedStores)
+      return updated
+    })
   }
 
   const handleChangeTab = (key: string): void => {

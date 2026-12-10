@@ -6,6 +6,13 @@ common.clear: Rensa
 cache.clear-cache-success: Cachen har rensats
 cache.clear-full-page-cache-success: Helsidescachen har rensats
 cache.clear-temporary-files-success: Temporära filer har tagits bort
+index-sync.confirmation.title: Synkronisera sökindex
+index-sync.confirmation.text: "Alla dataobjekt, resurser och dokument är köade för omindexering i bakgrunden. Befintliga index uppdateras på plats; ett index vars ändrade mappning inte kan tillämpas på dess dokument (till exempel efter en fälttypsändring) återskapas och fylls på. Beroende på datamängden kan detta ta ett tag och belasta sökservern. Vill du fortsätta?"
+index-sync.confirmation.ok: Synkronisera
+index-sync.job.title: Synkroniserar sökindex
+index-sync.start-failed: Det gick inte att starta synkroniseringen av sökindex
+deep-link.unknown-link: Ingen hanterare är registrerad för denna länk
+deep-link.open-failed: Ett fel uppstod när länken skulle öppnas
 dont-ask-again: Fråga inte igen
 widget.missing-context.title: Saknar kontext
 widget.missing-context.description: Inget relaterat element hittades
@@ -27,7 +34,33 @@ error.error_recycle_bin_restore: Kan inte återställa elementet från pappersko
 error.error_recycle_bin_restore_missing_parent: Kan inte återställa elementet från papperskorgen, överordnat element saknas
 error.error_login_token_as_admin_non_admin_user: Endast admin-användare kan generera en inloggningslänk för en admin-användare
 error.error_login_token_no_user_password: En inloggningslänk kan inte genereras för den här användaren eftersom inget lösenord är satt
+error.error_invitation_as_admin_non_admin_user: Endast admin-användare kan skicka en inbjudan till en admin-användare
+error.error_invitation_no_email: En inbjudan kan inte skickas eftersom användaren saknar en giltig e-postadress
+error.error_invitation_user_inactive: En inbjudan kan inte skickas till en inaktiv användare
 error.syntax_error: Syntaxfel
+validation.mandatory: "{{field}} är obligatoriskt"
+validation.regex_mismatch: "{{field}} matchar inte det obligatoriska mönstret {{regex}}"
+validation.max_length: "{{field}} får inte vara längre än {{max}} tecken"
+validation.min_length: "{{field}} måste vara minst {{min}} tecken långt"
+validation.not_numeric: "{{field}} måste vara ett tal, fick: {{value}}"
+validation.not_integer: "{{field}} måste vara ett heltal, fick: {{value}}"
+validation.not_unsigned: "{{field}} får inte vara negativt, fick: {{value}}"
+validation.min_value: "{{field}} måste vara minst {{min}}, fick: {{value}}"
+validation.max_value: "{{field}} får vara högst {{max}}, fick: {{value}}"
+validation.range_start_after_end: "{{field}}: början får inte ligga efter slutet"
+validation.invalid_email: "{{field}} är inte en giltig e-postadress: {{value}}"
+validation.invalid_option: "{{field}} har ett ogiltigt alternativ: {{value}}"
+validation.invalid_time: "{{field}} är inte en giltig tid: {{value}}"
+validation.invalid_relation: "{{field}} innehåller en ogiltig relation"
+validation.max_relations: "{{field}} tillåter högst {{max}} relationer"
+validation.max_items: "{{field}} tillåter högst {{max}} objekt"
+validation.slug_not_unique: "URL-slugen {{value}} i {{field}} används redan"
+validation.slug_invalid: "{{field}} är inte en giltig URL-slug"
+validation.slug_reserved_characters: "{{field}} innehåller reserverade tecken: {{characters}}"
+validation.unique_constraint: "En unikhetsbegränsning bryts"
+validation.missing_required_editables: "Värden för obligatoriska redigerbara element saknas"
+validation.image_too_large: "Bilden {{filename}} är för stor (max. {{max_megapixels}} megapixlar). Ändra storlek till {{suggested_width}}×{{suggested_height}} pixlar eller mindre"
+validation.and_more: "och {{n}} till"
 sidebar.selected_elements: Valda element
 sidebar.grid_config: Rutnätskonfiguration
 sidebar.tag_filters: Taggfilter
@@ -70,6 +103,9 @@ asset.asset-editor-tabs.list.columns.fullPath: Fullständig sökväg
 asset.asset-editor-tabs.list.columns.creationDate: Skapandedatum
 asset.asset-editor-tabs.list.columns.modificationDate: Ändringsdatum
 asset.tree.context-menu.upload-new-version: Ladda upp ny version
+asset.upload-new-version.rename-confirmation.title: Asseten byter namn
+asset.upload-new-version.rename-confirmation.message: 'Den nya filen är av typen .{{extension}} — asseten byter namn från "{{oldFilename}}" till "{{newFilename}}" och dess offentliga URL ändras. Vill du fortsätta?'
+asset.upload-new-version.renamed: 'Asseten har bytt namn från "{{oldFilename}}" till "{{newFilename}}". Dess offentliga URL har ändrats.'
 asset.copy-info: Kopiera & Info
 asset.upload: Ladda upp
 asset.upload.label: Välj fil
@@ -111,6 +147,8 @@ areablock.move-below: Flytta ner
 areablock.show: Visa
 areablock.hide: Dölj
 areablock.new: Ny
+areablock.insert-above: Infoga ovanför
+areablock.insert-below: Infoga nedanför
 areablock.copy: Kopiera
 areablock.paste: Klistra in
 areablock.cut: Klipp ut
@@ -137,7 +175,7 @@ document.tree.context-menu.add-hardlink: Ny Hardlink
 document.required-fields.validation-title: Obligatoriska fält saknas
 document.required-fields.validation-message: Följande obligatoriska fält måste fyllas i innan publicering
 document.site.remove-site: Ta bort sajt
-document.site.remove-site-confirmation: Är du säker på att du vill ta bort den här sajten? Åtgärden kan inte ångras.
+document.site.remove-site-confirmation: Är du säker på att du vill ta bort den här sajten permanent? Åtgärden kan inte ångras.
 document.site.use-as-site: Använd som sajt
 document.site.edit-site: Redigera sajt
 document.site.form.main-domain: Huvuddomän
@@ -167,8 +205,8 @@ data-object.select-class-to-display: Välj en klass att visa
 data-object.tree.context-menu.add-object: Nytt objekt
 data-object.tree.context-menu.add-variant: Ny variant
 data-object.variant-listing.create-data-variant: Ny variant
-data-object.create-data-object: Lägg till nytt objekt av typen {{className}}
-data-object.create-variant: Lägg till ny variant av typen {{className}}
+data-object.create-data-object: Nytt objekt av typen {{className}}
+data-object.create-variant: Ny variant av typen {{className}}
 data-object.object-editor-tabs.variants: Varianter
 object.object-editor-tabs.children-listing: Barnrutnät
 workflow.label: Workflow
@@ -198,7 +236,7 @@ class-definition.import-file-label: Välj JSON-fil
 class-definition.import-success: Klassdefinitionen har importerats
 class-definition.export-success: Klassdefinitionen har exporterats
 class-definition.custom-layouts.default-layout: Standardlayout
-class-definition.create-new: Skapa ny klassdefinition
+class-definition.create-new: Ny klassdefinition
 class-definition.class-name: Klassnamn
 class-definition.unique-identifier: Unik identifierare
 class-definition.unique-identifier-warning: Var försiktig med den unika identifieraren eftersom tabellnamn kan innehålla max 64 tecken.
@@ -254,7 +292,7 @@ class-definition.composite-indices.type-localized-query: Lokaliserad Query
 class-definition.composite-indices.type-store: Store
 class-definition.composite-indices.type-localized-store: Lokaliserad Store
 class-definition.composite-indices.index-label: Index
-field-collection.create-new: Skapa ny Field Collection
+field-collection.create-new: Ny Field Collection
 field-collection.key: Nyckel
 field-collection.validation.enter-key: Ange en nyckel
 field-collection.validation.key-format: Nyckeln måste börja med en bokstav och kan bara innehålla bokstäver, siffror och understreck.
@@ -268,7 +306,7 @@ field-collection.general-settings.implements-interfaces: Implementerar gränssni
 field-collection.general-settings.usages.title: Användningar
 field-collection.general-settings.usages.class: Klass
 field-collection.general-settings.usages.field: Fält
-object-brick.create-new: Skapa ny Object Brick
+object-brick.create-new: Ny Object Brick
 object-brick.key: Nyckel
 object-brick.validation.enter-key: Ange en nyckel
 object-brick.validation.key-format: Nyckeln måste börja med en bokstav och kan bara innehålla bokstäver, siffror och understreck.
@@ -283,7 +321,7 @@ object-brick.class-definitions-block.classname: Klass
 object-brick.class-definitions-block.select-classname: Välj klass
 object-brick.class-definitions-block.fieldname: Fält
 object-brick.class-definitions-block.select-fieldname: Välj fält
-select-option.create-new: Skapa nytt valalternativ
+select-option.create-new: Nytt valalternativ
 select-option.id: ID
 select-option.enter-name-new-item: Ange namnet på det nya objektet
 select-option.validation.enter-id: Ange ett ID
@@ -307,6 +345,8 @@ select-option.general-settings.usages.field: Fält
 select-option.create.success: Valalternativet har skapats
 select-option.update.success: Valalternativet har uppdaterats
 select-option.delete.success: Valalternativet har tagits bort
+select-option.import.title: Importera valalternativ
+select-option.import.success: Valalternativet har importerats
 select-option.tree.all: Alla
 select-option.tree.search: Sök valalternativ
 select-option.tree.actions.select-option: Valalternativ
@@ -319,6 +359,10 @@ custom-layout.empty-state.edit: Välj en befintlig anpassad layout för att bör
 example-prefix: Exempelprefix
 pagination.show-total: Totalt {{total}} objekt
 pagination.page: Sida
+pagination.first-page: Första sidan
+pagination.previous-page: Föregående sida
+pagination.next-page: Nästa sida
+pagination.last-page: Sista sidan
 pagination.showing-x-of-y: Visar {{loaded}} av {{total}}
 preview-card.locate-in-tree: Hitta i träd
 preview-card.rename: Byt namn
@@ -361,7 +405,12 @@ grid.filter.to: Till
 grid.filter.is: Är
 grid.filter.less: Mindre än
 grid.filter.more: Mer än
+grid.filter.string.placeholder: Sök eller klistra in en lista med ett värde per rad för att matcha någon av dem exakt
 grid.filter.column: 'Filtrera {{column}}'
+grid.filter.operator.label: Villkor
+grid.filter.operator.value: Motsvarar värde
+grid.filter.operator.empty: Är tom
+grid.filter.operator.not-empty: Är inte tom
 grid.filter.file-size-unit.kb: KB
 grid.filter.file-size-unit.mb: MB
 grid.filter.file-size-unit.gb: GB
@@ -383,6 +432,7 @@ grid.advanced-column.advancedColumns.group.date: Datum
 grid.advanced-column.advancedColumns.group.string: Sträng
 grid.advanced-column.advancedColumns.group.other: Övrigt
 grid.advanced-column.title.placeholder: Lägg till en titel
+grid.advanced-column.expand: Expandera
 grid.advanced-column.advancedColumns: Källfält
 grid.advanced-column.advancedColumns.add: Lägg till ett källfält
 grid.advanced-column.transformers: Transformerare
@@ -516,6 +566,8 @@ version.category.title.meta: Metadata
 version.category.title.properties: Egenskaper
 version.changed-attributes: "Ändrade attribut: {{attributes}}"
 aria.version.delete: Ta bort version
+aria.notes-and-events.delete: Ta bort anteckning
+aria.card.close: Stäng
 aria.version.expand: Expandera version
 clear-all: Rensa allt
 empty: Tom
@@ -575,6 +627,8 @@ userModification: Ändrad av
 userOwner: Ägare
 listing.grid-config.convert-to-advanced: Konvertera till avancerad kolumn
 listing.grid-config.title: Rutnätskonfiguration
+listing.grid-config.search-mode-column.label: Automatisk
+listing.grid-config.search-mode-column.tooltip: Tillagd av det aktiva sökläget. Du kan flytta den som alla andra kolumner; den sparas inte med rutnätskonfigurationen.
 grid-config.discard-all-changes: Förkasta alla ändringar
 grid-config.apply-changes: Tillämpa ändringar
 grid-config.reload: Läs om
@@ -653,6 +707,62 @@ website-settings.columns.site: Sajt
 website-settings.columns.actions: Åtgärder
 website-settings.website-settings.add-entry-mandatory-fields-missing.title: Obligatoriska fält saknas
 website-settings.website-settings.add-entry-mandatory-fields-missing.error: Namn och typ är obligatoriska fält och måste fyllas i.
+mcp-servers.rail.new-server: Ny server
+mcp-servers.placeholder: Välj en server för att visa eller redigera dess konfiguration.
+mcp-servers.tabs.empty: Välj en server för att visa eller redigera dess konfiguration.
+mcp-servers.tabs.new-server: Ny server
+mcp-servers.read-only-notice: Serverdefinitioner hanteras via filer i den här miljön och kan inte redigeras här.
+mcp-servers.save-success: MCP-server sparad
+mcp-servers.access.users-count: "Användare: {{number}}"
+mcp-servers.access.roles-count: "Roller: {{number}}"
+mcp-servers.access.service-users-count: 'Tjänsteanvändare: {{number}}'
+mcp-servers.access.unclassified-users-count: "Användare och tjänsteanvändare: {{number}}"
+mcp-servers.access.global-extra: alla autentiserade användare
+mcp-servers.access.nobody: "Ingen ännu"
+mcp-servers.badge.read: Läs
+mcp-servers.badge.write: Skriv
+mcp-servers.editor.create-title: Ny MCP-server
+mcp-servers.editor.edit-title: Redigera MCP-server
+mcp-servers.editor.general: Generellt
+mcp-servers.editor.permissions: Rättigheter
+mcp-servers.editor.identity: Identitet
+mcp-servers.editor.name: Namn
+mcp-servers.editor.name-required: Ange ett namn.
+mcp-servers.editor.url-slug: URL Slug
+mcp-servers.editor.url-slug-required: Ange en URL-slug.
+mcp-servers.editor.url-slug-pattern: Endast gemener, siffror och bindestreck är tillåtna.
+mcp-servers.editor.description: Beskrivning
+mcp-servers.editor.enabled: Aktiv
+mcp-servers.editor.tools: Verktyg
+mcp-servers.editor.tools-placeholder: Välj de verktyg som servern exponerar
+mcp-servers.editor.scopes: Annonserade scopes
+mcp-servers.editor.scopes-empty: Inga scopes — välj verktyg för att härleda de nödvändiga scopes.
+mcp-servers.editor.url: Server-URL
+mcp-servers.editor.copy-url: "Kopiera server-URL"
+mcp-servers.editor.connect-hint: Rikta din MCP-klient mot denna URL och autentisera dig med ditt Pimcore-konto.
+mcp-servers.sharing.title: Delning
+mcp-servers.sharing.share-globally: Dela globalt
+mcp-servers.sharing.share-globally-tooltip: Alla autentiserade användare, inklusive tjänsteanvändare, får konfigurationsläsning och MCP-serveråtkomst (inte konfigurationsredigering)
+mcp-servers.sharing.users: Användare
+mcp-servers.sharing.roles: Roller
+mcp-servers.sharing.add-user: Lägg till en användare…
+mcp-servers.sharing.add-role: Lägg till en roll…
+mcp-servers.sharing.service-users: Tjänsteanvändare
+mcp-servers.sharing.add-service-user: Lägg till en tjänsteanvändare…
+mcp-servers.sharing.service-users-hint: Tjänsteanvändare kan bara ansluta; de kan inte läsa eller redigera konfigurationen.
+mcp-servers.sharing.service-users-unavailable: Tjänsteanvändare visas inte eftersom du saknar behörighet för användarhantering. Deras befintliga åtkomst behålls.
+mcp-servers.sharing.user-types-unknown: "Användare och tjänsteanvändare kan inte skiljas åt eftersom du saknar användarbehörigheterna. Alla visas här och deras åtkomst behålls. Konfigurationsläsning och Konfigurationsredigering kan inte ändras."
+mcp-servers.sharing.inactive: inaktiv
+mcp-servers.sharing.name: Namn
+mcp-servers.sharing.config-read: Konfigurationsläsning
+mcp-servers.sharing.config-edit: Konfigurationsredigering
+mcp-servers.sharing.mcp-access: MCP-serveråtkomst
+mcp-servers.sharing.level: Åtkomstnivå
+mcp-servers.sharing.read: Läs
+mcp-servers.sharing.write: Kan redigera
+mcp-servers.sharing.who-can-access: Vem har åtkomst
+mcp-servers.delete.title: Ta bort MCP-server
+mcp-servers.delete.confirm: Är du säker på att du vill ta bort "{{name}}"?
 document-types.new: Ny
 document-types.columns.name: Namn
 document-types.columns.group: Grupp
@@ -778,6 +888,7 @@ tags.apply-tags-to-children: Tillämpa taggar på barn
 tags.remove-and-apply-tags-to-children: Ta bort och tillämpa taggar på barn
 tags.columns.path: Sökväg
 tags.columns.actions: Ta bort
+tags.actions.delete: Ta bort tagg
 csv-separated-options: CSV-separerade alternativ
 csv-separated-options-info: Listan med tillgängliga alternativ kan anges som kommaseparerad lista, som enskilda kolumnvärden eller blandat. Vid enskild kolumn kommer nyckeln även att användas som värde.
 add: Lägg till
@@ -863,7 +974,7 @@ field-definitions.saved-successfully: Sparades.
 field-definitions.select-item-configuration: Välj objektkonfiguration
 field-definitions.custom-layout-title: Custom Layout
 field-definitions.custom-layouts: Custom Layouts
-field-definitions.create-new-class-definition: Skapa ny anpassad layout
+field-definitions.create-new-class-definition: Ny anpassad layout
 field-definitions.select-field-message: Välj ett fält från trädet för att redigera dess egenskaper.
 field-definitions.loading-general-settings: Laddar allmänna inställningar...
 field-definitions.type-not-supported: Typen stöds inte
@@ -1192,10 +1303,15 @@ batch-edit.no-content: Det finns inga tillagda kolumner ännu
 batch-edit.modal-footer.apply-changes: Tillämpa ändringar
 batch-edit.modal-footer.discard-all-changes: Kassera alla ändringar
 batch-edit.modal-footer.add-a-column: Lägg till en kolumn
+batch-edit.system-boolean.publish: "Publicera"
+batch-edit.system-boolean.unpublish: "Avpublicera"
+batch-edit.system-boolean.placeholder: "Välj en åtgärd"
+batch-edit.system-boolean.required: "Välj Publicera eller Avpublicera"
 batch-edit.append-mode.replace: Massersättning
 batch-edit.append-mode.add: Masstillägg
 batch-edit.append-mode.remove: Massborttagning
 batch-delete.job-title: Ta bort
+element-move.job-title: Flytta
 export-csv-form.modal-title: Exportera CSV
 export-csv-form.export-notice: Observera att exporten inte stöder vissa fält (t.ex. förhandsvisning, storlek). Tryck OK för att fortsätta med exporten.
 export-csv-form.form-field.delimiter: Avgränsare
@@ -1210,6 +1326,7 @@ export-xlsx-form.form-field.header: Rubrik
 export-xlsx-form.form-field.header.option.name: Systemnyckel
 export-xlsx-form.form-field.header.option.title: Etikett
 export-xlsx-form.form-field.header.option.no-header: Ingen rubrik
+form.optional-mark: (valfritt)
 form.annotation.added: Tillagd
 form.annotation.changed: Ändrad
 form.annotation.removed: Borttagen
@@ -1237,6 +1354,7 @@ close-tab: Stäng flik
 close-others: Stäng andra
 close-unmodified: Stäng oförändrade
 close-all: Stäng alla
+use-full-space: Använd hela ytan
 asset.tree.context-menu.download: Ladda ner
 asset.tree.context-menu.download-as-zip: Ladda ner som ZIP
 element-selector.title.single: Välj ett element
@@ -1259,6 +1377,18 @@ element.tree.paste-only-contents: Klistra bara in innehåll här
 element.tree.cut: Klipp ut
 element.tree.cut-success-description: '{{elementType}} "{{name}}" har klippts ut och är redo att klistras in'
 element.tree.paste-cut: Klistra in utklippt element
+element.tree.cut-multiple: 'Klipp ut {{count}} element'
+element.tree.cut-multiple-success-description: '{{count}} element har klippts ut och kan klistras in'
+element.tree.paste-cut-multiple: 'Klistra in {{count}} utklippta element'
+element.tree.selection.count_one: '{{count}} element valt'
+element.tree.selection.count_other: '{{count}} element valda'
+element.tree.selection.clear: Rensa markering
+element.tree.selection.limit-reached: 'Maximalt {{limit}} element uppnått'
+element.tree.drag.elements_one: '{{count}} element'
+element.tree.drag.elements_other: '{{count}} element'
+element.tree.drag.elements-partial: '{{count}} av {{selected}} element'
+element.tree.move.skipped-elements_one: '1 element flyttades inte: det är låst eller du kan inte redigera det.'
+element.tree.move.skipped-elements_other: '{{count}} element flyttades inte: de är låsta eller du kan inte redigera dem.'
 element.lock: Lås
 element.lock-and-propagate-to-children: Lås och sprid till barn
 element.unlock: Lås upp
@@ -1279,10 +1409,13 @@ element.tree.refresh: Uppdatera
 element.new-folder: Ny mapp
 element.new-folder.validation: Ange ett giltigt namn
 element.rename: Byt namn
+element.rename-folder: Byt namn på mapp
 element.rename.label: Ange det nya namnet
 element.rename.validation: Ange ett giltigt namn
 element.share-via-notification: Dela via aviseringar
 element.delete: Ta bort
+element.delete-folder: Ta bort mapp
+element.delete-multiple: 'Ta bort {{count}} element'
 element.delete.confirmation.title: Ta bort objekt
 element.delete.confirmation.text: Vill du verkligen ta bort det här objektet?
 element.delete.confirmation.ok: Ta bort permanent
@@ -1305,6 +1438,7 @@ element.delete.batch.show-paths: Visa element
 element.delete.batch.dependencies-warning.confirmed_one: 'Obs: Detta element har beroenden.'
 element.delete.batch.dependencies-warning.confirmed_other: 'Obs: Dessa element har beroenden.'
 element.open: Öppna
+element.open-multiple: 'Öppna {{count}} element'
 element.state: Status
 element.state.unpublished: Opublicerad
 element.toolbar.copy-id: Kopiera ID
@@ -1317,6 +1451,7 @@ element.publish: Publicera
 element.locate-in-tree: Hitta i träd
 element.sidebar.filter.only-direct-children: Bara direkta barn
 element.sidebar.filter.only-unreferenced: Bara utan referenser
+element.sidebar.filter.only-untagged: Bara utan taggar
 element.sidebar.field-filters: Fältfilter
 element.full-information: Fullständig information
 system-information.id: ID
@@ -1327,6 +1462,7 @@ system-information.type: Typ
 system-information.class-id: Klass-ID
 system-information.class: Klass
 system-information.file-size: Filstorlek
+system-information.checksum: Kontrollsumma
 system-information.modification-date: Ändringsdatum
 system-information.creation-date: Skapandedatum
 system-information.user-modification: Ändrad av
@@ -1346,6 +1482,9 @@ success: Framgång
 no-value-set: Inget värde angivet
 set-to-null: Tom (sätt till null)
 remove: Ta bort
+move-up: Flytta upp
+move-down: Flytta ner
+translate: Översätt
 delete: Ta bort
 clone: Klona
 jobs.clone-job.step2.title: Uppdaterar referenser
@@ -1374,9 +1513,13 @@ relations.create-object.name: Namn
 relations.create-object.parent: Överordnad
 relations.create-object.parent.placeholder: Välj en överordnad
 relations.create-object.class: Klass
+relations.visible-fields.loading-progress: 'Läser in synliga fält… ({{loaded}} av {{total}})'
 relation: relation
 items-limit-reached: Maximalt antal objekt ({{maxItems}}) har nåtts.
 asset-upload-type-not-allowed: Den uppladdade assetens typ tillåts inte för det här fältet.
+relation.drop.not-allowed-elements-skipped_one: '1 element lades inte till: det här fältet tillåter inte dess typ.'
+relation.drop.not-allowed-elements-skipped_other: '{{count}} element lades inte till: det här fältet tillåter inte deras typer.'
+drag-and-drop.drop.single-element-only: 'Bara ett element kan släppas här.'
 actions: Åtgärder
 asset: Asset
 data-object: Data Object
@@ -1431,7 +1574,6 @@ tree.actions.user: Användare
 tree.actions.add-folder: Ny mapp
 tree.actions.add-tag: Ny tagg
 tree.actions.delete-tag: Ta bort
-tree.actions.rename-tag: Byt namn
 tree.actions.role: Roll
 tree.actions.add-role: Lägg till roll
 tree.actions.clone-role: Klona roll
@@ -1443,7 +1585,6 @@ tag-configuration.name: Namn
 tag-configuration.parent-tag: Överordnad tagg
 tag-configuration.create: Skapa
 tag-configuration.save: Spara
-tag-configuration.rename: Byt namn på tagg
 tag-configuration.successful-add: Taggen har lagts till
 tag-configuration.successful-update: Taggen har uppdaterats
 tag-configuration.successful-deletion: Taggen har tagits bort
@@ -1529,6 +1670,8 @@ user-management.email: E-post
 user-management.language: Språk
 user-management.dateTime: Datum- och tidslokal
 user-management.welcomeScreen: Visa välkomstskärm vid start
+user-management.welcomeScreenDashboard: Instrumentpanel för välkomstskärmen
+user-management.welcomeScreenDashboard.placeholder: Välj en instrumentpanel
 user-management.memorizeTabs: Kom ihåg öppna flikar
 user-management.allowDirtyClose: Inaktivera varning för osparat innehåll
 user-management.closeWarning: Visa stängningsvarning
@@ -1549,6 +1692,11 @@ user-management.settings.language.abbreviation: Förkortning
 user-management.settings.language.view: Visa
 user-management.settings.language.edit: Redigera
 user-management.two-factor-authentication: Tvåfaktorsautentisering
+user-management.two-factor-authentication.reset: Återställ tvåfaktorsautentisering
+user-management.two-factor-authentication.reset.confirmation.title: Återställ tvåfaktorsautentisering
+user-management.two-factor-authentication.reset.confirmation.text: Användarens autentiseringsapp fungerar inte längre för det här kontot. Om tvåfaktorsautentisering krävs måste användaren konfigurera den igen vid nästa inloggning.
+user-management.two-factor-authentication.reset.success: Tvåfaktorsautentisering har återställts
+user-management.two-factor-authentication.reset.error: Tvåfaktorsautentisering kunde inte återställas
 user-management.workspaces.documents: Dokument
 user-management.workspaces.assets: Assets
 user-management.workspaces.objects: Data Objects
@@ -1575,6 +1723,8 @@ user-management.workspaces.localized-fields.edit: Redigeringsbehörigheter
 user-management.workspaces.custom-layouts: Custom Layouts
 user-management.workspaces.custom-layouts.select: Välj ett eller flera fält
 user-management.add-folder.success: Mappen har lagts till
+user-management.remove-folder: Ta bort mapp
+user-management.remove-folder.text: 'Är du säker på att du vill ta bort den här mappen permanent? Åtgärden kan inte ångras.'
 user-management.remove-folder.success: Mappen har tagits bort
 user-management.clone-user: Klona användare
 user-management.clone-user.text: Ange namnet på den nya användaren
@@ -1590,10 +1740,15 @@ user-management.roles: Roller
 user-management.role: Roll
 user-management.users: Användare
 user-management.user: Användare
-user-management.add-folder: Lägg till ny mapp
+user-management.add-folder: Ny mapp
 user-management.add-folder.label: Ange namnet på den nya mappen
-user-management.add-user: Lägg till ny användare
+user-management.add-user: Ny användare
 user-management.add-user.label: Ange namnet på den nya användaren
+user-management.send-invitation: Skicka inbjudningslänk
+user-management.send-invitation.success: "Inbjudan skickad till {{email}}"
+user-management.send-invitation.no-email: Användaren har ingen e-postadress
+user-management.send-invitation.inactive: Användaren är inaktiv
+user-management.send-invitation.unsaved-changes: Spara användaren innan du skickar en inbjudan
 user-management.last-login: Senaste inloggning
 user-management.search.id: ID
 roles.tree.all: Alla roller
@@ -1603,6 +1758,8 @@ roles.clone-role: Klona roll
 roles.clone-role.text: Ange namnet på den nya rollen
 roles.remove-role: Ta bort roll
 roles.remove-role.text: 'Är du säker på att du vill permanent ta bort rollen "{{name}}"? Åtgärden kan inte ångras.'
+roles.remove-folder: Ta bort mapp
+roles.remove-folder.text: 'Är du säker på att du vill ta bort den här mappen permanent? Åtgärden kan inte ångras.'
 roles.remove-folder.success: Mappen har tagits bort
 roles.remove-item.success: Rollen har tagits bort
 roles.add-item.success: Rollen har lagts till
@@ -1610,9 +1767,9 @@ roles.add-folder.success: Mappen har lagts till
 roles.general: Allmänt
 roles.settings.title: Inställningar
 roles.workspaces.title: Workspaces
-roles.add-folder: Lägg till ny mapp
+roles.add-folder: Ny mapp
 roles.add-folder.label: Ange namnet på den nya mappen
-roles.add-role: Lägg till ny roll
+roles.add-role: Ny roll
 roles.add-role.label: Ange namnet på den nya rollen
 roles.search.id: ID
 navigation.quick-access: Snabbåtkomst
@@ -1636,11 +1793,13 @@ navigation.appearance-branding: Utseende & Varumärke
 navigation.reporting: Rapportering
 navigation.system: System
 navigation.website-settings: Webbplatsinställningar
+navigation.mcp-servers: MCP-servrar
 navigation.document-types: Dokumenttyper
 navigation.cache: Cache
 navigation.cache.clear-cache: Rensa cache
 navigation.cache.clear-full-page-cache: Rensa helsidescache
 navigation.cache.clear-temporary-files: Ta bort temporära filer
+navigation.index-sync: Synkronisera sökindex
 navigation.clear-cache: Rensa helsidescache
 navigation.reports: Alla rapporter
 navigation.custom-reports: Konfiguration av anpassade rapporter
@@ -1673,6 +1832,10 @@ redirects.source-site: Källsajt
 redirects.source: Källa
 redirects.target-site: Målsajt
 redirects.target: Mål
+redirects.target-type: Måltyp
+redirects.target-type.document: Dokument
+redirects.target-type.asset: Asset
+redirects.target-type.object: Data Object
 redirects.status: Status
 redirects.priority: Prioritet
 redirects.regex: RegEx
@@ -1724,6 +1887,7 @@ widget.predefined-properties: Fördefinierade egenskaper
 widget.search-replace-assignments: Sök & Ersätt tilldelningar
 widget.document-types: Dokumenttyper
 widget.website-settings: Webbplatsinställningar
+widget.mcp-servers: MCP-servrar
 widget.role-management: Roller
 widget.user-management: Användare
 widget.class-definitions: Klasser
@@ -2082,20 +2246,35 @@ classification-store.tabs.keys: Nycklar
 classification-store.add-store: Lägg till store
 classification-store.rename-store: Byt namn på store
 classification-store.delete-store: "Ta bort store \"{{storeName}}\"?"
-classification-store.add-group: Lägg till grupp
+classification-store.add-group: Ny
 classification-store.rename-group: Byt namn på grupp
 classification-store.delete-group: "Ta bort grupp \"{{groupName}}\"?"
-classification-store.add-collection: Lägg till samling
+classification-store.add-collection: Ny
 classification-store.rename-collection: Byt namn på samling
 classification-store.delete-collection: "Ta bort samling \"{{collectionName}}\"?"
-classification-store.add-key: Lägg till nyckel
+classification-store.add-key: Ny
 classification-store.rename-key: Byt namn på nyckel
-classification-store.delete-key: "Ta bort nyckel \"{{keyName}}\"?"
+classification-store.delete-key: "Ta bort nyckel \"{{keyName}}\" från alla grupper?"
 classification-store.delete-key-relation: "Ta bort nyckel \"{{keyName}}\" från den här gruppen?"
 classification-store.delete-group-relation: "Ta bort grupp \"{{groupName}}\" från den här samlingen?"
+classification-store.delete-group-consequence: "När du tar bort den här gruppen tas även de värden bort som varje objekt har under den. Det går inte att ångra."
+classification-store.delete-collection-consequence: "Samlingen och dess grupplista tas bort. Grupperna och deras nycklar finns kvar i store och inga objektvärden tas bort."
+classification-store.delete-key-relation-consequence: "Nyckeln tas bara bort från den här gruppen. Själva nyckeln finns kvar i store och inget som ett objekt har sparat tas bort."
+classification-store.delete-key-consequence: "Nyckeln tas bort från varje grupp den tillhör och erbjuds inte längre någonstans. Inget som ett objekt har sparat tas bort, men dessa värden förblir onåbara tills nyckeln har återställts och tilldelats en grupp igen. Dess gruppkopplingar, deras ordning, deras obligatoriska flaggor och deras åsidosättanden per grupp kommer inte tillbaka med den."
+classification-store.keys-view.active: Aktiva
+classification-store.keys-view.deleted: Borttagna
+classification-store.id-display.id-only: Endast ID
+classification-store.id-display.id-and-unique: ID och unikt ID
+classification-store.restore-key: Återställ
+classification-store.restore-key-question: "Återställa nyckel \"{{keyName}}\"?"
+classification-store.restore-key-consequence: "Nyckeln kommer tillbaka utan att tillhöra någon grupp. Dess gruppkopplingar, deras ordning, deras obligatoriska flaggor och deras åsidosättanden per grupp är borta och kan inte återställas. Tilldela nyckeln till en grupp igen för att göra dess värden åtkomliga igen."
+classification-store.keys-deleted-empty: Inga borttagna nycklar.
+classification-store.keys-deleted-no-results: "Inga borttagna nycklar matchar sökningen."
+classification-store.delete-group-relation-consequence: "Gruppen tas bara bort från den här samlingen. Gruppen, dess nycklar och värdena som objekt har under den påverkas inte."
 classification-store.edit-definition: Redigera definition
 classification-store.edit-key-definition: "Redigera nyckeldefinition: {{keyName}}"
 classification-store.columns.id: ID
+classification-store.columns.matching-id: "Unikt ID"
 classification-store.columns.name: Namn
 classification-store.columns.title: Titel
 classification-store.columns.type: Typ
@@ -2112,6 +2291,171 @@ classification-store.select-key: Välj nyckel
 classification-store.search-keys: Sök nycklar…
 classification-store.select-group: Välj grupp
 classification-store.search-groups: Sök grupper…
+classification-store.store-id: "ID: {{id}}"
+classification-store.store-tab-label: "{{name}} (ID: {{id}})"
+classification-store.tabs.sub-groups: Undergrupper
+classification-store.engine.label: "Motor: {{engine}}"
+classification-store.engine.eav: "EAV"
+classification-store.engine.document: "Dokument"
+classification-store.key-type-needs-document-engine: "Den här storens motor kan inte lagra den här nyckeltypen. Den kräver dokumentmotorn."
+classification-store.keys-without-field-filter: "Inget fältfilter är tillgängligt för dessa nycklar, så de lades inte till: {{keyNames}}"
+classification-store.add-sub-group: Ny
+classification-store.delete-sub-group: "Ta bort undergruppen \"{{subGroupName}}\"?"
+classification-store.add-sub-group-store-hint: En undergrupp hör till lagret, så en ny blir tillgänglig för alla grupper i detta lager.
+classification-store.key-indexed: Inkludera i Classification Store-sökindexet
+classification-store.key-indexed-hint: Så länge det här är avstängt kan den här nyckeln inte sorteras, filtreras eller sökas på, och värdet tas bort från det lagrade sökdokumentet. Indexet uppdateras via kön, så ändringar sker inte omedelbart.
+classification-store.delete-sub-group-in-use-hint: Ta först bort kopplingen mellan nycklarna och denna undergrupp i grupperna som nämns ovan, och ta sedan bort den.
+classification-store.no-sub-groups: Detta lager har inga undergrupper än
+classification-store.select-sub-group: Välj undergrupp
+classification-store.search-sub-groups: Sök undergrupper…
+classification-store.assign-sub-group: Tilldela undergrupp
+classification-store.unassign-sub-group: Ta bort koppling
+classification-store.view-keys: "Nycklar ({{count}})"
+classification-store.view-organised: Organiserade i undergrupper
+classification-store.filter-keys: Filtrera nycklar
+classification-store.add-keys: Lägg till nycklar
+classification-store.remove-from-group: Ta bort från grupp
+classification-store.reassign-sub-group: Omtilldela undergrupp
+classification-store.remove-from-sub-group: Ta bort från undergrupp
+classification-store.select-keys-hint: Välj minst en nyckel först
+classification-store.no-sub-group: Ingen undergrupp
+classification-store.sub-group-with-count: "{{name}} ({{keyCount}})"
+classification-store.unassigned-with-count: "Okopplade ({{keyCount}})"
+classification-store.unassign-sub-group-keys: Ta bort kopplingen för nycklarna som visas här
+classification-store.aria.unassign-sub-group-keys: "Ta bort kopplingen för nycklarna som visas här till undergruppen \"{{name}}\""
+classification-store.aria.edit-key-override: "Redigera alternativ och enhet för nyckeln \"{{name}}\" i den här gruppen"
+classification-store.override.edit: "Redigera alternativ och enhet i den här gruppen"
+classification-store.override.title: "Redigera alternativ och enhet för {{keyName}} i {{groupName}}"
+classification-store.override.options-heading: "Alternativ i den här gruppen"
+classification-store.override.unit-heading: "Enhet i den här gruppen"
+classification-store.override.default-unit: "Standardenhet"
+classification-store.override.last-one: "det sista"
+classification-store.override.no-longer-offered: "erbjuds inte längre av nyckeln"
+classification-store.override.use-all-options: "Använd alla alternativ"
+classification-store.override.use-key-units: "Använd nyckelns enheter"
+classification-store.override.use-key-default: "Använd nyckelns standard"
+classification-store.override.options-count: "{{count}} av {{total}} valda"
+classification-store.override.units-count: "{{count}} av {{total}} valda"
+classification-store.override.options-help: "Använd alla alternativ tar bort begränsningen. Att avmarkera alla alternativ är något annat, så det sista alternativet kan inte avmarkeras."
+classification-store.override.no-options-title: "Inga alternativ är tillgängliga för den här nyckeln i den här gruppen"
+classification-store.override.key-offers-no-options: "Den här nyckeln erbjuder inga alternativ att begränsa."
+classification-store.override.options-empty: "Kopplingen begränsar nyckeln till en tom lista."
+classification-store.override.options-stale-only: "Den sparade delmängden nämner bara värden som nyckeln inte längre erbjuder."
+classification-store.override.stored-unreadable: "Det sparade värdet kan inte läsas som en lista."
+classification-store.override.options-unavailable: "Nyckelns alternativ kunde inte läsas in"
+classification-store.override.tag-options-unavailable: "alternativ okända"
+classification-store.override.options-stored-unlisted: "Nyckeln publicerar inga alternativ att jämföra den sparade delmängden med. Den behålls som den är; använd alla alternativ för att ta bort den."
+classification-store.override.units-no-vocabulary: "Den här nyckeln anger inget enhetsvokabulär, så inget kan begränsas här."
+classification-store.override.no-units-title: "Inga enheter är tillgängliga för den här nyckeln i den här gruppen"
+classification-store.override.units-empty: "Kopplingen begränsar de giltiga enheterna till en tom lista."
+classification-store.override.units-loading: "Installationens enheter läses in."
+classification-store.override.units-unavailable: "Installationens enheter kunde inte läsas in, så de giltiga enheterna kan varken visas eller ändras."
+classification-store.override.units-key-permits-none: "Den här nyckeln tillåter ingen enhet, så inget kan begränsas här."
+classification-store.override.units-installation-empty: "Installationen definierar inga enheter, så inget kan begränsas här."
+classification-store.override.units-stale-only: "De sparade giltiga enheterna nämner bara enheter som nyckeln inte längre tillåter."
+classification-store.override.default-outside: "Den sparade standardenheten {{unit}} finns inte bland enheterna som den här gruppen tillåter."
+classification-store.override.nothing-to-narrow: "Den här nyckeln har varken alternativ eller enheter, så det finns inget att begränsa."
+classification-store.override.tag-no-options: "inga alternativ"
+classification-store.override.tag-options: "{{count}} av {{total}}"
+classification-store.override.tag-no-units: "inga enheter"
+classification-store.override.tag-units: "{{count}} av {{total}} enheter"
+classification-store.override.tag-unreadable: "oläsligt"
+classification-store.aria.delete-sub-group: "Ta bort undergruppen \"{{name}}\""
+classification-store.aria.edit-metadata: "Redigera metadata för \"{{name}}\""
+classification-store.aria.edit-titles: "Redigera interna titlar för \"{{name}}\""
+classification-store.aria.remove-pair: "Ta bort paret \"{{name}}\""
+classification-store.aria.remove-pair-at: "Ta bort par {{position}}"
+classification-store.edit-metadata: "Redigera metadata: {{name}}"
+classification-store.edit-titles: "Redigera interna titlar: {{name}}"
+classification-store.action-edit-metadata: "Redigera metadata"
+classification-store.action-edit-titles: "Redigera interna titlar"
+classification-store.add-pair: "Lägg till par"
+classification-store.pair-key: "Nyckel"
+classification-store.pair-value: "Värde"
+classification-store.pair-locale: "Språk"
+classification-store.pair-title: "Intern titel"
+classification-store.pair-no-content: "Inga poster ännu. Klicka på Ny för att lägga till en."
+classification-store.pair-key-duplicate: "Den här nyckeln används redan av ett annat par"
+classification-store.pair-key-reserved: "Det här prefixet är reserverat för interna titlar som sparats innan etiketter fanns. Det redigeras inte längre här - använd en annan nyckel"
+classification-store.pair-locale-duplicate: "Det här språket används redan av en annan titel"
+classification-store.pair-key-list: "Dessa nycklar skulle sparas som en lista. Använd en nyckel som inte är ett tal"
+classification-store.pair-type.object: "Objekt"
+classification-store.pair-type.array: "Matris"
+classification-store.pair-type.number: "Tal"
+classification-store.pair-type.boolean: "Boolesk"
+classification-store.pair-type.null: "Null"
+classification-store.titles-locale-hint: "Språk är fritext och kontrolleras inte mot de språk som är konfigurerade i systemet."
+classification-store.metadata-saved: "Metadata sparade"
+classification-store.titles-saved: "Titlar sparade"
+classification-store.tabs.localization: "Lokalisering"
+classification-store.edit-labels: "Redigera etiketter: {{name}}"
+classification-store.add-label: "Lägg till språk"
+classification-store.label-language: "Language"
+classification-store.label-title: "Titel"
+classification-store.label-description: "Beskrivning"
+classification-store.label-language-duplicate: "Det här språket har redan en rad"
+classification-store.label-no-content: "Inga etiketter ännu"
+classification-store.label-will-be-removed: "Kommer att tas bort"
+classification-store.label-remove-tooltip: "Ta bort det här språket"
+classification-store.aria.remove-label: "Ta bort etiketterna för \"{{name}}\""
+classification-store.aria.remove-label-at: "Ta bort etiketterna i rad {{position}}"
+classification-store.labels-hint: "Alla språk som denna enhet lagrar är listade. Ett språk som installationen inte har aktiverat kan anges och behållas. Om du raderar både titel och beskrivning tas det språket bort, vilket är detsamma som att ta bort dess rad."
+classification-store.labels-saved: "Etiketter sparade"
+classification-store.labels-load-failed: "Etiketterna för denna enhet kunde inte läsas in."
+classification-store.labels-reloading: "Laddar om sparade etiketter…"
+classification-store.labels.entity-type: "Enhetstyp"
+classification-store.labels.entity-type.key: "Nycklar"
+classification-store.labels.entity-type.group: "Grupper"
+classification-store.labels.entity-type.subgroup: "Undergrupper"
+classification-store.labels.entity-type.collection: "Samlingar"
+classification-store.labels.no-entities: "Inga enheter av denna typ i detta lager"
+classification-store.labels.columns.entity: "Enhet"
+classification-store.labels.field: "Fält"
+classification-store.labels.field.title: "Titel"
+classification-store.labels.field.description: "Beskrivning"
+classification-store.labels.add-language: "Lägg till en språkkolumn"
+classification-store.labels.language-to-add: "Lägg till språk"
+classification-store.labels.no-language-column: "Ingen språkkolumn visas. Välj en eller lägg till ett språk för att börja."
+classification-store.option-labels.title: "Alternativetiketter: {{name}}"
+classification-store.option-labels.localize-options: "Lokalisera Alternativ"
+classification-store.option-labels.value: "Värde"
+classification-store.option-labels.label: "Etikett"
+classification-store.option-labels.state: "Etikettets källa"
+classification-store.option-labels.state-localized: "Översatt"
+classification-store.option-labels.state-fallback: "Fallback"
+classification-store.option-labels.state-unknown: "Inte rapporterat"
+classification-store.option-labels.state-not-reported: "Det här svaret innehåller ingen etiketteskälla för dess alternativ, så det kan inte säga vilka av dem som är översatta."
+classification-store.option-labels.hint: "Skriv en etikett per alternativ för varje språk. Ett alternativ som lämnas tomt faller tillbaka på etiketten som nyckeln själv bär."
+classification-store.option-labels.not-authored-hint: "Alternativen för denna nyckel fylls av en leverantör eller genereras från de konfigurerade lokalerna, deras etiketter tillhör den som producerar dem och kan inte skrivas här."
+classification-store.option-labels.label-in-language: "Etikett på {{language}}"
+classification-store.option-labels.add-language: "Lägg till språk"
+classification-store.option-labels.language-to-add: "Språk att lägga till"
+classification-store.option-labels.remove-language-tooltip: "Ta bort alla etiketter för det här språket"
+classification-store.option-labels.aria.remove-language: "Ta bort alla etiketter på {{language}}"
+classification-store.option-labels.saved: "Alternativetiketter sparade"
+classification-store.option-labels.load-failed: "Alternativetiketterna för denna nyckel kunde inte läsas in."
+classification-store.option-labels.reloading: "Laddar om sparade alternativetiketter…"
+classification-store.option-labels.none: "Denna nyckel publicerar ingen alternativ."
+classification-store.option-labels.unavailable: "Alternativen för denna nyckel kunde inte lösas: {{reason}}"
+classification-store.unassign-sub-group-confirm_one: "Ta bort kopplingen mellan 1 nyckel som visas här och undergruppen \"{{name}}\"? Nycklar i denna grupp på andra sidor behåller den."
+classification-store.unassign-sub-group-confirm_other: "Ta bort kopplingen mellan {{count}} nycklar som visas här och undergruppen \"{{name}}\"? Nycklar i denna grupp på andra sidor behåller den."
+classification-store.sub-groups-strip-hint: Detta är de undergrupper som nycklarna i denna grupp använder. Vokabulären tillhör lagret.
+classification-store.manage-sub-groups: Hantera undergrupper
+classification-store.sub-group-unused: "Ingen nyckel i denna grupp använder undergruppen \"{{name}}\" längre. Den finns fortfarande i lagret."
+classification-store.assign-sub-group-progress: "Kopplar undergruppen till {{done}} av {{total}} nycklar…"
+classification-store.assign-sub-group-failed: "Undergruppen kunde inte kopplas till: {{keyNames}}"
+classification-store.assign-sub-group-running: Vänta tills undergruppstilldelningen är klar
+classification-store.key-localization: "Lokalisering"
+classification-store.key-localization.inherit: "Ärv"
+classification-store.key-localization.localized: "Lokaliserad"
+classification-store.key-localization.not-localized: "Inte lokaliserad"
+classification-store.key-localization-confirm: "Värden som denna nyckel har på andra språk kan sluta visas eller sparas. Spara ändå?"
+classification-store.key-localized: "Lokaliserad nyckel"
+classification-store.key-localized-tooltip: "Denna nyckel har ett eget värde per språk."
+classification-store.import: Importera store-konfiguration
+classification-store.import-success: Store-konfigurationen har importerats
+classification-store.import-replace.title: "Ersätta store-konfigurationen?"
+classification-store.import-replace.warning: "Denna butik är inte tom. En fil som beskriver en annan butik ersätter konfigurationen för denna butik och tar bort de värden som varje objekt har i den. Det går inte att ångra."
 home: Hem
 preview.label: Förhandsvisning
 preview.desktop: Dator
@@ -2121,7 +2465,9 @@ preview.phone-horizontal: Telefon horisontell
 preview.select_date_time: Välj datum & tid
 preview.screen_size_too_small: Det tillgängliga utrymmet är för litet för att visa det valda förhandsvisningsläget.
 inheritance-active: "Data ärvt från objekt-ID {{id}}"
+inheritance-active-unknown-origin: Data ärvt från ett överordnat objekt
 inheritance-broken: Dataarv brutet
+inheritance-restore: Återställ
 main: Huvud
 main_admin: Huvud (Adminläge)
 draft-alert: Den aktuella versionen är ett utkast. Du kan ta bort utkastet för att återställa föregående version.
@@ -2164,6 +2510,7 @@ user-menu.notification.modal.form.validation.provide-title: Ange en titel
 user-menu.notification.modal.form.validation.provide-message: Ange ett meddelande
 reports.reports-title: Rapporter
 reports.select-report-name: Välj rapportens namn
+reports.report-load-failed: Rapporten kunde inte laddas.
 reports.select-report: Välj rapport
 reports.export: Exportera
 reports.csv-export: CSV-export
@@ -2177,6 +2524,9 @@ reports.field-filters: Fältfilter
 reports.editor.delete.content: Vill du verkligen ta bort den anpassade rapporten "{{reportName}}"?
 reports.editor.clone.content: Ange namnet på det nya objektet (a-zA-Z-_)
 reports.editor.add.content: Ange namnet på det nya objektet. Namnet måste vara alfanumeriskt och minst 3 tecken långt (a-zA-Z0-9_-)
+reports.editor.import.title: Importera anpassad rapport
+reports.editor.import.success: Anpassad rapport importerades
+reports.editor.import.invalid-file: Välj en JSON-exportfil
 reports.editor.content.validation.message: Rapportnamnet är ogiltigt
 reports.editor.general-settings.title: Allmänna inställningar
 reports.editor.general-settings.name-label: Namn
@@ -2188,6 +2538,7 @@ reports.editor.general-settings.report-class-label: Rapportklass
 reports.editor.general-settings.group-icon-class-label: Grupp Icon Class
 reports.editor.general-settings.shortcut-menu-label: Skapa genväg i menyn
 reports.editor.source-definition.title: Källdefinition
+reports.editor.source-definition.not-available: Källdefinitionen för denna rapport är inte tillgänglig. Bundlet som tillhandahåller den kanske inte är installerat.
 reports.editor.source-definition.no-content: Inga tillgängliga fält ännu. Börja med att lägga till ett fält.
 reports.editor.source-definition.select-source-definition: Välj en källdefinition
 reports.editor.source-definition.sql-select-field: SELECT (t.ex. a,b,c)*
@@ -2281,9 +2632,24 @@ user-profile.password-old: Gammalt lösenord
 user-profile.password-new: Nytt lösenord
 user-profile.password-repeat: Upprepa lösenord
 user-profile.password-repeat-error: Lösenorden matchar inte
+user-profile.two-factor-authentication: Tvåfaktorsautentisering
+user-profile.two-factor-authentication.status.active: Tvåfaktorsautentisering är aktiv för ditt konto.
+user-profile.two-factor-authentication.status.inactive: Tvåfaktorsautentisering är inte konfigurerad för ditt konto.
+user-profile.two-factor-authentication.required-hint: Tvåfaktorsautentisering krävs för ditt konto och kan därför inte inaktiveras.
+user-profile.two-factor-authentication.setup: Konfigurera tvåfaktorsautentisering
+user-profile.two-factor-authentication.renew: Förnya autentiseringsnyckel
+user-profile.two-factor-authentication.setup.description: Skanna QR-koden med din autentiseringsapp och ange den {{digits}}-siffriga koden för att bekräfta.
+user-profile.two-factor-authentication.renew.description: Skanna QR-koden med din autentiseringsapp och ange den {{digits}}-siffriga koden för att bekräfta. Din nuvarande nyckel fungerar tills den nya har bekräftats.
+user-profile.two-factor-authentication.setup.success: Tvåfaktorsautentisering har konfigurerats
+user-profile.two-factor-authentication.disable: Inaktivera tvåfaktorsautentisering
+user-profile.two-factor-authentication.disable.confirmation.title: Inaktivera tvåfaktorsautentisering
+user-profile.two-factor-authentication.disable.confirmation.text: Du loggar då bara in med ditt användarnamn och lösenord. Du kan konfigurera tvåfaktorsautentisering igen när som helst.
+user-profile.two-factor-authentication.disable.success: Tvåfaktorsautentisering har inaktiverats
+user-profile.two-factor-authentication.disable.error: Tvåfaktorsautentisering kunde inte inaktiveras
 user-profile.current-password: Nuvarande lösenord
 creatable-select.add-custom-option: Lägg till anpassat alternativ
-creatable-select.add: Lägg till
+creatable-select.press-enter-to-add: Tryck Enter för att lägga till
+creatable-select.option-added: '{{label}} tillagt'
 creatable-select.option-already-exists: Alternativet finns redan
 creatable-select.invalid-option: Ogiltigt alternativ
 drag-snippet-here: Dra ett kodavsnitt hit
@@ -2368,6 +2734,8 @@ recycle-bin.actions.delete: Ta bort
 recycle-bin.actions.delete.title: Tar bort papperskorgens objekt
 recycle-bin.actions.restore: Återställ
 recycle-bin.actions.restore.title: Återställer papperskorgens objekt
+recycle-bin.actions.restore.relocated_one: Element placerat i __restored. Nu gäller rättigheterna för den mappen.
+recycle-bin.actions.restore.relocated_other: "{{count}} element placerade i __restored. Nu gäller rättigheterna för den mappen."
 ownership-management.title: Ägarskapshantering
 ownership-management.show-deleted-owners: Visa objekt från borttagna användare
 ownership-management.deleted-user: Borttagen användare
@@ -2719,6 +3087,19 @@ forgot-password-form.username.placeholder: Användarnamn
 forgot-password-form.reset-password: Återställ lösenord
 forgot-password-form.success-message: En tillfällig inloggningslänk har skickats till din e-postadress. Kontrollera din inkorg.
 forgot-password-form.back: Tillbaka till inloggning
+two-factor-form.description: Ange den {{digits}}-siffriga koden från din autentiseringsapp
+two-factor-form.code.placeholder: Autentiseringskod
+two-factor-form.code.required: Ange autentiseringskoden
+two-factor-form.code.invalid-format: Koden måste bestå av {{digits}} siffror
+two-factor-form.verify: Verifiera
+two-factor-form.error: Koden kunde inte verifieras. Försök igen.
+two-factor-form.too-many-attempts: För många försök. Vänta några minuter innan du försöker igen.
+two-factor-form.back: Tillbaka till inloggning
+two-factor-setup-form.description: Tvåfaktorsautentisering krävs för ditt konto. Skanna QR-koden med din autentiseringsapp och ange den {{digits}}-siffriga koden för att bekräfta.
+two-factor-setup-form.manual-entry: Eller ange den här nyckeln manuellt
+two-factor-setup-form.confirm: Aktivera
+two-factor-setup-form.load-error: Tvåfaktorsautentisering kunde inte konfigureras. Försök igen senare.
+two-factor-setup-form.expired: Konfigurationen har gått ut. Skanna den nya QR-koden och ange koden som visas.
 subscription-details.community-edition: Läs mer om Pimcore-utgåvor
 config_not_writeable: Inte skrivbar, detta kan ha flera orsaker. Se dokumentationen för detaljer.
 navigation.about: Om
@@ -2924,10 +3305,12 @@ translations.merger.state.reverted: Återställd
 translations.merger.state.pending: Väntande
 translations.merger.apply-all: Tillämpa alla
 translations.merger.revert-all: Återställ alla
+translations.merger.revert: Återställ
 translations.merger.title: "Sammanfoga översättningar (Domän: {{domain}})"
 translations.merger.column.language: Språk
 translations.merger.items: objekt
 select.clear-selection: Rensa val
+select.select-all: Välj alla
 asset.folder.preview.image-display: Bildvisning
 asset.folder.preview.image-display.small: Liten
 asset.folder.preview.image-display.large: Stor
@@ -2950,3 +3333,115 @@ saved-search.delete.success: Sparad sökning borttagen
 saved-search.shared-modified.info: Du har gjort ändringar i den ursprungliga konfigurationen. Eftersom den ägs av någon annan kan du spara den som en ny sökning.
 saved-search.menu-shortcut-group: Menygrupp
 skip-to-content: Hoppa till innehållet
+preview-mode.switch: Förhandsvisningsläge
+preview-mode.preview-item: Förhandsvisningsobjekt
+preview-mode.no-item: Inget förhandsvisningsobjekt tillgängligt
+preview-mode.preview: Förhandsgranskning
+tag-configuration.move-under: 'Flytta under'
+tag-configuration.move-search-placeholder: 'Sök efter en tagg'
+tree.actions.edit-tag: Redigera
+tag-configuration.edit-tag: 'Redigera "{{name}}"'
+tag-configuration.name-required: 'Ange ett taggnamn'
+tag-configuration.move-targets-failed: 'Listan över taggar kunde inte läsas in, så endast namnet kan ändras'
+navigation.service-users: Tjänsteanvändare
+widget.service-user-management: Tjänsteanvändare
+service-users.create: Ny
+service-users.create.title: Ny tjänsteanvändare
+service-users.create.ok: Skapa
+service-users.create-from-user: Från användare
+service-users.create-from-user.title: Ny tjänsteanvändare från en användare
+service-users.create-from-user.description: Kopierar användarens behörigheter, roller och workspaces. Användaren ändras inte och adminrättigheter kopieras aldrig.
+service-users.field.name: Namn
+service-users.field.name.fixed: Namnet kan inte ändras eftersom MCP-serveråtkomst beviljas utifrån namnet.
+service-users.field.name.invalid: Använd upp till 64 bokstäver, siffror, punkter, bindestreck eller understreck, med en bokstav eller siffra först, till exempel svc-erp-sync.
+service-users.field.email: Kontakt-e-post
+service-users.field.responsible-users: Ansvariga användare
+service-users.field.responsible-users.help: 'De ansvarar för den här tjänsteanvändaren överallt där en människa behövs, till exempel för meddelanden om den.'
+service-users.field.source-user: Användare att kopiera från
+service-users.filter.unused-days: Oanvänd i mer än N dagar
+service-users.status.inactive: Inaktiv
+service-users.dormancy.never-used: Aldrig använd
+service-users.dormancy.warning: Oanvänd i 90 dagar
+service-users.dormancy.dormant: Vilande
+service-users.tab.settings: Inställningar
+service-users.tab.permissions: Behörigheter
+service-users.tab.roles: Roller
+service-users.tab.workspaces: Workspaces
+service-users.roles: Roller
+service-users.save.success: Tjänsteanvändare sparad
+service-users.deactivate: Inaktivera
+service-users.deactivate.confirm: Inaktivera tjänsteanvändaren "{{name}}"? Dess inloggningsuppgifter slutar fungera vid nästa förfrågan.
+service-users.delete: Ta bort
+service-users.delete.confirm: Ta bort tjänsteanvändaren "{{name}}" permanent? Dess OAuth-klient, dess tokens och dess MCP-serveråtkomst tas bort. Detta kan inte ångras.
+service-users.credentials.title: Inloggningsuppgifter
+service-users.credentials.client-id: Klient-ID
+service-users.credentials.last-used: Senast använd
+service-users.credentials.never-used: Aldrig
+service-users.credentials.no-client: Ingen OAuth-klient
+service-users.credentials.rotate: Rotera hemlighet
+service-users.credentials.rotate.confirm: Skapa en ny klienthemlighet för "{{name}}"? Den nuvarande hemligheten slutar fungera omedelbart.
+service-users.credentials.mcp-tokens: MCP-åtkomsttokens
+service-users.credentials.mcp-tokens.active: Aktiva tokens
+service-users.credentials.mcp-tokens.latest-expiry: Senaste utgångsdatum
+service-users.credentials.mcp-tokens.none: Inga aktiva tokens
+service-users.credentials.issue: Utfärda token
+service-users.credentials.issue.title: Utfärda en MCP-åtkomsttoken
+service-users.credentials.issue.ttl: Giltighetstid i dagar (1 till 90)
+service-users.credentials.issue.ttl.invalid: Ange ett heltal mellan 1 och 90 dagar.
+service-users.credentials.issue.hint: Token visas bara en gång. Klienter skickar den som en Bearer-token i Authorization-headern.
+service-users.credentials.revoke: Återkalla alla tokens
+service-users.credentials.revoke.confirm: Återkalla alla MCP-åtkomsttokens för den här tjänsteanvändaren? Anslutna klienter slutar fungera omedelbart.
+service-users.credentials.revoke.success: Alla MCP-åtkomsttokens för tjänsteanvändaren har återkallats.
+service-users.credentials.oauth: OAuth-klient
+service-users.credentials.oauth.disabled: OAuth-klientuppgifter är inaktiverade på den här instansen; använd en MCP-åtkomsttoken.
+service-users.credentials.oauth.rotate-hint: Åtkomsttokens som redan utfärdats med den gamla hemligheten förblir giltiga tills de löper ut.
+service-users.credentials.token: Åtkomsttoken
+service-users.credentials.token.expires: Upphör
+service-users.create.credentials.title: Inloggningsuppgifter
+service-users.create.credentials.skip: Hoppa över, utfärda senare
+service-users.create.credentials.which: Använd OAuth-klienten för pipelines som kan köra client_credentials-flödet; använd en MCP-åtkomsttoken för allt annat.
+service-users.create.credentials.token-description: Klienter ansluter med en MCP-åtkomsttoken. Utfärda en nu, eller senare via tjänsteanvändarens inloggningsuppgifter.
+service-users.secret.title: Klienthemlighet
+service-users.secret.client-secret: Klienthemlighet
+service-users.secret.warning: Kopiera hemligheten nu. Den visas bara en gång och kan inte visas igen.
+service-users.secret.copy: Kopiera hemlighet
+service-users.secret.close: Stäng
+navigation.maintenance-mode: Underhållsläge
+maintenance-mode.activate.title: Aktivera underhållsläge?
+maintenance-mode.activate.text: 'Alla tjänster, inklusive webbplatsen, går in i underhållsläge. Endast den här webbläsarsessionen behåller åtkomst.'
+maintenance-mode.activate.lock-out: 'Om du loggar ut, stänger webbläsaren eller om sessionen går ut blir även du utelåst.'
+maintenance-mode.activate.background-jobs: 'Bakgrundsjobb och meddelandekonsumenter startar inte medan underhållsläget är aktivt.'
+maintenance-mode.activate.ok: Aktivera
+maintenance-mode.indicator.tooltip: 'Underhållsläget är aktivt. Klicka för att stänga av det.'
+maintenance-mode.deactivate.title: Stäng av underhållsläge?
+maintenance-mode.deactivate.text: 'Alla sessioner får åtkomst igen.'
+maintenance-mode.deactivate.ok: Stäng av
+maintenance-mode.logout.title: Stäng av underhållsläge först?
+maintenance-mode.logout.text: 'Underhållsläget är aktivt och endast den här sessionen har åtkomst. Efter utloggning kan det bara stängas av från kommandoraden.'
+maintenance-mode.logout.deactivate-and-log-out: Stäng av och logga ut
+maintenance-mode.locked-out.title: Underhåll
+maintenance-mode.locked-out.text: 'Systemet är i underhållsläge eller tillfälligt otillgängligt. Din senaste åtgärd sparades kanske inte. Det här meddelandet stängs automatiskt så snart systemet är tillgängligt igen.'
+maintenance-mode.locked-out.reload: Ladda om
+field-definition.multi-value: "Flervärde"
+classification-store.multi-value.delegate: "ett multiValue av"
+classification-store.multi-value.delegate-required: "Välj typen som detta multiValue innehåller innan du sparar."
+classification-store.multi-value.variants: "Varianter"
+classification-store.multi-value.variant-name: "Namn"
+classification-store.multi-value.variant-label: "Etikett"
+classification-store.multi-value.variant-add: "Lägg till variant"
+classification-store.multi-value.variant-name-empty: "En variant måste ha ett namn."
+classification-store.multi-value.variant-name-duplicate: "Två varianter kan inte ha samma namn \"{{name}}\"."
+classification-store.multi-value.move-up: "Flytta upp"
+classification-store.multi-value.move-down: "Flytta ned"
+classification-store.multi-value.narrowing-confirm: "Varianterna har begränsats. Redan sparade värden raderas inte och förblir synliga, men inga fler värden utöver den nya deklarationen kan läggas till."
+classification-store.multi-value.default-variant: "Standard"
+classification-store.multi-value.not-declared: "inte deklarerad"
+classification-store.multi-value.no-delegate: "Den här nyckeln har ingen typ att redigera värdena med."
+classification-store.multi-value.unknown-delegate: "Editorn har inget inmatningsfält för typen {{type}}."
+classification-store.multi-value.unreadable-value: "Den här nyckeln har ett värde som editorn inte kan läsa; det lämnas som det är."
+classification-store.multi-value.default-variant-permitted: "Tillåt värden utan variant"
+classification-store.multi-value.default-variant-label: "Etikett för standardvärdet"
+classification-store.multi-value.no-writable-slot: "Den här nyckeln deklarerar ingen variant och tillåter inga värden utan variant, så det finns ingen plats att ange ett värde. Deklarera en variant eller tillåt värden utan variant."
+classification-store.multi-value.unreadable-entry: "Det här värdet är inget tal som fältet kan visa; det behålls som sparat tills det rensas."
+focus-view.open-in-studio: "Öppna i Pimcore Studio"
+focus-view.nothing-to-show: "Det finns inget att visa här. Öppna länken igen eller fortsätt i Pimcore Studio."

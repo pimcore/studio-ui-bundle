@@ -11,7 +11,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef } from 'react'
 import { useDataObjectDraft } from '@Pimcore/modules/data-object/hooks/use-data-object-draft'
 import { useElementContext } from '@Pimcore/modules/element/hooks/use-element-context'
-import _, { debounce, isEmpty } from 'lodash'
+import _, { debounce, isEmpty, isUndefined } from 'lodash'
 import { SaveTaskType, useSave } from '@Pimcore/modules/data-object/actions/save/use-save'
 import { useMessage } from '@Pimcore/components/message/useMessage'
 import { useTranslation } from 'react-i18next'
@@ -20,18 +20,25 @@ import { Form, type formInstanceType } from '@sdk/components'
 import { container } from '@Pimcore/app/depency-injection'
 import { serviceIds } from '@Pimcore/app/config/services/service-ids'
 import { type DynamicTypeObjectDataRegistry } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/dynamic-type-object-data-registry'
-import { mergeFormChanges } from './utils/merge-form-changes'
+import { type IFormChangesContext, mergeFormChanges } from './utils/merge-form-changes'
+import { clearFormField } from './utils/clear-form-field'
+import { type NamePath } from 'antd/es/form/interface'
 import { useSettings } from '@Pimcore/modules/app/settings/hooks/use-settings'
 
 interface EditFormContextProps {
   form: formInstanceType
   setFieldTypeMap: (fieldTypeMap: Map<string, string>) => void
-  updateModifiedDataObjectAttributes: (changedValues: Record<string, any>) => void
+  updateModifiedDataObjectAttributes: (changedValues: Record<string, any>, context?: IFormChangesContext) => void
+  clearDataObjectAttribute: (name: NamePath, emptyValue?: unknown) => void
   /**
-   * Clears the collected changes. Given the attributes a save sent, it clears them only when nothing
-   * was changed since, so edits made while that save was running stay collected.
+   * Clears the modified-attributes map after a save of it went through.
+   * @param savedSnapshot The exact object that was saved (as `getModifiedDataObjectAttributes()`
+   *   returned it at save time). When given, the clear is skipped if the map has since moved on to
+   *   a different object - edits merged in after the snapshot was taken, e.g. while the save sat
+   *   queued behind another one - so those edits are not silently discarded and reach the next auto
+   *   save instead. Omit it only to force an unconditional clear.
    */
-  resetModifiedDataObjectAttributes: (sentAttributes?: Record<string, any>) => void
+  resetModifiedDataObjectAttributes: (savedSnapshot?: Record<string, any>) => void
   updateDraft: () => Promise<void>
   getModifiedDataObjectAttributes: () => Record<string, any>
   getChangedFieldName: (changedValues: Record<string, unknown>, parentKey?: string) => string | null
@@ -49,8 +56,8 @@ export const useEditFormContext = (): EditFormContextProps => {
 }
 
 /**
- * For components that are also rendered outside the object editor, e.g. the workflow of
- * an asset or document editor.
+ * For components that are also rendered outside the object editor, e.g. field labels
+ * in grid cells or in the version comparison, or the workflow of an asset or document editor.
  */
 export const useEditFormContextOptional = (): EditFormContextProps | undefined => {
   return useContext(EditFormContext)
@@ -82,18 +89,23 @@ export const EditFormProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     fieldTypeMapRef.current = fieldTypeMap
   }
 
-  const updateModifiedDataObjectAttributes = (changedValues: Record<string, any>): void => {
+  const updateModifiedDataObjectAttributes = (changedValues: Record<string, any>, context?: IFormChangesContext): void => {
     const objectDataRegistry = container.get<DynamicTypeObjectDataRegistry>(serviceIds['DynamicTypes/ObjectDataRegistry'])
-    modifiedDataObjectAttributesRef.current = mergeFormChanges(modifiedDataObjectAttributesRef.current, changedValues, objectDataRegistry, fieldTypeMapRef.current)
+    modifiedDataObjectAttributesRef.current = mergeFormChanges(modifiedDataObjectAttributesRef.current, changedValues, objectDataRegistry, fieldTypeMapRef.current, context)
   }
 
-  const resetModifiedDataObjectAttributes = (sentAttributes?: Record<string, any>): void => {
-    // every change replaces the object (mergeFormChanges), so the same object means no change since
-    if (sentAttributes !== undefined && modifiedDataObjectAttributesRef.current !== sentAttributes) {
-      return
-    }
+  const clearDataObjectAttribute = (name: NamePath, emptyValue: unknown = null): void => {
+    modifiedDataObjectAttributesRef.current = clearFormField(modifiedDataObjectAttributesRef.current, name, emptyValue)
+  }
 
-    modifiedDataObjectAttributesRef.current = {}
+  const resetModifiedDataObjectAttributes = (savedSnapshot?: Record<string, any>): void => {
+    // updateModifiedDataObjectAttributes/clearDataObjectAttribute always replace the ref with a new
+    // object rather than mutating it, so an unchanged reference means nothing was merged in since
+    // the snapshot was read - a changed one means an edit arrived while the save was in flight or
+    // queued, and clearing here would silently drop it before any later auto save can collect it.
+    if (isUndefined(savedSnapshot) || modifiedDataObjectAttributesRef.current === savedSnapshot) {
+      modifiedDataObjectAttributesRef.current = {}
+    }
   }
 
   const getModifiedDataObjectAttributes = (): Record<string, any> => {
@@ -150,6 +162,7 @@ export const EditFormProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     form,
     setFieldTypeMap,
     updateModifiedDataObjectAttributes,
+    clearDataObjectAttribute,
     resetModifiedDataObjectAttributes,
     updateDraft,
     getModifiedDataObjectAttributes,

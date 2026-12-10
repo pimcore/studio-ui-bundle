@@ -47,6 +47,7 @@ export const DynamicSelectField = (props: SelectProps): React.JSX.Element => {
   return (
     <Select
       allowClear={ props.allowClear !== false }
+      allowSelectAll
       className={ props.className }
       disabled={ props.noteditable === true }
       id={ props.id }
@@ -59,6 +60,7 @@ export const DynamicSelectField = (props: SelectProps): React.JSX.Element => {
       optionFilterProp={ hasHtmlLabels ? 'title' : 'label' }
       options={ options }
       showSearch
+      sortableTags={ props.multiSelect === true }
       style={ { maxWidth: toCssDimension(props.width, props.defaultFieldWidth.medium) } }
       value={ normalizeSelectValue(props.value) }
     />

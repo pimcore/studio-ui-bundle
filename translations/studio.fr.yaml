@@ -6,6 +6,13 @@ common.clear: Effacer
 cache.clear-cache-success: Cache vidé avec succès
 cache.clear-full-page-cache-success: Cache des pages complètes vidé avec succès
 cache.clear-temporary-files-success: Fichiers temporaires supprimés avec succès
+index-sync.confirmation.title: Synchroniser l'index de recherche
+index-sync.confirmation.text: "Tous les objets de données, les assets et les documents sont mis en file d'attente pour une réindexation en arrière-plan. Les index existants sont mis à jour sur place ; un index dont le mappage modifié ne peut pas être appliqué à ses documents (par exemple après un changement de type de champ) est recréé et rempli. Selon la quantité de données, cela peut prendre un certain temps et surcharger le serveur de recherche. Voulez-vous continuer ?"
+index-sync.confirmation.ok: Synchroniser
+index-sync.job.title: Synchronisation de l'index de recherche en cours
+index-sync.start-failed: Impossible de démarrer la synchronisation de l'index de recherche
+deep-link.unknown-link: Aucun gestionnaire n'est enregistré pour ce lien
+deep-link.open-failed: Une erreur s'est produite lors de l'ouverture du lien
 dont-ask-again: Ne plus demander
 widget.missing-context.title: Contexte manquant
 widget.missing-context.description: Aucun élément associé trouvé
@@ -27,7 +34,33 @@ error.error_recycle_bin_restore: "Impossible de restaurer l'élément depuis la 
 error.error_recycle_bin_restore_missing_parent: "Impossible de restaurer l'élément depuis la corbeille, l'élément parent est manquant"
 error.error_login_token_as_admin_non_admin_user: Seuls les utilisateurs administrateurs peuvent générer un lien de connexion pour un utilisateur administrateur
 error.error_login_token_no_user_password: "Impossible de générer un lien de connexion pour cet utilisateur car aucun mot de passe n'est défini"
+error.error_invitation_as_admin_non_admin_user: Seuls les utilisateurs administrateurs peuvent envoyer une invitation à un utilisateur administrateur
+error.error_invitation_no_email: Impossible d'envoyer une invitation car l'utilisateur n'a pas d'adresse e-mail valide
+error.error_invitation_user_inactive: Impossible d'envoyer une invitation à un utilisateur inactif
 error.syntax_error: Erreur de syntaxe
+validation.mandatory: "{{field}} est obligatoire"
+validation.regex_mismatch: "{{field}} ne correspond pas au modèle requis {{regex}}"
+validation.max_length: "{{field}} ne doit pas dépasser {{max}} caractères"
+validation.min_length: "{{field}} doit contenir au moins {{min}} caractères"
+validation.not_numeric: "{{field}} doit être un nombre, reçu : {{value}}"
+validation.not_integer: "{{field}} doit être un nombre entier, reçu : {{value}}"
+validation.not_unsigned: "{{field}} ne doit pas être négatif, reçu : {{value}}"
+validation.min_value: "{{field}} doit être au moins {{min}}, reçu : {{value}}"
+validation.max_value: "{{field}} doit être au plus {{max}}, reçu : {{value}}"
+validation.range_start_after_end: "{{field}} : le début ne doit pas être postérieur à la fin"
+validation.invalid_email: "{{field}} n'est pas une adresse e-mail valide : {{value}}"
+validation.invalid_option: "{{field}} contient une option invalide : {{value}}"
+validation.invalid_time: "{{field}} n'est pas une heure valide : {{value}}"
+validation.invalid_relation: "{{field}} contient une relation invalide"
+validation.max_relations: "{{field}} autorise au plus {{max}} relations"
+validation.max_items: "{{field}} autorise au plus {{max}} éléments"
+validation.slug_not_unique: "Le slug d'URL {{value}} dans {{field}} est déjà utilisé"
+validation.slug_invalid: "{{field}} n'est pas un slug d'URL valide"
+validation.slug_reserved_characters: "{{field}} contient des caractères réservés : {{characters}}"
+validation.unique_constraint: "Une contrainte d'unicité est enfreinte"
+validation.missing_required_editables: "Des valeurs pour des éléments éditables obligatoires sont manquantes"
+validation.image_too_large: "L'image {{filename}} est trop grande (max. {{max_megapixels}} mégapixels). Redimensionnez-la à {{suggested_width}}×{{suggested_height}} pixels ou moins"
+validation.and_more: "et {{n}} de plus"
 sidebar.selected_elements: Éléments sélectionnés
 sidebar.grid_config: Configuration de la grille
 sidebar.tag_filters: Filtres par tags
@@ -70,6 +103,9 @@ asset.asset-editor-tabs.list.columns.fullPath: Chemin complet
 asset.asset-editor-tabs.list.columns.creationDate: Date de création
 asset.asset-editor-tabs.list.columns.modificationDate: Date de modification
 asset.tree.context-menu.upload-new-version: Téléverser une nouvelle version
+asset.upload-new-version.rename-confirmation.title: L'asset va être renommé
+asset.upload-new-version.rename-confirmation.message: 'Le nouveau fichier est de type .{{extension}} — l''asset sera renommé de "{{oldFilename}}" en "{{newFilename}}" et son URL publique changera. Continuer?'
+asset.upload-new-version.renamed: 'L''asset a été renommé de "{{oldFilename}}" en "{{newFilename}}". Son URL publique a changé.'
 asset.copy-info: Copier et infos
 asset.upload: Téléverser
 asset.upload.label: Sélectionner un fichier
@@ -111,6 +147,8 @@ areablock.move-below: Descendre
 areablock.show: Afficher
 areablock.hide: Masquer
 areablock.new: Nouveau
+areablock.insert-above: Insérer au-dessus
+areablock.insert-below: Insérer en dessous
 areablock.copy: Copier
 areablock.paste: Coller
 areablock.cut: Couper
@@ -137,7 +175,7 @@ document.tree.context-menu.add-hardlink: Nouveau hardlink
 document.required-fields.validation-title: Champs obligatoires manquants
 document.required-fields.validation-message: Les champs obligatoires suivants doivent être remplis avant la publication
 document.site.remove-site: Supprimer le site
-document.site.remove-site-confirmation: Êtes-vous sûr de vouloir supprimer ce site ? Cette action est irréversible.
+document.site.remove-site-confirmation: Voulez-vous vraiment supprimer définitivement ce site ? Cette action est irréversible.
 document.site.use-as-site: Utiliser comme site
 document.site.edit-site: Modifier le site
 document.site.form.main-domain: Domaine principal
@@ -167,8 +205,8 @@ data-object.select-class-to-display: Sélectionner une classe à afficher
 data-object.tree.context-menu.add-object: Nouvel objet
 data-object.tree.context-menu.add-variant: Nouvelle variante
 data-object.variant-listing.create-data-variant: Nouvelle variante
-data-object.create-data-object: Ajouter un nouvel objet de type {{className}}
-data-object.create-variant: Ajouter une nouvelle variante de type {{className}}
+data-object.create-data-object: Nouvel objet de type {{className}}
+data-object.create-variant: Nouvelle variante de type {{className}}
 data-object.object-editor-tabs.variants: Variantes
 object.object-editor-tabs.children-listing: Grille des enfants
 workflow.label: Workflow
@@ -198,7 +236,7 @@ class-definition.import-file-label: Sélectionner un fichier JSON
 class-definition.import-success: Définition de classe importée avec succès
 class-definition.export-success: Définition de classe exportée avec succès
 class-definition.custom-layouts.default-layout: Mise en page par défaut
-class-definition.create-new: Créer une nouvelle définition de classe
+class-definition.create-new: Nouvelle définition de classe
 class-definition.class-name: Nom de la classe
 class-definition.unique-identifier: Identifiant unique
 class-definition.unique-identifier-warning: Soyez prudent avec l'identifiant unique car les noms de tables ne peuvent contenir que 64 caractères maximum.
@@ -254,7 +292,7 @@ class-definition.composite-indices.type-localized-query: Query localisée
 class-definition.composite-indices.type-store: Store
 class-definition.composite-indices.type-localized-store: Store localisé
 class-definition.composite-indices.index-label: Index
-field-collection.create-new: Créer une nouvelle Field Collection
+field-collection.create-new: Nouvelle Field Collection
 field-collection.key: Clé
 field-collection.validation.enter-key: Veuillez entrer une clé
 field-collection.validation.key-format: La clé doit commencer par une lettre et ne peut contenir que des lettres, des chiffres et des underscores.
@@ -268,7 +306,7 @@ field-collection.general-settings.implements-interfaces: Implémente les interfa
 field-collection.general-settings.usages.title: Utilisations
 field-collection.general-settings.usages.class: Classe
 field-collection.general-settings.usages.field: Champ
-object-brick.create-new: Créer un nouvel Object Brick
+object-brick.create-new: Nouvel Object Brick
 object-brick.key: Clé
 object-brick.validation.enter-key: Veuillez entrer une clé
 object-brick.validation.key-format: La clé doit commencer par une lettre et ne peut contenir que des lettres, des chiffres et des underscores.
@@ -283,7 +321,7 @@ object-brick.class-definitions-block.classname: Classe
 object-brick.class-definitions-block.select-classname: Sélectionner une classe
 object-brick.class-definitions-block.fieldname: Champ
 object-brick.class-definitions-block.select-fieldname: Sélectionner un champ
-select-option.create-new: Créer une nouvelle option de sélection
+select-option.create-new: Nouvelle option de sélection
 select-option.id: ID
 select-option.enter-name-new-item: Entrez le nom du nouvel élément
 select-option.validation.enter-id: Veuillez entrer un ID
@@ -307,6 +345,8 @@ select-option.general-settings.usages.field: Champ
 select-option.create.success: Option de sélection créée avec succès
 select-option.update.success: Option de sélection mise à jour avec succès
 select-option.delete.success: Option de sélection supprimée avec succès
+select-option.import.title: Importer l'option de sélection
+select-option.import.success: Option de sélection importée avec succès
 select-option.tree.all: Tout
 select-option.tree.search: Rechercher des options de sélection
 select-option.tree.actions.select-option: Option de sélection
@@ -319,6 +359,10 @@ custom-layout.empty-state.edit: Sélectionnez une mise en page personnalisée ex
 example-prefix: Préfixe d'exemple
 pagination.show-total: Total {{total}} éléments
 pagination.page: Page
+pagination.first-page: Première page
+pagination.previous-page: Page précédente
+pagination.next-page: Page suivante
+pagination.last-page: Dernière page
 pagination.showing-x-of-y: Affichage de {{loaded}} sur {{total}}
 preview-card.locate-in-tree: Localiser dans l'arborescence
 preview-card.rename: Renommer
@@ -361,7 +405,12 @@ grid.filter.to: À
 grid.filter.is: Est
 grid.filter.less: Inférieur à
 grid.filter.more: Supérieur à
+grid.filter.string.placeholder: Rechercher ou coller une liste avec une valeur par ligne pour correspondre exactement à l'une d'elles
 grid.filter.column: 'Filtrer {{column}}'
+grid.filter.operator.label: Condition
+grid.filter.operator.value: Correspond à la valeur
+grid.filter.operator.empty: Est vide
+grid.filter.operator.not-empty: N'est pas vide
 grid.filter.file-size-unit.kb: KB
 grid.filter.file-size-unit.mb: MB
 grid.filter.file-size-unit.gb: GB
@@ -383,6 +432,7 @@ grid.advanced-column.advancedColumns.group.date: Date
 grid.advanced-column.advancedColumns.group.string: Chaîne
 grid.advanced-column.advancedColumns.group.other: Autre
 grid.advanced-column.title.placeholder: Ajouter un titre
+grid.advanced-column.expand: Déplier
 grid.advanced-column.advancedColumns: Champ source
 grid.advanced-column.advancedColumns.add: Ajouter un champ source
 grid.advanced-column.transformers: Transformateurs
@@ -516,6 +566,8 @@ version.category.title.meta: Métadonnées
 version.category.title.properties: Propriétés
 version.changed-attributes: "Attributs modifiés : {{attributes}}"
 aria.version.delete: Supprimer la version
+aria.notes-and-events.delete: Supprimer la note
+aria.card.close: Fermer
 aria.version.expand: Développer la version
 clear-all: Tout effacer
 empty: Vide
@@ -575,6 +627,8 @@ userModification: Utilisateur de modification
 userOwner: Propriétaire
 listing.grid-config.convert-to-advanced: Convertir en colonne avancée
 listing.grid-config.title: Configuration de la grille
+listing.grid-config.search-mode-column.label: Automatique
+listing.grid-config.search-mode-column.tooltip: Ajoutée par le mode de recherche actif. Vous pouvez la déplacer comme toute autre colonne ; elle n’est pas enregistrée avec la configuration de la grille.
 grid-config.discard-all-changes: Annuler toutes les modifications
 grid-config.apply-changes: Appliquer les modifications
 grid-config.reload: Recharger
@@ -653,6 +707,62 @@ website-settings.columns.site: Site
 website-settings.columns.actions: Actions
 website-settings.website-settings.add-entry-mandatory-fields-missing.title: Champs obligatoires manquants
 website-settings.website-settings.add-entry-mandatory-fields-missing.error: Le nom et le type sont des champs obligatoires et doivent être remplis.
+mcp-servers.rail.new-server: Nouveau serveur
+mcp-servers.placeholder: Sélectionnez un serveur pour afficher ou modifier sa configuration.
+mcp-servers.tabs.empty: Sélectionnez un serveur pour afficher ou modifier sa configuration.
+mcp-servers.tabs.new-server: Nouveau serveur
+mcp-servers.read-only-notice: Les définitions de serveur sont gérées par fichier dans cet environnement et ne peuvent pas être modifiées ici.
+mcp-servers.save-success: Serveur MCP enregistré
+mcp-servers.access.users-count: "Utilisateurs: {{number}}"
+mcp-servers.access.roles-count: "Rôles: {{number}}"
+mcp-servers.access.service-users-count: 'Utilisateurs de service: {{number}}'
+mcp-servers.access.unclassified-users-count: "Utilisateurs et utilisateurs de service: {{number}}"
+mcp-servers.access.global-extra: tout utilisateur authentifié
+mcp-servers.access.nobody: "Personne pour l'instant"
+mcp-servers.badge.read: Lecture
+mcp-servers.badge.write: Écriture
+mcp-servers.editor.create-title: Nouveau serveur MCP
+mcp-servers.editor.edit-title: Modifier le serveur MCP
+mcp-servers.editor.general: Général
+mcp-servers.editor.permissions: Permissions
+mcp-servers.editor.identity: Identité
+mcp-servers.editor.name: Nom
+mcp-servers.editor.name-required: Veuillez indiquer un nom.
+mcp-servers.editor.url-slug: Slug URL
+mcp-servers.editor.url-slug-required: Veuillez indiquer un slug d'URL.
+mcp-servers.editor.url-slug-pattern: Seuls les lettres minuscules, les chiffres et les tirets sont autorisés.
+mcp-servers.editor.description: Description
+mcp-servers.editor.enabled: Actif
+mcp-servers.editor.tools: Outils
+mcp-servers.editor.tools-placeholder: Sélectionnez les outils exposés par ce serveur
+mcp-servers.editor.scopes: Scopes annoncés
+mcp-servers.editor.scopes-empty: Aucun scope — sélectionnez des outils pour déduire les scopes requis.
+mcp-servers.editor.url: URL du serveur
+mcp-servers.editor.copy-url: "Copier l'URL du serveur"
+mcp-servers.editor.connect-hint: Configurez votre client MCP sur cette URL et authentifiez-vous avec votre compte Pimcore.
+mcp-servers.sharing.title: Partage
+mcp-servers.sharing.share-globally: Partager globalement
+mcp-servers.sharing.share-globally-tooltip: Tout utilisateur authentifié, y compris les utilisateurs de service, obtient Lecture de la configuration et Accès au serveur MCP (pas Modification de la configuration)
+mcp-servers.sharing.users: Utilisateurs
+mcp-servers.sharing.roles: Rôles
+mcp-servers.sharing.add-user: Ajouter un utilisateur…
+mcp-servers.sharing.add-role: Ajouter un rôle…
+mcp-servers.sharing.service-users: Utilisateurs de service
+mcp-servers.sharing.add-service-user: Ajouter un utilisateur de service…
+mcp-servers.sharing.service-users-hint: Les utilisateurs de service peuvent uniquement se connecter; ils ne peuvent ni lire ni modifier la configuration.
+mcp-servers.sharing.service-users-unavailable: Les utilisateurs de service ne sont pas listés, car vous ne disposez pas de la permission de gestion des utilisateurs. Leurs accès existants sont conservés.
+mcp-servers.sharing.user-types-unknown: "Les utilisateurs et les utilisateurs de service ne peuvent pas être distingués, car vous ne disposez pas des permissions utilisateur. Tous sont listés ici et leurs accès sont conservés. Lecture de la configuration et Modification de la configuration ne peuvent pas être modifiés."
+mcp-servers.sharing.inactive: inactif
+mcp-servers.sharing.name: Nom
+mcp-servers.sharing.config-read: Lecture de la configuration
+mcp-servers.sharing.config-edit: Modification de la configuration
+mcp-servers.sharing.mcp-access: Accès au serveur MCP
+mcp-servers.sharing.level: Niveau d'accès
+mcp-servers.sharing.read: Lecture
+mcp-servers.sharing.write: Peut modifier
+mcp-servers.sharing.who-can-access: Qui peut accéder
+mcp-servers.delete.title: Supprimer le serveur MCP
+mcp-servers.delete.confirm: Voulez-vous vraiment supprimer "{{name}}"?
 document-types.new: Nouveau
 document-types.columns.name: Nom
 document-types.columns.group: Groupe
@@ -749,7 +859,7 @@ notifications.settings.discard.keep-editing: Continuer la modification
 notifications.settings.unsaved-changes_one: "{{count}} modification non enregistrée"
 notifications.settings.unsaved-changes_other: "{{count}} modifications non enregistrées"
 notifications.settings.group.general: Général
-notifications.remove-all: Tout supprimer
+notifications.remove-all: Tout effacer
 notifications.new-notification: Nouvelle notification
 notifications.columns.title: Titre
 notifications.columns.date: Date
@@ -778,6 +888,7 @@ tags.apply-tags-to-children: Appliquer les tags aux enfants
 tags.remove-and-apply-tags-to-children: Supprimer et appliquer les tags aux enfants
 tags.columns.path: Chemin
 tags.columns.actions: Supprimer
+tags.actions.delete: Supprimer le tag
 csv-separated-options: Options séparées par des virgules
 csv-separated-options-info: La liste des options disponibles peut être spécifiée sous forme de liste séparée par des virgules, de valeurs à colonne unique ou de façon mixte. Pour le mode colonne unique, la clé sera également utilisée comme valeur.
 add: Ajouter
@@ -863,7 +974,7 @@ field-definitions.saved-successfully: Enregistré avec succès.
 field-definitions.select-item-configuration: Sélectionner la configuration de l'élément
 field-definitions.custom-layout-title: Custom Layout
 field-definitions.custom-layouts: Custom Layouts
-field-definitions.create-new-class-definition: Créer un nouveau Custom Layout
+field-definitions.create-new-class-definition: Nouveau Custom Layout
 field-definitions.select-field-message: Veuillez sélectionner un champ dans l'arborescence pour modifier ses propriétés.
 field-definitions.loading-general-settings: Chargement des paramètres généraux...
 field-definitions.type-not-supported: Type non pris en charge
@@ -1192,10 +1303,15 @@ batch-edit.no-content: Il n'y a pas encore de colonnes ajoutées
 batch-edit.modal-footer.apply-changes: Appliquer les modifications
 batch-edit.modal-footer.discard-all-changes: Abandonner toutes les modifications
 batch-edit.modal-footer.add-a-column: Ajouter une colonne
+batch-edit.system-boolean.publish: "Publier"
+batch-edit.system-boolean.unpublish: "Dépublier"
+batch-edit.system-boolean.placeholder: "Sélectionner une action"
+batch-edit.system-boolean.required: "Choisissez Publier ou Dépublier"
 batch-edit.append-mode.replace: Remplacement par lot
 batch-edit.append-mode.add: Ajout par lot
 batch-edit.append-mode.remove: Suppression par lot
 batch-delete.job-title: Supprimer
+element-move.job-title: Déplacer
 export-csv-form.modal-title: Export CSV
 export-csv-form.export-notice: Veuillez noter que l'export ne prend pas en charge certains champs (ex. aperçu, taille). Cliquez sur OK pour continuer l'export.
 export-csv-form.form-field.delimiter: Délimiteur
@@ -1210,6 +1326,7 @@ export-xlsx-form.form-field.header: En-tête
 export-xlsx-form.form-field.header.option.name: Clé système
 export-xlsx-form.form-field.header.option.title: Libellé
 export-xlsx-form.form-field.header.option.no-header: Sans en-tête
+form.optional-mark: (facultatif)
 form.annotation.added: Ajouté
 form.annotation.changed: Modifié
 form.annotation.removed: Supprimé
@@ -1237,6 +1354,7 @@ close-tab: Fermer l'onglet
 close-others: Fermer les autres
 close-unmodified: Fermer les non modifiés
 close-all: Tout fermer
+use-full-space: Utiliser tout l'espace
 asset.tree.context-menu.download: Télécharger
 asset.tree.context-menu.download-as-zip: Télécharger en ZIP
 element-selector.title.single: Sélectionner un élément
@@ -1259,6 +1377,18 @@ element.tree.paste-only-contents: Coller uniquement le contenu ici
 element.tree.cut: Couper
 element.tree.cut-success-description: '{{elementType}} "{{name}}" a été coupé et est prêt à être collé'
 element.tree.paste-cut: Coller l'élément coupé
+element.tree.cut-multiple: 'Couper {{count}} éléments'
+element.tree.cut-multiple-success-description: '{{count}} éléments ont été coupés et sont prêts à être collés'
+element.tree.paste-cut-multiple: 'Coller {{count}} éléments coupés'
+element.tree.selection.count_one: '{{count}} élément sélectionné'
+element.tree.selection.count_other: '{{count}} éléments sélectionnés'
+element.tree.selection.clear: Effacer la sélection
+element.tree.selection.limit-reached: 'Maximum de {{limit}} éléments atteint'
+element.tree.drag.elements_one: '{{count}} élément'
+element.tree.drag.elements_other: '{{count}} éléments'
+element.tree.drag.elements-partial: '{{count}} sur {{selected}} éléments'
+element.tree.move.skipped-elements_one: "1 élément n'a pas été déplacé : il est verrouillé ou vous ne pouvez pas le modifier."
+element.tree.move.skipped-elements_other: "{{count}} éléments n'ont pas été déplacés : ils sont verrouillés ou vous ne pouvez pas les modifier."
 element.lock: Verrouiller
 element.lock-and-propagate-to-children: Verrouiller et propager aux enfants
 element.unlock: Déverrouiller
@@ -1279,10 +1409,13 @@ element.tree.refresh: Actualiser
 element.new-folder: Nouveau dossier
 element.new-folder.validation: Veuillez entrer un nom valide
 element.rename: Renommer
+element.rename-folder: Renommer le dossier
 element.rename.label: Veuillez entrer le nouveau nom
 element.rename.validation: Veuillez entrer un nom valide
 element.share-via-notification: Partager via notifications
 element.delete: Supprimer
+element.delete-folder: Supprimer le dossier
+element.delete-multiple: 'Supprimer {{count}} éléments'
 element.delete.confirmation.title: Supprimer l'élément
 element.delete.confirmation.text: Voulez-vous vraiment supprimer cet élément ?
 element.delete.confirmation.ok: Supprimer définitivement
@@ -1305,6 +1438,7 @@ element.delete.batch.show-paths: Afficher les éléments
 element.delete.batch.dependencies-warning.confirmed_one: 'Remarque : Cet élément a des dépendances.'
 element.delete.batch.dependencies-warning.confirmed_other: 'Remarque : Ces éléments ont des dépendances.'
 element.open: Ouvrir
+element.open-multiple: 'Ouvrir {{count}} éléments'
 element.state: État
 element.state.unpublished: Non publié
 element.toolbar.copy-id: Copier l'ID
@@ -1317,6 +1451,7 @@ element.publish: Publier
 element.locate-in-tree: Localiser dans l'arborescence
 element.sidebar.filter.only-direct-children: Uniquement les enfants directs
 element.sidebar.filter.only-unreferenced: Uniquement les non référencés
+element.sidebar.filter.only-untagged: Uniquement sans tags
 element.sidebar.field-filters: Filtres de champs
 element.full-information: Informations complètes
 system-information.id: ID
@@ -1327,6 +1462,7 @@ system-information.type: Type
 system-information.class-id: ID de classe
 system-information.class: Classe
 system-information.file-size: Taille du fichier
+system-information.checksum: Somme de contrôle
 system-information.modification-date: Date de modification
 system-information.creation-date: Date de création
 system-information.user-modification: Utilisateur de modification
@@ -1346,6 +1482,9 @@ success: Succès
 no-value-set: Aucune valeur définie
 set-to-null: Vide (défini à null)
 remove: Supprimer
+move-up: Monter
+move-down: Descendre
+translate: Traduire
 delete: Supprimer
 clone: Cloner
 jobs.clone-job.step2.title: Mise à jour des références
@@ -1374,9 +1513,13 @@ relations.create-object.name: Nom
 relations.create-object.parent: Parent
 relations.create-object.parent.placeholder: Sélectionner un parent
 relations.create-object.class: Classe
+relations.visible-fields.loading-progress: 'Chargement des champs visibles… ({{loaded}} sur {{total}})'
 relation: relation
 items-limit-reached: Le nombre maximum d'éléments ({{maxItems}}) a été atteint.
 asset-upload-type-not-allowed: Le type de l'asset téléversé n'est pas autorisé pour ce champ.
+relation.drop.not-allowed-elements-skipped_one: "1 élément n'a pas été ajouté : ce champ n'autorise pas son type."
+relation.drop.not-allowed-elements-skipped_other: "{{count}} éléments n'ont pas été ajoutés : ce champ n'autorise pas leurs types."
+drag-and-drop.drop.single-element-only: 'Un seul élément peut être déposé ici.'
 actions: Actions
 asset: Asset
 data-object: Data Object
@@ -1431,7 +1574,6 @@ tree.actions.user: Utilisateur
 tree.actions.add-folder: Nouveau dossier
 tree.actions.add-tag: Nouveau tag
 tree.actions.delete-tag: Supprimer
-tree.actions.rename-tag: Renommer
 tree.actions.role: Rôle
 tree.actions.add-role: Ajouter un rôle
 tree.actions.clone-role: Cloner le rôle
@@ -1443,7 +1585,6 @@ tag-configuration.name: Nom
 tag-configuration.parent-tag: Tag parent
 tag-configuration.create: Créer
 tag-configuration.save: Enregistrer
-tag-configuration.rename: Renommer le tag
 tag-configuration.successful-add: Le tag a été ajouté avec succès
 tag-configuration.successful-update: Le tag a été mis à jour avec succès
 tag-configuration.successful-deletion: Le tag a été supprimé avec succès
@@ -1529,6 +1670,8 @@ user-management.email: E-mail
 user-management.language: Langue
 user-management.dateTime: Locale de date et heure
 user-management.welcomeScreen: Afficher l'écran d'accueil au démarrage
+user-management.welcomeScreenDashboard: Tableau de bord de l'écran d'accueil
+user-management.welcomeScreenDashboard.placeholder: Sélectionner un tableau de bord
 user-management.memorizeTabs: Mémoriser les onglets ouverts
 user-management.allowDirtyClose: Désactiver l'avertissement de contenu non enregistré
 user-management.closeWarning: Afficher l'avertissement de fermeture
@@ -1549,6 +1692,11 @@ user-management.settings.language.abbreviation: Abréviation
 user-management.settings.language.view: Affichage
 user-management.settings.language.edit: Édition
 user-management.two-factor-authentication: Authentification à deux facteurs
+user-management.two-factor-authentication.reset: Réinitialiser l'authentification à deux facteurs
+user-management.two-factor-authentication.reset.confirmation.title: Réinitialiser l'authentification à deux facteurs
+user-management.two-factor-authentication.reset.confirmation.text: L'application d'authentification de l'utilisateur ne fonctionnera plus pour ce compte. Si l'authentification à deux facteurs est requise, l'utilisateur devra la configurer à nouveau lors de sa prochaine connexion.
+user-management.two-factor-authentication.reset.success: L'authentification à deux facteurs a été réinitialisée
+user-management.two-factor-authentication.reset.error: L'authentification à deux facteurs n'a pas pu être réinitialisée
 user-management.workspaces.documents: Documents
 user-management.workspaces.assets: Assets
 user-management.workspaces.objects: Data Objects
@@ -1575,6 +1723,8 @@ user-management.workspaces.localized-fields.edit: Permissions d'édition
 user-management.workspaces.custom-layouts: Custom Layouts
 user-management.workspaces.custom-layouts.select: Sélectionner un ou plusieurs champs
 user-management.add-folder.success: Dossier ajouté avec succès
+user-management.remove-folder: Supprimer le dossier
+user-management.remove-folder.text: 'Voulez-vous vraiment supprimer définitivement ce dossier ? Cette action est irréversible.'
 user-management.remove-folder.success: Dossier supprimé avec succès
 user-management.clone-user: Cloner l'utilisateur
 user-management.clone-user.text: Entrez le nom du nouvel utilisateur
@@ -1590,10 +1740,15 @@ user-management.roles: Rôles
 user-management.role: Rôle
 user-management.users: Utilisateurs
 user-management.user: Utilisateur
-user-management.add-folder: Ajouter un nouveau dossier
+user-management.add-folder: Nouveau dossier
 user-management.add-folder.label: Entrez le nom du nouveau dossier
-user-management.add-user: Ajouter un nouvel utilisateur
+user-management.add-user: Nouvel utilisateur
 user-management.add-user.label: Entrez le nom du nouvel utilisateur
+user-management.send-invitation: Envoyer le lien d'invitation
+user-management.send-invitation.success: "Invitation envoyée à {{email}}"
+user-management.send-invitation.no-email: L'utilisateur n'a pas d'adresse e-mail
+user-management.send-invitation.inactive: L'utilisateur est inactif
+user-management.send-invitation.unsaved-changes: Enregistrez l'utilisateur avant d'envoyer une invitation
 user-management.last-login: Dernière connexion
 user-management.search.id: ID
 roles.tree.all: Tous les rôles
@@ -1603,6 +1758,8 @@ roles.clone-role: Cloner le rôle
 roles.clone-role.text: Entrez le nom du nouveau rôle
 roles.remove-role: Supprimer le rôle
 roles.remove-role.text: 'Êtes-vous sûr de vouloir supprimer définitivement le rôle "{{name}}" ? Cette action est irréversible.'
+roles.remove-folder: Supprimer le dossier
+roles.remove-folder.text: 'Voulez-vous vraiment supprimer définitivement ce dossier ? Cette action est irréversible.'
 roles.remove-folder.success: Dossier supprimé avec succès
 roles.remove-item.success: Rôle supprimé avec succès
 roles.add-item.success: Rôle ajouté avec succès
@@ -1610,9 +1767,9 @@ roles.add-folder.success: Dossier ajouté avec succès
 roles.general: Général
 roles.settings.title: Paramètres
 roles.workspaces.title: Workspaces
-roles.add-folder: Ajouter un nouveau dossier
+roles.add-folder: Nouveau dossier
 roles.add-folder.label: Entrez le nom du nouveau dossier
-roles.add-role: Ajouter un nouveau rôle
+roles.add-role: Nouveau rôle
 roles.add-role.label: Entrez le nom du nouveau rôle
 roles.search.id: ID
 navigation.quick-access: Accès rapide
@@ -1636,11 +1793,13 @@ navigation.appearance-branding: Apparence et identité visuelle
 navigation.reporting: Rapports
 navigation.system: Système
 navigation.website-settings: Paramètres du site web
+navigation.mcp-servers: Serveurs MCP
 navigation.document-types: Types de documents
 navigation.cache: Cache
 navigation.cache.clear-cache: Vider le cache
 navigation.cache.clear-full-page-cache: Vider le cache des pages complètes
 navigation.cache.clear-temporary-files: Supprimer les fichiers temporaires
+navigation.index-sync: Synchroniser l'index de recherche
 navigation.clear-cache: Vider le cache des pages complètes
 navigation.reports: Tous les rapports
 navigation.custom-reports: Configuration des rapports personnalisés
@@ -1673,6 +1832,10 @@ redirects.source-site: Site source
 redirects.source: Source
 redirects.target-site: Site cible
 redirects.target: Cible
+redirects.target-type: Type de cible
+redirects.target-type.document: Document
+redirects.target-type.asset: Asset
+redirects.target-type.object: Data Object
 redirects.status: Statut
 redirects.priority: Priorité
 redirects.regex: RegEx
@@ -1724,6 +1887,7 @@ widget.predefined-properties: Propriétés prédéfinies
 widget.search-replace-assignments: Rechercher et remplacer les assignations
 widget.document-types: Types de documents
 widget.website-settings: Paramètres du site web
+widget.mcp-servers: Serveurs MCP
 widget.role-management: Rôles
 widget.user-management: Utilisateurs
 widget.class-definitions: Classes
@@ -1892,7 +2056,7 @@ image-thumbnails.transformations.effects.intensity: Intensité
 image-thumbnails.transformations.add: Ajouter une transformation
 image-thumbnails.transformations.move-up: Monter
 image-thumbnails.transformations.move-down: Descendre
-image-thumbnails.transformations.remove: Supprimer
+image-thumbnails.transformations.remove: Effacer
 
 # Transformation inconnue / par défaut
 image-thumbnails.transformations.unknown-type: "Type de transformation inconnu : {{type}}"
@@ -1928,7 +2092,7 @@ video-thumbnails.add.validation.message: Le nom de la miniature est invalide
 # Barre d'outils de transformation vidéo
 video-thumbnails.transformations.move-up: Monter
 video-thumbnails.transformations.move-down: Descendre
-video-thumbnails.transformations.remove: Supprimer
+video-thumbnails.transformations.remove: Effacer
 
 # Transformation Redimensionnement
 video-thumbnails.transformations.resize.config-title: Configurer le redimensionnement
@@ -2082,20 +2246,35 @@ classification-store.tabs.keys: Clés
 classification-store.add-store: Ajouter un store
 classification-store.rename-store: Renommer le store
 classification-store.delete-store: "Supprimer le store \"{{storeName}}\" ?"
-classification-store.add-group: Ajouter un groupe
+classification-store.add-group: Nouveau
 classification-store.rename-group: Renommer le groupe
 classification-store.delete-group: "Supprimer le groupe \"{{groupName}}\" ?"
-classification-store.add-collection: Ajouter une collection
+classification-store.add-collection: Nouveau
 classification-store.rename-collection: Renommer la collection
 classification-store.delete-collection: "Supprimer la collection \"{{collectionName}}\" ?"
-classification-store.add-key: Ajouter une clé
+classification-store.add-key: Nouveau
 classification-store.rename-key: Renommer la clé
-classification-store.delete-key: "Supprimer la clé \"{{keyName}}\" ?"
+classification-store.delete-key: "Retirer la clé \"{{keyName}}\" de tous les groupes ?"
 classification-store.delete-key-relation: "Retirer la clé \"{{keyName}}\" de ce groupe ?"
 classification-store.delete-group-relation: "Retirer le groupe \"{{groupName}}\" de cette collection ?"
+classification-store.delete-group-consequence: "La suppression de ce groupe supprime aussi les valeurs que chaque objet conserve sous ce groupe. Cette action est irréversible."
+classification-store.delete-collection-consequence: "La collection et sa liste de groupes sont supprimées. Les groupes et leurs clés restent dans le store, et aucune valeur d'objet n'est supprimée."
+classification-store.delete-key-relation-consequence: "La clé est retirée de ce groupe uniquement. La clé elle-même reste dans le store, et rien de ce qu'un objet conserve n'est supprimé."
+classification-store.delete-key-consequence: "La clé est retirée de tous les groupes auxquels elle appartient et n'est plus proposée nulle part. Rien de ce qu'un objet conserve n'est supprimé, mais ces valeurs restent inaccessibles tant que la clé n'est pas restaurée et de nouveau affectée à un groupe. Ses affectations de groupe, leur ordre, leurs indicateurs obligatoires et leurs surcharges par groupe ne reviennent pas avec elle."
+classification-store.keys-view.active: Actives
+classification-store.keys-view.deleted: Supprimées
+classification-store.id-display.id-only: ID uniquement
+classification-store.id-display.id-and-unique: ID et ID unique
+classification-store.restore-key: Restaurer
+classification-store.restore-key-question: "Restaurer la clé \"{{keyName}}\" ?"
+classification-store.restore-key-consequence: "La clé revient sans appartenir à aucun groupe. Ses affectations de groupe, leur ordre, leurs indicateurs obligatoires et leurs surcharges par groupe sont perdus et ne peuvent pas être récupérés. Affectez de nouveau la clé à un groupe pour que ses valeurs redeviennent accessibles."
+classification-store.keys-deleted-empty: Aucune clé supprimée.
+classification-store.keys-deleted-no-results: "Aucune clé supprimée ne correspond à la recherche."
+classification-store.delete-group-relation-consequence: "Le groupe est retiré de cette collection uniquement. Le groupe, ses clés et les valeurs que les objets conservent sous lui ne sont pas modifiés."
 classification-store.edit-definition: Modifier la définition
 classification-store.edit-key-definition: "Modifier la définition de la clé : {{keyName}}"
 classification-store.columns.id: ID
+classification-store.columns.matching-id: "ID unique"
 classification-store.columns.name: Nom
 classification-store.columns.title: Titre
 classification-store.columns.type: Type
@@ -2112,6 +2291,171 @@ classification-store.select-key: Sélectionner une clé
 classification-store.search-keys: Rechercher des clés…
 classification-store.select-group: Sélectionner un groupe
 classification-store.search-groups: Rechercher des groupes…
+classification-store.store-id: "ID: {{id}}"
+classification-store.store-tab-label: "{{name}} (ID: {{id}})"
+classification-store.tabs.sub-groups: Sous-groupes
+classification-store.engine.label: "Moteur : {{engine}}"
+classification-store.engine.eav: "EAV"
+classification-store.engine.document: "Document"
+classification-store.key-type-needs-document-engine: "Le moteur de ce store ne peut pas contenir ce type de clé. Il nécessite le moteur de documents."
+classification-store.keys-without-field-filter: "Aucun filtre de champ n'est disponible pour ces clés, elles n'ont donc pas été ajoutées : {{keyNames}}"
+classification-store.add-sub-group: Nouveau
+classification-store.delete-sub-group: "Supprimer le sous-groupe \"{{subGroupName}}\" ?"
+classification-store.add-sub-group-store-hint: Un sous-groupe appartient au magasin ; un nouveau sous-groupe devient donc disponible pour tous les groupes de ce magasin.
+classification-store.key-indexed: "Inclure dans l'index de recherche du Classification Store"
+classification-store.key-indexed-hint: Tant que cette option est désactivée, cette clé ne peut être ni triée, ni filtrée, ni recherchée, et sa valeur est retirée du document de recherche stocké. L'index converge via la file d'attente, les modifications ne sont donc pas immédiates.
+classification-store.delete-sub-group-in-use-hint: Retirez d'abord l'affectation des clés à ce sous-groupe dans les groupes nommés ci-dessus, puis supprimez-le.
+classification-store.no-sub-groups: Ce magasin n'a encore aucun sous-groupe
+classification-store.select-sub-group: Sélectionner un sous-groupe
+classification-store.search-sub-groups: Rechercher des sous-groupes…
+classification-store.assign-sub-group: Attribuer à un sous-groupe
+classification-store.unassign-sub-group: Retirer l'affectation
+classification-store.view-keys: "Clés ({{count}})"
+classification-store.view-organised: Organisées en sous-groupes
+classification-store.filter-keys: Filtrer les clés
+classification-store.add-keys: Ajouter des clés
+classification-store.remove-from-group: Retirer du groupe
+classification-store.reassign-sub-group: Réaffecter au sous-groupe
+classification-store.remove-from-sub-group: Retirer du sous-groupe
+classification-store.select-keys-hint: Sélectionnez d'abord au moins une clé
+classification-store.no-sub-group: Aucun sous-groupe
+classification-store.sub-group-with-count: "{{name}} ({{keyCount}})"
+classification-store.unassigned-with-count: "Non affectées ({{keyCount}})"
+classification-store.unassign-sub-group-keys: Retirer l'affectation des clés affichées ici
+classification-store.aria.unassign-sub-group-keys: "Retirer l'affectation des clés affichées ici au sous-groupe \"{{name}}\""
+classification-store.aria.edit-key-override: "Modifier les options et l'unité de la clé \"{{name}}\" dans ce groupe"
+classification-store.override.edit: "Modifier les options et l'unité dans ce groupe"
+classification-store.override.title: "Modifier les options et l'unité de {{keyName}} dans {{groupName}}"
+classification-store.override.options-heading: "Options dans ce groupe"
+classification-store.override.unit-heading: "Unité dans ce groupe"
+classification-store.override.default-unit: "Unité par défaut"
+classification-store.override.last-one: "la dernière"
+classification-store.override.no-longer-offered: "n'est plus proposée par cette clé"
+classification-store.override.use-all-options: "Utiliser toutes les options"
+classification-store.override.use-key-units: "Utiliser les unités de la clé"
+classification-store.override.use-key-default: "Utiliser la valeur par défaut de la clé"
+classification-store.override.options-count: "{{count}} sur {{total}} sélectionnées"
+classification-store.override.units-count: "{{count}} sur {{total}} sélectionnées"
+classification-store.override.options-help: "Utiliser toutes les options supprime la restriction. Tout désélectionner n'est pas la même chose : la dernière option ne peut donc pas être désélectionnée."
+classification-store.override.no-options-title: "Aucune option n'est disponible pour cette clé dans ce groupe"
+classification-store.override.key-offers-no-options: "Cette clé ne propose aucune option à restreindre."
+classification-store.override.options-empty: "L'affectation restreint la clé à une liste vide."
+classification-store.override.options-stale-only: "Le sous-ensemble enregistré ne nomme que des valeurs que la clé ne propose plus."
+classification-store.override.stored-unreadable: "La valeur enregistrée ne peut pas être lue comme une liste."
+classification-store.override.options-unavailable: "Les options de cette clé n'ont pas pu être chargées"
+classification-store.override.tag-options-unavailable: "options inconnues"
+classification-store.override.options-stored-unlisted: "Cette clé ne publie aucune option avec laquelle comparer le sous-ensemble enregistré. Il est conservé tel quel ; utilisez toutes les options pour le retirer."
+classification-store.override.units-no-vocabulary: "Cette clé ne définit aucun vocabulaire d'unités : rien ne peut être restreint ici."
+classification-store.override.no-units-title: "Aucune unité n'est disponible pour cette clé dans ce groupe"
+classification-store.override.units-empty: "L'affectation restreint les unités valides à une liste vide."
+classification-store.override.units-loading: "Les unités de l'installation sont en cours de chargement."
+classification-store.override.units-unavailable: "Les unités de l'installation n'ont pas pu être chargées : les unités valides ne peuvent être ni affichées ni modifiées."
+classification-store.override.units-key-permits-none: "Cette clé n'autorise aucune unité : rien ne peut être restreint ici."
+classification-store.override.units-installation-empty: "Cette installation ne définit aucune unité : rien ne peut être restreint ici."
+classification-store.override.units-stale-only: "Les unités valides enregistrées ne nomment que des unités que la clé n'autorise plus."
+classification-store.override.default-outside: "L'unité par défaut enregistrée {{unit}} ne fait pas partie des unités autorisées par ce groupe."
+classification-store.override.nothing-to-narrow: "Cette clé n'a ni options ni unités : il n'y a rien à restreindre."
+classification-store.override.tag-no-options: "aucune option"
+classification-store.override.tag-options: "{{count}} sur {{total}}"
+classification-store.override.tag-no-units: "aucune unité"
+classification-store.override.tag-units: "{{count}} sur {{total}} unités"
+classification-store.override.tag-unreadable: "illisible"
+classification-store.aria.delete-sub-group: "Supprimer le sous-groupe \"{{name}}\""
+classification-store.aria.edit-metadata: "Modifier les métadonnées de \"{{name}}\""
+classification-store.aria.edit-titles: "Modifier les titres internes de \"{{name}}\""
+classification-store.aria.remove-pair: "Retirer la paire \"{{name}}\""
+classification-store.aria.remove-pair-at: "Retirer la paire {{position}}"
+classification-store.edit-metadata: "Modifier les métadonnées : {{name}}"
+classification-store.edit-titles: "Modifier les titres internes : {{name}}"
+classification-store.action-edit-metadata: "Modifier les métadonnées"
+classification-store.action-edit-titles: "Modifier les titres internes"
+classification-store.add-pair: "Ajouter une paire"
+classification-store.pair-key: "Clé"
+classification-store.pair-value: "Valeur"
+classification-store.pair-locale: "Langue"
+classification-store.pair-title: "Titre interne"
+classification-store.pair-no-content: "Aucune entrée pour l'instant. Cliquez sur Nouveau pour en ajouter une."
+classification-store.pair-key-duplicate: "Cette clé est déjà utilisée par une autre paire"
+classification-store.pair-key-reserved: "Ce préfixe est réservé aux titres internes stockés avant l'existence des libellés. Il n'est plus modifié ici - utilisez une autre clé"
+classification-store.pair-locale-duplicate: "Cette langue est déjà utilisée par un autre titre"
+classification-store.pair-key-list: "Ces clés seraient enregistrées sous forme de liste. Utilisez une clé qui n'est pas un nombre"
+classification-store.pair-type.object: "Objet"
+classification-store.pair-type.array: "Tableau"
+classification-store.pair-type.number: "Nombre"
+classification-store.pair-type.boolean: "Booléen"
+classification-store.pair-type.null: "Nul"
+classification-store.titles-locale-hint: "Les langues sont du texte libre et ne sont pas vérifiées par rapport aux langues configurées dans le système."
+classification-store.metadata-saved: "Métadonnées enregistrées"
+classification-store.titles-saved: "Titres enregistrés"
+classification-store.tabs.localization: "Localisation"
+classification-store.edit-labels: "Modifier les libellés : {{name}}"
+classification-store.add-label: "Ajouter une langue"
+classification-store.label-language: "Language"
+classification-store.label-title: "Titre"
+classification-store.label-description: "Description"
+classification-store.label-language-duplicate: "Cette langue a déjà une ligne"
+classification-store.label-no-content: "Pas encore de libellés"
+classification-store.label-will-be-removed: "Sera supprimé"
+classification-store.label-remove-tooltip: "Supprimer cette langue"
+classification-store.aria.remove-label: "Supprimer les libellés pour \"{{name}}\""
+classification-store.aria.remove-label-at: "Supprimer les libellés à la ligne {{position}}"
+classification-store.labels-hint: "Chaque langue que cette entité stocke est répertoriée. Une langue que l'installation n'a pas activée peut être saisie et est conservée. L'effacement du titre et de la description supprime cette langue, ce qui équivaut à supprimer sa ligne."
+classification-store.labels-saved: "Libellés enregistrés"
+classification-store.labels-load-failed: "Les libellés de cette entité n'ont pas pu être chargés."
+classification-store.labels-reloading: "Rechargement des libellés enregistrés…"
+classification-store.labels.entity-type: "Type d'entité"
+classification-store.labels.entity-type.key: "Clés"
+classification-store.labels.entity-type.group: "Groupes"
+classification-store.labels.entity-type.subgroup: "Sous-groupes"
+classification-store.labels.entity-type.collection: "Collections"
+classification-store.labels.no-entities: "Aucune entité de ce type dans ce store"
+classification-store.labels.columns.entity: "Entité"
+classification-store.labels.field: "Champ"
+classification-store.labels.field.title: "Titre"
+classification-store.labels.field.description: "Description"
+classification-store.labels.add-language: "Ajouter une colonne de langue"
+classification-store.labels.language-to-add: "Ajouter une langue"
+classification-store.labels.no-language-column: "Aucune colonne de langue n'est affichée. Choisissez-en une ou ajoutez une langue pour commencer."
+classification-store.option-labels.title: "Libellés d'option : {{name}}"
+classification-store.option-labels.localize-options: "Localiser les options"
+classification-store.option-labels.value: "Valeur"
+classification-store.option-labels.label: "Etiquette"
+classification-store.option-labels.state: "Source de libellé"
+classification-store.option-labels.state-localized: "Traduit"
+classification-store.option-labels.state-fallback: "Recours"
+classification-store.option-labels.state-unknown: "Non signalé"
+classification-store.option-labels.state-not-reported: "Cette réponse ne porte pas de source de libellé pour ses options, elle ne peut donc pas dire lesquelles sont traduites."
+classification-store.option-labels.hint: "Écrivez un libellé par option pour chaque langue. Une option vide utilise le libellé que porte la clé elle-même."
+classification-store.option-labels.not-authored-hint: "Les options de cette clé sont remplies par un fournisseur ou générées à partir des paramètres régionaux configurés, leurs libellés appartiennent à celui qui les produit et ne peuvent pas être écrits ici."
+classification-store.option-labels.label-in-language: "Libellé en {{language}}"
+classification-store.option-labels.add-language: "Ajouter une langue"
+classification-store.option-labels.language-to-add: "Langue à ajouter"
+classification-store.option-labels.remove-language-tooltip: "Supprimer tous les libellés de cette langue"
+classification-store.option-labels.aria.remove-language: "Supprimer tous les libellés en {{language}}"
+classification-store.option-labels.saved: "Libellés d'option enregistrés"
+classification-store.option-labels.load-failed: "Les libellés d'option de cette clé n'ont pas pu être chargés."
+classification-store.option-labels.reloading: "Rechargement des libellés d'option enregistrés…"
+classification-store.option-labels.none: "Cette clé ne publie aucune option."
+classification-store.option-labels.unavailable: "Les options de cette clé n'ont pas pu être résolues : {{reason}}"
+classification-store.unassign-sub-group-confirm_one: "Retirer l'affectation de la clé affichée ici au sous-groupe \"{{name}}\" ? Les clés de ce groupe sur les autres pages la conservent."
+classification-store.unassign-sub-group-confirm_other: "Retirer l'affectation des {{count}} clés affichées ici au sous-groupe \"{{name}}\" ? Les clés de ce groupe sur les autres pages la conservent."
+classification-store.sub-groups-strip-hint: Voici les sous-groupes utilisés par les clés de ce groupe. Le vocabulaire reste au niveau du magasin.
+classification-store.manage-sub-groups: Gérer les sous-groupes
+classification-store.sub-group-unused: "Aucune clé de ce groupe n'utilise plus le sous-groupe \"{{name}}\". Il existe toujours dans le magasin."
+classification-store.assign-sub-group-progress: "Affectation du sous-groupe à {{done}} clé(s) sur {{total}}…"
+classification-store.assign-sub-group-failed: "Le sous-groupe n'a pas pu être affecté à : {{keyNames}}"
+classification-store.assign-sub-group-running: Attendez la fin de l'affectation du sous-groupe
+classification-store.key-localization: "Localisation"
+classification-store.key-localization.inherit: "Hériter"
+classification-store.key-localization.localized: "Localisé"
+classification-store.key-localization.not-localized: "Non localisé"
+classification-store.key-localization-confirm: "Les valeurs que cette clé contient dans d'autres langues risquent de ne plus être affichées ni enregistrées. Enregistrer quand même ?"
+classification-store.key-localized: "Clé localisée"
+classification-store.key-localized-tooltip: "Cette clé contient une valeur propre à chaque langue."
+classification-store.import: Importer la configuration du store
+classification-store.import-success: Configuration du store importée avec succès
+classification-store.import-replace.title: "Remplacer la configuration du store ?"
+classification-store.import-replace.warning: "Ce magasin n'est pas vide. Un fichier décrivant un autre magasin remplace la configuration de ce magasin et supprime les valeurs que chaque objet y conserve. Cette action est irréversible."
 home: Accueil
 preview.label: Aperçu
 preview.desktop: Bureau
@@ -2121,7 +2465,9 @@ preview.phone-horizontal: Téléphone horizontal
 preview.select_date_time: Sélectionner la date et l'heure
 preview.screen_size_too_small: L'espace disponible est trop petit pour afficher le mode d'aperçu sélectionné.
 inheritance-active: "Données héritées de l'objet ID {{id}}"
+inheritance-active-unknown-origin: "Données héritées d'un objet parent"
 inheritance-broken: Héritage des données interrompu
+inheritance-restore: Restaurer
 main: Principal
 main_admin: Principal (Mode Admin)
 draft-alert: La version actuelle est un brouillon. Vous pouvez supprimer le brouillon pour restaurer la version précédente.
@@ -2164,6 +2510,7 @@ user-menu.notification.modal.form.validation.provide-title: Veuillez fournir un 
 user-menu.notification.modal.form.validation.provide-message: Veuillez fournir un message
 reports.reports-title: Rapports
 reports.select-report-name: Sélectionner le nom du rapport
+reports.report-load-failed: Le rapport n'a pas pu être chargé.
 reports.select-report: Sélectionner un rapport
 reports.export: Exporter
 reports.csv-export: Export CSV
@@ -2177,6 +2524,9 @@ reports.field-filters: Filtres de champs
 reports.editor.delete.content: Voulez-vous vraiment supprimer le rapport personnalisé "{{reportName}}" ?
 reports.editor.clone.content: Entrez le nom du nouvel élément (a-zA-Z-_)
 reports.editor.add.content: Entrez le nom du nouvel élément. Le nom doit être alphanumérique et contenir au moins 3 caractères (a-zA-Z0-9_-)
+reports.editor.import.title: Importer un rapport personnalisé
+reports.editor.import.success: Rapport personnalisé importé avec succès
+reports.editor.import.invalid-file: Veuillez sélectionner un fichier d'export JSON
 reports.editor.content.validation.message: Le nom du rapport personnalisé est invalide
 reports.editor.general-settings.title: Paramètres généraux
 reports.editor.general-settings.name-label: Nom
@@ -2188,6 +2538,7 @@ reports.editor.general-settings.report-class-label: Classe du rapport
 reports.editor.general-settings.group-icon-class-label: Icon Class du groupe
 reports.editor.general-settings.shortcut-menu-label: Créer un raccourci dans le menu
 reports.editor.source-definition.title: Définition de la source
+reports.editor.source-definition.not-available: La définition de la source de ce rapport n'est pas disponible. Le Bundle qui la fournit n'est peut-être pas installé.
 reports.editor.source-definition.no-content: Aucun champ disponible pour le moment. Commencez par ajouter un champ.
 reports.editor.source-definition.select-source-definition: Sélectionner une définition de source
 reports.editor.source-definition.sql-select-field: SELECT (ex. a,b,c)*
@@ -2281,9 +2632,24 @@ user-profile.password-old: Ancien mot de passe
 user-profile.password-new: Nouveau mot de passe
 user-profile.password-repeat: Répéter le mot de passe
 user-profile.password-repeat-error: Les mots de passe ne correspondent pas
+user-profile.two-factor-authentication: Authentification à deux facteurs
+user-profile.two-factor-authentication.status.active: L'authentification à deux facteurs est active pour votre compte.
+user-profile.two-factor-authentication.status.inactive: L'authentification à deux facteurs n'est pas configurée pour votre compte.
+user-profile.two-factor-authentication.required-hint: L'authentification à deux facteurs est requise pour votre compte et ne peut donc pas être désactivée.
+user-profile.two-factor-authentication.setup: Configurer l'authentification à deux facteurs
+user-profile.two-factor-authentication.renew: Renouveler la clé d'authentification
+user-profile.two-factor-authentication.setup.description: Scannez le code QR avec votre application d'authentification et saisissez le code à {{digits}} chiffres pour confirmer.
+user-profile.two-factor-authentication.renew.description: Scannez le code QR avec votre application d'authentification et saisissez le code à {{digits}} chiffres pour confirmer. Votre clé actuelle reste valable jusqu'à la confirmation de la nouvelle.
+user-profile.two-factor-authentication.setup.success: L'authentification à deux facteurs a été configurée
+user-profile.two-factor-authentication.disable: Désactiver l'authentification à deux facteurs
+user-profile.two-factor-authentication.disable.confirmation.title: Désactiver l'authentification à deux facteurs
+user-profile.two-factor-authentication.disable.confirmation.text: Vous vous connecterez uniquement avec votre nom d'utilisateur et votre mot de passe. Vous pouvez configurer à nouveau l'authentification à deux facteurs à tout moment.
+user-profile.two-factor-authentication.disable.success: L'authentification à deux facteurs a été désactivée
+user-profile.two-factor-authentication.disable.error: L'authentification à deux facteurs n'a pas pu être désactivée
 user-profile.current-password: Mot de passe actuel
 creatable-select.add-custom-option: Ajouter une option personnalisée
-creatable-select.add: Ajouter
+creatable-select.press-enter-to-add: Appuyez sur Entrée pour ajouter
+creatable-select.option-added: '{{label}} ajouté'
 creatable-select.option-already-exists: L'option existe déjà
 creatable-select.invalid-option: Option invalide
 drag-snippet-here: Glissez un snippet ici
@@ -2368,6 +2734,8 @@ recycle-bin.actions.delete: Supprimer
 recycle-bin.actions.delete.title: Suppression des éléments de la corbeille
 recycle-bin.actions.restore: Restaurer
 recycle-bin.actions.restore.title: Restauration des éléments de la corbeille
+recycle-bin.actions.restore.relocated_one: Élément placé dans __restored. Les permissions de ce dossier s'appliquent désormais.
+recycle-bin.actions.restore.relocated_other: "{{count}} éléments placés dans __restored. Les permissions de ce dossier s'appliquent désormais."
 ownership-management.title: Gestion de la propriété
 ownership-management.show-deleted-owners: Afficher les éléments des utilisateurs supprimés
 ownership-management.deleted-user: Utilisateur supprimé
@@ -2719,6 +3087,19 @@ forgot-password-form.username.placeholder: Nom d'utilisateur
 forgot-password-form.reset-password: Réinitialiser le mot de passe
 forgot-password-form.success-message: Un lien de connexion temporaire a été envoyé à votre adresse e-mail. Veuillez vérifier votre boîte de réception.
 forgot-password-form.back: Retour à la connexion
+two-factor-form.description: Saisissez le code à {{digits}} chiffres de votre application d'authentification
+two-factor-form.code.placeholder: Code d'authentification
+two-factor-form.code.required: Veuillez saisir le code d'authentification
+two-factor-form.code.invalid-format: Le code doit comporter {{digits}} chiffres
+two-factor-form.verify: Vérifier
+two-factor-form.error: Le code n'a pas pu être vérifié. Veuillez réessayer.
+two-factor-form.too-many-attempts: Trop de tentatives. Veuillez patienter quelques minutes avant de réessayer.
+two-factor-form.back: Retour à la connexion
+two-factor-setup-form.description: L'authentification à deux facteurs est requise pour votre compte. Scannez le code QR avec votre application d'authentification et saisissez le code à {{digits}} chiffres pour confirmer.
+two-factor-setup-form.manual-entry: Ou saisissez cette clé manuellement
+two-factor-setup-form.confirm: Activer
+two-factor-setup-form.load-error: L'authentification à deux facteurs n'a pas pu être configurée. Veuillez réessayer plus tard.
+two-factor-setup-form.expired: La configuration a expiré. Scannez le nouveau code QR et saisissez le code affiché.
 subscription-details.community-edition: En savoir plus sur les éditions Pimcore
 config_not_writeable: Non modifiable, cela peut avoir plusieurs raisons. Pour plus de détails, veuillez consulter la documentation.
 navigation.about: À propos
@@ -2924,10 +3305,12 @@ translations.merger.state.reverted: Rétabli
 translations.merger.state.pending: En attente
 translations.merger.apply-all: Tout appliquer
 translations.merger.revert-all: Tout rétablir
+translations.merger.revert: Rétablir
 translations.merger.title: "Fusionner les traductions (Domaine : {{domain}})"
 translations.merger.column.language: Langue
 translations.merger.items: éléments
 select.clear-selection: Effacer la sélection
+select.select-all: Tout sélectionner
 asset.folder.preview.image-display: Affichage des images
 asset.folder.preview.image-display.small: Petit
 asset.folder.preview.image-display.large: Grand
@@ -2950,3 +3333,115 @@ saved-search.delete.success: Recherche enregistrée supprimée
 saved-search.shared-modified.info: "Vous avez modifié la configuration d’origine. Comme elle appartient à quelqu’un d’autre, vous pouvez l’enregistrer comme nouvelle recherche."
 saved-search.menu-shortcut-group: Groupe de menu
 skip-to-content: Passer au contenu
+preview-mode.switch: Mode aperçu
+preview-mode.preview-item: Élément d'aperçu
+preview-mode.no-item: Aucun élément d'aperçu disponible
+preview-mode.preview: Aperçu
+tag-configuration.move-under: 'Déplacer sous'
+tag-configuration.move-search-placeholder: 'Rechercher un tag'
+tree.actions.edit-tag: Modifier
+tag-configuration.edit-tag: 'Modifier "{{name}}"'
+tag-configuration.name-required: 'Saisissez un nom de tag'
+tag-configuration.move-targets-failed: "La liste des tags n'a pas pu être chargée, seul le nom peut donc être modifié"
+navigation.service-users: Utilisateurs de service
+widget.service-user-management: Utilisateurs de service
+service-users.create: Nouveau
+service-users.create.title: Nouvel utilisateur de service
+service-users.create.ok: Créer
+service-users.create-from-user: À partir d'un utilisateur
+service-users.create-from-user.title: Nouvel utilisateur de service à partir d'un utilisateur
+service-users.create-from-user.description: Copie les permissions, les rôles et les workspaces de l'utilisateur. L'utilisateur n'est pas modifié et les droits d'administrateur ne sont jamais copiés.
+service-users.field.name: Nom
+service-users.field.name.fixed: Le nom ne peut pas être modifié, car l'accès au serveur MCP est accordé par nom.
+service-users.field.name.invalid: Utilisez jusqu'à 64 lettres, chiffres, points, tirets ou traits de soulignement, en commençant par une lettre ou un chiffre, par exemple svc-erp-sync.
+service-users.field.email: E-mail de contact
+service-users.field.responsible-users: Utilisateurs responsables
+service-users.field.responsible-users.help: 'Ils répondent de cet utilisateur de service partout où une personne est nécessaire, par exemple pour les avis le concernant.'
+service-users.field.source-user: Utilisateur à copier
+service-users.filter.unused-days: Inutilisé depuis plus de N jours
+service-users.status.inactive: Inactif
+service-users.dormancy.never-used: Jamais utilisé
+service-users.dormancy.warning: Inutilisé depuis 90 jours
+service-users.dormancy.dormant: Dormant
+service-users.tab.settings: Paramètres
+service-users.tab.permissions: Permissions
+service-users.tab.roles: Rôles
+service-users.tab.workspaces: Workspaces
+service-users.roles: Rôles
+service-users.save.success: Utilisateur de service enregistré
+service-users.deactivate: Désactiver
+service-users.deactivate.confirm: Désactiver l'utilisateur de service "{{name}}"? Ses identifiants cessent de fonctionner dès la prochaine requête.
+service-users.delete: Supprimer
+service-users.delete.confirm: Supprimer définitivement l'utilisateur de service "{{name}}"? Son client OAuth, ses jetons et son accès au serveur MCP sont supprimés. Cette action est irréversible.
+service-users.credentials.title: Identifiants
+service-users.credentials.client-id: ID client
+service-users.credentials.last-used: Dernière utilisation
+service-users.credentials.never-used: Jamais
+service-users.credentials.no-client: Aucun client OAuth
+service-users.credentials.rotate: Renouveler le secret
+service-users.credentials.rotate.confirm: Créer un nouveau secret client pour "{{name}}"? Le secret actuel cesse immédiatement de fonctionner.
+service-users.credentials.mcp-tokens: Jetons d'accès MCP
+service-users.credentials.mcp-tokens.active: Jetons actifs
+service-users.credentials.mcp-tokens.latest-expiry: Dernière expiration
+service-users.credentials.mcp-tokens.none: Aucun jeton actif
+service-users.credentials.issue: Émettre un jeton
+service-users.credentials.issue.title: Émettre un jeton d'accès MCP
+service-users.credentials.issue.ttl: Durée de validité en jours (1 à 90)
+service-users.credentials.issue.ttl.invalid: Saisissez un nombre entier de jours compris entre 1 et 90.
+service-users.credentials.issue.hint: Le jeton n'est affiché qu'une seule fois. Les clients l'envoient comme jeton Bearer dans l'en-tête Authorization.
+service-users.credentials.revoke: Révoquer tous les jetons
+service-users.credentials.revoke.confirm: Révoquer tous les jetons d'accès MCP de cet utilisateur de service? Les clients connectés cessent immédiatement de fonctionner.
+service-users.credentials.revoke.success: Tous les jetons d'accès MCP de l'utilisateur de service sont révoqués.
+service-users.credentials.oauth: Client OAuth
+service-users.credentials.oauth.disabled: Les identifiants client OAuth sont désactivés sur cette instance; utilisez un jeton d'accès MCP.
+service-users.credentials.oauth.rotate-hint: Les jetons d'accès déjà émis avec l'ancien secret restent valides jusqu'à leur expiration.
+service-users.credentials.token: Jeton d'accès
+service-users.credentials.token.expires: Expire le
+service-users.create.credentials.title: Identifiants
+service-users.create.credentials.skip: Ignorer, émettre plus tard
+service-users.create.credentials.which: Utilisez le client OAuth pour les pipelines capables d'exécuter le grant client_credentials; utilisez un jeton d'accès MCP pour tout le reste.
+service-users.create.credentials.token-description: Les clients se connectent avec un jeton d'accès MCP. Émettez-en un maintenant, ou plus tard depuis les identifiants de l'utilisateur de service.
+service-users.secret.title: Secret client
+service-users.secret.client-secret: Secret client
+service-users.secret.warning: Copiez le secret maintenant. Il n'est affiché qu'une seule fois et ne pourra plus être affiché.
+service-users.secret.copy: Copier le secret
+service-users.secret.close: Fermer
+navigation.maintenance-mode: Mode maintenance
+maintenance-mode.activate.title: Activer le mode maintenance?
+maintenance-mode.activate.text: "Tous les services, y compris le site web, passent en maintenance. Seule cette session de navigateur conserve l'accès."
+maintenance-mode.activate.lock-out: "Si vous vous déconnectez, fermez le navigateur ou si votre session expire, vous perdez également l'accès."
+maintenance-mode.activate.background-jobs: 'Les tâches en arrière-plan et les consommateurs de messages ne démarrent pas tant que le mode maintenance est actif.'
+maintenance-mode.activate.ok: Activer
+maintenance-mode.indicator.tooltip: 'Le mode maintenance est actif. Cliquez pour le désactiver.'
+maintenance-mode.deactivate.title: Désactiver le mode maintenance?
+maintenance-mode.deactivate.text: "Toutes les sessions retrouvent l'accès."
+maintenance-mode.deactivate.ok: Désactiver
+maintenance-mode.logout.title: Désactiver d'abord le mode maintenance?
+maintenance-mode.logout.text: "Le mode maintenance est actif et seule cette session y a accès. Après la déconnexion, il ne pourra être désactivé qu'en ligne de commande."
+maintenance-mode.logout.deactivate-and-log-out: Désactiver et se déconnecter
+maintenance-mode.locked-out.title: Maintenance
+maintenance-mode.locked-out.text: "Le système est en mode maintenance ou temporairement indisponible. Votre dernière action n'a peut-être pas été enregistrée. Ce message se fermera automatiquement dès que le système sera de nouveau disponible."
+maintenance-mode.locked-out.reload: Recharger
+field-definition.multi-value: "Valeur multiple"
+classification-store.multi-value.delegate: "un multiValue de"
+classification-store.multi-value.delegate-required: "Choisissez le type que contient ce multiValue avant d'enregistrer."
+classification-store.multi-value.variants: "Variantes"
+classification-store.multi-value.variant-name: "Nom"
+classification-store.multi-value.variant-label: "Libellé"
+classification-store.multi-value.variant-add: "Ajouter une variante"
+classification-store.multi-value.variant-name-empty: "Une variante doit avoir un nom."
+classification-store.multi-value.variant-name-duplicate: "Deux variantes ne peuvent pas porter le même nom \"{{name}}\"."
+classification-store.multi-value.move-up: "Monter"
+classification-store.multi-value.move-down: "Descendre"
+classification-store.multi-value.narrowing-confirm: "Les variantes ont été réduites. Les valeurs déjà enregistrées ne sont pas supprimées et restent visibles, mais aucune valeur supplémentaire ne peut être ajoutée au-delà de la nouvelle déclaration."
+classification-store.multi-value.default-variant: "Par défaut"
+classification-store.multi-value.not-declared: "non déclarée"
+classification-store.multi-value.no-delegate: "Cette clé n'a pas de type permettant de modifier ses valeurs."
+classification-store.multi-value.unknown-delegate: "L'éditeur n'a pas de champ de saisie pour le type {{type}}."
+classification-store.multi-value.unreadable-value: "Cette clé contient une valeur que l'éditeur ne peut pas lire ; elle reste inchangée."
+classification-store.multi-value.default-variant-permitted: "Autoriser les valeurs sans variante"
+classification-store.multi-value.default-variant-label: "Libellé de la valeur par défaut"
+classification-store.multi-value.no-writable-slot: "Cette clé ne déclare aucune variante et n'autorise pas les valeurs sans variante : il n'y a donc aucun emplacement où saisir une valeur. Déclarez une variante ou autorisez les valeurs sans variante."
+classification-store.multi-value.unreadable-entry: "Cette valeur n'est pas un nombre que le champ peut afficher ; elle reste telle quelle jusqu'à son effacement."
+focus-view.open-in-studio: "Ouvrir dans Pimcore Studio"
+focus-view.nothing-to-show: "Rien à afficher ici. Rouvrez le lien ou continuez dans Pimcore Studio."

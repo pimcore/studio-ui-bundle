@@ -16,6 +16,7 @@ import { KeyedListIterator } from './iterator/keyed-list-iterator'
 import { cloneDeep, isArray, isEqual, isNil, isObject, get, isUndefined, setWith, isEmpty } from 'lodash'
 import { useItem } from '../../item/provider/item/use-item'
 import { useDebounce } from '@Pimcore/utils/hooks/use-debounce'
+import { pathsOverlap } from './utils/paths-overlap'
 import { useKeyedListState } from './hooks/use-keyed-list-state'
 
 export interface KeyedListProps {
@@ -24,23 +25,11 @@ export interface KeyedListProps {
   onChange?: (value: KeyedListData['values']) => void
   onFieldChange?: (field: NamePath, value: any) => void
   getAdditionalComponentProps?: (name: NamePath) => Record<string, any>
+  /** Counterpart of onFieldChange: puts a field back to the value it was loaded with. */
+  onFieldRestore?: (field: NamePath) => void
 }
 
-// one registration can overwrite what another wrote when either path contains the
-// other: `myBrick` covers `myBrick.length`, and writing one after the other is not
-// the same as writing them the other way round.
-//
-// Segments are compared as strings because a NamePath permits numbers and lodash
-// addresses `1` and `'1'` as one property. Comparing them as written would let the
-// same path spelled two ways look like two paths, which is exactly the overlap this
-// has to catch.
-const pathsOverlap = (a: NamePath[], b: NamePath[]): boolean => {
-  const [shorter, longer] = a.length <= b.length ? [a, b] : [b, a]
-
-  return shorter.every((segment, index) => String(segment) === String(longer[index]))
-}
-
-const KeyedList = ({ children, value: baseValue, onChange: baseOnChange, onFieldChange, getAdditionalComponentProps }: KeyedListProps): React.JSX.Element => {
+const KeyedList = ({ children, value: baseValue, onChange: baseOnChange, onFieldChange, getAdditionalComponentProps, onFieldRestore }: KeyedListProps): React.JSX.Element => {
   const initialValue = useMemo(() => isArray(baseValue) ? {} : baseValue ?? {}, [baseValue])
   const { value, valueRef, setValue, store } = useKeyedListState(initialValue)
   // The value as of the last render, which is the schedule the registration bookkeeping
@@ -59,6 +48,9 @@ const KeyedList = ({ children, value: baseValue, onChange: baseOnChange, onField
   onFieldChangeRef.current = onFieldChange
   const getAdditionalComponentPropsRef = useRef(getAdditionalComponentProps)
   getAdditionalComponentPropsRef.current = getAdditionalComponentProps
+  const onFieldRestoreRef = useRef(onFieldRestore)
+  onFieldRestoreRef.current = onFieldRestore
+  const supportsFieldRestore = !isUndefined(onFieldRestore)
   // the initial value enriched with the values the child fields register on mount,
   // so that those registrations are not reported as changes
   const baselineValue = useRef(cloneDeep(initialValue))
@@ -257,9 +249,15 @@ const KeyedList = ({ children, value: baseValue, onChange: baseOnChange, onField
     []
   )
 
+  const stableOnFieldRestore = useCallback(
+    (field: NamePath): void => { onFieldRestoreRef.current?.(field) },
+    []
+  )
+
   return (
     <KeyedListProvider
       getAdditionalComponentProps={ stableGetAdditionalComponentProps }
+      onFieldRestore={ supportsFieldRestore ? stableOnFieldRestore : undefined }
       operations={ operations }
       store={ store }
     >

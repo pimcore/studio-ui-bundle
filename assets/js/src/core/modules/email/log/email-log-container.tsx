@@ -82,6 +82,7 @@ export const EmailLogContainer = ({ documentId }: EmailLogContainerProps): React
           theme='secondary'
         >
           <IconButton
+            aria-label={ t('toolbar.reload') }
             data-testid="email-log-refresh-button"
             disabled={ isRTKLoading || isLoading }
             icon={ { value: 'refresh' } }
@@ -93,6 +94,7 @@ export const EmailLogContainer = ({ documentId }: EmailLogContainerProps): React
                 )
               )
             } }
+            tooltip={ { title: t('toolbar.reload') } }
           />
           <Pagination
             current={ currentPage }

@@ -33,6 +33,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 #[Route('/documents', methods: ['GET'])]
 final class DocumentVersionsController extends AbstractController
 {
+    private const string ERROR_TEMPLATE = '@PimcoreStudioUi/backend/error.html.twig';
+
     /**
      * Matches exactly the names {@see DocumentVersionComparisonService} generates for its own
      * temporary diff artifacts: "version-diff-tmp-" + date('Y-m-d') + "-" + uniqid('', true)
@@ -62,7 +64,7 @@ final class DocumentVersionsController extends AbstractController
     ): Response {
 
         if (!$this->versionComparisonService->isComparisonSupported()) {
-            return $this->render('@PimcoreStudioUi/backend/error.html.twig', [
+            return $this->render(self::ERROR_TEMPLATE, [
                 'title' => $this->translator->trans('unsupported_feature', [], 'studio'),
                 'message' => $this->translator->trans('document.version.comparison.unsupported.requirements', [], 'studio'),
             ]);
@@ -85,12 +87,12 @@ final class DocumentVersionsController extends AbstractController
 
             return $this->render('@PimcoreStudioUi/backend/document-versions/diff_versions.html.twig', $viewParams);
         } catch (DocumentVersionNotFoundException $e) {
-            return $this->render('@PimcoreStudioUi/backend/error.html.twig', [
+            return $this->render(self::ERROR_TEMPLATE, [
                 'title' => $this->translator->trans('document.version.comparison.error.title', [], 'studio'),
                 'message' => $e->getMessage(),
             ]);
         } catch (DocumentVersionComparisonException $e) {
-            return $this->render('@PimcoreStudioUi/backend/error.html.twig', [
+            return $this->render(self::ERROR_TEMPLATE, [
                 'title' => $this->translator->trans('document.version.comparison.error.title', [], 'studio'),
                 'message' => 'The version comparison could not be completed. ' . $e->getMessage(),
             ]);

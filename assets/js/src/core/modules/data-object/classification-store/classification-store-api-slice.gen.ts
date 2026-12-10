@@ -168,6 +168,16 @@ const injectedRtkApi = api
                 }),
                 invalidatesTags: ["Classification Store"],
             }),
+            classificationStoreConfigurationKeyRestore: build.mutation<
+                ClassificationStoreConfigurationKeyRestoreApiResponse,
+                ClassificationStoreConfigurationKeyRestoreApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/configuration/keys/${queryArg.id}/restore`,
+                    method: "POST",
+                }),
+                invalidatesTags: ["Classification Store"],
+            }),
             classificationStoreConfigurationKeyGroupRelationCollection: build.query<
                 ClassificationStoreConfigurationKeyGroupRelationCollectionApiResponse,
                 ClassificationStoreConfigurationKeyGroupRelationCollectionApiArg
@@ -212,6 +222,26 @@ const injectedRtkApi = api
                 }),
                 invalidatesTags: ["Classification Store"],
             }),
+            classificationStoreConfigurationStoreExport: build.query<
+                ClassificationStoreConfigurationStoreExportApiResponse,
+                ClassificationStoreConfigurationStoreExportApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/configuration/stores/${queryArg.id}/export`,
+                }),
+                providesTags: ["Classification Store"],
+            }),
+            classificationStoreConfigurationStoreImport: build.mutation<
+                ClassificationStoreConfigurationStoreImportApiResponse,
+                ClassificationStoreConfigurationStoreImportApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/configuration/stores/${queryArg.id}/import`,
+                    method: "POST",
+                    body: queryArg.body,
+                }),
+                invalidatesTags: ["Classification Store"],
+            }),
             classificationStoreConfigurationStoreTree: build.query<
                 ClassificationStoreConfigurationStoreTreeApiResponse,
                 ClassificationStoreConfigurationStoreTreeApiArg
@@ -230,6 +260,49 @@ const injectedRtkApi = api
                 }),
                 invalidatesTags: ["Classification Store"],
             }),
+            classificationStoreConfigurationSubGroupCollection: build.query<
+                ClassificationStoreConfigurationSubGroupCollectionApiResponse,
+                ClassificationStoreConfigurationSubGroupCollectionApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/configuration/stores/${queryArg.storeId}/sub-groups`,
+                    method: "POST",
+                    body: queryArg.body,
+                }),
+                providesTags: ["Classification Store"],
+            }),
+            classificationStoreConfigurationSubGroupCreate: build.mutation<
+                ClassificationStoreConfigurationSubGroupCreateApiResponse,
+                ClassificationStoreConfigurationSubGroupCreateApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/configuration/sub-groups/add`,
+                    method: "POST",
+                    body: queryArg.classificationStoreConfigurationSubGroupCreate,
+                }),
+                invalidatesTags: ["Classification Store"],
+            }),
+            classificationStoreConfigurationSubGroupUpdate: build.mutation<
+                ClassificationStoreConfigurationSubGroupUpdateApiResponse,
+                ClassificationStoreConfigurationSubGroupUpdateApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/configuration/sub-groups/${queryArg.id}`,
+                    method: "PUT",
+                    body: queryArg.classificationStoreConfigurationSubGroupUpdate,
+                }),
+                invalidatesTags: ["Classification Store"],
+            }),
+            classificationStoreConfigurationSubGroupDelete: build.mutation<
+                ClassificationStoreConfigurationSubGroupDeleteApiResponse,
+                ClassificationStoreConfigurationSubGroupDeleteApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/configuration/sub-groups/${queryArg.id}`,
+                    method: "DELETE",
+                }),
+                invalidatesTags: ["Classification Store"],
+            }),
             classificationStoreConfigurationGetPage: build.query<
                 ClassificationStoreConfigurationGetPageApiResponse,
                 ClassificationStoreConfigurationGetPageApiArg
@@ -243,6 +316,7 @@ const injectedRtkApi = api
                         pageSize: queryArg.pageSize,
                         sortKey: queryArg.sortKey,
                         sortDir: queryArg.sortDir,
+                        disabledOnly: queryArg.disabledOnly,
                     },
                 }),
                 providesTags: ["Classification Store"],
@@ -336,6 +410,58 @@ const injectedRtkApi = api
                     },
                 }),
                 providesTags: ["Classification Store"],
+            }),
+            classificationStoreLabelStoreEntities: build.query<
+                ClassificationStoreLabelStoreEntitiesApiResponse,
+                ClassificationStoreLabelStoreEntitiesApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/labels/stores/${queryArg.storeId}/entities/${queryArg.entityType}`,
+                    params: {
+                        entityIds: queryArg.entityIds,
+                    },
+                }),
+                providesTags: ["Classification Store"],
+            }),
+            classificationStoreLabelStoreLanguages: build.query<
+                ClassificationStoreLabelStoreLanguagesApiResponse,
+                ClassificationStoreLabelStoreLanguagesApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/labels/stores/${queryArg.storeId}/languages`,
+                }),
+                providesTags: ["Classification Store"],
+            }),
+            classificationStoreLabelUpdate: build.mutation<
+                ClassificationStoreLabelUpdateApiResponse,
+                ClassificationStoreLabelUpdateApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/labels/${queryArg.entityType}/${queryArg.entityId}`,
+                    method: "PUT",
+                    body: queryArg.classificationStoreLabelsUpdate,
+                }),
+                invalidatesTags: ["Classification Store"],
+            }),
+            classificationStoreOptionLabelCollection: build.query<
+                ClassificationStoreOptionLabelCollectionApiResponse,
+                ClassificationStoreOptionLabelCollectionApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/option-labels/${queryArg.keyId}`,
+                }),
+                providesTags: ["Classification Store"],
+            }),
+            classificationStoreOptionLabelUpdate: build.mutation<
+                ClassificationStoreOptionLabelUpdateApiResponse,
+                ClassificationStoreOptionLabelUpdateApiArg
+            >({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/classification-store/option-labels/${queryArg.keyId}`,
+                    method: "PUT",
+                    body: queryArg.classificationStoreOptionLabelsUpdate,
+                }),
+                invalidatesTags: ["Classification Store"],
             }),
             classificationStoreGetConfigCollection: build.query<
                 ClassificationStoreGetConfigCollectionApiResponse,
@@ -461,6 +587,12 @@ export type ClassificationStoreConfigurationKeyCollectionApiArg = {
             sortFilter?: object;
             additionalSortFilters?: object;
         };
+        /** Return the disabled keys instead of the enabled ones */
+        disabledOnly?: boolean;
+        /** Leave out the keys already assigned to this group, from the list and from the total count.
+        Omit it to leave the enabled or disabled selection untouched.
+         */
+        excludeKeysOfGroupId?: number | null;
     };
 };
 export type ClassificationStoreConfigurationKeyCreateApiResponse =
@@ -477,6 +609,12 @@ export type ClassificationStoreConfigurationKeyUpdateApiArg = {
 };
 export type ClassificationStoreConfigurationKeyDeleteApiResponse = unknown;
 export type ClassificationStoreConfigurationKeyDeleteApiArg = {
+    /** Id of the key configuration */
+    id: number;
+};
+export type ClassificationStoreConfigurationKeyRestoreApiResponse =
+    /** status 200 The re-enabled key configuration */ ClassificationStoreConfigurationKeyDetail;
+export type ClassificationStoreConfigurationKeyRestoreApiArg = {
     /** Id of the key configuration */
     id: number;
 };
@@ -512,6 +650,24 @@ export type ClassificationStoreConfigurationStoreCreateApiResponse =
 export type ClassificationStoreConfigurationStoreCreateApiArg = {
     classificationStoreConfigurationStoreCreate: ClassificationStoreConfigurationStoreCreate;
 };
+export type ClassificationStoreConfigurationStoreExportApiResponse =
+    /** status 200 The store configuration as a JSON download */ Blob;
+export type ClassificationStoreConfigurationStoreExportApiArg = {
+    /** Id of the store configuration */
+    id: number;
+};
+export type ClassificationStoreConfigurationStoreImportApiResponse =
+    /** status 200 Report of what the import created, updated, adopted, skipped, removed and left in place */ ClassificationStoreConfigurationImportReport;
+export type ClassificationStoreConfigurationStoreImportApiArg = {
+    /** Id of the store configuration */
+    id: number;
+    body: {
+        /** Store configuration artifact as written by the export endpoint */
+        file: Blob;
+        /** Report what would be decided - what a replace would remove included - and write nothing */
+        dryRun?: boolean;
+    };
+};
 export type ClassificationStoreConfigurationStoreTreeApiResponse =
     /** status 200 List of store tree nodes */ ClassificationStoreConfigurationStoreTreeNode[];
 export type ClassificationStoreConfigurationStoreTreeApiArg = void;
@@ -521,6 +677,41 @@ export type ClassificationStoreConfigurationStoreUpdateApiArg = {
     /** Id of the store configuration */
     id: number;
     classificationStoreConfigurationStoreUpdate: ClassificationStoreConfigurationStoreUpdate;
+};
+export type ClassificationStoreConfigurationSubGroupCollectionApiResponse =
+    /** status 200 Paginated list of sub group configurations */ {
+        totalItems: number;
+        items: ClassificationStoreConfigurationSubGroupDetail[];
+    };
+export type ClassificationStoreConfigurationSubGroupCollectionApiArg = {
+    /** ID of the store to list sub groups for */
+    storeId: number;
+    body: {
+        filters?: {
+            page?: number;
+            pageSize?: number;
+            columnFilters?: object;
+            sortFilter?: object;
+            additionalSortFilters?: object;
+        };
+    };
+};
+export type ClassificationStoreConfigurationSubGroupCreateApiResponse =
+    /** status 200 Created sub group configuration */ ClassificationStoreConfigurationSubGroupDetail;
+export type ClassificationStoreConfigurationSubGroupCreateApiArg = {
+    classificationStoreConfigurationSubGroupCreate: ClassificationStoreConfigurationSubGroupCreate;
+};
+export type ClassificationStoreConfigurationSubGroupUpdateApiResponse =
+    /** status 200 Updated sub group configuration */ ClassificationStoreConfigurationSubGroupDetail;
+export type ClassificationStoreConfigurationSubGroupUpdateApiArg = {
+    /** Id of the sub group configuration */
+    id: number;
+    classificationStoreConfigurationSubGroupUpdate: ClassificationStoreConfigurationSubGroupUpdate;
+};
+export type ClassificationStoreConfigurationSubGroupDeleteApiResponse = unknown;
+export type ClassificationStoreConfigurationSubGroupDeleteApiArg = {
+    /** Id of the sub group configuration */
+    id: number;
 };
 export type ClassificationStoreConfigurationGetPageApiResponse =
     /** status 200 Page number where the item is located */ ClassificationStoreConfigurationGetPageResponse;
@@ -537,6 +728,8 @@ export type ClassificationStoreConfigurationGetPageApiArg = {
     sortKey?: string;
     /** Sort direction (ASC or DESC) */
     sortDir?: string;
+    /** Locate a key in the list of disabled keys instead of the enabled ones (keys only) */
+    disabledOnly?: boolean;
 };
 export type ClassificationStoreGetCollectionsApiResponse = /** status 200 List of classification store collections */ {
     totalItems: number;
@@ -597,7 +790,7 @@ export type ClassificationStoreGetLayoutByCollectionApiResponse =
     /** status 200 Layout definition */ ClassificationStoreGroupLayout;
 export type ClassificationStoreGetLayoutByCollectionApiArg = {
     /** object ID */
-    objectId: number;
+    objectId?: number;
     /** CollectionId of the Collection ID */
     collectionId: number;
     /** Field Name */
@@ -607,7 +800,7 @@ export type ClassificationStoreGetLayoutByGroupApiResponse =
     /** status 200 Layout definition */ ClassificationStoreGroupLayout2;
 export type ClassificationStoreGetLayoutByGroupApiArg = {
     /** object ID */
-    objectId: number;
+    objectId?: number;
     /** GroupId of the Group ID */
     groupId: number;
     /** Field Name */
@@ -624,6 +817,44 @@ export type ClassificationStoreGetLayoutByKeyApiArg = {
     groupId: number;
     /** Field Name */
     fieldName: string;
+};
+export type ClassificationStoreLabelStoreEntitiesApiResponse =
+    /** status 200 Labels of the entities asked for, each entity's ordered by language */ ClassificationStoreLabelsOfSeveralEntities;
+export type ClassificationStoreLabelStoreEntitiesApiArg = {
+    /** ID of the store the entities belong to */
+    storeId: number;
+    /** One of collection, group, subgroup, key */
+    entityType: string;
+    /** Comma-separated ids of the entities on the page, at most 500 */
+    entityIds?: string;
+};
+export type ClassificationStoreLabelStoreLanguagesApiResponse =
+    /** status 200 Languages the store holds labels in, ordered by language */ ClassificationStoreLabelLanguagesOfAStore;
+export type ClassificationStoreLabelStoreLanguagesApiArg = {
+    /** ID of the store to read the languages of */
+    storeId: number;
+};
+export type ClassificationStoreLabelUpdateApiResponse =
+    /** status 200 Labels of the entity after the write */ ClassificationStoreEntityLabels;
+export type ClassificationStoreLabelUpdateApiArg = {
+    /** One of store, collection, group, subgroup, key */
+    entityType: string;
+    /** ID of the entity the labels address */
+    entityId: number;
+    classificationStoreLabelsUpdate: ClassificationStoreLabelsUpdate;
+};
+export type ClassificationStoreOptionLabelCollectionApiResponse =
+    /** status 200 Option labels of the key, ordered by option value and language */ ClassificationStoreKeyOptionLabels;
+export type ClassificationStoreOptionLabelCollectionApiArg = {
+    /** ID of the key the option labels belong to */
+    keyId: number;
+};
+export type ClassificationStoreOptionLabelUpdateApiResponse =
+    /** status 200 Option labels of the key after the write */ ClassificationStoreKeyOptionLabels;
+export type ClassificationStoreOptionLabelUpdateApiArg = {
+    /** ID of the key the option labels belong to */
+    keyId: number;
+    classificationStoreOptionLabelsUpdate: ClassificationStoreOptionLabelsUpdate;
 };
 export type ClassificationStoreGetConfigCollectionApiResponse =
     /** status 200 List of classification store configurations */ {
@@ -648,6 +879,10 @@ export type ClassificationStoreConfigurationCollectionDetail = {
     creationDate: number | null;
     /** Modification date as Unix timestamp */
     modificationDate: number | null;
+    /** Opaque identifier of the collection, assigned by the system and never writable */
+    identifier?: string | null;
+    /** Free-form pairs the collection carries, as stored; null where it holds none */
+    customMetadata?: object | null;
 };
 export type Error = {
     /** Message */
@@ -670,6 +905,8 @@ export type ClassificationStoreConfigurationCollectionUpdate = {
     name: string;
     /** Description of the collection */
     description: string | null;
+    /** Free-form pairs; omit to keep them, an object replaces them whole, null clears them */
+    customMetadata?: object | null;
 };
 export type ClassificationStoreConfigurationCollectionRelationDetail = {
     /** AdditionalAttributes */
@@ -720,6 +957,10 @@ export type ClassificationStoreConfigurationGroupDetail = {
     creationDate: number | null;
     /** Modification date as Unix timestamp */
     modificationDate: number | null;
+    /** Opaque identifier of the group, assigned by the system and never writable */
+    identifier?: string | null;
+    /** Free-form pairs the group carries, as stored; null where it holds none */
+    customMetadata?: object | null;
 };
 export type ClassificationStoreConfigurationGroupCreate = {
     /** Name of the group */
@@ -732,6 +973,28 @@ export type ClassificationStoreConfigurationGroupUpdate = {
     name: string;
     /** Description of the group */
     description: string | null;
+    /** Free-form pairs; omit to keep them, an object replaces them whole, null clears them */
+    customMetadata?: object | null;
+};
+export type SelectOption = {
+    /** AdditionalAttributes */
+    additionalAttributes?: {
+        [key: string]: string | number | boolean | object;
+    };
+    /** Key */
+    key: string;
+    /** Value */
+    value: string;
+};
+export type ClassificationStoreConfigurationKeyUnits = {
+    /** AdditionalAttributes */
+    additionalAttributes?: {
+        [key: string]: string | number | boolean | object;
+    };
+    /** ID of the unit the key preselects, as stored, or null where it names none */
+    defaultUnit: string | null;
+    /** IDs of the units the key permits, or null where it restricts nothing and every unit is permitted */
+    validUnits: string[] | null;
 };
 export type ClassificationStoreConfigurationKeyDetail = {
     /** AdditionalAttributes */
@@ -750,30 +1013,50 @@ export type ClassificationStoreConfigurationKeyDetail = {
     enabled: boolean;
     /** Description of the key */
     description: string | null;
-    /** Definition of the key */
+    /** Stored key definition; "indexed" is its search index flag, "variants" applies to "multiValue" keys */
     definition: object | null;
     /** Creation date as Unix timestamp */
     creationDate: number | null;
     /** Modification date as Unix timestamp */
     modificationDate: number | null;
+    /** Title of the key */
+    title?: string | null;
+    /** Opaque identifier of the key, assigned by the system and never writable */
+    identifier?: string | null;
+    /** Per-language flag as the key stores it; null defers to the class definition field */
+    localized?: boolean | null;
+    /** Free-form pairs the key carries, as stored; null where it holds none */
+    customMetadata?: object | null;
+    /** Resolved options of a select or multiselect key for this request; null otherwise */
+    options?: SelectOption[] | null;
+    /** Why options is null for a select key: providerNotStatic or resolutionFailed; null if nothing failed */
+    optionsUnavailableReason?: string | null;
+    /** Unit vocabulary of the key's own definition; null where its type holds no units */
+    units?: ClassificationStoreConfigurationKeyUnits | null;
 };
 export type ClassificationStoreConfigurationKeyCreate = {
     /** Name of the key */
     name: string;
     /** ID of the store this key belongs to */
     storeId: number;
+    /** Title of the key */
+    title?: string | null;
 };
 export type ClassificationStoreConfigurationKeyUpdate = {
     /** Name of the key */
     name: string;
     /** Title of the key */
-    title: string | null;
+    title?: string | null;
     /** Description of the key */
-    description: string | null;
+    description?: string | null;
     /** Data type of the key (e.g. input, textarea, select) */
     type: string | null;
-    /** Values for object brick definition metadata */
+    /** Replaces the stored definition; "indexed" flags search indexing, "variants" is for "multiValue" keys */
     definition: object | null;
+    /** Per-language flag; omit to keep the stored value, null defers to the class definition field */
+    localized?: boolean | null;
+    /** Free-form pairs; omit to keep them, an object replaces them whole, null clears them */
+    customMetadata?: object | null;
 };
 export type ClassificationStoreConfigurationKeyGroupRelationDetail = {
     /** AdditionalAttributes */
@@ -794,16 +1077,44 @@ export type ClassificationStoreConfigurationKeyGroupRelationDetail = {
     keyDescription: string | null;
     /** Name of the group */
     groupName: string | null;
+    /** Identifier of the sub group this assignment carries */
+    subGroup?: string | null;
+    /** Partial field definition overriding the one of the key for this assignment */
+    definitionOverride?: object | null;
+    /** Free-form metadata carried by this assignment, reported as it is stored. No member is reserved. */
+    metadata?: object | null;
+    /** Whether the key holds a value per language; null lets the class definition field decide */
+    localized?: boolean | null;
+    /** Data type of the key as stored, or null where the key configuration is gone */
+    keyType?: string | null;
+    /** This assignment's resolved option vocabulary, narrowed by its definitionOverride */
+    options?: SelectOption[] | null;
+    /** Why options is null for a select or multiselect key; null means nothing failed */
+    optionsUnavailableReason?: string | null;
+    /** This assignment's unit vocabulary, or null where the key's type holds no units */
+    units?: ClassificationStoreConfigurationKeyUnits | null;
+    /** The key's own option vocabulary, not narrowed by this assignment */
+    keyOptions?: SelectOption[] | null;
+    /** Why keyOptions is null for a select or multiselect key; null means nothing failed */
+    keyOptionsUnavailableReason?: string | null;
+    /** The key's own unit vocabulary, or null where its type holds no units */
+    keyUnits?: ClassificationStoreConfigurationKeyUnits | null;
 };
 export type ClassificationStoreConfigurationKeyGroupRelationCreate = {
     /** ID of the key */
     keyId: number;
     /** ID of the group */
     groupId: number;
-    /** Sort order of the relation */
-    sorter: number;
-    /** Whether the key is mandatory in this group */
-    mandatory: boolean;
+    /** Sort order of the relation. Omitting it keeps the stored one, 0 on a new relation */
+    sorter?: number;
+    /** Whether the key is mandatory here. Omitting it keeps the stored flag, false if new */
+    mandatory?: boolean;
+    /** Partial field definition overriding the key's own for this assignment */
+    definitionOverride?: object | null;
+    /** Sub group of the store this assignment belongs to */
+    subGroup?: string | null;
+    /** Free-form metadata carried by this assignment */
+    metadata?: object | null;
 };
 export type ClassificationStoreConfigurationKeyGroupRelationDelete = {
     /** ID of the key */
@@ -822,10 +1133,54 @@ export type ClassificationStoreConfigurationStoreDetail = {
     name: string;
     /** Description of the store */
     description: string | null;
+    /** Opaque identifier of the store, assigned by the system and never writable */
+    identifier?: string | null;
+    /** Resolved engine the store stores its values with; null where it cannot be determined */
+    engine?: string | null;
+    /** Capabilities the store's engine supports; empty if it reports none, null if unknown */
+    engineCapabilities?: string[] | null;
 };
 export type ClassificationStoreConfigurationStoreCreate = {
     /** Name of the store */
     name: string;
+};
+export type ClassificationStoreConfigurationImportReport = {
+    /** AdditionalAttributes */
+    additionalAttributes?: {
+        [key: string]: string | number | boolean | object;
+    };
+    /** Number of entries the import created */
+    created: number;
+    /** Number of entries the import updated */
+    updated: number;
+    /** Number of entries that carried no identifier and adopted the one of the file */
+    adopted: number;
+    /** Number of entries the store already carried exactly as the file describes them */
+    matchedUnchanged: number;
+    /** Number of entries the store carries and the file does not; they are left in place */
+    targetOnly: number;
+    /** The created entries by name, the last element naming how many more there are */
+    createdEntries: string[];
+    /** The updated entries by name, the last element naming how many more there are */
+    updatedEntries: string[];
+    /** The adopted entries by name, the last element naming how many more there are */
+    adoptedEntries: string[];
+    /** The entries the store carries and the file does not, the last element naming how many more there are */
+    targetOnlyEntries: string[];
+    /** Conflicts of the import; always empty on a successful one */
+    conflicts: string[];
+    /** Number of entries skipped for a name the store holds under another identifier */
+    skipped?: number | null;
+    /** The skipped entries by name and reason, the last element naming how many more there are */
+    skippedEntries?: string[] | null;
+    /** Whether the file describes another store and replaced this store's configuration */
+    replaced?: boolean | null;
+    /** Number of entries removed before writing the file; a removed group loses its stored values */
+    removed?: number | null;
+    /** The removed entries by name, the last element naming how many more there are */
+    removedEntries?: string[] | null;
+    /** Whether the import removed, or a dry run would remove, a group and with it stored values */
+    storedValuesRemoved?: boolean | null;
 };
 export type ClassificationStoreConfigurationStoreTreeNode = {
     /** AdditionalAttributes */
@@ -838,12 +1193,54 @@ export type ClassificationStoreConfigurationStoreTreeNode = {
     name: string;
     /** Description of the store */
     description: string | null;
+    /** Opaque identifier of the store, assigned by the system and never writable */
+    identifier?: string | null;
+    /** Resolved engine the store stores its values with; null where it cannot be determined */
+    engine?: string | null;
+    /** Capabilities the store's engine supports; empty if it reports none, null if unknown */
+    engineCapabilities?: string[] | null;
 };
 export type ClassificationStoreConfigurationStoreUpdate = {
     /** Name of the store */
     name: string;
     /** Description of the store */
     description: string | null;
+};
+export type ClassificationStoreConfigurationSubGroupDetail = {
+    /** AdditionalAttributes */
+    additionalAttributes?: {
+        [key: string]: string | number | boolean | object;
+    };
+    /** ID of the sub group */
+    id: number;
+    /** Name of the sub group */
+    name: string;
+    /** ID of the store this sub group belongs to */
+    storeId: number;
+    /** Description of the sub group */
+    description: string | null;
+    /** Creation date as Unix timestamp */
+    creationDate: number | null;
+    /** Modification date as Unix timestamp */
+    modificationDate: number | null;
+    /** Generated identifier a key assignment names this sub group by, read-only */
+    identifier?: string | null;
+    /** Free-form pairs the sub group carries, as stored; null where it holds none */
+    customMetadata?: object | null;
+};
+export type ClassificationStoreConfigurationSubGroupCreate = {
+    /** Name of the sub group */
+    name: string;
+    /** ID of the store this sub group belongs to */
+    storeId: number;
+};
+export type ClassificationStoreConfigurationSubGroupUpdate = {
+    /** Name of the sub group */
+    name: string;
+    /** Description of the sub group */
+    description: string | null;
+    /** Free-form pairs; omit to keep them, an object replaces them whole, null clears them */
+    customMetadata?: object | null;
 };
 export type ClassificationStoreConfigurationGetPageResponse = {
     /** AdditionalAttributes */
@@ -879,6 +1276,12 @@ export type ClassificationStoreGroup = {
     /** Description */
     description: string | null;
 };
+export type ClassificationStoreVariantLayout = {
+    /** Name a value addresses the variant by */
+    name: string;
+    /** Label of the variant */
+    label?: string | null;
+};
 export type ClassificationStoreKeyGroupRelation = {
     /** AdditionalAttributes */
     additionalAttributes?: {
@@ -896,6 +1299,22 @@ export type ClassificationStoreKeyGroupRelation = {
     keyDescription: string | null;
     /** Key Description */
     groupDescription: string | null;
+    /** Per-language flag as the key stores it; null defers to the class definition field */
+    localized?: boolean | null;
+    /** Data type of the key, as the relation stores it; null where the relation states none */
+    keyType?: string | null;
+    /** Whether a grid filter can be applied to this key */
+    filterable?: boolean | null;
+    /** Why the key cannot be filtered: indexExcluded, typeUnsupported or resolutionFailed; null otherwise */
+    filterUnavailableReason?: string | null;
+    /** Label of the key in the label language, else its name; null if the key is gone */
+    keyTitle?: string | null;
+    /** Variants a `multiValue` key permits; null for a key of any other type */
+    variants?: ClassificationStoreVariantLayout[] | null;
+    /** Whether a `multiValue` key permits a value with no variant; null for any other type */
+    defaultVariant?: boolean | null;
+    /** Default variant label of a `multiValue` key; null where it declares none or for other types */
+    defaultVariantLabel?: string | null;
 };
 export type ClassificationStoreCollection2 = {
     /** ID */
@@ -906,6 +1325,36 @@ export type ClassificationStoreCollection2 = {
     description: string;
     /** Layout Definition */
     definition: object;
+    /** Resolved label of the key */
+    title?: string | null;
+    /** Identifier of the sub group this key is assigned to within the group */
+    subGroup?: string | null;
+    /** Per language; null defers to the class definition field. It is not resolved against that field here. */
+    localized?: boolean | null;
+    /** Variants a `multiValue` key permits; null for a key of any other type */
+    variants?: ClassificationStoreVariantLayout[] | null;
+    /** Whether a `multiValue` key permits a value with no variant; null for any other type */
+    defaultVariant?: boolean | null;
+    /** Default variant label of a `multiValue` key; null where it declares none or for other types */
+    defaultVariantLabel?: string | null;
+    /** Whether `title` came from a stored label row, so it is in the requested language */
+    titleTranslated?: boolean;
+    /** Whether `description` came from a stored label row, so it is in the requested language */
+    descriptionTranslated?: boolean;
+    /** Whether the composed tooltip is in the requested language; true only if both halves are */
+    tooltipTranslated?: boolean;
+};
+export type ClassificationStoreSubGroupLayout = {
+    /** Identifier the key assignments name this sub group by */
+    identifier: string;
+    /** Name */
+    name: string;
+    /** Description */
+    description: string | null;
+    /** Title of the sub group */
+    title?: string | null;
+    /** Whether `title` came from a stored label row, so it is in the requested language */
+    titleTranslated?: boolean;
 };
 export type ClassificationStoreGroupLayout2 = {
     /** AdditionalAttributes */
@@ -920,10 +1369,86 @@ export type ClassificationStoreGroupLayout2 = {
     description: string | null;
     /** Description */
     keys: ClassificationStoreCollection2[];
+    /** Title of the group */
+    title?: string | null;
+    /** Sub groups the keys of this group are assigned to, ordered by their first key */
+    subGroups?: ClassificationStoreSubGroupLayout[];
+    /** Whether `title` came from a stored label row, so it is in the requested language */
+    titleTranslated?: boolean;
 };
 export type ClassificationStoreGroupLayout = {
     /** Groups */
     groups: ClassificationStoreGroupLayout2[];
+};
+export type ClassificationStoreLabelDetail = {
+    /** Language the texts are written in */
+    language: string;
+    /** Title stored for this language; null where none is stored */
+    title: string | null;
+    /** Description stored for this language; null where none is stored */
+    description: string | null;
+};
+export type ClassificationStoreEntityLabels = {
+    /** Kind of entity the labels address */
+    entityType: string;
+    /** ID of the entity the labels address */
+    entityId: number;
+    /** One entry per stored language, ordered by language */
+    labels: ClassificationStoreLabelDetail[];
+};
+export type ClassificationStoreLabelsOfSeveralEntities = {
+    /** ID of the store the entities belong to */
+    storeId: number;
+    /** Kind of entity the labels address */
+    entityType: string;
+    /** One entry per requested entity in this store, ordered by id; no label gives an empty list */
+    items: ClassificationStoreEntityLabels[];
+};
+export type ClassificationStoreLabelLanguagesOfAStore = {
+    /** ID of the store the languages were read for */
+    storeId: number;
+    /** Every language a label row of this store's entities is stored in, each once and ordered */
+    languages: string[];
+};
+export type ClassificationStoreLabelWrite = {
+    /** Language the texts are written in, stored as given; need not be enabled yet */
+    language: string;
+    /** Title to store; null or empty removes the stored title and falls back again */
+    title?: string | null;
+    /** Description to store; null or empty removes the stored description */
+    description?: string | null;
+};
+export type ClassificationStoreLabelsUpdate = {
+    /** One entry per language to write; an entry with neither title nor description removes that language */
+    labels: ClassificationStoreLabelWrite[];
+};
+export type ClassificationStoreOptionLabelDetail = {
+    /** Value of the option the label belongs to */
+    optionValue: string;
+    /** Language the label is written in */
+    language: string;
+    /** Label stored for this option in this language; null where none is stored */
+    label: string | null;
+};
+export type ClassificationStoreKeyOptionLabels = {
+    /** ID of the key the option labels belong to */
+    keyId: number;
+    /** Whether the option list is authored on the key; false for provider- or locale-backed lists */
+    authorsOwnOptions: boolean;
+    /** One entry per stored option/language pair, ordered by value then language */
+    optionLabels: ClassificationStoreOptionLabelDetail[];
+};
+export type ClassificationStoreOptionLabelWrite = {
+    /** Value of the option the label belongs to, as the key's definition spells it */
+    optionValue: string;
+    /** Language the label is written in, stored as given; need not be enabled yet */
+    language: string;
+    /** Label to store; null or empty removes the stored label and falls back again */
+    label?: string | null;
+};
+export type ClassificationStoreOptionLabelsUpdate = {
+    /** One entry per option and language to write; an entry whose label is empty removes that row */
+    optionLabels: ClassificationStoreOptionLabelWrite[];
 };
 export type ClassificationStoreConfiguration = {
     /** AdditionalAttributes */
@@ -951,12 +1476,19 @@ export const {
     useClassificationStoreConfigurationKeyCreateMutation,
     useClassificationStoreConfigurationKeyUpdateMutation,
     useClassificationStoreConfigurationKeyDeleteMutation,
+    useClassificationStoreConfigurationKeyRestoreMutation,
     useClassificationStoreConfigurationKeyGroupRelationCollectionQuery,
     useClassificationStoreConfigurationKeyGroupRelationCreateMutation,
     useClassificationStoreConfigurationKeyGroupRelationDeleteMutation,
     useClassificationStoreConfigurationStoreCreateMutation,
+    useClassificationStoreConfigurationStoreExportQuery,
+    useClassificationStoreConfigurationStoreImportMutation,
     useClassificationStoreConfigurationStoreTreeQuery,
     useClassificationStoreConfigurationStoreUpdateMutation,
+    useClassificationStoreConfigurationSubGroupCollectionQuery,
+    useClassificationStoreConfigurationSubGroupCreateMutation,
+    useClassificationStoreConfigurationSubGroupUpdateMutation,
+    useClassificationStoreConfigurationSubGroupDeleteMutation,
     useClassificationStoreConfigurationGetPageQuery,
     useClassificationStoreGetCollectionsQuery,
     useClassificationStoreGetGroupsQuery,
@@ -964,5 +1496,10 @@ export const {
     useClassificationStoreGetLayoutByCollectionQuery,
     useClassificationStoreGetLayoutByGroupQuery,
     useClassificationStoreGetLayoutByKeyQuery,
+    useClassificationStoreLabelStoreEntitiesQuery,
+    useClassificationStoreLabelStoreLanguagesQuery,
+    useClassificationStoreLabelUpdateMutation,
+    useClassificationStoreOptionLabelCollectionQuery,
+    useClassificationStoreOptionLabelUpdateMutation,
     useClassificationStoreGetConfigCollectionQuery,
 } = injectedRtkApi;

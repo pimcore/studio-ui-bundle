@@ -8,19 +8,19 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import { isArray, isEmpty, isNil, isNumber, isString } from 'lodash'
+import { isArray, isEmpty, isNumber, isString } from 'lodash'
 import { useData } from '@Pimcore/modules/element/listing/abstract/data-layer/provider/data/use-data'
 import { usePaging } from '@Pimcore/modules/element/listing/decorators/paging/context-layer/paging/provider/use-paging'
 import { useAppliedFilters } from '@Pimcore/modules/element/listing/decorators/general-filters/element-filters'
 import { type FieldFilter } from '@Pimcore/modules/element/listing/decorators/general-filters/context-layer/provider/field-filters/field-filters-provider'
+import { type FilterOperator } from '@Pimcore/components/dynamic-filter/filter-operator'
 import { useSelectedColumns } from '@Pimcore/modules/element/listing/abstract/configuration-layer/provider/selected-columns/use-selected-columns'
-import { type SelectedColumn } from '@Pimcore/modules/element/listing/abstract/configuration-layer/provider/selected-columns/selected-columns-provider'
 import { useAvailableColumns } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/context-layer/provider/available-columns/use-available-columns'
-import { type AvailableColumn } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/context-layer/provider/available-columns/available-columns-provider'
 import { type SavedSearchDetailedConfiguration, type GridFilter } from '@Pimcore/modules/search/search-api-slice.gen'
 import { useTagFilter } from '@Pimcore/modules/asset/listing/decorator/tag-filter/context-layer/provider/tag-filter/use-tag-filter'
 import { tagFilterType, type SelectedTags } from '@Pimcore/modules/asset/listing/decorator/tag-filter/context-layer/provider/tag-filter/tag-filter-provider'
 import { useSearch } from '@Pimcore/modules/search/provider/use-search'
+import { buildSelectedColumns, type SavedColumn } from './restored-layout'
 import { useTypeSelect } from '@Pimcore/modules/element/components/type-select/provider/use-type-select'
 import { useInjection } from '@Pimcore/app/depency-injection'
 import { serviceIds } from '@Pimcore/app/config/services/service-ids'
@@ -39,17 +39,18 @@ const SYSTEM_FILTER_TYPES = new Set([SEARCH_TERM_FILTER_TYPE, 'system.pql', 'sys
 // use-data-query-helper.ts), so class-attribute field filters silently stop matching too.
 const TYPE_FILTER_KEY = 'type'
 const TYPE_FILTER_VALUE_TYPE = 'system.string'
+// A filter on the `type` column that carries an operator is a field filter like any other, not the type selection.
 const isTypeSelectEntry = (entry: ColumnFilterEntry): boolean =>
-  entry.key === TYPE_FILTER_KEY && entry.type === TYPE_FILTER_VALUE_TYPE
+  entry.key === TYPE_FILTER_KEY && entry.type === TYPE_FILTER_VALUE_TYPE && entry.operator === undefined
 
 interface ColumnFilterEntry {
   key?: string
   type?: string
   filterValue?: unknown
+  operator?: FilterOperator
   locale?: string | null
   meta?: { translationKey?: string, [key: string]: unknown }
 }
-interface SavedColumn { key?: string, locale?: string | null, width?: number | null }
 
 /** The backend models `filter` as an array but stores a single FilterParameter — normalise to one object. */
 const getFilter = (configuration: SavedSearchDetailedConfiguration): GridFilter | undefined => {
@@ -58,32 +59,6 @@ const getFilter = (configuration: SavedSearchDetailedConfiguration): GridFilter 
     return raw[0] as GridFilter | undefined
   }
   return (raw ?? undefined) as GridFilter | undefined
-}
-
-/** Merges the saved key/locale/width with the live available-column definition (same transform grid-config uses). */
-const buildSelectedColumns = (savedColumns: SavedColumn[], availableColumns: AvailableColumn[]): SelectedColumn[] => {
-  const selectedColumns: SelectedColumn[] = []
-  for (const savedColumn of savedColumns) {
-    const availableColumn = availableColumns.find((available) => available.key === savedColumn.key)
-    if (isNil(availableColumn)) {
-      continue
-    }
-    selectedColumns.push({
-      key: savedColumn.key,
-      locale: savedColumn.locale,
-      type: availableColumn.type,
-      config: availableColumn.config,
-      sortable: availableColumn.sortable,
-      editable: availableColumn.editable,
-      localizable: availableColumn.localizable,
-      exportable: availableColumn.exportable,
-      frontendType: availableColumn.frontendType,
-      group: availableColumn.group,
-      width: savedColumn.width,
-      originalApiDefinition: availableColumn
-    })
-  }
-  return selectedColumns
 }
 
 /**
@@ -96,7 +71,7 @@ export const useApplySavedSearch = (): ((configuration: SavedSearchDetailedConfi
   const { setPage, setPageSize } = usePaging()
   const { setSelectedColumns } = useSelectedColumns()
   const { availableColumns } = useAvailableColumns()
-  const { setTags } = useTagFilter()
+  const { setTags, setOnlyUntagged, showOnlyUntaggedFilter } = useTagFilter()
   const { setDataLoadingState } = useData()
   const { setSearchTerm: setSharedSearchTerm } = useSearch()
   const { setValue: setType } = useTypeSelect()
@@ -123,6 +98,7 @@ export const useApplySavedSearch = (): ((configuration: SavedSearchDetailedConfi
         key: entry.key ?? '',
         type: entry.type ?? '',
         filterValue: entry.filterValue,
+        operator: entry.operator,
         locale: entry.locale,
         meta: { translationKey: entry.meta?.translationKey ?? '', ...entry.meta }
       }))
@@ -146,6 +122,7 @@ export const useApplySavedSearch = (): ((configuration: SavedSearchDetailedConfi
     const tagEntry = entries.find((entry) => entry.type === tagFilterType)
     const restoredTags = (tagEntry?.filterValue as { tags?: SelectedTags } | undefined)?.tags
     setTags(isArray(restoredTags) ? restoredTags : [])
+    setOnlyUntagged(showOnlyUntaggedFilter && tagEntry?.operator === 'empty')
 
     // Type select — restored from the `type` column filter rather than as a field filter (see
     // isTypeSelectEntry). Always set (including null) so opening a search replaces a type left over

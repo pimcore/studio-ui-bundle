@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useDataObjectDraft } from '@Pimcore/modules/data-object/hooks/use-data-object-draft'
 import {
   type CustomLayoutsInCompactFormatToBeUsedForEGListings,
@@ -29,7 +29,20 @@ export interface UseCustomLayoutsReturn {
 
 export const useCustomLayouts = (id: number): UseCustomLayoutsReturn => {
   const { dataObject, isLoading: isDraftLoading } = useDataObjectDraft(id)
-  const { data, error, isLoading: isCustomLayoutLoading } = useClassCustomLayoutEditorCollectionQuery({ objectId: id }, { skip: dataObject === undefined || dataObject.type === 'folder' })
+
+  // The layouts of an object depend on its class, not on the object itself, so the
+  // query must not be dropped and re-subscribed every time the object is refetched
+  // - moving or renaming it would otherwise fetch the layouts again. Once it is
+  // known not to be a folder, the subscription stays.
+  const isLayoutHolder = useRef(false)
+
+  if (!isUndefined(dataObject) && dataObject.type !== 'folder') {
+    isLayoutHolder.current = true
+  }
+
+  const skipLayouts = !isLayoutHolder.current && (isUndefined(dataObject) || dataObject.type === 'folder')
+
+  const { data, error, isLoading: isCustomLayoutLoading } = useClassCustomLayoutEditorCollectionQuery({ objectId: id }, { skip: skipLayouts })
   // Report in an effect: from the render body the same failed request would open a new error dialog on every re-render
   useEffect(() => {
     if (error !== undefined) {

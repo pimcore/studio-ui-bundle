@@ -8,9 +8,10 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React, { useEffect, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { isNil } from 'lodash'
 import { useTranslation } from 'react-i18next'
+import { Tooltip } from 'antd'
 import { useStudioModal } from '@Pimcore/components/modal/hooks/use-studio-modal'
 import { ContentLayout } from '@Pimcore/components/content-layout/content-layout'
 import { Content } from '@Pimcore/components/content/content'
@@ -49,7 +50,7 @@ export const Sidebar = ({
   activeStoreId,
   handleOpenStore
 }: ISidebarProps): React.JSX.Element => {
-  const [filteredList, setFilteredList] = useState<ClassificationStoreConfigurationStoreTreeNode[]>([])
+  const [searchTerm, setSearchTerm] = useState<string>('')
   const [contextStore, setContextStore] = useState<ClassificationStoreConfigurationStoreTreeNode | null>(null)
 
   const { styles } = useStyles()
@@ -60,18 +61,15 @@ export const Sidebar = ({
   const [createStore] = useClassificationStoreConfigurationStoreCreateMutation()
   const [updateStore] = useClassificationStoreConfigurationStoreUpdateMutation()
 
-  useEffect(() => {
-    setFilteredList(storeList)
-  }, [storeList])
+  const filteredList = useMemo(
+    () => isEmptyValue(searchTerm)
+      ? storeList
+      : storeList.filter((item) => item.name.toLowerCase().includes(searchTerm.toLowerCase())),
+    [storeList, searchTerm]
+  )
 
   const handleSearch = (value: string): void => {
-    if (isEmptyValue(value)) {
-      setFilteredList(storeList)
-      return
-    }
-    setFilteredList(
-      storeList.filter((item) => item.name.toLowerCase().includes(value.toLowerCase()))
-    )
+    setSearchTerm(value)
   }
 
   const handleStoreAdd = (): void => {
@@ -214,23 +212,28 @@ export const Sidebar = ({
             } }
             trigger={ ['contextMenu'] }
           >
-            <Flex
-              align="center"
-              className={ [
-                styles.sidebarStoreItem,
-                isActive ? styles.sidebarStoreItemActive : ''
-              ].join(' ') }
-              gap="mini"
-              onClick={ () => { handleOpenStore(item) } }
+            <Tooltip
+              placement="right"
+              title={ t('classification-store.store-id', { id: item.id }) }
             >
-              <Icon
-                className={ styles.sidebarStoreItemIcon }
-                value="classification-store"
-              />
-              <Text className={ styles.sidebarStoreItemTitle }>
-                {item.name}
-              </Text>
-            </Flex>
+              <Flex
+                align="center"
+                className={ [
+                  styles.sidebarStoreItem,
+                  isActive ? styles.sidebarStoreItemActive : ''
+                ].join(' ') }
+                gap="mini"
+                onClick={ () => { handleOpenStore(item) } }
+              >
+                <Icon
+                  className={ styles.sidebarStoreItemIcon }
+                  value="classification-store"
+                />
+                <Text className={ styles.sidebarStoreItemTitle }>
+                  {item.name}
+                </Text>
+              </Flex>
+            </Tooltip>
           </Dropdown>
         )
       })}

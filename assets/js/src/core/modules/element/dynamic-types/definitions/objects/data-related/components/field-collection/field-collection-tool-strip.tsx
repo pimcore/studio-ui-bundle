@@ -39,7 +39,7 @@ export const FieldCollectionToolStrip = ({ field, allowedTypes, disallowAdd, dis
     return {
       key: index,
       label: fieldCollection?.data?.items?.find(item => item.key === type)?.title === '' ? type : t(fieldCollection?.data?.items?.find(item => item.key === type)?.title as string),
-      onClick: (e) => { e.domEvent.stopPropagation(); operations.add({ type }) }
+      onClick: (e) => { e.domEvent.stopPropagation(); operations.add({ type }, field + 1) }
     }
   })
 
@@ -55,13 +55,15 @@ export const FieldCollectionToolStrip = ({ field, allowedTypes, disallowAdd, dis
             ? (
               // With a single allowed type there is nothing to choose, so add it right away
               <IconButton
+                aria-label={ t('add') }
                 disabled={ disallowAdd }
                 icon={ { value: 'new' } }
                 onClick={ (e) => {
                   e.stopPropagation()
-                  operations.add({ type: allowedTypes[0] })
+                  operations.add({ type: allowedTypes[0] }, field + 1)
                 } }
                 size='small'
+                tooltip={ { title: t('add') } }
               />
               )
             : (
@@ -70,31 +72,39 @@ export const FieldCollectionToolStrip = ({ field, allowedTypes, disallowAdd, dis
                 menu={ { items: dropDownItems } }
               >
                 <IconButton
+                  aria-label={ t('add') }
                   icon={ { value: 'new' } }
                   size='small'
+                  tooltip={ { title: t('add') } }
                 />
               </Dropdown>
               )}
 
           <IconButton
+            aria-label={ t('move-down') }
             disabled={ disallowReorder }
             icon={ { value: 'chevron-down' } }
             onClick={ () => { operations.move(field, field + 1) } }
             size='small'
+            tooltip={ { title: t('move-down') } }
           />
           <IconButton
+            aria-label={ t('move-up') }
             disabled={ disallowReorder }
             icon={ { value: 'chevron-up' } }
             onClick={ () => { operations.move(field, field - 1) } }
             size='small'
+            tooltip={ { title: t('move-up') } }
           />
         </Space>
 
         <IconButton
+          aria-label={ t('delete') }
           disabled={ disallowDelete }
           icon={ { value: 'trash' } }
           onClick={ () => { operations.remove(field) } }
           size='small'
+          tooltip={ { title: t('delete') } }
         />
       </Split>
     </ToolStrip>
