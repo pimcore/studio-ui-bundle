@@ -122,7 +122,6 @@ const putsOtherLanguagesAtRisk = (from: KeyLocalization, to: KeyLocalization): b
 interface KeyLocalizationContextValue {
   localization: KeyLocalization
   setLocalization: (value: KeyLocalization) => void
-  identifier?: string | null
 }
 const KeyLocalizationContext = createContext<KeyLocalizationContextValue | null>(null)
 
@@ -130,35 +129,18 @@ const KeyLocalizationContext = createContext<KeyLocalizationContextValue | null>
 const KeyLocalizationSection = (): React.JSX.Element => {
   const { t } = useTranslation()
   const ctx = useContext(KeyLocalizationContext)!
-  const { localization, setLocalization, identifier } = ctx
+  const { localization, setLocalization } = ctx
 
   return (
     <Flex
       gap='extra-small'
       vertical
     >
-      <Flex
-        align='center'
-        justify='space-between'
-      >
-        <Switch
-          checked={ localization !== INHERIT }
-          labelRight={ t('classification-store.key-localization') }
-          onChange={ (checked) => { setLocalization(checked ? NOT_LOCALIZED : INHERIT) } }
-        />
-        {identifier != null && (
-          <Flex
-            align="center"
-            gap="mini"
-          >
-            <Text
-              strong
-              type="secondary"
-            >{t('classification-store.columns.matching-id')}</Text>
-            <Text type="secondary">{identifier}</Text>
-          </Flex>
-        )}
-      </Flex>
+      <Switch
+        checked={ localization !== INHERIT }
+        labelRight={ t('classification-store.key-localization') }
+        onChange={ (checked) => { setLocalization(checked ? NOT_LOCALIZED : INHERIT) } }
+      />
       {localization === INHERIT
         ? (
           <Text type="secondary">{t('classification-store.key-localization.inherit-description')}</Text>
@@ -524,9 +506,8 @@ export const KeyDefinitionModal = ({
 
   const localizationContextValue = useMemo(() => ({
     localization,
-    setLocalization,
-    identifier: keyDetail?.identifier
-  }), [localization, keyDetail?.identifier])
+    setLocalization
+  }), [localization])
 
   return (
     <Modal
@@ -536,12 +517,39 @@ export const KeyDefinitionModal = ({
       onCancel={ onClose }
       onOk={ handleSave }
       open={ open }
-      styles={ { body: { maxHeight: '65vh', overflowY: 'auto' } } }
+      styles={ {
+        body: { maxHeight: '65vh', overflowY: 'auto' },
+        content: { position: 'relative' }
+      } }
       title={ keyDetail !== undefined ? t('classification-store.edit-key-definition', { keyName: keyDetail.name }) : '' }
       width={ 900 }
     >
-      {/* The body mounts on the re-read answer alone: the layout provider seeds once and ignores
-          every later refresh, so a body built on the cached row would keep it for this opening. */}
+      {/* Unique ID positioned in the header row, left of the close button */}
+      {keyDetail?.identifier != null && (
+        <Flex
+          align="center"
+          gap="mini"
+          style={ {
+            position: 'absolute',
+            top: 0,
+            right: 56,
+            height: 56,
+            fontWeight: 400,
+            zIndex: 1
+          } }
+        >
+          <Text
+            strong
+            style={ { fontSize: 12 } }
+            type="secondary"
+          >{t('classification-store.columns.matching-id')}</Text>
+          <Text
+            style={ { fontSize: 12 } }
+            type="secondary"
+          >{keyDetail.identifier}</Text>
+        </Flex>
+      )}
+
       {isReloading && <Spin />}
 
       {keyDetail !== undefined && !isReloading && (
