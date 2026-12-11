@@ -539,6 +539,8 @@ version.coauthored-by: 'Medforfattet av {{type}} {{name}}'
 version.deleted-relation: 'Slettet element ({{type}} ID {{id}})'
 version.published: Publisert
 version.autosaved: Automatisk lagret
+version.draft: Utkast
+version.scheduled: Planlagt
 version.schedule-for: Planlagt for
 version.note: Notat
 version.note.add: Legg til et notat

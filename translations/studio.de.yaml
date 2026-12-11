@@ -539,6 +539,8 @@ version.coauthored-by: 'Mitverfasst von {{type}} {{name}}'
 version.deleted-relation: 'Gelöschtes Element ({{type}} ID {{id}})'
 version.published: Veröffentlicht
 version.autosaved: Automatisch gespeichert
+version.draft: Entwurf
+version.scheduled: Geplant
 version.schedule-for: Geplant für
 version.note: Notiz
 version.note.add: Notiz hinzufügen

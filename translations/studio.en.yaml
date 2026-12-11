@@ -541,6 +541,8 @@ version.coauthored-by: 'Co-authored by {{type}} {{name}}'
 version.deleted-relation: 'Deleted element ({{type}} ID {{id}})'
 version.published: Published
 version.autosaved: Auto saved
+version.draft: Draft
+version.scheduled: Scheduled
 version.schedule-for: Scheduled for
 version.note: Note
 version.note.add: Add a note
