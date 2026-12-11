@@ -517,12 +517,15 @@ export const KeyDefinitionModal = ({
       onCancel={ onClose }
       onOk={ handleSave }
       open={ open }
-      styles={ { body: { maxHeight: '65vh', overflowY: 'auto' } } }
+      styles={ {
+        body: { maxHeight: '65vh', overflowY: 'auto' },
+        header: { width: '100%', paddingRight: 40 }
+      } }
       title={ keyDetail !== undefined
         ? (
           <Flex
             align="center"
-            gap="small"
+            style={ { width: '100%' } }
           >
             <span style={ { flex: 1 } }>{t('classification-store.edit-key-definition', { keyName: keyDetail.name })}</span>
             {keyDetail.identifier != null && (
@@ -532,7 +535,6 @@ export const KeyDefinitionModal = ({
                 style={ { flexShrink: 0 } }
               >
                 <Text
-                  strong
                   style={ { fontSize: 12, fontWeight: 600 } }
                   type="secondary"
                 >{t('classification-store.columns.matching-id')}</Text>
