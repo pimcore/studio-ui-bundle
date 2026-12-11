@@ -512,13 +512,13 @@ export const KeyDefinitionModal = ({
 
   return (
     <Modal
+      closeIcon={ null }
       confirmLoading={ isSaving || isReloading }
       destroyOnClose
       okText={ t('save') }
       onCancel={ onClose }
       onOk={ handleSave }
       open={ open }
-      closeIcon={ null }
       styles={ {
         body: { maxHeight: '65vh', overflowY: 'auto' },
         header: { alignSelf: 'stretch' }
@@ -536,8 +536,8 @@ export const KeyDefinitionModal = ({
                 style={ { flexShrink: 0, fontWeight: 400 } }
               >
                 <Text
-                  style={ { fontSize: 12 } }
                   strong
+                  style={ { fontSize: 12 } }
                   type="secondary"
                 >{t('classification-store.columns.matching-id')}</Text>
                 <Text
