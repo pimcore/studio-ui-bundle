@@ -216,7 +216,12 @@ export const DefaultCell = ({ ...originalProps }: DefaultCellProps): React.JSX.E
     }
 
     if (event.key === 'Tab' && isInEditMode) {
-      handleEditModeTabNavigation(event)
+      if (handleEditModeTabNavigation(event)) {
+        // the editor was committed (blur) — close the edit mode of this cell too, so
+        // editors without a blur commit (e.g. date pickers) don't stay open behind
+        setIsInEditMode(false)
+      }
+
       return
     }
 

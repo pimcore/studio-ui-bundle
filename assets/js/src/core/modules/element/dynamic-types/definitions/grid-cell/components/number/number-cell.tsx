@@ -21,14 +21,19 @@ export interface NumberCellProps extends DefaultCellProps {}
 
 export const NumberCell = (props: NumberCellProps): React.JSX.Element => {
   const { isInEditMode, editModeInitialValue, disableEditMode, fireOnUpdateCellDataEvent } = useEditMode(props)
-  const [value, setValue] = useState<number | null>(props.getValue() as number)
+  // a string value is an uncommitted numeric prefix ('-' or the decimal separator) typed to start editing
+  const [value, setValue] = useState<number | string | null>(props.getValue() as number)
   const element = useRef<InputNumberRef>(null)
 
   useEffect(() => {
     if (isInEditMode) {
-      if (editModeInitialValue !== null && /^[0-9]$/.test(editModeInitialValue)) {
-        // typing on the focused cell started editing — the digit replaces the value
-        setValue(Number(editModeInitialValue))
+      if (editModeInitialValue !== null) {
+        // typing on the focused cell started editing — the typed character replaces the value
+        if (/^[0-9]$/.test(editModeInitialValue)) {
+          setValue(Number(editModeInitialValue))
+        } else if (editModeInitialValue === '-' || editModeInitialValue === getDecimalSeparator()) {
+          setValue(editModeInitialValue)
+        }
       }
 
       element.current?.focus()
@@ -36,7 +41,13 @@ export const NumberCell = (props: NumberCellProps): React.JSX.Element => {
   }, [isInEditMode])
 
   function saveValue (): void {
-    fireOnUpdateCellDataEvent(value)
+    if (typeof value === 'string' && !Number.isFinite(Number(value))) {
+      // only an uncommitted prefix like '-' was typed — nothing to save
+      disableEditMode()
+      return
+    }
+
+    fireOnUpdateCellDataEvent(typeof value === 'string' ? Number(value) : value)
     disableEditMode()
   }
 

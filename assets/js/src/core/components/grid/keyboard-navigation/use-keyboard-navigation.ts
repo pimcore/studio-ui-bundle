@@ -18,7 +18,8 @@ export const GRID_CELL_ENTER_EDIT_MODE_EVENT = 'pimcore:grid-cell:enter-edit-mod
 
 interface KeyboardNavigationHookReturn {
   handleArrowNavigation: (event: KeyboardEvent) => void
-  handleEditModeTabNavigation: (event: KeyboardEvent) => void
+  /** Returns whether the event was handled — the caller then leaves its own edit mode. */
+  handleEditModeTabNavigation: (event: KeyboardEvent) => boolean
 }
 
 export const useKeyboardNavigation = (props: DefaultCellProps): KeyboardNavigationHookReturn => {
@@ -28,7 +29,7 @@ export const useKeyboardNavigation = (props: DefaultCellProps): KeyboardNavigati
    * Tab / Shift+Tab while a cell is edited: commit the current editor (editors save on blur)
    * and put the next / previous editable cell of the row straight into edit mode.
    */
-  function handleEditModeTabNavigation (event: KeyboardEvent): void {
+  function handleEditModeTabNavigation (event: KeyboardEvent): boolean {
     const targetColumn = findEditableColumnIndex(
       props.table.getAllColumns(),
       props.row.original,
@@ -38,23 +39,29 @@ export const useKeyboardNavigation = (props: DefaultCellProps): KeyboardNavigati
 
     if (targetColumn === undefined) {
       // end of the row — keep the default Tab behavior
-      return
+      return false
     }
 
     const cellElement = findCellElement(props.row.index, targetColumn)
 
     if (cellElement === null) {
-      return
+      // e.g. the column is virtualized out of the DOM — like the arrow
+      // navigation, fall back to the default Tab behavior
+      return false
     }
 
     event.preventDefault()
 
+    // editors that save on blur commit here; editors with an explicit confirm
+    // step (date/time) keep their semantics and discard unconfirmed input
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur()
     }
 
     cellElement.focus()
     cellElement.dispatchEvent(new CustomEvent(GRID_CELL_ENTER_EDIT_MODE_EVENT))
+
+    return true
   }
 
   function handleArrowNavigation (event: KeyboardEvent): void {
