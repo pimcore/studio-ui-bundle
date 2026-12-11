@@ -28,14 +28,30 @@ export interface NumberCellConfig {
 
 export interface NumberCellProps extends DefaultCellProps {}
 
+/** Listing values of numeric fields can arrive as strings (e.g. from a classification store). */
+const toFiniteNumber = (value: unknown): number | null => {
+  if (isNumber(value) && Number.isFinite(value)) {
+    return value
+  }
+
+  if (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value))) {
+    return Number(value)
+  }
+
+  return null
+}
+
 export const NumberCell = (props: NumberCellProps): React.JSX.Element => {
   const { isInEditMode, disableEditMode, fireOnUpdateCellDataEvent } = useEditMode(props)
-  const [value, setValue] = useState<number | null>(props.getValue() as number)
+  const [value, setValue] = useState<number | null>(toFiniteNumber(props.getValue()))
   const element = useRef<InputNumberRef>(null)
   const config = props.column.columnDef.meta?.config as NumberCellConfig | undefined
 
   useEffect(() => {
     if (isInEditMode) {
+      // the cell value can have changed since the last edit session (refresh, another
+      // update) — start every session from the current value, never from a stale draft
+      setValue(toFiniteNumber(props.getValue()))
       element.current?.focus()
     }
   }, [isInEditMode])
@@ -43,11 +59,11 @@ export const NumberCell = (props: NumberCellProps): React.JSX.Element => {
   // antd's InputNumber only applies precision/min/max when the input is left —
   // normalize manually so saving with Enter commits the same value as the object editor.
   function normalizeValue (val: number | null): number | null {
-    if (!isNumber(val)) {
+    let normalized = toFiniteNumber(val)
+
+    if (normalized === null) {
       return val
     }
-
-    let normalized = val
 
     if (isNumber(config?.precision)) {
       normalized = Number(normalized.toFixed(config.precision))
@@ -64,8 +80,28 @@ export const NumberCell = (props: NumberCellProps): React.JSX.Element => {
     return normalized
   }
 
+  // antd's InputNumber withholds onChange for out-of-range typed text until the input is left,
+  // so the draft state can lag behind what the user sees — read the input text itself on save.
+  function readInputValue (): number | null {
+    const inputElement = element.current?.nativeElement?.querySelector('input')
+
+    if (inputElement == null) {
+      return value
+    }
+
+    const text = inputElement.value.trim()
+
+    if (text === '') {
+      return null
+    }
+
+    const parsed = Number(text.replace(getDecimalSeparator(), '.'))
+
+    return Number.isFinite(parsed) ? parsed : value
+  }
+
   function saveValue (): void {
-    fireOnUpdateCellDataEvent(normalizeValue(value))
+    fireOnUpdateCellDataEvent(normalizeValue(readInputValue()))
     disableEditMode()
   }
 
@@ -81,11 +117,12 @@ export const NumberCell = (props: NumberCellProps): React.JSX.Element => {
 
   function getCellContent (): React.JSX.Element {
     const cellValue = props.getValue()
+    const numericCellValue = toFiniteNumber(cellValue)
 
     if (!isInEditMode) {
       return (
         <>
-          { isNumber(cellValue) ? formatNumber({ value: cellValue }) : toDisplayString(cellValue) }
+          { numericCellValue !== null ? formatNumber({ value: numericCellValue }) : toDisplayString(cellValue) }
         </>
       )
     }
@@ -94,7 +131,7 @@ export const NumberCell = (props: NumberCellProps): React.JSX.Element => {
       <InputNumber
         className="w-full"
         decimalSeparator={ getDecimalSeparator() }
-        defaultValue={ isNumber(cellValue) ? cellValue : undefined }
+        defaultValue={ numericCellValue ?? undefined }
         max={ config?.max }
         min={ config?.min }
         onBlur={ onBlur }
