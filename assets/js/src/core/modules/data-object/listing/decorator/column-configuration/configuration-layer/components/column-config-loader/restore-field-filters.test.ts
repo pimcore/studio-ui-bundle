@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import { normalizeSavedGridFilter, restoreFieldFilters } from './restore-field-filters'
+import { normalizeSavedGridFilter, restoreFieldFilters, restorePql, withPqlFilter } from './restore-field-filters'
 import { type AvailableColumn } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/context-layer/provider/available-columns/available-columns-provider'
 import { type GridFilter } from '@Pimcore/modules/data-object/data-object-api-slice-enhanced'
 
@@ -133,6 +133,69 @@ describe('restoreFieldFilters', () => {
 
   it('returns an empty array when no filter was saved with the configuration', () => {
     expect(restoreFieldFilters(undefined, availableColumns)).toEqual([])
+  })
+
+  it('leaves the saved PQL query out of the field filters', () => {
+    const savedFilter: GridFilter = {
+      page: 1,
+      pageSize: 0,
+      includeDescendants: false,
+      columnFilters: [
+        { key: 'name', type: 'metadata.object', filterValue: 'foo', locale: 'en', meta: { translationKey: 'Name' } },
+        { key: 'pql', type: 'system.pql', filterValue: 'price > 10' }
+      ]
+    }
+
+    expect(restoreFieldFilters(savedFilter, availableColumns)).toEqual([
+      { key: 'name', type: 'input', filterValue: 'foo', locale: 'en', meta: { translationKey: 'Name' } }
+    ])
+  })
+})
+
+describe('restorePql', () => {
+  it('returns the PQL query saved with the configuration', () => {
+    const savedFilter: GridFilter = {
+      page: 1,
+      pageSize: 0,
+      includeDescendants: false,
+      columnFilters: [
+        { key: 'name', type: 'metadata.object', filterValue: 'foo' },
+        { type: 'system.pql', filterValue: 'name = EMPTY' }
+      ]
+    }
+
+    expect(restorePql(savedFilter)).toBe('name = EMPTY')
+  })
+
+  it('returns an empty query when none was saved', () => {
+    const savedFilter: GridFilter = { page: 1, pageSize: 0, includeDescendants: false, columnFilters: [] }
+
+    expect(restorePql(savedFilter)).toBe('')
+    expect(restorePql([])).toBe('')
+    expect(restorePql(undefined)).toBe('')
+  })
+})
+
+describe('withPqlFilter', () => {
+  const fieldFilter = { key: 'name', type: 'input', filterValue: 'foo' }
+
+  it('adds the applied PQL query as a system.pql column filter', () => {
+    expect(withPqlFilter([fieldFilter], 'name = EMPTY')).toEqual([
+      fieldFilter,
+      { key: 'pql', type: 'system.pql', filterValue: 'name = EMPTY' }
+    ])
+  })
+
+  it('adds nothing without a query', () => {
+    expect(withPqlFilter([fieldFilter], '')).toEqual([fieldFilter])
+    expect(withPqlFilter([fieldFilter], '   ')).toEqual([fieldFilter])
+    expect(withPqlFilter([fieldFilter], undefined)).toEqual([fieldFilter])
+  })
+
+  it('saves what restorePql reads back', () => {
+    const columnFilters = withPqlFilter([], 'price > 10')
+
+    expect(restorePql({ page: 1, pageSize: 0, includeDescendants: false, columnFilters })).toBe('price > 10')
   })
 })
 

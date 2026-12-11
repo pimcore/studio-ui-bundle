@@ -35,7 +35,7 @@ let configurationData: unknown = configuration
 // for the previous arguments. currentData is undefined until the current arguments resolve.
 let staleAvailableColumnsData: unknown
 
-const setValue = jest.fn()
+const setValues = jest.fn()
 const setSelectedColumns = jest.fn()
 const setAvailableColumns = jest.fn()
 const setGridConfig = jest.fn()
@@ -74,13 +74,16 @@ jest.mock('@Pimcore/modules/element/listing/decorators/utils/column-configuratio
 }))
 
 jest.mock('@Pimcore/modules/element/listing/decorators/general-filters/element-filters', () => ({
-  useAppliedFiltersOptional: () => ({ setValue })
+  useAppliedFiltersOptional: () => ({ setValues })
 }))
 
 const restoreFieldFilters = jest.fn((_filter: unknown, _availableColumns: unknown) => [{ key: 'name', value: 'saved' }])
 
+const restorePql = jest.fn((_filter: unknown) => 'name = EMPTY')
+
 jest.mock('./restore-field-filters', () => ({
-  restoreFieldFilters: (filter: unknown, availableColumns: unknown) => restoreFieldFilters(filter, availableColumns)
+  restoreFieldFilters: (filter: unknown, availableColumns: unknown) => restoreFieldFilters(filter, availableColumns),
+  restorePql: (filter: unknown) => restorePql(filter)
 }))
 
 const { ColumnConfigLoader } = jest.requireActual('./column-config-loader')
@@ -102,18 +105,18 @@ describe('column config loader', () => {
   it('restores the saved filters when the grid configuration loads', () => {
     renderLoader()
 
-    expect(setValue).toHaveBeenCalledWith('fieldFilters', [{ key: 'name', value: 'saved' }])
+    expect(setValues).toHaveBeenCalledWith({ fieldFilters: [{ key: 'name', value: 'saved' }], pql: 'name = EMPTY' })
   })
 
   it('leaves the applied filters alone when only the available columns change', () => {
     const view = renderLoader()
-    expect(setValue).toHaveBeenCalledTimes(1)
+    expect(setValues).toHaveBeenCalledTimes(1)
 
     // What a class definition save now does: same configuration, new column metadata.
     availableColumnsData = columnsV2
     view.rerender(<ColumnConfigLoader Component={ Component } />)
 
-    expect(setValue).toHaveBeenCalledTimes(1)
+    expect(setValues).toHaveBeenCalledTimes(1)
   })
 
   it('restores them again when a different grid configuration is loaded', () => {
@@ -122,12 +125,12 @@ describe('column config loader', () => {
     configurationData = { ...configuration, columns: [{ key: 'name' }] }
     view.rerender(<ColumnConfigLoader Component={ Component } />)
 
-    expect(setValue).toHaveBeenCalledTimes(2)
+    expect(setValues).toHaveBeenCalledTimes(2)
   })
 
   it('waits for the new class columns before restoring the filters on a class switch', () => {
     const view = renderLoader()
-    expect(setValue).toHaveBeenCalledTimes(1)
+    expect(setValues).toHaveBeenCalledTimes(1)
 
     const otherColumns = { columns: [{ key: 'sku', type: 'input', config: {} }] }
     const otherConfiguration = { ...configuration, columns: [{ key: 'sku' }], filter: { columnFilters: [{ key: 'sku', filterValue: 'saved' }] } }
@@ -139,12 +142,12 @@ describe('column config loader', () => {
     availableColumnsData = undefined
     view.rerender(<ColumnConfigLoader Component={ Component } />)
 
-    expect(setValue).toHaveBeenCalledTimes(1)
+    expect(setValues).toHaveBeenCalledTimes(1)
 
     availableColumnsData = otherColumns
     view.rerender(<ColumnConfigLoader Component={ Component } />)
 
-    expect(setValue).toHaveBeenCalledTimes(2)
+    expect(setValues).toHaveBeenCalledTimes(2)
     expect(restoreFieldFilters).toHaveBeenLastCalledWith(otherConfiguration.filter, otherColumns.columns)
   })
 
@@ -153,7 +156,7 @@ describe('column config loader', () => {
 
     renderLoader()
 
-    expect(setValue).not.toHaveBeenCalled()
+    expect(setValues).not.toHaveBeenCalled()
   })
 })
 
