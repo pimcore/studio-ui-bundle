@@ -521,27 +521,27 @@ export const KeyDefinitionModal = ({
       closeIcon={ null }
       styles={ {
         body: { maxHeight: '65vh', overflowY: 'auto' },
-        header: { width: '100%' }
+        header: { alignSelf: 'stretch' }
       } }
       title={ keyDetail !== undefined
         ? (
           <Flex
             align="center"
-            style={ { width: '100%' } }
           >
             <span style={ { flex: 1 } }>{t('classification-store.edit-key-definition', { keyName: keyDetail.name })}</span>
             {keyDetail.identifier != null && (
               <Flex
                 align="center"
                 gap="mini"
-                style={ { flexShrink: 0 } }
+                style={ { flexShrink: 0, fontWeight: 400 } }
               >
                 <Text
-                  style={ { fontSize: 12, fontWeight: 600 } }
+                  style={ { fontSize: 12 } }
+                  strong
                   type="secondary"
                 >{t('classification-store.columns.matching-id')}</Text>
                 <Text
-                  style={ { fontSize: 12, fontWeight: 400 } }
+                  style={ { fontSize: 12 } }
                   type="secondary"
                 >{keyDetail.identifier}</Text>
               </Flex>
