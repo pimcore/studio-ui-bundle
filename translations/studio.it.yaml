@@ -37,6 +37,7 @@ error.error_login_token_no_user_password: "Impossibile generare un link di acces
 error.error_invitation_as_admin_non_admin_user: Solo gli utenti amministratori possono inviare un invito a un utente amministratore
 error.error_invitation_no_email: Impossibile inviare un invito perché l'utente non ha un indirizzo email valido
 error.error_invitation_user_inactive: Impossibile inviare un invito a un utente inattivo
+error.error_invitation_no_main_domain: Impossibile inviare un invito perché nessun dominio principale è impostato nelle impostazioni di sistema
 error.syntax_error: Errore di sintassi
 validation.mandatory: "{{field}} è obbligatorio"
 validation.regex_mismatch: "{{field}} non corrisponde al modello richiesto {{regex}}"
