@@ -14,7 +14,7 @@ import { useStyle } from './default-cell.styles'
 // import { useInjection } from '@Pimcore/app/depency-injection'
 // import { serviceIds } from '@Pimcore/app/config/services/service-ids'
 // import { type TypeRegistry } from '../services/type-registry'
-import { useKeyboardNavigation } from '../keyboard-navigation/use-keyboard-navigation'
+import { GRID_CELL_ENTER_EDIT_MODE_EVENT, useKeyboardNavigation } from '../keyboard-navigation/use-keyboard-navigation'
 // import { useMessage } from '@Pimcore/components/message/useMessage'
 // import { useTranslation } from 'react-i18next'
 import { usePrevious } from '@Pimcore/utils/hooks/use-previous'
@@ -62,11 +62,12 @@ export const DefaultCell = ({ ...originalProps }: DefaultCellProps): React.JSX.E
   const [isEditable, setIsEditable] = useState(isBoolean(column.columnDef.meta?.editable) ? column.columnDef.meta?.editable : false)
   const cellType = useMemo(() => isNonEmptyString(column.columnDef.meta?.type) ? column.columnDef.meta?.type : 'text', [column.columnDef.meta?.type])
   const [isInEditMode, setIsInEditMode] = useState(false)
+  const [editModeInitialValue, setEditModeInitialValue] = useState<string | null>(null)
   const element = useRef<HTMLInputElement>(null)
   const [columnWrapperWidth, setColumnWrapperWidth] = useState<number | undefined>(undefined)
   // @todo move to new dynamic type system
   // const typeRegistry = useInjection<TypeRegistry>(serviceIds['Grid/TypeRegistry'])
-  const { handleArrowNavigation } = useKeyboardNavigation(props)
+  const { handleArrowNavigation, handleEditModeTabNavigation } = useKeyboardNavigation(props)
   // const messageAPi = useMessage()
   // const { t } = useTranslation()
   const oldInEditMode = usePrevious(isInEditMode)
@@ -77,11 +78,42 @@ export const DefaultCell = ({ ...originalProps }: DefaultCellProps): React.JSX.E
 
   useEffect(() => {
     if (oldInEditMode !== undefined && oldInEditMode !== isInEditMode && !isInEditMode) {
-      element.current?.focus()
+      setEditModeInitialValue(null)
+
+      // return the focus to the cell — unless it already moved on deliberately,
+      // e.g. Tab navigation put another cell into edit mode
+      const activeElement = document.activeElement
+
+      if (activeElement === null || activeElement === document.body || element.current?.contains(activeElement) === true) {
+        element.current?.focus()
+      }
     }
   }, [isInEditMode])
 
-  const editableCellContextValue = useMemo(() => ({ isInEditMode, setIsInEditMode }), [isInEditMode])
+  // Tab navigation between cell editors enters edit mode from the outside via a custom DOM
+  // event on the cell element — the edit mode state itself is local to each cell.
+  useEffect(() => {
+    const cellElement = element.current
+
+    if (cellElement === null) {
+      return
+    }
+
+    const enterEditModeListener = (): void => {
+      enableEditMode()
+    }
+
+    cellElement.addEventListener(GRID_CELL_ENTER_EDIT_MODE_EVENT, enterEditModeListener)
+
+    return () => {
+      cellElement.removeEventListener(GRID_CELL_ENTER_EDIT_MODE_EVENT, enterEditModeListener)
+    }
+  }, [isEditable, isInEditMode])
+
+  const editableCellContextValue = useMemo(
+    () => ({ isInEditMode, setIsInEditMode, editModeInitialValue }),
+    [isInEditMode, editModeInitialValue]
+  )
   const { getComponentRenderer } = useDynamicTypeResolver()
 
   let { ComponentRenderer } = getComponentRenderer({ dynamicTypeIds: [cellType], target: 'GRID_CELL' })
@@ -183,9 +215,26 @@ export const DefaultCell = ({ ...originalProps }: DefaultCellProps): React.JSX.E
       requestAnimationFrame(() => { element.current?.focus() })
     }
 
+    if (event.key === 'Tab' && isInEditMode) {
+      handleEditModeTabNavigation(event)
+      return
+    }
+
     if (element.current === document.activeElement) {
+      if (isPrintableKey(event) && !isInEditMode && isEditable) {
+        // spreadsheet-like: typing on a focused cell starts editing with the typed character
+        event.preventDefault()
+        setEditModeInitialValue(event.key)
+        enableEditMode()
+        return
+      }
+
       handleArrowNavigation(event)
     }
+  }
+
+  function isPrintableKey (event: React.KeyboardEvent): boolean {
+    return event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey
   }
 
   function onDoubleClick (): void {

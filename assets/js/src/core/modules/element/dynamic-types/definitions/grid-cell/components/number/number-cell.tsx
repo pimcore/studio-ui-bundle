@@ -20,12 +20,17 @@ import { isNumber } from 'lodash'
 export interface NumberCellProps extends DefaultCellProps {}
 
 export const NumberCell = (props: NumberCellProps): React.JSX.Element => {
-  const { isInEditMode, disableEditMode, fireOnUpdateCellDataEvent } = useEditMode(props)
+  const { isInEditMode, editModeInitialValue, disableEditMode, fireOnUpdateCellDataEvent } = useEditMode(props)
   const [value, setValue] = useState<number | null>(props.getValue() as number)
   const element = useRef<InputNumberRef>(null)
 
   useEffect(() => {
     if (isInEditMode) {
+      if (editModeInitialValue !== null && /^[0-9]$/.test(editModeInitialValue)) {
+        // typing on the focused cell started editing — the digit replaces the value
+        setValue(Number(editModeInitialValue))
+      }
+
       element.current?.focus()
     }
   }, [isInEditMode])

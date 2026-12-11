@@ -11,13 +11,51 @@
 import { type KeyboardEvent } from 'react'
 import { type DefaultCellProps } from '../columns/default-cell'
 import { useGrid } from '../use-grid'
+import { findEditableColumnIndex } from './editable-column'
+
+/** Dispatched on a cell element to put it into edit mode (used by Tab navigation between cell editors). */
+export const GRID_CELL_ENTER_EDIT_MODE_EVENT = 'pimcore:grid-cell:enter-edit-mode'
 
 interface KeyboardNavigationHookReturn {
   handleArrowNavigation: (event: KeyboardEvent) => void
+  handleEditModeTabNavigation: (event: KeyboardEvent) => void
 }
 
 export const useKeyboardNavigation = (props: DefaultCellProps): KeyboardNavigationHookReturn => {
   const { tableElement } = useGrid()
+
+  /**
+   * Tab / Shift+Tab while a cell is edited: commit the current editor (editors save on blur)
+   * and put the next / previous editable cell of the row straight into edit mode.
+   */
+  function handleEditModeTabNavigation (event: KeyboardEvent): void {
+    const targetColumn = findEditableColumnIndex(
+      props.table.getAllColumns(),
+      props.row.original,
+      props.column.getIndex(),
+      event.shiftKey ? -1 : 1
+    )
+
+    if (targetColumn === undefined) {
+      // end of the row — keep the default Tab behavior
+      return
+    }
+
+    const cellElement = findCellElement(props.row.index, targetColumn)
+
+    if (cellElement === null) {
+      return
+    }
+
+    event.preventDefault()
+
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur()
+    }
+
+    cellElement.focus()
+    cellElement.dispatchEvent(new CustomEvent(GRID_CELL_ENTER_EDIT_MODE_EVENT))
+  }
 
   function handleArrowNavigation (event: KeyboardEvent): void {
     const target = resolveTarget(event)
@@ -97,5 +135,5 @@ export const useKeyboardNavigation = (props: DefaultCellProps): KeyboardNavigati
     return columnId - 1
   }
 
-  return { handleArrowNavigation }
+  return { handleArrowNavigation, handleEditModeTabNavigation }
 }
