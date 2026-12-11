@@ -29,6 +29,7 @@ jest.mock('@Pimcore/modules/user/user-api-slice-enhanced', () => ({
   api: {
     endpoints: {
       userGetById: { initiate: (arg: unknown) => ({ endpoint: 'userGetById', arg }) },
+      userCloneById: { initiate: (arg: unknown) => ({ endpoint: 'userCloneById', arg }) },
       userUpdateById: { initiate: (arg: unknown) => ({ endpoint: 'userUpdateById', arg }) },
       userUpdatePasswordById: { initiate: (arg: unknown) => ({ endpoint: 'userUpdatePasswordById', arg }) }
     }
@@ -36,7 +37,7 @@ jest.mock('@Pimcore/modules/user/user-api-slice-enhanced', () => ({
 }))
 
 jest.mock('@Pimcore/modules/user/user-management-slice', () => ({
-  userOpened: jest.fn(),
+  userOpened: (payload: unknown) => ({ type: 'user/userOpened', payload }),
   userClosed: jest.fn(),
   changeUser: jest.fn(),
   userAvailablePermissionsFetched: jest.fn(),
@@ -229,5 +230,43 @@ describe('useUserManagementHelper.moveUserById', () => {
     const [[update]] = mockDispatch.mock.calls.filter(([action]) => action?.endpoint === 'userUpdateById')
     expect(update.arg.updateUser.parentId).toBe(7)
     expect(update.arg.updateUser.welcomeScreenTarget).toBeUndefined()
+  })
+})
+
+describe('useUserManagementHelper.cloneUser', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+  })
+
+  const dispatchedUserOpened = (): unknown[] =>
+    mockDispatch.mock.calls
+      .map(([action]) => action)
+      .filter((action) => action?.type === 'user/userOpened')
+
+  it('shows the error and resolves without opening a user when the name is already taken', async () => {
+    const error = { status: 500, data: { message: 'A user with this name already exists' } }
+    setupDispatch({ userCloneById: { error } })
+
+    const { result } = renderHook(() => useUserManagementHelper())
+    const cloned = await result.current.cloneUser({ id: 42, name: 'editor' })
+
+    expect(cloned).toBeUndefined()
+    expect(dispatchedUserOpened()).toEqual([])
+    expect(mockMessageError).toHaveBeenCalledWith('A user with this name already exists')
+    expect(mockMessageSuccess).not.toHaveBeenCalled()
+  })
+
+  it('opens the cloned user and reports success', async () => {
+    const clonedUser = { id: 43, name: 'editor-copy' }
+    setupDispatch({ userCloneById: { data: clonedUser } })
+
+    const { result } = renderHook(() => useUserManagementHelper())
+    const cloned = await result.current.cloneUser({ id: 42, name: 'editor-copy' })
+
+    expect(cloned).toEqual(clonedUser)
+    expect(requestOf('userCloneById')).toEqual({ id: 42, body: { name: 'editor-copy' } })
+    expect(dispatchedUserOpened()).toEqual([{ type: 'user/userOpened', payload: 43 }])
+    expect(mockMessageSuccess).toHaveBeenCalledWith('user-management.clone-user.success')
+    expect(mockMessageError).not.toHaveBeenCalled()
   })
 })
