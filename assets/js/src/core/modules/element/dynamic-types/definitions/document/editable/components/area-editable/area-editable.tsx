@@ -17,6 +17,7 @@ import { actionTooltipDelay, Tooltip } from '@Pimcore/components/tooltip/tooltip
 import { type AreaEditableConfig } from '../../types/dynamic-type-document-editable-area'
 import { EditableDialog } from '@Pimcore/modules/document/editor/shared-tab-manager/tabs/edit/components/editables-dialog/editable-dialog'
 import { useEditableDialog } from '../../hooks/use-editable-dialog'
+import { useDynamicEditablesContext } from '../../contexts/dynamic-editables-context'
 import { useStyles } from './area-editable.styles'
 
 export interface AreaEditableProps {
@@ -37,6 +38,7 @@ export const AreaEditable = ({
   const [dialogVisible, setDialogVisible] = useState(false)
   const [editButtonContainer, setEditButtonContainer] = useState<HTMLElement | null>(null)
   const initialized = useRef(false)
+  const dynamicEditableDefinitions = useDynamicEditablesContext()
 
   const {
     dialogConfig,
@@ -47,7 +49,8 @@ export const AreaEditable = ({
   } = useEditableDialog({
     element: containerRef?.current ?? document.createElement('div'),
     dialogSelector: '.pimcore_area_dialog',
-    editableName
+    editableName,
+    dynamicEditableDefinitions
   })
 
   useEffect(() => {
