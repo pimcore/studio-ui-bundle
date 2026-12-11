@@ -522,20 +522,24 @@ export const KeyDefinitionModal = ({
         ? (
           <Flex
             align="center"
-            justify="space-between"
-            style={ { paddingRight: 8 } }
+            gap="small"
           >
-            <span>{t('classification-store.edit-key-definition', { keyName: keyDetail.name })}</span>
+            <span style={ { flex: 1 } }>{t('classification-store.edit-key-definition', { keyName: keyDetail.name })}</span>
             {keyDetail.identifier != null && (
               <Flex
                 align="center"
                 gap="mini"
+                style={ { flexShrink: 0 } }
               >
                 <Text
                   strong
+                  style={ { fontSize: 12, fontWeight: 600 } }
                   type="secondary"
                 >{t('classification-store.columns.matching-id')}</Text>
-                <Text type="secondary">{keyDetail.identifier}</Text>
+                <Text
+                  style={ { fontSize: 12, fontWeight: 400 } }
+                  type="secondary"
+                >{keyDetail.identifier}</Text>
               </Flex>
             )}
           </Flex>
