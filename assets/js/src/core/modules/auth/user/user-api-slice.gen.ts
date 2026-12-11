@@ -670,8 +670,6 @@ export type User2 = {
     theme?: string;
     /** Welcome screen after login as `<provider>:<id>`; omit or null keeps it, empty clears it */
     welcomeScreenTarget?: string | null;
-    /** Current password of the logged-in user, needed to change the own email. */
-    oldPassword?: string | null;
 };
 export type UserPermission = {
     /** AdditionalAttributes */
@@ -738,8 +736,6 @@ export type UserProfile = {
     theme?: string;
     /** Welcome screen after login as `<provider>:<id>`; omit or null keeps it, empty clears it */
     welcomeScreenTarget?: string | null;
-    /** Current password of the user, needed to change the email. */
-    oldPassword?: string | null;
 };
 export const {
     useUserCloneByIdMutation,
