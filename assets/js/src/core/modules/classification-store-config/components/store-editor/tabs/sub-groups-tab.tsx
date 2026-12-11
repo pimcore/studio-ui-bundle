@@ -41,7 +41,6 @@ import {
   useClassificationStoreConfigurationSubGroupUpdateMutation
 } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 import { MetadataModal } from './shared/metadata-modal'
-import { TitlesModal } from './shared/titles-modal'
 import { PairActions } from './shared/pair-actions'
 import { type PairMap } from './shared/pairs'
 
@@ -59,7 +58,7 @@ interface SubGroupDraft {
 
 /** The pair editor being open, and the row it was opened on. */
 interface PairEditorState {
-  kind: 'metadata' | 'titles'
+  kind: 'metadata'
   row: ClassificationStoreConfigurationSubGroupDetail
 }
 
@@ -353,7 +352,7 @@ export const SubGroupsTab = ({ storeId }: ISubGroupsTabProps): React.JSX.Element
     columnHelper.display({
       id: 'actions',
       header: t('classification-store.columns.actions'),
-      size: 124,
+      size: 88,
       // The label names the row: `IconButton` takes its accessible name from an explicit
       // `aria-label` or from string children, never from `tooltip.title`, so a column of
       // identical "Delete" buttons would not say what each one deletes.
@@ -366,7 +365,6 @@ export const SubGroupsTab = ({ storeId }: ISubGroupsTabProps): React.JSX.Element
             customMetadata={ info.row.original.customMetadata }
             name={ info.row.original.name }
             onEditMetadata={ () => { setPairEditorRef.current({ kind: 'metadata', row: info.row.original }) } }
-            onEditTitles={ () => { setPairEditorRef.current({ kind: 'titles', row: info.row.original }) } }
           />
           <IconButton
             aria-label={ t('classification-store.aria.delete-sub-group', { name: info.row.original.name }) }
@@ -480,14 +478,6 @@ export const SubGroupsTab = ({ storeId }: ISubGroupsTabProps): React.JSX.Element
         onCancel={ handleClosePairEditor }
         onSave={ handleSavePairs }
         open={ pairEditor?.kind === 'metadata' }
-        value={ pairEditor?.row.customMetadata }
-      />
-      <TitlesModal
-        confirmLoading={ false }
-        entityName={ pairEditor?.row.name ?? '' }
-        onCancel={ handleClosePairEditor }
-        onSave={ handleSavePairs }
-        open={ pairEditor?.kind === 'titles' }
         value={ pairEditor?.row.customMetadata }
       />
     </>

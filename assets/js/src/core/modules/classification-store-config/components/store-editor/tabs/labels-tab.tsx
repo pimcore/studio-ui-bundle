@@ -29,8 +29,6 @@ import { LanguageColumns } from './labels/language-columns'
 import { useEntityLabelBatch } from './labels/use-entity-label-batch'
 import { useLabelEntityCollection } from './labels/use-label-entity-collection'
 import { useStoreLabelLanguages } from './labels/use-store-label-languages'
-import { matchesLanguageOption } from './shared/language-options'
-import { useLanguageLookup } from '@Pimcore/modules/translations/hooks/use-language-lookup'
 
 interface ILabelsTabProps {
   storeId: number
@@ -51,7 +49,6 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
   const { token } = theme.useToken()
   const { languages: configuredLanguages, defaultLanguage } = useConfiguredLanguages()
   const { languages: storedLanguages, isLoading: languagesLoading } = useStoreLabelLanguages(storeId)
-  const { lookupMap, getDisplayName } = useLanguageLookup()
 
   const [entityType, setEntityType] = useState<ListedLabelEntityType>('key')
   const [field, setField] = useState<LabelField>('title')
@@ -78,11 +75,6 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
   useEffect(() => {
     if (isSearching && !isFetching) setIsSearching(false)
   }, [isSearching, isFetching])
-
-  // Bumped by the toolbar's refresh. The grid lays its own saved cells over what the server said,
-  // so a re-read alone cannot change a cell the user has edited; this asks it to drop that overlay.
-  // Handed over rather than keyed on, because a key would take the grid's in-flight writes with it.
-  const [refreshNonce, setRefreshNonce] = useState(0)
 
   const entityIds = useMemo(() => entities.map((entity) => entity.id), [entities])
   const {
@@ -112,11 +104,6 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
     [available, shownLanguages]
   )
 
-  const shownOptions = useMemo(
-    () => available.map((language) => ({ value: language, label: getDisplayName(language) })),
-    [available, lookupMap]
-  )
-
   const entityTypeOptions = useMemo(
     () => ENTITY_TYPES.map((type) => ({ label: t(`classification-store.labels.entity-type.${type}`), value: type })),
     [t]
@@ -139,7 +126,6 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
         // A cell is written as the whole (entity, language) pair because the endpoint replaces
         // that language. Until this page's labels are here the pair would be read as blank, so the
         // write would clear the field the user is not editing: no editing before they arrive.
-        clearOverlaySignal={ refreshNonce }
         editable={ !labelsPending && !labelsError }
         entities={ entities }
         entityType={ entityType }
@@ -168,7 +154,6 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
                 onClick={ () => {
                   refetch()
                   refetchLabels()
-                  setRefreshNonce((previous) => previous + 1)
                 } }
                 tooltip={ { title: t('refresh') } }
               />
@@ -196,18 +181,10 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
         >
           <Flex
             align="center"
-            gap="mini"
+            gap="small"
+            wrap="wrap"
           >
             <Header title={ t('classification-store.tabs.localization') } />
-            <LanguageColumns
-              onAdd={ (language) => { setAddedLanguages((current) => [...current, language]) } }
-              withColumns={ languages }
-            />
-          </Flex>
-          <Flex
-            align="center"
-            gap="mini"
-          >
             <Select
               aria-label={ t('classification-store.labels.entity-type') }
               onChange={ (value: ListedLabelEntityType) => {
@@ -215,50 +192,39 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
                 setPage(1)
               } }
               options={ entityTypeOptions }
-              popupMatchSelectWidth={ false }
-              style={ { minWidth: 140 } }
               value={ entityType }
             />
             <Select
               aria-label={ t('classification-store.labels.field') }
               onChange={ (value: LabelField) => { setField(value) } }
               options={ fieldOptions }
-              popupMatchSelectWidth={ false }
-              style={ { minWidth: 140 } }
               value={ field }
             />
-            <Select
-              allowClear
-              aria-label={ t('translations.show-hide-locale') }
-              dropdownStyle={ { minWidth: 250 } }
-              filterOption={ matchesLanguageOption }
+            <LanguageColumns
+              available={ available }
               loading={ languagesLoading }
-              maxTagCount="responsive"
-              mode="multiple"
+              onAdd={ (language) => { setAddedLanguages((current) => [...current, language]) } }
               onChange={ setShownLanguages }
-              options={ shownOptions }
-              placeholder={ t('translations.show-hide-locale') }
-              showSearch
-              style={ { minWidth: 140 } }
-              value={ shownLanguages }
-            />
-            <SearchInput
-              loading={ isSearching && isFetching }
-              maxWidth={ 160 }
-              onSearch={ (value) => {
-                setIsSearching(true)
-                setSearchTerm(value)
-                setPage(1)
-              } }
-              placeholder={ t('search') }
+              shown={ shownLanguages }
+              withColumns={ languages }
             />
           </Flex>
+          <SearchInput
+            loading={ isSearching && isFetching }
+            onSearch={ (value) => {
+              setIsSearching(true)
+              setSearchTerm(value)
+              setPage(1)
+            } }
+            placeholder={ t('search') }
+          />
         </Flex>
       }
       variant="content"
     >
       <Flex
-        style={ { height: '100%', paddingLeft: token.padding, paddingRight: token.paddingXS } }
+        gap="small"
+        style={ { height: '100%', padding: '0 16px' } }
         vertical
       >
         { renderGrid() }
