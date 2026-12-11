@@ -123,11 +123,28 @@ describe('buildReportWidgetConfig', () => {
     expect(config.config.parameters).toEqual({ category: 'alpha', year: 2025 })
     expect(config.config.language).toBe('de')
     expect(config.config.reportId).toBe('sales')
-    expect(config.id).toMatch(/^dynamic-report-sales-[a-z0-9]+$/)
+    expect(config.id).toMatch(/^dynamic-report-sales-\S+$/)
     // the order of the parameters does not matter; other values or another language are another tab
     expect(buildReportWidgetConfig({ name: 'sales' }, { parameters: { year: 2025, category: 'alpha' }, language: 'de' }).id).toBe(config.id)
     expect(buildReportWidgetConfig({ name: 'sales' }, { parameters: { category: 'beta', year: 2025 }, language: 'de' }).id).not.toBe(config.id)
     expect(buildReportWidgetConfig({ name: 'sales' }, { parameters: { category: 'alpha', year: 2025 }, language: 'en' }).id).not.toBe(config.id)
+  })
+
+  it('gives every distinct set of parameters its own tab id', () => {
+    // these two sets shared one id under the earlier 32-bit hash
+    expect(buildReportWidgetConfig({ name: 'sales' }, { parameters: { value: 'vd' } }).id)
+      .not.toBe(buildReportWidgetConfig({ name: 'sales' }, { parameters: { value: 'wC' } }).id)
+  })
+
+  it('orders parameter keys independent of the locale', () => {
+    const localeCompare = jest.spyOn(String.prototype, 'localeCompare')
+    const config = buildReportWidgetConfig({ name: 'sales' }, { parameters: { ä: 1, z: 2 } })
+
+    // code-unit order: "z" (U+007A) before "ä" (U+00E4), whatever the browser's locale sorts first
+    expect(config.id).toBe(`dynamic-report-sales-${encodeURIComponent('{"language":null,"parameters":{"z":2,"ä":1}}')}`)
+    expect(buildReportWidgetConfig({ name: 'sales' }, { parameters: { z: 2, ä: 1 } }).id).toBe(config.id)
+    expect(localeCompare).not.toHaveBeenCalled()
+    localeCompare.mockRestore()
   })
 
   it('keeps the plain tab without parameters and language', () => {

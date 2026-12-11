@@ -30,27 +30,23 @@ export interface IReportWidgetOptions {
   language?: string
 }
 
+// by UTF-16 code unit, independent of the browser's locale
+const compareCodeUnits = (left: string, right: string): number => left < right ? -1 : Number(left > right)
+
 const sortKeys = (value: unknown): unknown => {
   if (Array.isArray(value)) {
     return value.map(sortKeys)
   }
   if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(Object.keys(value).sort((left, right) => left.localeCompare(right)).map(key => [key, sortKeys((value as Record<string, unknown>)[key])]))
+    return Object.fromEntries(Object.keys(value).sort(compareCodeUnits).map(key => [key, sortKeys((value as Record<string, unknown>)[key])]))
   }
 
   return value
 }
 
-/** A short key of the options: the same parameters and language give the same tab, others a tab of their own */
-const getOptionsKey = (options: IReportWidgetOptions): string => {
-  const text = JSON.stringify(sortKeys({ parameters: options.parameters ?? {}, language: options.language ?? null }))
-  let hash = 5381
-  for (let index = 0; index < text.length; index++) {
-    hash = ((hash << 5) + hash + (text.codePointAt(index) ?? 0)) >>> 0
-  }
-
-  return hash.toString(36)
-}
+/** The options as text, the same for the same parameters and language: a tab id of its own per set of them */
+const getOptionsKey = (options: IReportWidgetOptions): string =>
+  encodeURIComponent(JSON.stringify(sortKeys({ parameters: options.parameters ?? {}, language: options.language ?? null })))
 
 export const buildReportWidgetConfig = (report: ReportWidgetSource, options: IReportWidgetOptions = {}): WidgetManagerTabConfig => {
   const displayName = getReportDisplayName(report)
