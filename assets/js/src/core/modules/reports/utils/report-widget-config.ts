@@ -35,7 +35,7 @@ const sortKeys = (value: unknown): unknown => {
     return value.map(sortKeys)
   }
   if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(Object.keys(value).sort().map(key => [key, sortKeys((value as Record<string, unknown>)[key])]))
+    return Object.fromEntries(Object.keys(value).sort((left, right) => left.localeCompare(right)).map(key => [key, sortKeys((value as Record<string, unknown>)[key])]))
   }
 
   return value
@@ -46,7 +46,7 @@ const getOptionsKey = (options: IReportWidgetOptions): string => {
   const text = JSON.stringify(sortKeys({ parameters: options.parameters ?? {}, language: options.language ?? null }))
   let hash = 5381
   for (let index = 0; index < text.length; index++) {
-    hash = ((hash << 5) + hash + text.charCodeAt(index)) >>> 0
+    hash = ((hash << 5) + hash + (text.codePointAt(index) ?? 0)) >>> 0
   }
 
   return hash.toString(36)
