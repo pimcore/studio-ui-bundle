@@ -13,8 +13,9 @@ import { useTranslation } from 'react-i18next'
 import { IconButton } from '@Pimcore/components/icon-button/icon-button'
 import { ImportModal } from '@Pimcore/components/import-modal/import-modal'
 import { useMessage } from '@Pimcore/components/message/useMessage'
+import { useAppDispatch } from '@Pimcore/app/store'
 import trackError, { ApiError, GeneralError } from '@Pimcore/modules/app/error-handler'
-import { type BundleCustomReportsDetails } from '@Pimcore/modules/reports/custom-reports-api-slice-enhanced'
+import { api, type BundleCustomReportsDetails } from '@Pimcore/modules/reports/custom-reports-api-slice-enhanced'
 import { getReportImportUrl } from '@Pimcore/modules/reports/reports-editor/utils/config-transfer-urls'
 
 interface IImportButtonProps {
@@ -29,9 +30,12 @@ const isJsonFile = (file: File): boolean => file.name.toLowerCase().endsWith(JSO
 export const ImportButton = ({ disabled = false, onImportSuccess }: IImportButtonProps): React.JSX.Element => {
   const { t } = useTranslation()
   const messageApi = useMessage()
+  const dispatch = useAppDispatch()
   const [isModalOpen, setIsModalOpen] = useState(false)
 
   const handleUploadSuccess = (response: BundleCustomReportsDetails): void => {
+    // The upload posts straight to the import URL, so nothing invalidates the cache for it.
+    dispatch(api.util.invalidateTags(['Bundle Custom Reports']))
     setIsModalOpen(false)
     void messageApi.success(t('reports.editor.import.success'))
     onImportSuccess(response).catch((error: unknown) => {
