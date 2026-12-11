@@ -15,12 +15,13 @@ import { NumberCell } from './number-cell'
 const onUpdate = jest.fn()
 const disableEditMode = jest.fn()
 let editModeInitialValue: string | null = null
+let decimalSeparator = '.'
 
 jest.mock('@Pimcore/components/grid/edit-mode/use-edit-mode', () => ({
   useEditMode: () => ({ isInEditMode: true, editModeInitialValue, disableEditMode, fireOnUpdateCellDataEvent: onUpdate })
 }))
 jest.mock('@Pimcore/utils/number', () => ({
-  getDecimalSeparator: () => '.'
+  getDecimalSeparator: () => decimalSeparator
 }))
 
 const renderCell = (cellValue: unknown): HTMLInputElement => {
@@ -37,6 +38,7 @@ describe('NumberCell type-to-edit seeding', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     editModeInitialValue = null
+    decimalSeparator = '.'
   })
 
   it('replaces the value with a typed digit', () => {
@@ -66,6 +68,21 @@ describe('NumberCell type-to-edit seeding', () => {
 
     fireEvent.keyDown(input, { key: 'Enter', code: 'Enter', keyCode: 13 })
 
+    expect(onUpdate).not.toHaveBeenCalled()
+    expect(disableEditMode).toHaveBeenCalled()
+  })
+
+  it.each(['.', ','])('accepts "%s" as the starting decimal prefix in a comma locale', (character) => {
+    // the number input accepts '.' as a numeric character in every locale
+    decimalSeparator = ','
+    editModeInitialValue = character
+    const input = renderCell(1961)
+
+    expect(input.value).toBe(character)
+
+    fireEvent.keyDown(input, { key: 'Enter', code: 'Enter', keyCode: 13 })
+
+    // an uncommitted prefix alone is never saved
     expect(onUpdate).not.toHaveBeenCalled()
     expect(disableEditMode).toHaveBeenCalled()
   })

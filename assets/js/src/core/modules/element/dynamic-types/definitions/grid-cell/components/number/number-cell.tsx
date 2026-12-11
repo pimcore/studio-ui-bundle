@@ -31,7 +31,8 @@ export const NumberCell = (props: NumberCellProps): React.JSX.Element => {
         // typing on the focused cell started editing — the typed character replaces the value
         if (/^[0-9]$/.test(editModeInitialValue)) {
           setValue(Number(editModeInitialValue))
-        } else if (editModeInitialValue === '-' || editModeInitialValue === getDecimalSeparator()) {
+        } else if (editModeInitialValue === '-' || editModeInitialValue === '.' || editModeInitialValue === getDecimalSeparator()) {
+          // '.' is always accepted: the number input takes it as a numeric character in every locale
           setValue(editModeInitialValue)
         }
       }
