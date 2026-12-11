@@ -75,7 +75,10 @@ const ManagementDetail = ({ onCloneUser, onRemoveItem, ...props }: IManagementDe
       label: t('user-management.clone-user.label'),
       onOk: async (value: string) => {
         const data = await cloneUser({ id: activeId, name: value })
-        onCloneUser(data, openedUser?.parentId)
+
+        if (data !== undefined) {
+          onCloneUser(data, openedUser?.parentId)
+        }
       }
     })
   }

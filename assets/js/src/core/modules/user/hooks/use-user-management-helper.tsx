@@ -178,7 +178,7 @@ export const useUserManagementHelper = (): UseUserReturn => {
     const { id, name } = props
     const { data, error }: any = await dispatch(api.endpoints.userCloneById.initiate({ id, body: { name } }))
 
-    dispatch(userOpened(data.id as number))
+    if (error === undefined) dispatch(userOpened(data.id as number))
     await handleNotification(t('user-management.clone-user.success'), error)
     return data
   }
