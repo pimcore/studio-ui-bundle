@@ -29,6 +29,8 @@ import { LanguageColumns } from './labels/language-columns'
 import { useEntityLabelBatch } from './labels/use-entity-label-batch'
 import { useLabelEntityCollection } from './labels/use-label-entity-collection'
 import { useStoreLabelLanguages } from './labels/use-store-label-languages'
+import { matchesLanguageOption } from './shared/language-options'
+import { useLanguageLookup } from '@Pimcore/modules/translations/hooks/use-language-lookup'
 
 interface ILabelsTabProps {
   storeId: number
@@ -49,6 +51,7 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
   const { token } = theme.useToken()
   const { languages: configuredLanguages, defaultLanguage } = useConfiguredLanguages()
   const { languages: storedLanguages, isLoading: languagesLoading } = useStoreLabelLanguages(storeId)
+  const { lookupMap, getDisplayName } = useLanguageLookup()
 
   const [entityType, setEntityType] = useState<ListedLabelEntityType>('key')
   const [field, setField] = useState<LabelField>('title')
@@ -107,6 +110,11 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
   const languages = useMemo(
     () => (shownLanguages.length === 0 ? available : available.filter((one) => shownLanguages.includes(one))),
     [available, shownLanguages]
+  )
+
+  const shownOptions = useMemo(
+    () => available.map((language) => ({ value: language, label: getDisplayName(language) })),
+    [available, lookupMap]
   )
 
   const entityTypeOptions = useMemo(
@@ -188,10 +196,18 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
         >
           <Flex
             align="center"
-            gap="small"
-            wrap="wrap"
+            gap="mini"
           >
             <Header title={ t('classification-store.tabs.localization') } />
+            <LanguageColumns
+              onAdd={ (language) => { setAddedLanguages((current) => [...current, language]) } }
+              withColumns={ languages }
+            />
+          </Flex>
+          <Flex
+            align="center"
+            gap="mini"
+          >
             <Select
               aria-label={ t('classification-store.labels.entity-type') }
               onChange={ (value: ListedLabelEntityType) => {
@@ -199,39 +215,50 @@ export const LabelsTab = ({ storeId }: ILabelsTabProps): React.JSX.Element => {
                 setPage(1)
               } }
               options={ entityTypeOptions }
+              popupMatchSelectWidth={ false }
+              style={ { minWidth: 140 } }
               value={ entityType }
             />
             <Select
               aria-label={ t('classification-store.labels.field') }
               onChange={ (value: LabelField) => { setField(value) } }
               options={ fieldOptions }
+              popupMatchSelectWidth={ false }
+              style={ { minWidth: 140 } }
               value={ field }
             />
-            <LanguageColumns
-              available={ available }
+            <Select
+              allowClear
+              aria-label={ t('translations.show-hide-locale') }
+              dropdownStyle={ { minWidth: 250 } }
+              filterOption={ matchesLanguageOption }
               loading={ languagesLoading }
-              onAdd={ (language) => { setAddedLanguages((current) => [...current, language]) } }
+              maxTagCount="responsive"
+              mode="multiple"
               onChange={ setShownLanguages }
-              shown={ shownLanguages }
-              withColumns={ languages }
+              options={ shownOptions }
+              placeholder={ t('translations.show-hide-locale') }
+              showSearch
+              style={ { minWidth: 140 } }
+              value={ shownLanguages }
+            />
+            <SearchInput
+              loading={ isSearching && isFetching }
+              maxWidth={ 160 }
+              onSearch={ (value) => {
+                setIsSearching(true)
+                setSearchTerm(value)
+                setPage(1)
+              } }
+              placeholder={ t('search') }
             />
           </Flex>
-          <SearchInput
-            loading={ isSearching && isFetching }
-            onSearch={ (value) => {
-              setIsSearching(true)
-              setSearchTerm(value)
-              setPage(1)
-            } }
-            placeholder={ t('search') }
-          />
         </Flex>
       }
       variant="content"
     >
       <Flex
-        gap="small"
-        style={ { height: '100%', padding: '0 16px' } }
+        style={ { height: '100%', paddingLeft: token.padding, paddingRight: token.paddingXS } }
         vertical
       >
         { renderGrid() }

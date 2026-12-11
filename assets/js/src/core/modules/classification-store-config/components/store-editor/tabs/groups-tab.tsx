@@ -46,6 +46,7 @@ import { KeyGroupRelationsGrid } from './groups/key-group-relations-grid'
 import { NoContent } from '@Pimcore/components/no-content/no-content'
 import { useStoreImport } from '@Pimcore/modules/classification-store-config/components/store-editor/store-import-provider'
 import { MetadataModal } from './shared/metadata-modal'
+import { TitlesModal } from './shared/titles-modal'
 import { PairActions } from './shared/pair-actions'
 import { getScrollAffordanceStyle } from './shared/scroll-affordance'
 import { type PairMap } from './shared/pairs'
@@ -58,7 +59,7 @@ interface IGroupsTabProps {
 
 /** The pair editor being open, and the row it was opened on. */
 interface PairEditorState {
-  kind: 'metadata'
+  kind: 'metadata' | 'titles'
   row: ClassificationStoreConfigurationGroupDetail
 }
 
@@ -382,7 +383,7 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
     columnHelper.display({
       id: 'actions',
       header: t('classification-store.columns.actions'),
-      size: 88,
+      size: 124,
       cell: (info) => (
         <Flex
           align="center"
@@ -392,6 +393,7 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
             customMetadata={ info.row.original.customMetadata }
             name={ info.row.original.name }
             onEditMetadata={ () => { setPairEditorRef.current({ kind: 'metadata', row: info.row.original }) } }
+            onEditTitles={ () => { setPairEditorRef.current({ kind: 'titles', row: info.row.original }) } }
           />
           <IconButton
             icon={ { value: 'trash' } }
@@ -608,6 +610,14 @@ export const GroupsTab = ({ storeId, onShowSubGroups }: IGroupsTabProps): React.
         onCancel={ handleClosePairEditor }
         onSave={ handleSavePairs }
         open={ pairEditor?.kind === 'metadata' }
+        value={ pairEditor?.row.customMetadata }
+      />
+      <TitlesModal
+        confirmLoading={ false }
+        entityName={ pairEditor?.row.name ?? '' }
+        onCancel={ handleClosePairEditor }
+        onSave={ handleSavePairs }
+        open={ pairEditor?.kind === 'titles' }
         value={ pairEditor?.row.customMetadata }
       />
     </>

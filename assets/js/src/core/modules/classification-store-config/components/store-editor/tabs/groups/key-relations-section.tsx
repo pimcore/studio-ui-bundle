@@ -9,7 +9,7 @@
  */
 
 import React from 'react'
-import { useTheme } from 'antd-style'
+import { theme } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { type RowSelectionState } from '@tanstack/react-table'
 import { Flex } from '@Pimcore/components/flex/flex'
@@ -38,7 +38,7 @@ export const KeyRelationsSection = ({
   onSelectedRowsChange,
   onUpdateCellData
 }: IKeyRelationsSectionProps): React.JSX.Element => {
-  const token = useTheme()
+  const { token } = theme.useToken()
   const { t } = useTranslation()
 
   return (
@@ -54,7 +54,7 @@ export const KeyRelationsSection = ({
         >
           <Text
             strong
-            style={ { fontSize: 13, color: token.colorTextSidebarTitle } }
+            style={ { fontSize: token.fontSize, color: token.itemActiveColor } }
           >{ heading }</Text>
           <Text
             style={ { fontSize: token.fontSize } }

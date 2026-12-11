@@ -53,6 +53,7 @@ import {
 import { useStoreEngine } from '@Pimcore/modules/classification-store-config/hooks/use-store-engine'
 import { KeyDefinitionModal } from './keys/key-definition-modal'
 import { MetadataModal } from './shared/metadata-modal'
+import { TitlesModal } from './shared/titles-modal'
 import { PairActions } from './shared/pair-actions'
 import { type PairMap } from './shared/pairs'
 
@@ -66,7 +67,7 @@ type KeyRow = ClassificationStoreConfigurationKeyDetail & { title: string | unde
 
 /** The pair editor being open, and the key it was opened on. */
 interface PairEditorState {
-  kind: 'metadata'
+  kind: 'metadata' | 'titles'
   row: ClassificationStoreConfigurationKeyDetail
 }
 
@@ -108,11 +109,6 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
   const [definitionKeyId, setDefinitionKeyId] = useState<number | undefined>(undefined)
   const [openedDefinitionKey, setOpenedDefinitionKey] = useState<ClassificationStoreConfigurationKeyDetail | undefined>(undefined)
   const [definitionModalOpen, setDefinitionModalOpen] = useState(false)
-  // true only while the dialog's own re-read is in flight; see handleReloadDefinitionKey.
-  // A ref and not state: the read's own pending state reaches this component through the store,
-  // and React commits that before a setState made in the same breath, so a flag kept in state is
-  // still false in the one render the suppression exists for.
-  const reloadingForDialogRef = useRef(false)
   const [pairEditor, setPairEditor] = useState<PairEditorState | undefined>(undefined)
   const [page, setPage] = useState<number>(1)
   const [pageSize, setPageSize] = useState<number>(appConfig.defaultPageSize)
@@ -288,12 +284,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
   // update invalidates no tag, and a write made outside this tab never reaches the cache at all. So
   // the dialog asks for the page it is listed on to be re-read before it seeds its form from it.
   const handleReloadDefinitionKey = useCallback(async (): Promise<boolean> => {
-    // The read this makes is the dialog's, not the user's: it is answering "open this key", so the
-    // grid must not report it as a reload. Only a gesture aimed at the grid - the reload button,
-    // a search, a page change - is reported there.
-    reloadingForDialogRef.current = true
     const result = await refetchKeyCollection(dispatch, queryArgs)
-      .finally(() => { reloadingForDialogRef.current = false })
 
     // Reported here rather than in the dialog, which never sees the raw error; it closes instead.
     if (result.isError) {
@@ -457,17 +448,9 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
       ? [columnHelper.accessor('identifier', {
           header: t('classification-store.columns.matching-id'),
           size: 220,
-          cell: (info) => {
-            const value = info.getValue() as string | undefined
-            if (value == null) return null
-            return (
-              <Tooltip title={ value }>
-                <Text
-                  ellipsis
-                  style={ { maxWidth: '100%', display: 'inline-block' } }
-                >{ value }</Text>
-              </Tooltip>
-            )
+          meta: {
+            autoWidth: true,
+            tooltip: (row: KeyRow) => row.identifier ?? null
           }
         })]
       : []),
@@ -493,15 +476,13 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
     columnHelper.accessor('description', {
       header: t('classification-store.columns.description'),
       size: 200,
-      meta: { type: 'input', editable: true, autoWidth: true }
+      meta: { type: 'input', editable: true, ...(idDisplay !== 'id-and-unique' ? { autoWidth: true } : {}) }
     }),
 
     columnHelper.display({
       id: 'actions',
       header: t('classification-store.columns.actions'),
-      // Three buttons wide. Option labels are authored from the key definition dialog, beside the
-      // options they belong to, so no row carries a fourth action any more.
-      size: 120,
+      size: 156,
       cell: (info) => (
         <Flex
           align="center"
@@ -516,6 +497,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
             customMetadata={ info.row.original.customMetadata }
             name={ info.row.original.name }
             onEditMetadata={ () => { setPairEditorRef.current({ kind: 'metadata', row: info.row.original }) } }
+            onEditTitles={ () => { setPairEditorRef.current({ kind: 'titles', row: info.row.original }) } }
           />
           <IconButton
             icon={ { value: 'trash' } }
@@ -577,7 +559,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
                 <IconButton
                   aria-label={ t('toolbar.reload') }
                   icon={ { value: 'refresh' } }
-                  loading={ isFetching && !reloadingForDialogRef.current }
+                  loading={ isFetching }
                   onClick={ () => { void refetch() } }
                   tooltip={ { title: t('toolbar.reload') } }
                 />
@@ -633,7 +615,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
               />
               <SearchInput
                 key={ view }
-                loading={ isFetching && !reloadingForDialogRef.current }
+                loading={ isFetching }
                 maxWidth={ 160 }
                 onSearch={ (value) => {
                   setSearchTerm(value)
@@ -646,7 +628,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
         }
       >
         <Flex
-          style={ { height: '100%', padding: `0 ${token.padding}px` } }
+          style={ { height: '100%', paddingLeft: token.padding, paddingRight: token.paddingXS } }
           vertical
         >
           <Grid
@@ -654,7 +636,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
             columns={ isDeletedView ? deletedColumns : columns }
             data={ gridData }
             enableSorting
-            isLoading={ isLoading || (isFetching && !reloadingForDialogRef.current) }
+            isLoading={ isLoading || isFetching }
             manualSorting
             onSortingChange={ onSortingChange }
             onUpdateCellData={ ({ columnId, value, rowData }) => {
@@ -714,6 +696,14 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
         onCancel={ handleClosePairEditor }
         onSave={ handleSavePairs }
         open={ pairEditor?.kind === 'metadata' }
+        value={ pairEditor?.row.customMetadata }
+      />
+      <TitlesModal
+        confirmLoading={ false }
+        entityName={ pairEditor?.row.name ?? '' }
+        onCancel={ handleClosePairEditor }
+        onSave={ handleSavePairs }
+        open={ pairEditor?.kind === 'titles' }
         value={ pairEditor?.row.customMetadata }
       />
     </>

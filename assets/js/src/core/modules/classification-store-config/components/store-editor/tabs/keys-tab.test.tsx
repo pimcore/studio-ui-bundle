@@ -80,24 +80,6 @@ jest.mock('@sdk/app', () => ({
   })
 }))
 
-// The view and ID display selects are antd Selects, whose injected CSS jsdom's selector engine
-// cannot parse. A native select stands in, so a view is picked the way a user picks it.
-jest.mock('@Pimcore/components/select/select', () => ({
-  Select: ({ options, value, onChange }: { options: Array<{ value: string, label: string }>, value?: string, onChange?: (value: string) => void }) => (
-    <select
-      onChange={ (event) => onChange?.(event.target.value) }
-      value={ value ?? '' }
-    >
-      {options.map((option) => (
-        <option
-          key={ option.value }
-          value={ option.value }
-        >{option.label}</option>
-      ))}
-    </select>
-  )
-}))
-
 // The key definition dialog stays closed here. The pair editors open, and their footer buttons are
 // the stand-in's own.
 jest.mock('@Pimcore/components/modal/modal', () => ({
@@ -395,21 +377,11 @@ describe('KeysTab cell edits', () => {
     expect(storedKey(7).definition).toEqual(height.definition)
   })
 
-  // The Unique ID column is hidden by default and shown through the ID display select. It is
-  // generated: shown as text, never an input, and named by no update payload.
-  it('hides the Unique ID by default, shows it as text on request and never sends it', async () => {
-    const user = userEvent.setup({ delay: null })
+  // The matching ID (now called Unique ID) is no longer shown in the grid — it moved to the
+  // footer toolbar. A cell edit must still never send the identifier field back.
+  it('never sends the identifier with a cell edit', async () => {
     stubFetch([height])
     renderTab()
-
-    expect(await screen.findByDisplayValue('height', undefined, WAIT_BUDGET)).toBeInTheDocument()
-    expect(screen.queryByText('kc000007')).not.toBeInTheDocument()
-
-    await user.selectOptions(screen.getByDisplayValue('classification-store.id-display.id-only'), 'id-and-unique')
-
-    expect(await screen.findByText('kc000007', undefined, WAIT_BUDGET)).toBeInTheDocument()
-    expect(screen.queryByDisplayValue('kc000007')).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('identifier-0')).not.toBeInTheDocument()
 
     editCell('name', 0, 'depth')
 
@@ -695,26 +667,19 @@ describe('KeysTab deleted view', () => {
     globalThis.fetch = originalFetch
   })
 
-  /** Picks a view in the View select, which shows the current view as its value. */
-  const selectView = async (user: ReturnType<typeof userEvent.setup>, view: 'active' | 'deleted'): Promise<void> => {
-    await user.selectOptions(screen.getByDisplayValue(/^classification-store\.keys-view\./), view)
-  }
-
   const openDeletedView = async (user: ReturnType<typeof userEvent.setup>): Promise<void> => {
     renderTab()
     expect(await screen.findByDisplayValue('height', undefined, WAIT_BUDGET)).toBeInTheDocument()
 
-    await selectView(user, 'deleted')
+    await user.click(screen.getByText('classification-store.keys-view.deleted'))
   }
 
   it('offers both views and asks for the enabled keys with the unchanged arguments', async () => {
     renderTab()
     expect(await screen.findByDisplayValue('height', undefined, WAIT_BUDGET)).toBeInTheDocument()
 
-    const viewSelect = screen.getByDisplayValue('classification-store.keys-view.active')
-
-    expect(within(viewSelect).getByRole('option', { name: 'classification-store.keys-view.active' })).toBeInTheDocument()
-    expect(within(viewSelect).getByRole('option', { name: 'classification-store.keys-view.deleted' })).toBeInTheDocument()
+    expect(screen.getByText('classification-store.keys-view.active')).toBeInTheDocument()
+    expect(screen.getByText('classification-store.keys-view.deleted')).toBeInTheDocument()
     expect(bodyOf(collectionRequests()[0])).toEqual({ filters: { page: 1, pageSize: expect.any(Number), columnFilters: [] } })
   })
 
@@ -764,7 +729,7 @@ describe('KeysTab deleted view', () => {
     expect(restoreRequests()[0].body).toBeUndefined()
     await waitFor(() => { expect(screen.queryByText('weight')).toBeNull() }, WAIT_BUDGET)
 
-    await selectView(user, 'active')
+    await user.click(screen.getByText('classification-store.keys-view.active'))
 
     expect(await screen.findByDisplayValue('weight', undefined, WAIT_BUDGET)).toBeInTheDocument()
   })
@@ -791,7 +756,7 @@ describe('KeysTab deleted view', () => {
     expect(await screen.findByText('classification-store.keys-deleted-empty', undefined, WAIT_BUDGET)).toBeInTheDocument()
     expect(screen.queryByDisplayValue('height')).toBeNull()
 
-    await selectView(user, 'active')
+    await user.click(screen.getByText('classification-store.keys-view.active'))
 
     expect(await screen.findByDisplayValue('height', undefined, WAIT_BUDGET)).toBeInTheDocument()
   })
@@ -835,7 +800,7 @@ describe('KeysTab pair actions', () => {
     globalThis.fetch = originalFetch
   })
 
-  it('puts definition, metadata, labels and delete in that order, named after the key', async () => {
+  it('puts definition, metadata, titles and delete in that order, named after the key', async () => {
     renderTab()
     expect(await screen.findByDisplayValue('height', undefined, WAIT_BUDGET)).toBeInTheDocument()
 
@@ -844,37 +809,26 @@ describe('KeysTab pair actions', () => {
     expect(labels).toEqual([
       null,
       'classification-store.aria.edit-metadata:height',
+      'classification-store.aria.edit-titles:height',
       null
     ])
   })
 
-  // The pair count badge was removed from the row actions: no button carries a number.
-  it('shows no pair count on the row actions, with pairs or without', async () => {
+  it('counts the pairs on the metadata button only, leaves titles out and shows no number for none', async () => {
     stubFetch([withPairs, { ...width, customMetadata: { 'localized_internal_title.de': 'x' } }])
     renderTab()
     expect(await screen.findByDisplayValue('height', undefined, WAIT_BUDGET)).toBeInTheDocument()
 
-    expect(within(screen.getAllByRole('row')[1]).queryByText('1')).toBeNull()
-    expect(screen.getAllByRole('row')[1].querySelector('.ant-badge')).toBeNull()
-    expect(screen.getAllByRole('row')[2].querySelector('.ant-badge')).toBeNull()
+    expect(within(screen.getAllByRole('row')[1]).getByText('1')).toBeInTheDocument()
+    expect(rowButtons(1)[2].closest('.ant-badge')).toBeNull()
+    expect(screen.getAllByRole('row')[2].querySelector('.ant-scroll-number')).toBeNull()
   })
 
-  it('declares the actions column three buttons wide', async () => {
+  it('declares the wider actions column', async () => {
     renderTab()
     expect(await screen.findByDisplayValue('height', undefined, WAIT_BUDGET)).toBeInTheDocument()
 
-    expect(screen.getByText('classification-store.columns.actions').closest('th')!.style.width).toBe('120px')
-  })
-
-  // The option-label editor moved into the key definition dialog, beside the options it addresses.
-  it('carries no option-label action, not even on a select key', async () => {
-    stubFetch([{ ...height, type: 'select' }, width])
-    renderTab()
-    expect(await screen.findByDisplayValue('height', undefined, WAIT_BUDGET)).toBeInTheDocument()
-
-    expect(rowButtons(1)).toHaveLength(3)
-    expect(rowButtons(1).map((button) => button.getAttribute('aria-label')))
-      .not.toContain('classification-store.option-labels.aria.show:height')
+    expect(screen.getByText('classification-store.columns.actions').closest('th')!.style.width).toBe('156px')
   })
 
   it('sends the name and the pairs with the type and the definition left alone', async () => {

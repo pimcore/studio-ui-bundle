@@ -19,7 +19,6 @@ import { GroupsTab } from '@Pimcore/modules/classification-store-config/componen
 import { KeysTab } from '@Pimcore/modules/classification-store-config/components/store-editor/tabs/keys-tab'
 import { CollectionsTab } from '@Pimcore/modules/classification-store-config/components/store-editor/tabs/collections-tab'
 import { SubGroupsTab } from '@Pimcore/modules/classification-store-config/components/store-editor/tabs/sub-groups-tab'
-import { LabelsTab } from '@Pimcore/modules/classification-store-config/components/store-editor/tabs/labels-tab'
 import { StoreIdentifier } from '@Pimcore/modules/classification-store-config/components/store-editor/store-identifier'
 import { StoreEngineIndicator } from '@Pimcore/modules/classification-store-config/components/store-editor/store-engine-indicator'
 import { StoreImportProvider } from '@Pimcore/modules/classification-store-config/components/store-editor/store-import-provider'
@@ -75,14 +74,6 @@ export const StoreEditor = ({ storeId, importExportActions }: IStoreEditorProps)
       label: t('classification-store.tabs.collections'),
       children: (
         <CollectionsTab storeId={ storeId } />
-      )
-    },
-    {
-      key: 'labels',
-      icon: <Icon value='translations' />,
-      label: t('classification-store.tabs.localization'),
-      children: (
-        <LabelsTab storeId={ storeId } />
       )
     }
   ]
