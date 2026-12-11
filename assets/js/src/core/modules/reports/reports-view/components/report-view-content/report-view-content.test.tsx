@@ -8,6 +8,8 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
+/* eslint-disable max-lines */
+
 import React, { type ReactElement, type ReactNode, useState } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { DynamicTypeCustomReportDefinitionAbstract } from '@Pimcore/modules/reports/dynamic-types/definitions/custom-report-definition-adapters/dynamic-type-custom-report-definition-abstract'
@@ -131,9 +133,12 @@ const mockReportData = (type: string, name: string = 'report', isFetching: boole
   return reportData
 }
 
-const viewContent = (currentReport: string | null): React.JSX.Element => (
+const viewContent = (currentReport: string | null, tab: { initialReport?: string, parameters?: Record<string, unknown>, language?: string } = {}): React.JSX.Element => (
   <ReportViewContent
     currentReport={ currentReport }
+    initialReport={ tab.initialReport }
+    language={ tab.language }
+    parameters={ tab.parameters }
     reportsTreeOptions={ [] }
     setCurrentReport={ jest.fn() }
   />
@@ -293,5 +298,21 @@ describe('ReportViewContent', () => {
 
     expect(screen.getByTestId('custom-report-view')).toHaveTextContent('report-b')
     expect(customViewMounts.mock.calls).toEqual([['report-a'], ['report-b']])
+  })
+
+  it('hands the parameters and the language of the tab to the view of the report it was opened with', () => {
+    mockReportData('custom', 'report-a')
+    mockGetDynamicType.mockReturnValue(new CustomViewAdapter())
+    const tab = { initialReport: 'report-a', parameters: { category: 'alpha' }, language: 'de' }
+    const { rerender } = render(viewContent('report-a', tab))
+
+    expect(customViewProps.mock.calls.at(-1)?.[0]).toMatchObject({ reportName: 'report-a', parameters: { category: 'alpha' }, language: 'de' })
+
+    // another report chosen in the same tab runs without them
+    mockReportData('custom', 'report-b')
+    rerender(viewContent('report-b', tab))
+    expect(customViewProps.mock.calls.at(-1)?.[0].reportName).toBe('report-b')
+    expect(customViewProps.mock.calls.at(-1)?.[0].parameters).toBeUndefined()
+    expect(customViewProps.mock.calls.at(-1)?.[0].language).toBeUndefined()
   })
 })

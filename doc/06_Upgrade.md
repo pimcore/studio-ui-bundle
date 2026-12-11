@@ -8,6 +8,14 @@ The following steps are necessary when updating to newer versions.
 
 ## Upgrade to 2026.4.0
 
+- [Reports] Added: a report tab can carry parameter values and a language. `buildReportWidgetConfig(report, { parameters, language })`
+  (SDK `@pimcore/studio-ui-bundle/modules/reports`) builds the `dynamic-report` tab config, one tab per report and set of
+  them; the custom view of that report (`getCustomReportView`) receives them as `parameters` and `language`. Tabs without
+  them keep their id and behave as before.
+
+- [Reports] Added: `useReportToolbarControls()` (same SDK module) lets a custom report view show its own controls in the
+  report toolbar, left of the export; the controls keep the view's state and contexts.
+
 - [Mercure] Changed: subscriptions follow the hub's protocol, `match`/`last_event_id` for 1.x and `topic`/`lastEventID`
   for 0.x hubs, as reported in `protocolVersion` by `POST /pimcore-studio/api/mercure/auth` (without it, from an older
   backend, the UI keeps `topic`/`lastEventID`). See the Mercure Setup page of the Studio Backend.

@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import { isNil, isString } from 'lodash'
+import { isNil, isPlainObject, isString } from 'lodash'
 import { type AppDispatch } from '@sdk/app'
 import { store } from '@Pimcore/app/store'
 import { container } from '@Pimcore/app/depency-injection'
@@ -49,7 +49,11 @@ export class ReportWidgetRestorer implements WidgetRestorer {
         return false
       }
 
-      dispatch(updateWidget(buildReportWidgetConfig(report)))
+      // a tab opened with parameters or a language keeps them
+      dispatch(updateWidget(buildReportWidgetConfig(report, {
+        parameters: isPlainObject(config.config?.parameters) ? config.config.parameters : undefined,
+        language: isNonEmptyString(config.config?.language) ? config.config.language : undefined
+      })))
       return true
     } catch {
       return false
