@@ -519,42 +519,36 @@ export const KeyDefinitionModal = ({
       open={ open }
       styles={ {
         body: { maxHeight: '65vh', overflowY: 'auto' },
-        header: { position: 'relative', width: '100%' }
+        content: { position: 'relative' }
       } }
-      title={ keyDetail !== undefined
-        ? (
-          <>
-            {t('classification-store.edit-key-definition', { keyName: keyDetail.name })}
-            {keyDetail.identifier != null && (
-              <Flex
-                align="center"
-                gap="mini"
-                style={ {
-                  position: 'absolute',
-                  right: 40,
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  fontWeight: 400
-                } }
-              >
-                <Text
-                  strong
-                  style={ { fontSize: 12 } }
-                  type="secondary"
-                >{t('classification-store.columns.matching-id')}</Text>
-                <Text
-                  style={ { fontSize: 12 } }
-                  type="secondary"
-                >{keyDetail.identifier}</Text>
-              </Flex>
-            )}
-          </>
-          )
-        : '' }
+      title={ keyDetail !== undefined ? t('classification-store.edit-key-definition', { keyName: keyDetail.name }) : '' }
       width={ 900 }
     >
-      {/* The body mounts on the re-read answer alone: the layout provider seeds once and ignores
-          every later refresh, so a body built on the cached row would keep it for this opening. */}
+      {/* Unique ID positioned in the header row, left of the close button */}
+      {keyDetail?.identifier != null && (
+        <Flex
+          align="center"
+          gap="mini"
+          style={ {
+            position: 'absolute',
+            top: 20,
+            right: 56,
+            fontWeight: 400,
+            zIndex: 1
+          } }
+        >
+          <Text
+            strong
+            style={ { fontSize: 12 } }
+            type="secondary"
+          >{t('classification-store.columns.matching-id')}</Text>
+          <Text
+            style={ { fontSize: 12 } }
+            type="secondary"
+          >{keyDetail.identifier}</Text>
+        </Flex>
+      )}
+
       {isReloading && <Spin />}
 
       {keyDetail !== undefined && !isReloading && (
