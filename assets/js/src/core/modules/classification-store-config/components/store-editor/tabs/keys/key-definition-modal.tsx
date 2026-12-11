@@ -23,7 +23,6 @@ import { Flex } from '@Pimcore/components/flex/flex'
 import { Segmented } from '@Pimcore/components/segmented/segmented'
 import { Switch } from '@Pimcore/components/switch/switch'
 import { Text } from '@Pimcore/components/text/text'
-import { IconButton } from '@Pimcore/components/icon-button/icon-button'
 import { MULTI_VALUE_OWN_KEYS } from '@Pimcore/modules/field-definitions/dynamic-types/types/data/multiValue/multi-value-own-keys'
 import trackError, { ApiError } from '@Pimcore/modules/app/error-handler'
 import { AreaProvider } from '@Pimcore/modules/field-definitions/components/editor/area-provider'
@@ -521,19 +520,23 @@ export const KeyDefinitionModal = ({
       open={ open }
       styles={ {
         body: { maxHeight: '65vh', overflowY: 'auto' },
-        header: { alignSelf: 'stretch' }
+        header: { position: 'relative', width: '100%' }
       } }
       title={ keyDetail !== undefined
         ? (
-          <Flex
-            align="center"
-          >
-            <span style={ { flex: 1 } }>{t('classification-store.edit-key-definition', { keyName: keyDetail.name })}</span>
+          <>
+            {t('classification-store.edit-key-definition', { keyName: keyDetail.name })}
             {keyDetail.identifier != null && (
               <Flex
                 align="center"
                 gap="mini"
-                style={ { flexShrink: 0, fontWeight: 400 } }
+                style={ {
+                  position: 'absolute',
+                  right: 40,
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  fontWeight: 400
+                } }
               >
                 <Text
                   strong
@@ -546,13 +549,7 @@ export const KeyDefinitionModal = ({
                 >{keyDetail.identifier}</Text>
               </Flex>
             )}
-            <IconButton
-              aria-label={ t('close') }
-              icon={ { value: 'close' } }
-              onClick={ onClose }
-              style={ { flexShrink: 0, marginLeft: 8 } }
-            />
-          </Flex>
+          </>
           )
         : '' }
       width={ 900 }
