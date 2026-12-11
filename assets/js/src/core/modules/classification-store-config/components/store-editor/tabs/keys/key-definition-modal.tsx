@@ -511,7 +511,6 @@ export const KeyDefinitionModal = ({
 
   return (
     <Modal
-      closeIcon={ null }
       confirmLoading={ isSaving || isReloading }
       destroyOnClose
       okText={ t('save') }
