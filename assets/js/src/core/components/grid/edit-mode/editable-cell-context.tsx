@@ -13,11 +13,14 @@ import React, { createContext, useMemo } from 'react'
 interface EditableCellContextValue {
   isInEditMode: boolean
   setIsInEditMode: (isInEditMode: boolean) => void
+  /** Character that started edit mode by typing on the focused cell — the editor uses it as the new value. */
+  editModeInitialValue?: string | null
 }
 
 export const EditableCellContext = createContext<EditableCellContextValue>({
   isInEditMode: false,
-  setIsInEditMode: (isInEditMode: boolean) => {}
+  setIsInEditMode: (isInEditMode: boolean) => {},
+  editModeInitialValue: null
 })
 
 interface EditableCellContextProviderProps {

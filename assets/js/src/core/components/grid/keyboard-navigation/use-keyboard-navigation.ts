@@ -11,13 +11,58 @@
 import { type KeyboardEvent } from 'react'
 import { type DefaultCellProps } from '../columns/default-cell'
 import { useGrid } from '../use-grid'
+import { findEditableColumnIndex } from './editable-column'
+
+/** Dispatched on a cell element to put it into edit mode (used by Tab navigation between cell editors). */
+export const GRID_CELL_ENTER_EDIT_MODE_EVENT = 'pimcore:grid-cell:enter-edit-mode'
 
 interface KeyboardNavigationHookReturn {
   handleArrowNavigation: (event: KeyboardEvent) => void
+  /** Returns whether the event was handled — the caller then leaves its own edit mode. */
+  handleEditModeTabNavigation: (event: KeyboardEvent) => boolean
 }
 
 export const useKeyboardNavigation = (props: DefaultCellProps): KeyboardNavigationHookReturn => {
   const { tableElement } = useGrid()
+
+  /**
+   * Tab / Shift+Tab while a cell is edited: commit the current editor (editors save on blur)
+   * and put the next / previous editable cell of the row straight into edit mode.
+   */
+  function handleEditModeTabNavigation (event: KeyboardEvent): boolean {
+    const targetColumn = findEditableColumnIndex(
+      props.table.getAllColumns(),
+      props.row.original,
+      props.column.getIndex(),
+      event.shiftKey ? -1 : 1
+    )
+
+    if (targetColumn === undefined) {
+      // end of the row — keep the default Tab behavior
+      return false
+    }
+
+    const cellElement = findCellElement(props.row.index, targetColumn)
+
+    if (cellElement === null) {
+      // e.g. the column is virtualized out of the DOM — like the arrow
+      // navigation, fall back to the default Tab behavior
+      return false
+    }
+
+    event.preventDefault()
+
+    // editors that save on blur commit here; editors with an explicit confirm
+    // step (date/time) keep their semantics and discard unconfirmed input
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur()
+    }
+
+    cellElement.focus()
+    cellElement.dispatchEvent(new CustomEvent(GRID_CELL_ENTER_EDIT_MODE_EVENT))
+
+    return true
+  }
 
   function handleArrowNavigation (event: KeyboardEvent): void {
     const target = resolveTarget(event)
@@ -97,5 +142,5 @@ export const useKeyboardNavigation = (props: DefaultCellProps): KeyboardNavigati
     return columnId - 1
   }
 
-  return { handleArrowNavigation }
+  return { handleArrowNavigation, handleEditModeTabNavigation }
 }
