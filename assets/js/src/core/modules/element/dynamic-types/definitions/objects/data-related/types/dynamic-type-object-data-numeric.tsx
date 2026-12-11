@@ -8,19 +8,19 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React from 'react'
 import {
-  DynamicTypeObjectDataAbstractNumeric
+  DynamicTypeObjectDataAbstractNumeric,
+  type AbstractNumericObjectDataDefinition
 } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/types/abstract/dynamic-type-object-data-abstract-numeric'
-import { type EditMode, type GetGridCellDefinitionProps } from '../dynamic-type-object-data-abstract'
-import { Numeric } from '../../grid-cell-preview/numeric/numeric'
+import { type EditMode, type GetGridCellDefinitionProps, type GridCellColumnMeta } from '../dynamic-type-object-data-abstract'
+import { type NumberCellConfig } from '@Pimcore/modules/element/dynamic-types/definitions/grid-cell/components/number/number-cell'
 import { type DynamicTypeFieldFilterAbstract } from '@sdk/modules/element'
 import { container } from '@Pimcore/app/depency-injection'
 import { serviceIds } from '@Pimcore/app/config/services/service-ids'
 
 export class DynamicTypeObjectDataNumeric extends DynamicTypeObjectDataAbstractNumeric {
   id: string = 'numeric'
-  gridCellEditMode: EditMode = 'edit-modal'
+  gridCellEditMode: EditMode = 'column-meta'
   dynamicTypeFieldFilterType: DynamicTypeFieldFilterAbstract = container.get(serviceIds['DynamicTypes/FieldFilter/Number'])
 
   /** A value that is not empty and does not parse as a finite number cannot be shown in the number input. */
@@ -32,11 +32,21 @@ export class DynamicTypeObjectDataNumeric extends DynamicTypeObjectDataAbstractN
     return (typeof value === 'number' || typeof value === 'string') && Number.isFinite(Number(value))
   }
 
-  getGridCellPreviewComponent (props: GetGridCellDefinitionProps): React.ReactElement {
-    const value = props.cellProps.getValue()
+  getGridCellColumnMeta (props: GetGridCellDefinitionProps): GridCellColumnMeta {
+    const objectProps = props.objectProps as AbstractNumericObjectDataDefinition
+    // Reuse the object editor's derivation of the input constraints (unsigned, integer, …)
+    const { max, min, precision, step } = this.getObjectDataComponentProps(objectProps)
+    const config: NumberCellConfig = {
+      max: typeof max === 'number' ? max : undefined,
+      min: typeof min === 'number' ? min : undefined,
+      precision,
+      step: typeof step === 'number' ? step : undefined
+    }
 
-    return (
-      <Numeric value={ value } />
-    )
+    return {
+      type: 'number',
+      editable: objectProps.noteditable !== true,
+      config
+    }
   }
 }

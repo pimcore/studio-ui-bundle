@@ -14,8 +14,17 @@ import { type DefaultCellProps } from '@Pimcore/components/grid/columns/default-
 import { useEditMode } from '@Pimcore/components/grid/edit-mode/use-edit-mode'
 import type { InputNumberRef } from 'rc-input-number'
 import { toDisplayString } from '@Pimcore/utils/type-utils'
-import { getDecimalSeparator } from '@Pimcore/utils/number'
+import { formatNumber, getDecimalSeparator } from '@Pimcore/utils/number'
 import { isNumber } from 'lodash'
+
+// Field settings of a numeric object data type, carried through the column meta
+// so the in-cell editor behaves like the field in the object editor.
+export interface NumberCellConfig {
+  min?: number
+  max?: number
+  precision?: number
+  step?: number
+}
 
 export interface NumberCellProps extends DefaultCellProps {}
 
@@ -23,6 +32,7 @@ export const NumberCell = (props: NumberCellProps): React.JSX.Element => {
   const { isInEditMode, disableEditMode, fireOnUpdateCellDataEvent } = useEditMode(props)
   const [value, setValue] = useState<number | null>(props.getValue() as number)
   const element = useRef<InputNumberRef>(null)
+  const config = props.column.columnDef.meta?.config as NumberCellConfig | undefined
 
   useEffect(() => {
     if (isInEditMode) {
@@ -30,8 +40,32 @@ export const NumberCell = (props: NumberCellProps): React.JSX.Element => {
     }
   }, [isInEditMode])
 
+  // antd's InputNumber only applies precision/min/max when the input is left —
+  // normalize manually so saving with Enter commits the same value as the object editor.
+  function normalizeValue (val: number | null): number | null {
+    if (!isNumber(val)) {
+      return val
+    }
+
+    let normalized = val
+
+    if (isNumber(config?.precision)) {
+      normalized = Number(normalized.toFixed(config.precision))
+    }
+
+    if (isNumber(config?.min) && normalized < config.min) {
+      normalized = config.min
+    }
+
+    if (isNumber(config?.max) && normalized > config.max) {
+      normalized = config.max
+    }
+
+    return normalized
+  }
+
   function saveValue (): void {
-    fireOnUpdateCellDataEvent(value)
+    fireOnUpdateCellDataEvent(normalizeValue(value))
     disableEditMode()
   }
 
@@ -51,7 +85,7 @@ export const NumberCell = (props: NumberCellProps): React.JSX.Element => {
     if (!isInEditMode) {
       return (
         <>
-          { isNumber(cellValue) ? cellValue : toDisplayString(cellValue) }
+          { isNumber(cellValue) ? formatNumber({ value: cellValue }) : toDisplayString(cellValue) }
         </>
       )
     }
@@ -61,10 +95,14 @@ export const NumberCell = (props: NumberCellProps): React.JSX.Element => {
         className="w-full"
         decimalSeparator={ getDecimalSeparator() }
         defaultValue={ isNumber(cellValue) ? cellValue : undefined }
+        max={ config?.max }
+        min={ config?.min }
         onBlur={ onBlur }
         onChange={ (val) => { setValue(val) } }
         onKeyDown={ onKeyDown }
+        precision={ config?.precision }
         ref={ element }
+        step={ config?.step }
         value={ value }
       />
     )
