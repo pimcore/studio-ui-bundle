@@ -37,6 +37,7 @@ error.error_login_token_no_user_password: Det kan ikke genereres en påloggingsl
 error.error_invitation_as_admin_non_admin_user: Bare admin-brukere kan sende en invitasjon til en admin-bruker
 error.error_invitation_no_email: Det kan ikke sendes en invitasjon fordi brukeren ikke har en gyldig e-postadresse
 error.error_invitation_user_inactive: Det kan ikke sendes en invitasjon til en inaktiv bruker
+error.error_invitation_no_main_domain: En invitasjon kan ikke sendes fordi ingen hoveddomene er angitt i systeminnstillingene
 error.syntax_error: Syntaksfeil
 validation.mandatory: "{{field}} er obligatorisk"
 validation.regex_mismatch: "{{field}} samsvarer ikke med det påkrevde mønsteret {{regex}}"

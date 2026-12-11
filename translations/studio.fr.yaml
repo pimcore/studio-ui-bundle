@@ -37,6 +37,7 @@ error.error_login_token_no_user_password: "Impossible de générer un lien de co
 error.error_invitation_as_admin_non_admin_user: Seuls les utilisateurs administrateurs peuvent envoyer une invitation à un utilisateur administrateur
 error.error_invitation_no_email: Impossible d'envoyer une invitation car l'utilisateur n'a pas d'adresse e-mail valide
 error.error_invitation_user_inactive: Impossible d'envoyer une invitation à un utilisateur inactif
+error.error_invitation_no_main_domain: Impossible d'envoyer une invitation car aucun domaine principal n'est défini dans les paramètres système
 error.syntax_error: Erreur de syntaxe
 validation.mandatory: "{{field}} est obligatoire"
 validation.regex_mismatch: "{{field}} ne correspond pas au modèle requis {{regex}}"
