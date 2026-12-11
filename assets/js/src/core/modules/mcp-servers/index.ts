@@ -13,6 +13,7 @@ import { container } from '@Pimcore/app/depency-injection'
 import { serviceIds } from '@Pimcore/app/config/services/service-ids'
 import { moduleSystem } from '@Pimcore/app/module-system/module-system'
 import { type MainNavRegistry } from '../app/base-layout/main-nav/services/main-nav-registry'
+import { UserPermission } from '../auth/enums/user-permission'
 import { McpServersContainer } from './mcp-servers-container'
 
 moduleSystem.registerModule({
@@ -25,9 +26,10 @@ moduleSystem.registerModule({
       // High order so the entry sits at the bottom of the Automation & Integration
       // group, below Pimcore Copilot and the Data Hub configuration.
       order: 9000,
-      // Intentionally NOT permission-gated: the screen is reachable by read-only
-      // consumers, and the server list is row-filtered server-side. Write actions
-      // (create, edit, delete) remain gated inside the rail/editor.
+      // Only users holding the mcp_servers permission get the entry; the tool catalogue and
+      // server creation need it anyway. Per-server access (read, edit, connect) is still
+      // checked server-side for every request, and write actions stay gated inside the editor.
+      permission: UserPermission.McpServers,
       widgetConfig: {
         name: 'MCP Servers',
         id: 'mcp-servers',
