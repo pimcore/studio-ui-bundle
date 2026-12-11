@@ -23,6 +23,7 @@ import { Flex } from '@Pimcore/components/flex/flex'
 import { Segmented } from '@Pimcore/components/segmented/segmented'
 import { Switch } from '@Pimcore/components/switch/switch'
 import { Text } from '@Pimcore/components/text/text'
+import { IconButton } from '@Pimcore/components/icon-button/icon-button'
 import { MULTI_VALUE_OWN_KEYS } from '@Pimcore/modules/field-definitions/dynamic-types/types/data/multiValue/multi-value-own-keys'
 import trackError, { ApiError } from '@Pimcore/modules/app/error-handler'
 import { AreaProvider } from '@Pimcore/modules/field-definitions/components/editor/area-provider'
@@ -517,9 +518,10 @@ export const KeyDefinitionModal = ({
       onCancel={ onClose }
       onOk={ handleSave }
       open={ open }
+      closeIcon={ null }
       styles={ {
         body: { maxHeight: '65vh', overflowY: 'auto' },
-        header: { width: '100%', paddingRight: 40 }
+        header: { width: '100%' }
       } }
       title={ keyDetail !== undefined
         ? (
@@ -544,6 +546,12 @@ export const KeyDefinitionModal = ({
                 >{keyDetail.identifier}</Text>
               </Flex>
             )}
+            <IconButton
+              aria-label={ t('close') }
+              icon={ { value: 'close' } }
+              onClick={ onClose }
+              style={ { flexShrink: 0, marginLeft: 8 } }
+            />
           </Flex>
           )
         : '' }
