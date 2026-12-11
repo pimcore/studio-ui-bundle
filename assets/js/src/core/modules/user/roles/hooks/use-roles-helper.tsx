@@ -138,7 +138,7 @@ export const useRoleHelper = (): IUseRoleReturn => {
 
     await handleNotification(t('roles.clone-item.success'), error)
 
-    if (error === undefined) {
+    if (isUndefined(error)) {
       dispatch(roleOpened(data.id as number))
     }
 
