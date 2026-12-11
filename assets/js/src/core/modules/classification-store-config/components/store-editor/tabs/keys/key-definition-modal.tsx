@@ -531,8 +531,9 @@ export const KeyDefinitionModal = ({
           gap="mini"
           style={ {
             position: 'absolute',
-            top: 20,
+            top: 0,
             right: 56,
+            height: 56,
             fontWeight: 400,
             zIndex: 1
           } }
