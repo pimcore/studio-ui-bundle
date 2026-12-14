@@ -237,6 +237,7 @@ import geographicalBounds from '@Pimcore/assets/icons/geographical-bounds.inline
 import geographicalPolygon from '@Pimcore/assets/icons/geographical-polygon.inline.svg?react'
 import geographicalPolyline from '@Pimcore/assets/icons/geographical-polyline.inline.svg?react'
 import graph from '@Pimcore/assets/icons/graph.inline.svg?react'
+import globalTargetingRules from '@Pimcore/assets/icons/global-targeting-rules.inline.svg?react'
 import graphql from '@Pimcore/assets/icons/graphql.inline.svg?react'
 import groupAlt from '@Pimcore/assets/icons/group-alt.inline.svg?react'
 import groupByKeys from '@Pimcore/assets/icons/group-by-keys.inline.svg?react'
@@ -518,6 +519,7 @@ import voucher from '@Pimcore/assets/icons/voucher.inline.svg?react'
 import warningCircle from '@Pimcore/assets/icons/warning-circle.inline.svg?react'
 import webSettings from '@Pimcore/assets/icons/web-settings.inline.svg?react'
 import webhook from '@Pimcore/assets/icons/webhook.inline.svg?react'
+import webserviceKey from '@Pimcore/assets/icons/webservice-key.inline.svg?react'
 import widget from '@Pimcore/assets/icons/widget.inline.svg?react'
 import workflowAlt from '@Pimcore/assets/icons/workflow-alt.inline.svg?react'
 import workflow from '@Pimcore/assets/icons/workflow.inline.svg?react'
@@ -1418,6 +1420,10 @@ moduleSystem.registerModule({
     iconLibrary.register({
       name: 'graph',
       component: graph
+    })
+    iconLibrary.register({
+      name: 'global-targeting-rules',
+      component: globalTargetingRules
     })
     iconLibrary.register({
       name: 'graphql',
@@ -2542,6 +2548,10 @@ moduleSystem.registerModule({
     iconLibrary.register({
       name: 'webhook',
       component: webhook
+    })
+    iconLibrary.register({
+      name: 'webservice-key',
+      component: webserviceKey
     })
     iconLibrary.register({
       name: 'widget',
