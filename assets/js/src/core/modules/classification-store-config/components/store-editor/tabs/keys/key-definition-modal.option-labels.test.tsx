@@ -109,6 +109,14 @@ jest.mock(
           onClick={ () => { onChange?.((value ?? []).slice(1)) } }
           type='button'
         />
+        <button
+          data-testid='rename-first-option'
+          onClick={ () => {
+            const options = value ?? []
+            onChange?.([{ ...options[0], value: `${String(options[0]?.value)}-renamed` }, ...options.slice(1)])
+          } }
+          type='button'
+        />
       </div>
     )
   })
@@ -118,11 +126,14 @@ jest.mock('@Pimcore/modules/field-definitions/dynamic-types/hooks/use-class-sele
   useClassSelectOptions: () => []
 }))
 
+// `confirmLoading` is reported on the button, so what the dialog tells the user about an in-flight
+// round can be read in the same place the round is started from.
 jest.mock('@Pimcore/components/modal/modal', () => ({
-  Modal: ({ children, okText, onOk }: any) => (
+  Modal: ({ children, confirmLoading, okText, onOk }: any) => (
     <div>
       {children}
       <button
+        data-confirm-loading={ confirmLoading === true ? 'true' : 'false' }
         onClick={ onOk }
         type='button'
       >
@@ -144,9 +155,31 @@ const mockUpdateOptionLabels = jest.fn()
 /** The order the two writes landed in, which is the agreement this file pins. */
 const mockSequence: string[] = []
 
+/**
+ * A stand-in for a generated mutation hook that reports in-flight the way the real one does.
+ *
+ * The dialog's own one-save-at-a-time guard reads `isLoading`, so a hook that answers false
+ * throughout cannot tell a guarded dialog from an unguarded one.
+ */
+const mockUseMutation = (dispatch: jest.Mock): [(arg: any) => Promise<any>, { isLoading: boolean }] => {
+  const [isLoading, setIsLoading] = React.useState(false)
+
+  const trigger = async (arg: any): Promise<any> => {
+    setIsLoading(true)
+
+    try {
+      return await dispatch(arg)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  return [trigger, { isLoading }]
+}
+
 jest.mock('@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced', () => ({
-  useClassificationStoreConfigurationKeyUpdateMutation: () => [mockUpdateKey, { isLoading: false }],
-  useClassificationStoreOptionLabelUpdateMutation: () => [mockUpdateOptionLabels, { isLoading: false }]
+  useClassificationStoreConfigurationKeyUpdateMutation: () => mockUseMutation(mockUpdateKey),
+  useClassificationStoreOptionLabelUpdateMutation: () => mockUseMutation(mockUpdateOptionLabels)
 }))
 
 jest.mock('@Pimcore/components/modal/form-modal/hooks/use-form-modal', () => ({
@@ -235,7 +268,32 @@ const before = (first: Node, second: Node): boolean =>
 /** A label for the option that exists only in the form, which is what the endpoint refuses. */
 const DRAFT_LABEL = { optionValue: 'pneumatic', language: 'en', label: 'Draft label EN' }
 
+/** A label for an option the form holds from the start, so no save can take its value away. */
+const STORED_LABEL = { optionValue: 'analogue', language: 'en', label: 'Analogue' }
+
+/** The write of a later editing round, told apart from `DRAFT_LABEL` by its language. */
+const LATER_LABEL = { optionValue: 'pneumatic', language: 'de', label: 'Pneumatisch' }
+
 const saveButton = (): HTMLElement => screen.getByRole('button', { name: 'save' })
+
+/**
+ * Holds the label write open, and answers with the hand that lands it.
+ *
+ * The key update has answered by then, so this is the window the dialog used to read as idle in.
+ */
+const deferLabelWrite = (): (() => void) => {
+  let land = (): void => {}
+  const landed = new Promise<void>((resolve) => { land = () => { resolve() } })
+
+  mockUpdateOptionLabels.mockImplementation(async () => {
+    await landed
+    mockSequence.push('option-labels')
+
+    return { data: {} }
+  })
+
+  return () => { land() }
+}
 
 describe('the way into the option-label editor', () => {
   beforeEach(() => {
@@ -458,6 +516,150 @@ describe('the way into the option-label editor', () => {
       keyId: 5187,
       classificationStoreOptionLabelsUpdate: { optionLabels: [DRAFT_LABEL] }
     })
+  })
+
+  /**
+   * The editor is opened over the DRAFT option list and the writes are kept until the key is
+   * saved, so the form can take the value a write names away in between. The endpoint refuses
+   * such a write, and a refused write is kept pending - with the value gone from the editor,
+   * nothing would ever clear it again. The save drops it instead, which the server agrees with:
+   * writing the key prunes the stored rows of every value it no longer declares.
+   */
+  it('sends no label for an option the same save removes, and leaves nothing pending', async () => {
+    renderModal()
+
+    fireEvent.click(localizeButton())
+    act(() => { editorProps.onApply([STORED_LABEL]) })
+    // 'analogue' is the first row, so the definition this save publishes no longer declares it
+    fireEvent.click(screen.getByTestId('drop-first-option'))
+    fireEvent.click(saveButton())
+
+    await waitFor(() => { expect(onSaved).toHaveBeenCalled() })
+    expect(mockUpdateOptionLabels).not.toHaveBeenCalled()
+    expect(mockTrackError).not.toHaveBeenCalled()
+    expect(editorProps.pending).toEqual([])
+  })
+
+  it('does not carry the old value where the same save renames the option', async () => {
+    renderModal()
+
+    fireEvent.click(localizeButton())
+    act(() => { editorProps.onApply([STORED_LABEL]) })
+    fireEvent.click(screen.getByTestId('rename-first-option'))
+    fireEvent.click(saveButton())
+
+    await waitFor(() => { expect(onSaved).toHaveBeenCalled() })
+    expect(mockUpdateOptionLabels).not.toHaveBeenCalled()
+    expect(editorProps.pending).toEqual([])
+  })
+
+  it('still sends the writes whose options the same save keeps', async () => {
+    renderModal()
+
+    fireEvent.click(screen.getByTestId('add-option'))
+    fireEvent.click(localizeButton())
+    act(() => { editorProps.onApply([STORED_LABEL, DRAFT_LABEL]) })
+    fireEvent.click(screen.getByTestId('drop-first-option'))
+    fireEvent.click(saveButton())
+
+    await waitFor(() => { expect(mockUpdateOptionLabels).toHaveBeenCalledTimes(1) })
+    expect(mockUpdateOptionLabels).toHaveBeenCalledWith({
+      keyId: 5187,
+      classificationStoreOptionLabelsUpdate: { optionLabels: [DRAFT_LABEL] }
+    })
+    expect(editorProps.pending).toEqual([])
+  })
+
+  /** An empty label is the removal of a stored row, and a row of an option that still exists. */
+  it('keeps a removal whose option the save still declares', async () => {
+    const removal = { optionValue: 'digital', language: 'en', label: '' }
+
+    renderModal()
+
+    fireEvent.click(localizeButton())
+    act(() => { editorProps.onApply([removal]) })
+    // takes 'analogue' away and leaves 'digital', which the removal addresses
+    fireEvent.click(screen.getByTestId('drop-first-option'))
+    fireEvent.click(saveButton())
+
+    await waitFor(() => { expect(mockUpdateOptionLabels).toHaveBeenCalledTimes(1) })
+    expect(mockUpdateOptionLabels).toHaveBeenCalledWith({
+      keyId: 5187,
+      classificationStoreOptionLabelsUpdate: { optionLabels: [removal] }
+    })
+  })
+
+  /**
+   * A definition with no `options` array says nothing about which values exist, so nothing may be
+   * read out of that silence: the writes go as they are and the endpoint stays the authority.
+   */
+  it('sends the pending writes unchanged where the definition declares no option list', async () => {
+    renderModal({
+      ...keyDetail,
+      definition: { name: KEY_NAME, title: 'Indication', fieldtype: KEY_TYPE, optionsProviderType: 'configure' }
+    } as unknown as ClassificationStoreConfigurationKeyDetail)
+
+    fireEvent.click(localizeButton())
+    act(() => { editorProps.onApply([STORED_LABEL]) })
+    fireEvent.click(saveButton())
+
+    await waitFor(() => { expect(mockUpdateOptionLabels).toHaveBeenCalledTimes(1) })
+    expect(mockUpdateOptionLabels).toHaveBeenCalledWith({
+      keyId: 5187,
+      classificationStoreOptionLabelsUpdate: { optionLabels: [STORED_LABEL] }
+    })
+  })
+
+  /** The round is not over when the key update answers: the labels are still being written. */
+  it('starts no second save while the label write is still in flight', async () => {
+    const landLabelWrite = deferLabelWrite()
+
+    renderModal()
+
+    fireEvent.click(screen.getByTestId('add-option'))
+    fireEvent.click(localizeButton())
+    act(() => { editorProps.onApply([DRAFT_LABEL]) })
+    fireEvent.click(saveButton())
+
+    await waitFor(() => { expect(mockUpdateOptionLabels).toHaveBeenCalledTimes(1) })
+    expect(saveButton()).toHaveAttribute('data-confirm-loading', 'true')
+
+    fireEvent.click(saveButton())
+    fireEvent.click(saveButton())
+
+    expect(mockUpdateKey).toHaveBeenCalledTimes(1)
+    expect(mockUpdateOptionLabels).toHaveBeenCalledTimes(1)
+
+    await act(async () => { landLabelWrite() })
+
+    await waitFor(() => { expect(onSaved).toHaveBeenCalledTimes(1) })
+    expect(saveButton()).toHaveAttribute('data-confirm-loading', 'false')
+  })
+
+  /**
+   * The editor stays reachable while the labels are on their way, so a newer set can replace the
+   * one being written. The older round clears what it sent, not whatever is held when it lands.
+   */
+  it('does not let an older label write clear what a newer round applied', async () => {
+    const landLabelWrite = deferLabelWrite()
+
+    renderModal()
+
+    fireEvent.click(screen.getByTestId('add-option'))
+    fireEvent.click(localizeButton())
+    act(() => { editorProps.onApply([DRAFT_LABEL]) })
+    fireEvent.click(saveButton())
+
+    await waitFor(() => { expect(mockUpdateOptionLabels).toHaveBeenCalledTimes(1) })
+
+    // reopened and applied again while the first write is still on its way
+    fireEvent.click(localizeButton())
+    act(() => { editorProps.onApply([LATER_LABEL]) })
+
+    await act(async () => { landLabelWrite() })
+
+    await waitFor(() => { expect(onSaved).toHaveBeenCalled() })
+    expect(editorProps.pending).toEqual([LATER_LABEL])
   })
 
   it('offers nothing for a key type that carries no options', () => {

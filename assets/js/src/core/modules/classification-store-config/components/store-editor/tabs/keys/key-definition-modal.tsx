@@ -95,6 +95,55 @@ const withDelegateMember = (definition: ClassificationStoreKeyDefinition): Class
 
   return packed
 }
+
+/**
+ * The option values a definition declares, or null where it declares no option list at all.
+ *
+ * Null is not "declares none": a blob without an `options` array says nothing about which values
+ * exist — a key whose list comes from a provider is the case the server itself answers null for —
+ * and reading that silence as an empty vocabulary would throw the user's labels away.
+ */
+const declaredOptionValues = (definition: ClassificationStoreKeyDefinition | null): Set<string> | null => {
+  const options: unknown = definition?.options
+
+  if (!Array.isArray(options)) return null
+
+  const entries = options as Array<DraftSelectOption | null | undefined>
+  const declared = new Set<string>()
+
+  entries.forEach((option) => {
+    const value = option?.value
+    // The same address the editor writes to: an option with no value carries no label at all.
+    if (value === null || value === undefined || String(value) === '') return
+
+    declared.add(String(value))
+  })
+
+  return declared
+}
+
+/**
+ * The pending writes the definition being saved can carry.
+ *
+ * A label applied for an option that is then removed or renamed in the form before the outer save
+ * names a value the saved key no longer declares, and the endpoint refuses it. A refused write is
+ * kept pending for the next save — and the editor no longer renders that value, so nothing could
+ * ever clear it again. It is dropped here instead, which loses nothing: writing the key prunes the
+ * stored rows of every value it no longer declares, in the same transaction.
+ *
+ * An empty label is the removal of a stored row, so it is kept wherever its option still exists.
+ */
+const sendableOptionLabels = (
+  pending: ClassificationStoreOptionLabelWrite[],
+  definition: ClassificationStoreKeyDefinition | null
+): ClassificationStoreOptionLabelWrite[] => {
+  const declared = declaredOptionValues(definition)
+
+  if (declared === null) return pending
+
+  return pending.filter((write) => declared.has(write.optionValue))
+}
+
 const LOCALIZED = 'localized'
 const NOT_LOCALIZED = 'not-localized'
 
@@ -247,7 +296,10 @@ export const KeyDefinitionModal = ({
 }: IKeyDefinitionModalProps): React.JSX.Element => {
   const { t } = useTranslation()
   const [updateKey, { isLoading: isSaving }] = useClassificationStoreConfigurationKeyUpdateMutation()
-  const [updateOptionLabels] = useClassificationStoreOptionLabelUpdateMutation()
+  // The label write outlives the key update it follows, and it is the last thing the round does:
+  // its in-flight state is read alongside the key update's, or the dialog reads as idle while it
+  // is still writing.
+  const [updateOptionLabels, { isLoading: isSavingLabels }] = useClassificationStoreOptionLabelUpdateMutation()
   const modal = useFormModal()
   const fieldDefinitionRegistry = useInjection<DynamicTypeFieldDefinitionRegistry>(
     serviceIds['DynamicTypes/FieldDefinitionRegistry']
@@ -404,19 +456,29 @@ export const KeyDefinitionModal = ({
     // the key's stored option list, so a label for a value this very save introduced is refused
     // until that save has landed.
     if (pendingOptionLabels.length > 0) {
-      const labels = await updateOptionLabels({
-        keyId: keyDetail.id,
-        classificationStoreOptionLabelsUpdate: { optionLabels: pendingOptionLabels }
-      })
+      // Reconciled against the definition this save just published, not against the one the editor
+      // was opened over: a label for an option removed or renamed since is not the server's to
+      // refuse, it is this dialog's to drop.
+      const sendable = sendableOptionLabels(pendingOptionLabels, definition)
 
-      if ('error' in labels) {
-        trackError(new ApiError(labels.error!))
-        // The key is saved, the labels are not: they stay pending so the next save sends them
-        // again, and the dialog stays open rather than reporting a round that half failed.
-        return
+      if (sendable.length > 0) {
+        const labels = await updateOptionLabels({
+          keyId: keyDetail.id,
+          classificationStoreOptionLabelsUpdate: { optionLabels: sendable }
+        })
+
+        if ('error' in labels) {
+          trackError(new ApiError(labels.error!))
+          // The key is saved, the labels are not: they stay pending so the next save sends them
+          // again, and the dialog stays open rather than reporting a round that half failed.
+          return
+        }
       }
 
-      setPendingOptionLabels([])
+      // Only the set this round answered for. The editor replaces the whole set on each apply, so
+      // a state that no longer holds the very array sent is a newer round's work, and clearing it
+      // would drop labels that were never written.
+      setPendingOptionLabels((current) => (current === pendingOptionLabels ? [] : current))
     }
 
     onSaved()
@@ -428,7 +490,9 @@ export const KeyDefinitionModal = ({
     // being re-read would otherwise send the layout of the row the dialog opened on before it.
     if (isReloading) return
     // One save at a time: a second one recomputes the stored state from the patch the first wrote.
-    if (isSaving) return
+    // The label write is part of the round, so a save pressed while it is still on its way is one
+    // too: it would send the key again and race the pending set the first round is clearing.
+    if (isSaving || isSavingLabels) return
 
     // A multiValue key without its delegate, or with a variant list core would misread, is not sent at all.
     const definition = keyDetail.type === MULTI_VALUE ? readDefinition() : null
@@ -539,7 +603,7 @@ export const KeyDefinitionModal = ({
 
   return (
     <Modal
-      confirmLoading={ isSaving || isReloading }
+      confirmLoading={ isSaving || isSavingLabels || isReloading }
       destroyOnClose
       okText={ t('save') }
       onCancel={ onClose }
