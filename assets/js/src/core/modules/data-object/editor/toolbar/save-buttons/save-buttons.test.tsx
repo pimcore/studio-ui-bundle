@@ -105,6 +105,10 @@ jest.mock('@Pimcore/modules/data-object/actions/save/use-save', () => ({
   useSave: () => ({ save: mockSave, isLoading: false, isSuccess: false, isError: false, error: undefined })
 }))
 
+jest.mock('@Pimcore/modules/data-object/data-object-api-slice-enhanced', () => ({
+  useDataObjectGetLayoutByIdQuery: () => ({ data: undefined })
+}))
+
 jest.mock('@Pimcore/modules/data-object/data-object-provider', () => ({
   DataObjectContext: jest.requireActual('react').createContext({ id: 1 })
 }))
