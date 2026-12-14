@@ -3181,7 +3181,7 @@ system-settings.update.success: Paramètres système mis à jour avec succès
 rule-condition.operator.and: ET
 rule-condition.operator.or: OU
 rule-condition.operator.and-not: ET NON
-rule-condition.add-condition: Nouvelle Condition
+rule-condition.add-condition: Nouvelle condition
 rule-condition.move-up: Monter
 rule-condition.move-down: Descendre
 rule-condition.remove: Supprimer
@@ -3190,7 +3190,7 @@ rule-condition.bracket.toggle-right: Basculer la parenthèse droite
 rule-condition.validation.brackets-closing-without-opening: "Parenthèse fermante ')' trouvée sans parenthèse ouvrante '(' correspondante"
 rule-condition.validation.brackets-missing-closing: "Parenthèse ouvrante '(' trouvée sans parenthèse fermante ')' correspondante"
 rule-condition.validation.brackets-invalid: Les parenthèses ne sont pas correctement équilibrées
-rule-builder.add-action: Nouvelle Action
+rule-builder.add-action: Nouvelle action
 rule-builder.add-trigger: Ajouter un déclencheur
 rule-builder.move-up: Monter
 rule-builder.move-down: Descendre
