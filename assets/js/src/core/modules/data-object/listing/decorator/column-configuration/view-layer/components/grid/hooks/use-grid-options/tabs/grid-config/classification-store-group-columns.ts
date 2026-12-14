@@ -8,11 +8,12 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
+import { type ClassificationStoreVariantLayout } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice.gen'
 import {
   type ClassificationStoreCollection2,
   type ClassificationStoreGroupLayout2,
-  type ClassificationStoreVariantLayout
-} from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice.gen'
+  type ClassificationStoreKeySelection
+} from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 import { declaredVariantsOf } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/multi-value/multi-value-slots'
 import {
   defaultVariantDeclarationOf,
@@ -25,12 +26,11 @@ import { TabId } from '@Pimcore/modules/element/dynamic-types/definitions/object
 import { type AvailableColumn } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/context-layer/provider/available-columns/available-columns-provider'
 
 /**
- * A key picked on the Group by Key tab: the layout of the key, plus the group it was picked in. That tab
- * fetches the key alone, so the group's own title arrives on the key payload rather than on a group layout.
+ * A key picked on the Group by Key tab: the layout of the key, plus the group it was picked in. Declared
+ * with the response it is made of, so the `groupTitle` read below is the field the endpoint answers with
+ * rather than an extra property on a narrower type.
  */
-export interface ClassificationStoreKeySelection extends ClassificationStoreCollection2, ClassificationStoreGroupLabelConfig {
-  groupId: number
-}
+export type { ClassificationStoreKeySelection }
 
 /** What the Group tab reports back: the layout of every group that was picked. */
 export interface ClassificationStoreGroupUpdate {

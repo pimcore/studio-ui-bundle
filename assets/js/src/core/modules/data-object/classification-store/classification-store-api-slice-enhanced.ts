@@ -11,7 +11,7 @@
 /* eslint-disable max-lines */
 
 import { type SerializedError } from '@reduxjs/toolkit'
-import { type FetchBaseQueryError, type TypedUseMutation, type TypedUseQuery } from '@reduxjs/toolkit/query/react'
+import { type FetchBaseQueryError, type TypedUseLazyQuery, type TypedUseMutation, type TypedUseQuery } from '@reduxjs/toolkit/query/react'
 import { type BaseQuery } from '@Pimcore/app/api/pimcore'
 import {
   api as baseApi,
@@ -23,6 +23,7 @@ import {
   type ClassificationStoreConfigurationKeyCollectionApiArg as GeneratedKeyCollectionApiArg,
   type ClassificationStoreConfigurationCollectionRelationCollectionApiResponse,
   type ClassificationStoreConfigurationCollectionRelationCollectionApiArg,
+  type ClassificationStoreGetLayoutByKeyApiArg,
   type ClassificationStoreCollection2 as GeneratedKeyLayout,
   type ClassificationStoreGroupLayout2 as GeneratedGroupLayout,
   type ClassificationStoreConfigurationKeyGroupRelationCreate as GeneratedKeyGroupRelationCreate,
@@ -234,6 +235,24 @@ export interface ClassificationStoreCollection2 extends GeneratedKeyLayout {
   subGroup?: string | null
   /** Whether this key is localized; null inherits the class field's flag */
   localized?: boolean | null
+  /**
+   * Resolved title of the group the key was laid out in; null where the group cannot be loaded.
+   * Shipped by studio-backend-bundle#2407 (`KeyLayout::$groupTitle`, on layout-by-key and on every
+   * key of a group layout) after this client was last generated, so it is declared here with the
+   * rest of the hand-written contract until the next regeneration carries it.
+   */
+  groupTitle?: string | null
+  /** Whether `groupTitle` came from a stored label row, so it is already in the requested language */
+  groupTitleTranslated?: boolean
+}
+
+/**
+ * A key picked on the Group by Key tab: the layout that endpoint answers with, plus the group it was
+ * picked in. That tab fetches one key at a time, so the group's own title arrives on the key payload
+ * as `groupTitle` rather than on a group layout, and `groupId` is the row the picker selected it from.
+ */
+export interface ClassificationStoreKeySelection extends ClassificationStoreCollection2 {
+  groupId: number
 }
 
 /**
@@ -1673,9 +1692,7 @@ export const {
   useClassificationStoreGetLayoutByCollectionQuery,
   useLazyClassificationStoreGetLayoutByCollectionQuery,
   useClassificationStoreGetLayoutByGroupQuery,
-  useLazyClassificationStoreGetLayoutByGroupQuery,
-  useClassificationStoreGetLayoutByKeyQuery,
-  useLazyClassificationStoreGetLayoutByKeyQuery
+  useLazyClassificationStoreGetLayoutByGroupQuery
 } = api
 
 /**
@@ -1719,6 +1736,27 @@ export const useClassificationStoreConfigurationKeyUpdateMutation =
   api.useClassificationStoreConfigurationKeyUpdateMutation as unknown as TypedUseMutation<
     ClassificationStoreConfigurationKeyDetail,
     ClassificationStoreConfigurationKeyUpdateApiArg,
+    BaseQuery
+  >
+
+/**
+ * The layout-by-key hooks, re-typed to the key layout as the shipped endpoint answers it: the
+ * generated response is the key layout as it stood before `groupTitle` and `groupTitleTranslated`
+ * were added to it, so a caller reading either field off the generated type reads a property the
+ * type does not declare. Re-typed rather than wrapped, as the hooks above are, and removed with the
+ * rest of the hand-written block on the next regeneration.
+ */
+export const useClassificationStoreGetLayoutByKeyQuery =
+  api.useClassificationStoreGetLayoutByKeyQuery as unknown as TypedUseQuery<
+    ClassificationStoreCollection2,
+    ClassificationStoreGetLayoutByKeyApiArg,
+    BaseQuery
+  >
+
+export const useLazyClassificationStoreGetLayoutByKeyQuery =
+  api.useLazyClassificationStoreGetLayoutByKeyQuery as unknown as TypedUseLazyQuery<
+    ClassificationStoreCollection2,
+    ClassificationStoreGetLayoutByKeyApiArg,
     BaseQuery
   >
 

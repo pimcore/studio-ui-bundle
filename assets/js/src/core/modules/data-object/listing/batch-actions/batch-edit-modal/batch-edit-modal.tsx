@@ -35,6 +35,7 @@ import { useAppDispatch } from '@sdk/app'
 import { useDynamicTypeResolver } from '@Pimcore/modules/element/dynamic-types/resolver/hooks/use-dynamic-type-resolver'
 import { useRefreshGrid } from '@Pimcore/modules/element/actions/refresh-grid/use-refresh-grid'
 import { shouldIncludeColumnItem } from './utils/dropdown-filter'
+import { type ClassificationStoreKeySelection } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 import { buildClassificationStoreColumns } from './utils/build-classification-store-columns'
 import { buildPatchData } from './utils/build-patch-data'
 import { FieldCollectionProvider } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/field-collection/providers/field-collection-provider'
@@ -108,7 +109,7 @@ export const BatchEditModal = ({ batchEditModalOpen, setBatchEditModalOpen }: Ba
     }
 
     if (data.type === 'group-by-key') {
-      addOrUpdateBatchEdits(buildClassificationStoreColumns(baseColumn, data.data, batchEdits))
+      addOrUpdateBatchEdits(buildClassificationStoreColumns(baseColumn, data.data as ClassificationStoreKeySelection[], batchEdits))
     }
   }
 

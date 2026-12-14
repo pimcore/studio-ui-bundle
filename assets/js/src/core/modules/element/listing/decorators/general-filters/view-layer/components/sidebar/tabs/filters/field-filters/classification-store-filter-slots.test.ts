@@ -10,6 +10,7 @@
 
 import { type AvailableColumn } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/context-layer/provider/available-columns/available-columns-provider'
 import { type IDynamicFilter } from '@Pimcore/components/dynamic-filter/provider/dynamic-filter-provider'
+import { type ClassificationStoreKeySelection } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 import { classificationStoreFilterSlots, filterSlotId } from './classification-store-filter-slots'
 
 const STORE_COLUMN_KEY = 'cs'
@@ -26,9 +27,10 @@ const column: AvailableColumn = {
   config: []
 }
 
-const variantKey = (overrides: object = {}): Record<string, any> => ({
+const variantKey = (overrides: Partial<ClassificationStoreKeySelection> = {}): ClassificationStoreKeySelection => ({
   id: 100,
   name: 'Test Variants',
+  description: '',
   groupId: 3,
   variants: [{ name: 'Metric', label: 'Metric' }, { name: 'Imperial', label: 'Imperial' }],
   definition: { fieldtype: 'multiValue', title: 'Test Variants', delegateDatatype: 'input' },
@@ -38,9 +40,9 @@ const variantKey = (overrides: object = {}): Record<string, any> => ({
 // every translated string is marked, so a half that never saw `t()` is told apart from one that did
 const t = (key: string): string => `t(${key})`
 
-const slotsOf = (col: AvailableColumn, item: Record<string, any>): IDynamicFilter[] => classificationStoreFilterSlots(col, item, t)
+const slotsOf = (col: AvailableColumn, item: ClassificationStoreKeySelection): IDynamicFilter[] => classificationStoreFilterSlots(col, item, t)
 
-const variantsOf = (item: Record<string, any>): Array<string | null> =>
+const variantsOf = (item: ClassificationStoreKeySelection): Array<string | null> =>
   slotsOf(column, item).map((filter) => filter.config?.variant ?? null)
 
 describe('classificationStoreFilterSlots', () => {
@@ -69,7 +71,7 @@ describe('classificationStoreFilterSlots', () => {
   })
 
   it('offers a key without variants a single filter on its default slot', () => {
-    expect(variantsOf({ id: 6, name: 'rimMaterial', groupId: 3, definition: { fieldtype: 'select', title: 'rimMaterial' } }))
+    expect(variantsOf({ id: 6, name: 'rimMaterial', description: '', groupId: 3, definition: { fieldtype: 'select', title: 'rimMaterial' } }))
       .toEqual([null])
   })
 
@@ -83,7 +85,7 @@ describe('classificationStoreFilterSlots', () => {
 
   // AC6 and AC9: the group half is shown in the row's name and stored with it, so a reloaded filter reads identically
   describe('the group half of a filter row', () => {
-    const titled = (overrides: object = {}): Record<string, any> =>
+    const titled = (overrides: Partial<ClassificationStoreKeySelection> = {}): ClassificationStoreKeySelection =>
       variantKey({ groupTitle: 'Dimensions', groupTitleTranslated: true, ...overrides })
 
     it('names the row with the group title in front, keeping the variant suffix last', () => {
@@ -135,7 +137,7 @@ describe('classificationStoreFilterSlots', () => {
   describe('localization', () => {
     const localizedColumn: AvailableColumn = { ...column, localizable: true, locale: 'en' }
 
-    const slotOf = (col: AvailableColumn, overrides: object): IDynamicFilter =>
+    const slotOf = (col: AvailableColumn, overrides: Partial<ClassificationStoreKeySelection>): IDynamicFilter =>
       slotsOf(col, variantKey({ variants: null, ...overrides }))[0]
 
     it('offers a language to a key localized in a non-localized field', () => {

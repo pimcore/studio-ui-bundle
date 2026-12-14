@@ -9,6 +9,7 @@
  */
 
 import { type AvailableColumn } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/context-layer/provider/available-columns/available-columns-provider'
+import { type ClassificationStoreKeySelection } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 import { buildClassificationStoreColumns } from '../build-classification-store-columns'
 
 const FIELD_NAME = 'technicalAttributes'
@@ -28,7 +29,7 @@ const baseColumn: AvailableColumn = {
 const heightDefinition = { fieldtype: 'input', name: 'height' }
 
 // Group by Key is the only tab batch edit offers, so the group title arrives on the key payload
-const keyPayload = (group: Record<string, unknown>): any =>
+const keyPayload = (group: Partial<ClassificationStoreKeySelection>): ClassificationStoreKeySelection =>
   ({ id: KEY_ID, name: 'height', description: '', definition: heightDefinition, groupId: GROUP_ID, ...group })
 
 const groupTitleOf = (columns: AvailableColumn[]): unknown[] =>

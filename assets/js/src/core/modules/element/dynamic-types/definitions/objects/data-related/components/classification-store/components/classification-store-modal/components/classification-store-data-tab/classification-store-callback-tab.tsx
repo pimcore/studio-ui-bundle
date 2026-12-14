@@ -28,7 +28,11 @@ import {
   useLazyClassificationStoreGetLayoutByGroupQuery,
   useLazyClassificationStoreGetLayoutByKeyQuery
 } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
-import type { ClassificationStoreCollection2, ClassificationStoreGroupLayout2 } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice.gen'
+import type {
+  ClassificationStoreCollection2,
+  ClassificationStoreGroupLayout2,
+  ClassificationStoreKeySelection
+} from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 import trackError, { ApiError, GeneralError, isApiErrorData } from '@Pimcore/modules/app/error-handler'
 import { useClassificationStoreModal } from '../../../../provider/classifcation-store-modal-provider'
 
@@ -91,7 +95,9 @@ export const ClassificationStoreCallbackTab = <T,>({ tabId, queryHook, queryArgs
 
   const handleApplySelectionClick = async (): Promise<void> => {
     const selectedKeys = Object.keys(selectedItems ?? {})
-    const promisesList: Array<Promise<any>> = []
+    // The update carries the layouts themselves, so every consumer of it reads the fields the
+    // endpoint answers with - the group title among them - off a checked type.
+    const promisesList: Array<Promise<ClassificationStoreKeySelection | ClassificationStoreGroupLayout2>> = []
 
     for (const key of selectedKeys) {
       if (tabId === TabId.Collection) {
@@ -106,7 +112,7 @@ export const ClassificationStoreCallbackTab = <T,>({ tabId, queryHook, queryArgs
         const itemId = key.split('-')[1]
         const groupId = Number.parseInt(key.split('-')[0])
 
-        const promise = fetchLayoutDataByKey(itemId, groupId).then((itemData) => {
+        const promise = fetchLayoutDataByKey(itemId, groupId).then((itemData): ClassificationStoreKeySelection => {
           return {
             ...itemData,
             groupId
@@ -117,7 +123,7 @@ export const ClassificationStoreCallbackTab = <T,>({ tabId, queryHook, queryArgs
       }
     }
 
-    let data: Array<Record<string, any>>
+    let data: Array<ClassificationStoreKeySelection | ClassificationStoreGroupLayout2>
 
     try {
       data = await Promise.all(promisesList)

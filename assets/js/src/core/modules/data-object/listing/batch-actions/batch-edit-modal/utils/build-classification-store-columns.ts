@@ -10,27 +10,29 @@
 
 import { type BatchEdit } from '../batch-edit-provider'
 import { type AvailableColumn } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/context-layer/provider/available-columns/available-columns-provider'
-import { type ClassificationStoreCollection2 } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice.gen'
+import { type ClassificationStoreKeySelection } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 import { variantNameOf } from '@Pimcore/modules/data-object/classification-store/utils/variant-name'
 import { variantOfColumn, variantSlotsOf } from '@Pimcore/modules/data-object/classification-store/utils/variant-column'
 import { declaredVariantsOf } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/multi-value/multi-value-slots'
 import { defaultVariantDeclarationOf } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/classification-store/utils/multi-value-members'
 
-const isInBatchEdits = (batchEdits: BatchEdit[], baseColumn: AvailableColumn, item, variantName: string | null): boolean => {
+const isInBatchEdits = (batchEdits: BatchEdit[], baseColumn: AvailableColumn, item: ClassificationStoreKeySelection, variantName: string | null): boolean => {
   return batchEdits.some((batchEdit) => {
-    const config = batchEdit.config as { keyId: string, groupId: string } | undefined
+    // the ids a classification store row is configured with are the layout's own, i.e. numbers
+    const config = batchEdit.config as { keyId?: number, groupId?: number } | undefined
     return batchEdit.key === baseColumn.key && config?.keyId === item.id && config?.groupId === item.groupId && variantOfColumn(batchEdit) === variantName
   })
 }
 
-export const buildClassificationStoreColumns = (baseColumn: AvailableColumn, items, batchEdits: BatchEdit[]): AvailableColumn[] => {
+export const buildClassificationStoreColumns = (baseColumn: AvailableColumn, items: ClassificationStoreKeySelection[], batchEdits: BatchEdit[]): AvailableColumn[] => {
   const columnsToAdd: AvailableColumn[] = []
 
   for (const item of items) {
-    const itemDefinition = item.definition
-    const variants = item.variants as ClassificationStoreCollection2['variants']
+    // the schema publishes a key's layout definition as free-form JSON; only its field type is read here
+    const itemDefinition = item.definition as Record<string, any>
+    const variants = item.variants
 
-    for (const variant of variantSlotsOf(variants, defaultVariantDeclarationOf(item as ClassificationStoreCollection2))) {
+    for (const variant of variantSlotsOf(variants, defaultVariantDeclarationOf(item))) {
       const variantName = variant === null ? null : variantNameOf(variant)
 
       if (isInBatchEdits(batchEdits, baseColumn, item, variantName)) {
