@@ -32,6 +32,28 @@ const config: Config = {
     '^@sdk/(.*)$': '<rootDir>/js/src/sdk/$1',
     '^@test-utils/(.*)$': '<rootDir>/js/test-utils/$1'
   },
+  // Without this, coverage only counts files that a test already imports, which reports
+  // a far higher number than the codebase actually has covered.
+  collectCoverageFrom: [
+    'js/src/**/*.{ts,tsx}',
+    '!js/src/**/*.gen.ts',
+    '!js/src/**/*.test.{ts,tsx}',
+    '!js/src/**/*.stories.tsx',
+    '!js/src/**/*.d.ts',
+    '!js/src/__storybook__/**'
+  ],
+  coverageReporters: ['text-summary', 'lcov'],
+  // Ratchet: set just under the figures measured when the gate was introduced
+  // (40.2 / 31.9 / 29.0 / 39.3 on 2026-12-14), so coverage can only go up.
+  // Raise these as modules get covered.
+  coverageThreshold: {
+    global: {
+      statements: 40,
+      branches: 31,
+      functions: 28,
+      lines: 39
+    }
+  }
 }
 
 export default config
