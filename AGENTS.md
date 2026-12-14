@@ -56,6 +56,19 @@ Verify behaviour against the target branch, callers, tests and configuration.
   For urgent security changes, verify that the migration preserves the fix.
   Check linked [SDK guidance](doc/01_Architecture_Overview/01_SDK_Overview/README.md)
   and examples for discoverability and accuracy.
+- Where a change introduces or modifies locking, transactions or concurrency
+  control, compare the order in which every affected read and write path
+  acquires locks. Trace at least two concurrent operations against the same
+  resource. Check for deadlocks, lost updates, stale reads and assumptions
+  about transaction isolation.
+- Where an operation modifies shared state, a runtime cache or a registry
+  before it completes, trace what remains observable if it fails partway
+  through. Check that exceptions, timeouts, cancellation and retries restore
+  the previous valid state or remove incomplete entries.
+- Verify recovery instructions against the actual behaviour of the public
+  API, including caching, transaction isolation and retry semantics. A
+  documented recovery path must obtain the fresh state it depends on and
+  allow the caller to complete the operation successfully.
 
 ### React, TypeScript and Studio state
 
@@ -120,6 +133,15 @@ Verify behaviour against the target branch, callers, tests and configuration.
 - For PHP changes, use the relevant Codeception tests under `tests/Unit/`.
   For cross-repository changes, pin representative payloads locally and
   record the versions and outcome of any joint verification.
+- Where correctness depends on concurrency, cache state or failure recovery,
+  expect regression coverage that exercises the relevant sequence of
+  operations. Include warm and cold caches, partial failures, retries and
+  competing transactions where applicable. Verify the resulting state and
+  what subsequent callers observe.
+- When an existing regression test is modified or removed, establish which
+  previously supported behaviour it protected. Flag changes that make the
+  test pass by avoiding the original scenario unless the underlying
+  behaviour is deliberately changed and documented.
 
 ## Working in this checkout
 
