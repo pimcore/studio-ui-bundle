@@ -20,6 +20,7 @@ import { FieldDefinitionDataFormFields } from '@Pimcore/modules/field-definition
 import { KeyDefinitionModal } from './key-definition-modal'
 
 const updateKey = jest.fn()
+const mockOptionLabelUpdate = jest.fn()
 const confirmWarning = jest.fn()
 
 // the option labels keep their own dialog; this file is about the definition
@@ -116,7 +117,9 @@ jest.mock('@Pimcore/modules/data-object/classification-store/classification-stor
     }
 
     return [trigger, { isLoading }]
-  }
+  },
+  // the option labels are stubbed out above, so the dialog never triggers this; it only has to exist
+  useClassificationStoreOptionLabelUpdateMutation: () => [mockOptionLabelUpdate, { isLoading: false }]
 }))
 
 jest.mock('@Pimcore/components/modal/form-modal/hooks/use-form-modal', () => ({
