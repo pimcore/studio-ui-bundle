@@ -34,10 +34,10 @@ export const useStyle = createStyles(({ token, css }) => {
         }
 
         .ant-btn-link {
-          color: ${token.colorPrimary};
+          color: ${token.colorLink};
 
           &:hover {
-            color: ${token.colorPrimaryHover};
+            color: ${token.colorLinkHover};
           }
         }
 
