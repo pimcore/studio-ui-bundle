@@ -8,7 +8,6 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-/* eslint-disable max-lines */
 import React, { useEffect, useMemo, useState } from 'react'
 import { ModalFooter } from '@Pimcore/components/modal/footer/modal-footer'
 import { FieldsToAddPanel } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/view-layer/components/fields-to-add-panel/fields-to-add-panel'
@@ -36,11 +35,7 @@ import { useAppDispatch } from '@sdk/app'
 import { useDynamicTypeResolver } from '@Pimcore/modules/element/dynamic-types/resolver/hooks/use-dynamic-type-resolver'
 import { useRefreshGrid } from '@Pimcore/modules/element/actions/refresh-grid/use-refresh-grid'
 import { shouldIncludeColumnItem } from './utils/dropdown-filter'
-import { type ClassificationStoreCollection2 } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice.gen'
-import { variantNameOf } from '@Pimcore/modules/data-object/classification-store/utils/variant-name'
-import { variantOfColumn, variantSlotsOf } from '@Pimcore/modules/data-object/classification-store/utils/variant-column'
-import { declaredVariantsOf } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/multi-value/multi-value-slots'
-import { defaultVariantDeclarationOf } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/classification-store/utils/multi-value-members'
+import { buildClassificationStoreColumns } from './utils/build-classification-store-columns'
 import { buildPatchData } from './utils/build-patch-data'
 import { FieldCollectionProvider } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/field-collection/providers/field-collection-provider'
 import { useClassDefinitionSelection } from '../../decorator/class-definition-selection/context-layer/provider/use-class-definition-selection'
@@ -57,49 +52,6 @@ import { type ExecutionEngine } from '@Pimcore/modules/execution-engine/services
 export interface BatchEditModalProps {
   batchEditModalOpen: boolean
   setBatchEditModalOpen: (showBatchEditModal: boolean) => void
-}
-
-type BatchEditColumn = ReturnType<typeof useBatchEdit>['batchEdits'][number]
-
-const isInBatchEdits = (batchEdits: BatchEditColumn[], baseColumn: AvailableColumn, item, variantName: string | null): boolean => {
-  return batchEdits.some((batchEdit) => {
-    const config = batchEdit.config as { keyId: string, groupId: string } | undefined
-    return batchEdit.key === baseColumn.key && config?.keyId === item.id && config?.groupId === item.groupId && variantOfColumn(batchEdit) === variantName
-  })
-}
-
-const buildClassificationStoreColumns = (baseColumn: AvailableColumn, items, batchEdits: BatchEditColumn[]): AvailableColumn[] => {
-  const columnsToAdd: AvailableColumn[] = []
-
-  for (const item of items) {
-    const itemDefinition = item.definition
-    const variants = item.variants as ClassificationStoreCollection2['variants']
-
-    for (const variant of variantSlotsOf(variants, defaultVariantDeclarationOf(item as ClassificationStoreCollection2))) {
-      const variantName = variant === null ? null : variantNameOf(variant)
-
-      if (isInBatchEdits(batchEdits, baseColumn, item, variantName)) {
-        continue
-      }
-
-      columnsToAdd.push({
-        ...baseColumn,
-        key: `${baseColumn.key}`,
-        frontendType: itemDefinition?.fieldtype,
-        config: {
-          keyId: item.id,
-          groupId: item.groupId,
-          variant: variantName,
-          // the row's tag is built from this configuration, so the group half of its label travels with it
-          groupTitle: item.groupTitle ?? null,
-          groupTitleTranslated: item.groupTitleTranslated === true,
-          fieldDefinition: variant === null ? itemDefinition : { ...itemDefinition, variants: declaredVariantsOf(variants) }
-        }
-      })
-    }
-  }
-
-  return columnsToAdd
 }
 
 export const BatchEditModal = ({ batchEditModalOpen, setBatchEditModalOpen }: BatchEditModalProps): React.JSX.Element => {
