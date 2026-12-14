@@ -8,6 +8,8 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
+/* eslint-disable max-lines */
+
 // antd-style ships untranspiled ESM, which jest does not transform
 jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
   createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
@@ -44,11 +46,6 @@ jest.mock('@Pimcore/modules/app/error-handler', () => ({
   __esModule: true,
   default: (error: unknown) => { mockTrackError(error) },
   ApiError: class ApiError extends Error {}
-}))
-
-const mockSuccess = jest.fn()
-jest.mock('@Pimcore/components/message/useMessage', () => ({
-  useMessage: () => ({ success: mockSuccess })
 }))
 
 const mockConfirm = jest.fn()
@@ -97,6 +94,7 @@ jest.mock('@Pimcore/modules/data-object/classification-store/classification-stor
   api: { injectEndpoints: () => ({}) }
 }))
 
+// The editor must not reach the endpoint at all any more; this stays wired so the test can say so.
 const mockUpdate = jest.fn()
 let mockCollection: {
   /** What the hook answers for the key asked for; the dialog seeds from this and never from `data`. */
@@ -116,6 +114,12 @@ jest.mock('@Pimcore/components/modal/modal', () => ({
     ? (
       <div role="dialog">
         {props.children}
+        <button
+          onClick={ props.onCancel }
+          type="button"
+        >
+          cancel
+        </button>
         { props.footer !== null && (
           <button
             onClick={ props.onOk }
@@ -165,31 +169,40 @@ const answered = (
   }
 }
 
-const renderModal = (options: unknown = OPTIONS): ReturnType<typeof render> => render(
+/** What a previous round of this same editing session applied and nobody has saved yet. */
+type Pending = Array<{ optionValue: string, language: string, label: string }>
+
+const renderModal = (
+  options: unknown = OPTIONS,
+  pending: Pending = []
+): ReturnType<typeof render> => render(
   <OptionLabelsModal
     keyId={ 7 }
     keyName="material"
-    onCancel={ jest.fn() }
+    onApply={ mockApply }
+    onCancel={ mockCancel }
     open
     options={ options as never }
+    pending={ pending }
     unavailableReason={ undefined }
   />
 )
+
+const mockApply = jest.fn()
+const mockCancel = jest.fn()
 
 const clickOk = async (user: ReturnType<typeof userEvent.setup>): Promise<void> => {
   await user.click(screen.getByRole('button', { name: 'ok' }))
 }
 
-const writesOfLastSave = (): Array<Record<string, string>> =>
-  mockUpdate.mock.calls[mockUpdate.mock.calls.length - 1][0]
-    .classificationStoreOptionLabelsUpdate.optionLabels
+const writesOfLastApply = (): Array<Record<string, string>> =>
+  mockApply.mock.calls[mockApply.mock.calls.length - 1][0]
 
 beforeEach(() => {
-  mockUpdate.mockReset().mockResolvedValue({
-    data: { keyId: 7, authorsOwnOptions: true, optionLabels: [] }
-  })
+  mockUpdate.mockReset()
+  mockApply.mockReset()
+  mockCancel.mockReset()
   mockTrackError.mockClear()
-  mockSuccess.mockClear()
   mockConfirm.mockClear()
   answered([{ optionValue: STEEL, language: 'de', label: 'Edelstahl' }])
 })
@@ -210,18 +223,21 @@ describe('the option labels editor', () => {
     expect(screen.getByText('classification-store.option-labels.state-fallback')).toBeInTheDocument()
   })
 
-  it('sends only the labels that changed', async () => {
+  it('hands over only the labels that changed, and writes nothing itself', async () => {
     const user = userEvent.setup({ delay: null })
     renderModal()
 
     await user.type(screen.getByLabelText(`${LABEL_DE} ${ANALOGUE}`), 'Analog')
     await clickOk(user)
 
-    await waitFor(() => { expect(mockUpdate).toHaveBeenCalled() })
-    expect(writesOfLastSave()).toEqual([
+    await waitFor(() => { expect(mockApply).toHaveBeenCalled() })
+    expect(writesOfLastApply()).toEqual([
       { optionValue: ANALOGUE, language: 'de', label: 'Analog' }
     ])
-    expect(mockSuccess).toHaveBeenCalled()
+    // The key definition dialog owns the save; the endpoint refuses a value the key does not
+    // declare yet, which is exactly what this editor is shown over.
+    expect(mockUpdate).not.toHaveBeenCalled()
+    expect(mockCancel).toHaveBeenCalled()
   })
 
   it('clears a label by naming it empty rather than by a delete of its own', async () => {
@@ -231,11 +247,11 @@ describe('the option labels editor', () => {
     await user.clear(screen.getByLabelText(`${LABEL_DE} ${STEEL}`))
     await clickOk(user)
 
-    await waitFor(() => { expect(mockUpdate).toHaveBeenCalled() })
-    expect(writesOfLastSave()).toEqual([{ optionValue: STEEL, language: 'de', label: '' }])
+    await waitFor(() => { expect(mockApply).toHaveBeenCalled() })
+    expect(writesOfLastApply()).toEqual([{ optionValue: STEEL, language: 'de', label: '' }])
   })
 
-  it('accepts and saves a language the installation has not configured', async () => {
+  it('accepts a language the installation has not configured', async () => {
     const user = userEvent.setup({ delay: null })
     renderModal()
 
@@ -250,8 +266,8 @@ describe('the option labels editor', () => {
     )
     await clickOk(user)
 
-    await waitFor(() => { expect(mockUpdate).toHaveBeenCalled() })
-    expect(writesOfLastSave()).toEqual([
+    await waitFor(() => { expect(mockApply).toHaveBeenCalled() })
+    expect(writesOfLastApply()).toEqual([
       { optionValue: STEEL, language: 'es_MX', label: 'Acero inoxidable' }
     ])
   })
@@ -281,6 +297,87 @@ describe('the option labels editor', () => {
    * The gate the server reports: a provider-backed or locale-backed list belongs to whoever fills
    * it, so the dialog shows the state and offers neither an input nor a save.
    */
+  /**
+   * Reopened inside the same editing round, the editor is shown the writes it has already handed
+   * over. The server still answers without them - they are saved with the key - so seeding from
+   * that answer alone showed them as lost and the next apply dropped them.
+   */
+  describe('reopened before the key has been saved', () => {
+    const APPLIED = [{ optionValue: ANALOGUE, language: 'de', label: 'Analog' }]
+
+    it('shows the label this round already applied', () => {
+      renderModal(OPTIONS, APPLIED)
+
+      expect(screen.getByLabelText<HTMLInputElement>(`${LABEL_DE} ${ANALOGUE}`).value).toBe('Analog')
+      // the stored one is still there underneath it
+      expect(screen.getByLabelText<HTMLInputElement>(`${LABEL_DE} ${STEEL}`).value).toBe('Edelstahl')
+    })
+
+    it('hands the same writes back when nothing was typed this time', async () => {
+      const user = userEvent.setup({ delay: null })
+      renderModal(OPTIONS, APPLIED)
+
+      await clickOk(user)
+
+      await waitFor(() => { expect(mockApply).toHaveBeenCalled() })
+      expect(writesOfLastApply()).toEqual(APPLIED)
+    })
+
+    it('does not ask to discard where nothing was typed this time', async () => {
+      const user = userEvent.setup({ delay: null })
+      renderModal(OPTIONS, APPLIED)
+
+      await user.click(screen.getByRole('button', { name: 'cancel' }))
+
+      expect(mockConfirm).not.toHaveBeenCalled()
+      expect(mockCancel).toHaveBeenCalled()
+    })
+
+    it('still asks to discard an edit made on top of what was applied', async () => {
+      const user = userEvent.setup({ delay: null })
+      renderModal(OPTIONS, APPLIED)
+
+      await user.type(screen.getByLabelText(`${LABEL_DE} ${ANALOGUE}`), 'ue')
+      await user.click(screen.getByRole('button', { name: 'cancel' }))
+
+      expect(mockConfirm).toHaveBeenCalled()
+      expect(mockCancel).not.toHaveBeenCalled()
+    })
+
+    /** A language nothing is stored in yet exists only in the pending set, and must be offered. */
+    it('offers a language only the applied writes carry', () => {
+      renderModal(OPTIONS, [{ optionValue: STEEL, language: 'cs', label: 'Nerez' }])
+
+      expect(screen.getByLabelText<HTMLInputElement>(
+        `classification-store.option-labels.label-in-language:cs ${STEEL}`
+      ).value).toBe('Nerez')
+    })
+
+    /**
+     * A clearing is a write against the STORED row, so the reopened editor must show the label
+     * gone and name it empty again - the baseline hides it, the handed-over writes still remove it.
+     */
+    it('keeps a label this round cleared gone, and names it empty again', async () => {
+      const user = userEvent.setup({ delay: null })
+      const cleared = [{ optionValue: STEEL, language: 'de', label: '' }]
+
+      answered([
+        { optionValue: STEEL, language: 'de', label: 'Edelstahl' },
+        { optionValue: STEEL, language: 'en', label: 'Stainless steel' }
+      ])
+      renderModal(OPTIONS, cleared)
+
+      // German stores nothing any more, so it is no longer one of the key's languages
+      expect(screen.queryByLabelText(`${LABEL_DE} ${STEEL}`)).not.toBeInTheDocument()
+      expect(screen.getByLabelText<HTMLInputElement>(`${LABEL_EN} ${STEEL}`).value).toBe('Stainless steel')
+
+      await clickOk(user)
+
+      await waitFor(() => { expect(mockApply).toHaveBeenCalled() })
+      expect(writesOfLastApply()).toEqual(cleared)
+    })
+  })
+
   it('offers no authoring for a key that does not author its own options', () => {
     answered([], false)
     renderModal()
@@ -289,6 +386,29 @@ describe('the option labels editor', () => {
     expect(screen.queryByLabelText(`${LABEL_EN} ${STEEL}`)).not.toBeInTheDocument()
     expect(screen.queryByLabelText('classification-store.option-labels.language-to-add')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'ok' })).not.toBeInTheDocument()
+  })
+
+  /** Nothing has been written yet when the editor closes, so the draft is all there is to lose. */
+  it('still asks before dropping an edit that has not been applied', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderModal()
+
+    await user.type(screen.getByLabelText(`${LABEL_DE} ${ANALOGUE}`), 'Analog')
+    await user.click(screen.getByRole('button', { name: 'cancel' }))
+
+    expect(mockConfirm).toHaveBeenCalled()
+    expect(mockApply).not.toHaveBeenCalled()
+    expect(mockCancel).not.toHaveBeenCalled()
+  })
+
+  it('closes straight away where nothing was edited', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderModal()
+
+    await user.click(screen.getByRole('button', { name: 'cancel' }))
+
+    expect(mockConfirm).not.toHaveBeenCalled()
+    expect(mockCancel).toHaveBeenCalled()
   })
 
   it('offers no authoring where the key publishes no vocabulary to label', () => {

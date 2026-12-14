@@ -35,8 +35,10 @@ import {
   type ClassificationStoreConfigurationKeyDetail,
   type ClassificationStoreConfigurationKeyUpdate,
   type ClassificationStoreKeyDefinition,
+  type ClassificationStoreOptionLabelWrite,
   type ClassificationStoreVariantLayout,
-  useClassificationStoreConfigurationKeyUpdateMutation
+  useClassificationStoreConfigurationKeyUpdateMutation,
+  useClassificationStoreOptionLabelUpdateMutation
 } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 import { type Layout } from '@Pimcore/modules/field-definitions/utils/layout-provider-factory'
 import { Form, type formInstanceType } from '@sdk/components'
@@ -245,6 +247,7 @@ export const KeyDefinitionModal = ({
 }: IKeyDefinitionModalProps): React.JSX.Element => {
   const { t } = useTranslation()
   const [updateKey, { isLoading: isSaving }] = useClassificationStoreConfigurationKeyUpdateMutation()
+  const [updateOptionLabels] = useClassificationStoreOptionLabelUpdateMutation()
   const modal = useFormModal()
   const fieldDefinitionRegistry = useInjection<DynamicTypeFieldDefinitionRegistry>(
     serviceIds['DynamicTypes/FieldDefinitionRegistry']
@@ -296,9 +299,14 @@ export const KeyDefinitionModal = ({
     () => keyDetail?.definition ?? null
   )
 
-  // the option labels keep their own dialog and their own save; this is only a way in. Declared
-  // above the seeding effect, which closes it when the dialog is handed a different key.
+  // the option labels keep their own dialog; this is only a way in. Declared above the seeding
+  // effect, which closes it when the dialog is handed a different key.
   const [optionLabelsOpen, setOptionLabelsOpen] = useState<boolean>(false)
+
+  // What the label editor last applied, held until the key itself is saved. The endpoint refuses
+  // a label for an option value the STORED key does not declare, and the editor is opened over
+  // the draft option list - so these can only be sent once the key save has published the values.
+  const [pendingOptionLabels, setPendingOptionLabels] = useState<ClassificationStoreOptionLabelWrite[]>([])
 
   // Seeded per key, not per mount: the dialog stays mounted between keys, so a key opened after
   // another one would otherwise show the state of the previous one. The baseline is seeded with
@@ -315,6 +323,7 @@ export const KeyDefinitionModal = ({
     setRefusals([])
     // the option labels belong to the key that was open; a new one does not inherit its dialog
     setOptionLabelsOpen(false)
+    setPendingOptionLabels([])
   }, [seededKeyId])
 
   // Refs to the getLayout function and the form — updated by KeyDefinitionFormBridge
@@ -389,6 +398,25 @@ export const KeyDefinitionModal = ({
     if ('error' in response) {
       trackError(new ApiError(response.error!))
       return
+    }
+
+    // Only now, and only in this order: the server checks every submitted option value against
+    // the key's stored option list, so a label for a value this very save introduced is refused
+    // until that save has landed.
+    if (pendingOptionLabels.length > 0) {
+      const labels = await updateOptionLabels({
+        keyId: keyDetail.id,
+        classificationStoreOptionLabelsUpdate: { optionLabels: pendingOptionLabels }
+      })
+
+      if ('error' in labels) {
+        trackError(new ApiError(labels.error!))
+        // The key is saved, the labels are not: they stay pending so the next save sends them
+        // again, and the dialog stays open rather than reporting a round that half failed.
+        return
+      }
+
+      setPendingOptionLabels([])
     }
 
     onSaved()
@@ -593,12 +621,18 @@ export const KeyDefinitionModal = ({
         <OptionLabelsModal
           keyId={ keyDetail.id }
           keyName={ keyDetail.name }
+          // One editing round edits the whole label set of the key, so the latest one replaces
+          // whatever an earlier one left pending rather than adding to it.
+          onApply={ setPendingOptionLabels }
           onCancel={ () => { setOptionLabelsOpen(false) } }
           open={ optionLabelsOpen }
           // The form's vocabulary, carrying each value's reported label state across from the
           // server where that value still exists. An unresolved server list says nothing about a
           // list the form is holding, so no reason is passed on.
           options={ draftVocabulary(optionLabelsVocabulary, keyDetail.options) }
+          // Handed back so a reopening shows what this round already applied, rather than the
+          // stored labels the server still answers with.
+          pending={ pendingOptionLabels }
           unavailableReason={ undefined }
         />
       )}

@@ -8,6 +8,8 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
+/* eslint-disable max-lines */
+
 /**
  * The way into the option-label editor lives inside the definition form, under the options grid
  * the labels belong to, and it is reached from the dialog through the shared options panel.
@@ -15,7 +17,7 @@
 
 import React from 'react'
 import { StyleProvider } from '@ant-design/cssinjs'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import {
   type ClassificationStoreConfigurationKeyDetail
 } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
@@ -117,17 +119,34 @@ jest.mock('@Pimcore/modules/field-definitions/dynamic-types/hooks/use-class-sele
 }))
 
 jest.mock('@Pimcore/components/modal/modal', () => ({
-  Modal: ({ children }: any) => <div>{children}</div>
+  Modal: ({ children, okText, onOk }: any) => (
+    <div>
+      {children}
+      <button
+        onClick={ onOk }
+        type='button'
+      >
+        {okText}
+      </button>
+    </div>
+  )
 }))
 
+const mockTrackError = jest.fn()
 jest.mock('@Pimcore/modules/app/error-handler', () => ({
   __esModule: true,
-  default: jest.fn(),
+  default: (error: unknown) => { mockTrackError(error) },
   ApiError: class ApiError extends Error {}
 }))
 
+const mockUpdateKey = jest.fn()
+const mockUpdateOptionLabels = jest.fn()
+/** The order the two writes landed in, which is the agreement this file pins. */
+const mockSequence: string[] = []
+
 jest.mock('@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced', () => ({
-  useClassificationStoreConfigurationKeyUpdateMutation: () => [jest.fn(), { isLoading: false }]
+  useClassificationStoreConfigurationKeyUpdateMutation: () => [mockUpdateKey, { isLoading: false }],
+  useClassificationStoreOptionLabelUpdateMutation: () => [mockUpdateOptionLabels, { isLoading: false }]
 }))
 
 jest.mock('@Pimcore/components/modal/form-modal/hooks/use-form-modal', () => ({
@@ -189,6 +208,8 @@ const keyDetail = {
   }
 } as unknown as ClassificationStoreConfigurationKeyDetail
 
+const onSaved = jest.fn()
+
 const renderModal = (detail: ClassificationStoreConfigurationKeyDetail = keyDetail): void => {
   render(
     // AntD's stylesheet carries selectors jsdom cannot parse, so it is collected outside the document.
@@ -196,7 +217,7 @@ const renderModal = (detail: ClassificationStoreConfigurationKeyDetail = keyDeta
       <KeyDefinitionModal
         keyDetail={ detail }
         onClose={ jest.fn() }
-        onSaved={ jest.fn() }
+        onSaved={ onSaved }
         open
       />
     </StyleProvider>
@@ -211,8 +232,28 @@ const localizeButton = (): HTMLElement => screen.getByText(LOCALIZE)
 const before = (first: Node, second: Node): boolean =>
   (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
 
+/** A label for the option that exists only in the form, which is what the endpoint refuses. */
+const DRAFT_LABEL = { optionValue: 'pneumatic', language: 'en', label: 'Draft label EN' }
+
+const saveButton = (): HTMLElement => screen.getByRole('button', { name: 'save' })
+
 describe('the way into the option-label editor', () => {
-  beforeEach(() => { editorProps = {} })
+  beforeEach(() => {
+    editorProps = {}
+    mockSequence.length = 0
+    onSaved.mockReset()
+    mockTrackError.mockReset()
+    mockUpdateKey.mockReset().mockImplementation(async () => {
+      mockSequence.push('key-update')
+
+      return { data: {} }
+    })
+    mockUpdateOptionLabels.mockReset().mockImplementation(async () => {
+      mockSequence.push('option-labels')
+
+      return { data: {} }
+    })
+  })
 
   it('stands under the options grid and above the default value', () => {
     renderModal()
@@ -286,6 +327,137 @@ describe('the way into the option-label editor', () => {
 
     expect(editorProps.options.map((option: any) => option.labelLocalized))
       .toEqual([true, false, undefined])
+  })
+
+  /**
+   * The bug this pins: the editor is shown over the DRAFT option list, and the endpoint checks
+   * every submitted value against the key's STORED one. A write issued when the editor is applied
+   * names a value the key does not declare yet and is refused with a 422.
+   */
+  it('writes no label when the editor is applied, and writes it after the key save', async () => {
+    renderModal()
+
+    fireEvent.click(screen.getByTestId('add-option'))
+    fireEvent.click(localizeButton())
+    act(() => { editorProps.onApply([DRAFT_LABEL]) })
+
+    expect(mockUpdateOptionLabels).not.toHaveBeenCalled()
+
+    fireEvent.click(saveButton())
+
+    await waitFor(() => { expect(mockUpdateOptionLabels).toHaveBeenCalledTimes(1) })
+    expect(mockSequence).toEqual(['key-update', 'option-labels'])
+    expect(mockUpdateOptionLabels).toHaveBeenCalledWith({
+      keyId: 5187,
+      classificationStoreOptionLabelsUpdate: { optionLabels: [DRAFT_LABEL] }
+    })
+    expect(onSaved).toHaveBeenCalled()
+  })
+
+  /** Dispatch order is not enough: the value only exists once the key save has been accepted. */
+  it('waits for the key save to answer before it writes the labels', async () => {
+    let landKeyUpdate = (): void => {}
+    const keyUpdateLanded = new Promise<void>((resolve) => { landKeyUpdate = () => { resolve() } })
+
+    mockUpdateKey.mockImplementation(async () => {
+      await keyUpdateLanded
+      mockSequence.push('key-update')
+
+      return { data: {} }
+    })
+
+    renderModal()
+
+    fireEvent.click(screen.getByTestId('add-option'))
+    fireEvent.click(localizeButton())
+    act(() => { editorProps.onApply([DRAFT_LABEL]) })
+    fireEvent.click(saveButton())
+
+    await waitFor(() => { expect(mockUpdateKey).toHaveBeenCalled() })
+    expect(mockUpdateOptionLabels).not.toHaveBeenCalled()
+
+    await act(async () => { landKeyUpdate() })
+
+    await waitFor(() => { expect(mockUpdateOptionLabels).toHaveBeenCalledTimes(1) })
+    expect(mockSequence).toEqual(['key-update', 'option-labels'])
+  })
+
+  it('sends nothing to the label endpoint where the editor was never applied', async () => {
+    renderModal()
+
+    fireEvent.click(saveButton())
+
+    await waitFor(() => { expect(onSaved).toHaveBeenCalled() })
+    expect(mockUpdateOptionLabels).not.toHaveBeenCalled()
+  })
+
+  it('does not write the labels where the key save itself failed', async () => {
+    mockUpdateKey.mockResolvedValue({ error: { status: 422 } })
+    renderModal()
+
+    fireEvent.click(localizeButton())
+    act(() => { editorProps.onApply([{ optionValue: 'analogue', language: 'en', label: 'Analogue' }]) })
+    fireEvent.click(saveButton())
+
+    await waitFor(() => { expect(mockTrackError).toHaveBeenCalled() })
+    expect(mockUpdateOptionLabels).not.toHaveBeenCalled()
+    expect(onSaved).not.toHaveBeenCalled()
+  })
+
+  /** A half-failed round is reported and kept: the dialog must not read as having saved. */
+  it('reports a failed label write and keeps it pending for the next save', async () => {
+    mockUpdateOptionLabels.mockResolvedValue({ error: { status: 422 } })
+    renderModal()
+
+    fireEvent.click(localizeButton())
+    act(() => { editorProps.onApply([{ optionValue: 'analogue', language: 'en', label: 'Analogue' }]) })
+    fireEvent.click(saveButton())
+
+    await waitFor(() => { expect(mockTrackError).toHaveBeenCalled() })
+    expect(onSaved).not.toHaveBeenCalled()
+
+    mockUpdateOptionLabels.mockResolvedValue({ data: {} })
+    fireEvent.click(saveButton())
+
+    await waitFor(() => { expect(mockUpdateOptionLabels).toHaveBeenCalledTimes(2) })
+    expect(onSaved).toHaveBeenCalled()
+  })
+
+  /** The round's own writes are handed back in, so a reopening does not read as having lost them. */
+  it('shows the editor what this round already applied when it is reopened', () => {
+    renderModal()
+
+    fireEvent.click(screen.getByTestId('add-option'))
+    fireEvent.click(localizeButton())
+    expect(editorProps.pending).toEqual([])
+
+    act(() => { editorProps.onApply([DRAFT_LABEL]) })
+    fireEvent.click(localizeButton())
+
+    expect(editorProps.pending).toEqual([DRAFT_LABEL])
+  })
+
+  it('still writes the label once where the editor was reopened and applied again', async () => {
+    renderModal()
+
+    fireEvent.click(screen.getByTestId('add-option'))
+    fireEvent.click(localizeButton())
+    act(() => { editorProps.onApply([DRAFT_LABEL]) })
+
+    // reopened and applied again with nothing typed: the editor hands back the same set
+    fireEvent.click(localizeButton())
+    act(() => { editorProps.onApply([DRAFT_LABEL]) })
+
+    expect(mockUpdateOptionLabels).not.toHaveBeenCalled()
+
+    fireEvent.click(saveButton())
+
+    await waitFor(() => { expect(mockUpdateOptionLabels).toHaveBeenCalledTimes(1) })
+    expect(mockSequence).toEqual(['key-update', 'option-labels'])
+    expect(mockUpdateOptionLabels).toHaveBeenCalledWith({
+      keyId: 5187,
+      classificationStoreOptionLabelsUpdate: { optionLabels: [DRAFT_LABEL] }
+    })
   })
 
   it('offers nothing for a key type that carries no options', () => {
