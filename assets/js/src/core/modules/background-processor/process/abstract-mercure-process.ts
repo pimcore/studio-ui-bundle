@@ -33,10 +33,9 @@ export abstract class AbstractMercureProcess extends AbstractBackgroundProcess {
    */
   private connectionGeneration = 0
   /**
-   * Set when a stream failed before it opened. The hub may have been switched to the other
-   * protocol and rejected our parameters, so the next connect renews the authorization even while
-   * the cookie is fresh, which also refreshes the protocol. Cleared once a stream opens; the
-   * backoff spaces the attempts.
+   * Set when a stream failed before it opened. The hub may have rejected the authorization
+   * cookie, so the next connect renews it even while it still looks fresh. Cleared once a stream
+   * opens; the backoff spaces the attempts.
    */
   private renewBeforeConnect = false
 

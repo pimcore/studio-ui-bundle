@@ -6,6 +6,13 @@ title: Upgrade Information
 
 The following steps are necessary when updating to newer versions.
 
+## Upgrade to 2027.1.0
+
+- [Mercure] Changed: Studio requires a Mercure hub 1.x in 1.0 mode. Hub 0.x (and `protocol_version_compatibility 8`) is no
+  longer supported. Subscriptions always use the `match` and `last_event_id` query parameters, and the `protocolVersion`
+  field of the `POST /pimcore-studio/api/mercure/auth` response is gone. The default hub URL is now
+  `/.well-known/mercure`. See the Mercure Setup page of the Studio Backend.
+
 ## Upgrade to 2026.4.0
 
 - [Reports] Added: a report tab can carry parameter values and a language. `buildReportWidgetConfig(report, { parameters, language })`

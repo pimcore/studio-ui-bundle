@@ -8,35 +8,23 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import {
-  getMercureProtocolVersion,
-  type MercureProtocolVersion
-} from '@Pimcore/modules/app/mercure/mercure-authorization'
-
 /**
- * 1.x hubs reject `topic` with 400, 0.x hubs need it and ignore `match`, so the parameters must
- * follow the hub's protocol.
+ * Mercure 1.0 subscription: one `match` parameter per topic, `last_event_id` to resume after the
+ * last received event.
  */
-const PARAMETERS: Record<MercureProtocolVersion, { topic: string, lastEventId: string }> = {
-  '0.x': { topic: 'topic', lastEventId: 'lastEventID' },
-  '1.0': { topic: 'match', lastEventId: 'last_event_id' }
-}
-
 export const buildMercureSubscriptionUrl = (
   hubUrl: string,
   topics: string[],
-  lastEventId?: string,
-  protocolVersion: MercureProtocolVersion = getMercureProtocolVersion()
+  lastEventId?: string
 ): URL => {
   const url = new URL(hubUrl)
-  const parameters = PARAMETERS[protocolVersion]
 
   topics.forEach(topic => {
-    url.searchParams.append(parameters.topic, topic)
+    url.searchParams.append('match', topic)
   })
 
   if (lastEventId !== undefined) {
-    url.searchParams.append(parameters.lastEventId, lastEventId)
+    url.searchParams.append('last_event_id', lastEventId)
   }
 
   return url
