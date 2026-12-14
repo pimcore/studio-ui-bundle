@@ -37,6 +37,7 @@ error.error_login_token_no_user_password: Nie można wygenerować linku logowani
 error.error_invitation_as_admin_non_admin_user: Tylko administratorzy mogą wysłać zaproszenie do użytkownika administracyjnego
 error.error_invitation_no_email: Nie można wysłać zaproszenia, ponieważ użytkownik nie ma prawidłowego adresu e-mail
 error.error_invitation_user_inactive: Nie można wysłać zaproszenia do nieaktywnego użytkownika
+error.error_invitation_no_main_domain: Zaproszenie nie może być wysłane, ponieważ w ustawieniach systemowych nie jest ustawiona żadna domena główna
 error.syntax_error: Błąd składni
 validation.mandatory: "{{field}} jest wymagane"
 validation.regex_mismatch: "{{field}} nie pasuje do wymaganego wzorca {{regex}}"

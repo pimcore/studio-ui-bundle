@@ -12,6 +12,10 @@ import { createStyles } from '@Pimcore/modules/ant-design/styles/create-styles'
 
 export const useStyles = createStyles(({ css, token }) => {
   return {
+    toolbarControls: css`
+      display: contents;
+    `,
+
     selectReportLabel: css`
       color: ${token.itemActiveColor};
       font-weight: ${token.fontWeightStrong};

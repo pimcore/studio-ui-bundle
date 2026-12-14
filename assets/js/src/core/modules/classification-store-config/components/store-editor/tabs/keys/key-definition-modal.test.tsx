@@ -78,8 +78,9 @@ jest.mock('@sdk/utils', () => {
 // The stub button stays enabled whatever confirmLoading says, so a second press reaches the
 // dialog's own in-flight guard instead of being swallowed by the stub.
 jest.mock('@Pimcore/components/modal/modal', () => ({
-  Modal: ({ children, onOk, okText, confirmLoading }: any) => (
+  Modal: ({ children, onOk, okText, confirmLoading, title }: any) => (
     <div>
+      <div data-testid='modal-title'>{title}</div>
       {children}
       <span data-testid='confirm-loading'>{String(confirmLoading)}</span>
       <button
@@ -158,11 +159,14 @@ const STORED_OPTIONS = {
   visibleSearch: true
 }
 
+const KEY_IDENTIFIER = '01M98QA0ZZVRBSMG7H781AY3SR'
+
 const keyDetail = {
   id: 7,
   name: KEY_NAME,
   title: 'Height',
   description: null,
+  identifier: KEY_IDENTIFIER,
   type: KEY_TYPE,
   definition: {
     name: KEY_NAME,
@@ -795,5 +799,23 @@ describe('KeyDefinitionModal', () => {
 
     await waitFor(() => { expect(reloadCount).toBe(1) })
     expect(screen.queryByLabelText('tooltip')).not.toBeInTheDocument()
+  })
+})
+
+describe('identifier in the title row', () => {
+  it('shows the identifier when present', () => {
+    renderModal()
+
+    expect(screen.getByText(KEY_IDENTIFIER)).toBeInTheDocument()
+    expect(screen.getByText('classification-store.columns.matching-id')).toBeInTheDocument()
+  })
+
+  it('omits the identifier when the key has none', () => {
+    const keyWithoutIdentifier = { ...keyDetail, identifier: null } as unknown as ClassificationStoreConfigurationKeyDetail
+
+    renderModal(keyWithoutIdentifier)
+
+    expect(screen.queryByText(KEY_IDENTIFIER)).not.toBeInTheDocument()
+    expect(screen.queryByText('classification-store.columns.matching-id')).not.toBeInTheDocument()
   })
 })

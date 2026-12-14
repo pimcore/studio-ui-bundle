@@ -28,13 +28,14 @@ jest.mock('react-i18next', () => ({
 jest.mock('@Pimcore/modules/user/roles/roles-api-slice.gen', () => ({
   api: {
     endpoints: {
-      roleUpdateById: { initiate: (arg: unknown) => ({ endpoint: 'roleUpdateById', arg }) }
+      roleUpdateById: { initiate: (arg: unknown) => ({ endpoint: 'roleUpdateById', arg }) },
+      roleCloneById: { initiate: (arg: unknown) => ({ endpoint: 'roleCloneById', arg }) }
     }
   }
 }))
 
 jest.mock('@Pimcore/modules/user/roles/roles-slice', () => ({
-  roleOpened: jest.fn(),
+  roleOpened: (payload: unknown) => ({ type: 'role/roleOpened', payload }),
   roleClosed: jest.fn(),
   roleUpdated: (payload: unknown) => ({ type: 'role/roleUpdated', payload })
 }))
@@ -79,5 +80,41 @@ describe('useRoleHelper.updateRoleById', () => {
 
     expect(dispatchedRoleUpdated()).toEqual([{ type: 'role/roleUpdated', payload: 7 }])
     expect(mockMessageSuccess).toHaveBeenCalledWith('roles.save-item.success')
+  })
+})
+
+describe('useRoleHelper.cloneRole', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+  })
+
+  const dispatchedRoleOpened = (): unknown[] =>
+    mockDispatch.mock.calls
+      .map(([action]) => action)
+      .filter((action) => action?.type === 'role/roleOpened')
+
+  it('shows the error and resolves without opening a role when the name is already taken', async () => {
+    setupDispatch({ error: { status: 500, data: { message: 'A role with this name already exists' } } })
+
+    const { result } = renderHook(() => useRoleHelper())
+    const cloned = await result.current.cloneRole({ id: 7, name: 'editors' })
+
+    expect(cloned).toBeUndefined()
+    expect(dispatchedRoleOpened()).toEqual([])
+    expect(mockMessageError).toHaveBeenCalledWith('A role with this name already exists')
+    expect(mockMessageSuccess).not.toHaveBeenCalled()
+  })
+
+  it('opens the cloned role and reports success', async () => {
+    const clonedRole = { id: 8, name: 'editors-copy' }
+    setupDispatch({ data: clonedRole })
+
+    const { result } = renderHook(() => useRoleHelper())
+    const cloned = await result.current.cloneRole({ id: 7, name: 'editors-copy' })
+
+    expect(cloned).toEqual(clonedRole)
+    expect(dispatchedRoleOpened()).toEqual([{ type: 'role/roleOpened', payload: 8 }])
+    expect(mockMessageSuccess).toHaveBeenCalledWith('roles.clone-item.success')
+    expect(mockMessageError).not.toHaveBeenCalled()
   })
 })

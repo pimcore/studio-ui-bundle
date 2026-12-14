@@ -33,4 +33,8 @@ export interface ICustomReportViewProps {
   reportData: IReportDataContext
   /** Increases each time the user clicks the refresh button; reload the adapter's own data when it changes */
   refreshToken: number
+  /** Parameter values the report tab was opened with (buildReportWidgetConfig), for the report it was opened with */
+  parameters?: Record<string, unknown>
+  /** Language the report tab was opened with, for the report it was opened with */
+  language?: string
 }

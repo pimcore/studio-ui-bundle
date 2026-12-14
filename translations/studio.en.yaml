@@ -39,6 +39,7 @@ error.error_login_token_no_user_password: A login link cannot be generated for t
 error.error_invitation_as_admin_non_admin_user: Only admin users can send an invitation to an admin user
 error.error_invitation_no_email: An invitation cannot be sent because the user has no valid email address
 error.error_invitation_user_inactive: An invitation cannot be sent to an inactive user
+error.error_invitation_no_main_domain: An invitation cannot be sent because no main domain is set in the system settings
 error.syntax_error: Syntax error
 validation.mandatory: "{{field}} is mandatory"
 validation.regex_mismatch: "{{field}} does not match the required pattern {{regex}}"

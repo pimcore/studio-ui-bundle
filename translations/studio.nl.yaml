@@ -37,6 +37,7 @@ error.error_login_token_no_user_password: Er kan geen inloglink voor deze gebrui
 error.error_invitation_as_admin_non_admin_user: Alleen administratieve gebruikers kunnen een uitnodiging naar een administratieve gebruiker sturen
 error.error_invitation_no_email: Er kan geen uitnodiging worden verstuurd omdat de gebruiker geen geldig e-mailadres heeft
 error.error_invitation_user_inactive: Er kan geen uitnodiging naar een inactieve gebruiker worden verstuurd
+error.error_invitation_no_main_domain: Een uitnodiging kan niet worden verzonden omdat geen hoofddomein is ingesteld in de systeeminstellingen
 error.syntax_error: Syntaxisfout
 validation.mandatory: "{{field}} is verplicht"
 validation.regex_mismatch: "{{field}} komt niet overeen met het vereiste patroon {{regex}}"

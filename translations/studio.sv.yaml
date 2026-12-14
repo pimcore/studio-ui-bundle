@@ -37,6 +37,7 @@ error.error_login_token_no_user_password: En inloggningslänk kan inte genereras
 error.error_invitation_as_admin_non_admin_user: Endast admin-användare kan skicka en inbjudan till en admin-användare
 error.error_invitation_no_email: En inbjudan kan inte skickas eftersom användaren saknar en giltig e-postadress
 error.error_invitation_user_inactive: En inbjudan kan inte skickas till en inaktiv användare
+error.error_invitation_no_main_domain: En inbjudan kan inte skickas eftersom ingen huvuddomän är inställd i systeminställningarna
 error.syntax_error: Syntaxfel
 validation.mandatory: "{{field}} är obligatoriskt"
 validation.regex_mismatch: "{{field}} matchar inte det obligatoriska mönstret {{regex}}"

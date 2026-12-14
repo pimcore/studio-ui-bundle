@@ -37,6 +37,7 @@ error.error_login_token_no_user_password: No se puede generar un enlace de inici
 error.error_invitation_as_admin_non_admin_user: Solo los usuarios administradores pueden enviar una invitación a un usuario administrador
 error.error_invitation_no_email: No se puede enviar una invitación porque el usuario no tiene una dirección de correo electrónico válida
 error.error_invitation_user_inactive: No se puede enviar una invitación a un usuario inactivo
+error.error_invitation_no_main_domain: No se puede enviar una invitación porque no hay un dominio principal configurado en los ajustes del sistema
 error.syntax_error: Error de sintaxis
 validation.mandatory: "{{field}} es obligatorio"
 validation.regex_mismatch: "{{field}} no coincide con el patrón requerido {{regex}}"
