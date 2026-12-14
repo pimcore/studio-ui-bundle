@@ -64,7 +64,7 @@ the actual origin, sandbox and accessible APIs for the route being changed.
    and smallest useful test. Prioritise unauthorised actions, disclosure,
    script execution and irreversible data loss. For a verification gap,
    identify the missing evidence and who or what can establish it. Follow
-   the [security reporting policy](../../SECURITY.md) for sensitive details.
+   the security reporting policy in `SECURITY.md` for sensitive details.
 
 ## Controls and regression checks
 
@@ -227,7 +227,7 @@ same deployment. Recheck any external reusable workflow before relying on it.
 
 **Regression checks.** Compare two successive responses and their nonces,
 including an excluded path. Test missing or stale builds and an interrupted
-refresh. See [frontend workflow](../../.github/workflows/studio-frontend-build.yaml),
+refresh. See the frontend workflow (`.github/workflows/studio-frontend-build.yaml`),
 `tests/Unit/EventSubscriber/Csp/CspHeaderSubscriberTest.php`,
 `tests/Unit/Security/Csp/ContentSecurityPolicyHandlerTest.php`,
 `tests/Unit/Webpack/EntryPointCatalogTest.php` and
