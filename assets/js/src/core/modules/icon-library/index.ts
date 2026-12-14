@@ -519,7 +519,7 @@ import voucher from '@Pimcore/assets/icons/voucher.inline.svg?react'
 import warningCircle from '@Pimcore/assets/icons/warning-circle.inline.svg?react'
 import webSettings from '@Pimcore/assets/icons/web-settings.inline.svg?react'
 import webhook from '@Pimcore/assets/icons/webhook.inline.svg?react'
-import webserviceKey from '@Pimcore/assets/icons/webservice-key.inline.svg?react'
+import webserviceConfiguration from '@Pimcore/assets/icons/webservice-configuration.inline.svg?react'
 import widget from '@Pimcore/assets/icons/widget.inline.svg?react'
 import workflowAlt from '@Pimcore/assets/icons/workflow-alt.inline.svg?react'
 import workflow from '@Pimcore/assets/icons/workflow.inline.svg?react'
@@ -2550,8 +2550,8 @@ moduleSystem.registerModule({
       component: webhook
     })
     iconLibrary.register({
-      name: 'webservice-key',
-      component: webserviceKey
+      name: 'webservice-configuration',
+      component: webserviceConfiguration
     })
     iconLibrary.register({
       name: 'widget',
