@@ -31,10 +31,17 @@ jest.mock('@Pimcore/components/grid/grid.styles', () => ({
   useStyles: () => ({ styles: { grid: 'grid', disabledGrid: 'disabled-grid', headerRow: 'header-row' } })
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-  initReactI18next: { type: '3rdParty', init: () => {} }
-}))
+// One `t` for the whole run, as the real hook hands back. A fresh function each call makes every
+// memo that depends on it recompute every render, which hides a missing dependency rather than
+// reporting it.
+jest.mock('react-i18next', () => {
+  const t = (key: string): string => key
+
+  return {
+    useTranslation: () => ({ t }),
+    initReactI18next: { type: '3rdParty', init: () => {} }
+  }
+})
 
 // The SDK barrels pull in the whole application down to untranspiled ESM; the grid reaches them
 // through the shared components it is built from.
@@ -98,28 +105,7 @@ jest.mock('@Pimcore/components/search-input/search-input', () => ({ SearchInput:
 // The real cell resolves its renderer through the dynamic type registry. This stand-in shows the
 // value, says whether the column declared itself editable, and reports an edit the way the
 // registered input cell does.
-jest.mock('@Pimcore/components/grid/columns/default-cell', () => ({
-  DefaultCell: (props: any) => {
-    if (props.column.columnDef.meta?.editable !== true) {
-      return <span data-testid={ `ro-${String(props.column.id)}` }>{String(props.getValue() ?? '')}</span>
-    }
-
-    return (
-      <input
-        aria-label={ `${String(props.column.id)}-${String(props.row.original.rowId)}` }
-        onChange={ (event: { target: { value: string } }) => {
-          props.table.options.meta.onUpdateCellData({
-            rowIndex: props.row.index,
-            columnId: props.column.id,
-            value: event.target.value,
-            rowData: props.row.original
-          })
-        } }
-        value={ String(props.getValue() ?? '') }
-      />
-    )
-  }
-}))
+jest.mock('@Pimcore/components/grid/columns/default-cell', () => jest.requireActual('./labels-tab.cell-stub'))
 
 // eslint-disable-next-line import/first
 import React from 'react'
@@ -204,5 +190,34 @@ describe('writing a label', () => {
     expect(JSON.parse(String(second.body))).toEqual({
       labels: [{ language: 'de', title: 'G', description: 'D' }]
     })
+  })
+
+  /**
+   * The grid lays the cells it has saved over the server's answer, so a re-read alone cannot
+   * change one the user has edited. Asking for the server's answer has to drop that overlay -
+   * and must not drop the writes still in flight with it.
+   */
+  it('shows the server answer again when the user asks for it', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderTab()
+
+    await waitFor(() => { expect(screen.getByText('weight')).toBeInTheDocument() }, WAIT_BUDGET)
+    await user.type(await editableCell('de', 11), 'G')
+    await waitFor(() => {
+      expect(harness.requests.filter((request) => request.method === 'PUT')).toHaveLength(1)
+    }, WAIT_BUDGET)
+    expect((await editableCell('de', 11)).value).toBe('G')
+
+    // somebody else has written something different since
+    harness.batchItems = [
+      { entityType: 'key', entityId: 11, labels: [{ language: 'de', title: 'Gewicht', description: '' }] },
+      { entityType: 'key', entityId: 12, labels: [] }
+    ]
+
+    await user.click(screen.getByLabelText('refresh'))
+
+    await waitFor(async () => {
+      expect((await editableCell('de', 11)).value).toBe('Gewicht')
+    }, WAIT_BUDGET)
   })
 })

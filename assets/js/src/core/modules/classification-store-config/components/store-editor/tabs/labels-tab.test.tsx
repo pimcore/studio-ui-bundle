@@ -31,10 +31,17 @@ jest.mock('@Pimcore/components/grid/grid.styles', () => ({
   useStyles: () => ({ styles: { grid: 'grid', disabledGrid: 'disabled-grid', headerRow: 'header-row' } })
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-  initReactI18next: { type: '3rdParty', init: () => {} }
-}))
+// One `t` for the whole run, as the real hook hands back. A fresh function each call makes every
+// memo that depends on it recompute every render, which hides a missing dependency rather than
+// reporting it.
+jest.mock('react-i18next', () => {
+  const t = (key: string): string => key
+
+  return {
+    useTranslation: () => ({ t }),
+    initReactI18next: { type: '3rdParty', init: () => {} }
+  }
+})
 
 // The SDK barrels pull in the whole application down to untranspiled ESM; the grid reaches them
 // through the shared components it is built from.
@@ -98,28 +105,7 @@ jest.mock('@Pimcore/components/search-input/search-input', () => ({ SearchInput:
 // The real cell resolves its renderer through the dynamic type registry. This stand-in shows the
 // value, says whether the column declared itself editable, and reports an edit the way the
 // registered input cell does.
-jest.mock('@Pimcore/components/grid/columns/default-cell', () => ({
-  DefaultCell: (props: any) => {
-    if (props.column.columnDef.meta?.editable !== true) {
-      return <span data-testid={ `ro-${String(props.column.id)}` }>{String(props.getValue() ?? '')}</span>
-    }
-
-    return (
-      <input
-        aria-label={ `${String(props.column.id)}-${String(props.row.original.rowId)}` }
-        onChange={ (event: { target: { value: string } }) => {
-          props.table.options.meta.onUpdateCellData({
-            rowIndex: props.row.index,
-            columnId: props.column.id,
-            value: event.target.value,
-            rowData: props.row.original
-          })
-        } }
-        value={ String(props.getValue() ?? '') }
-      />
-    )
-  }
-}))
+jest.mock('@Pimcore/components/grid/columns/default-cell', () => jest.requireActual('./labels-tab.cell-stub'))
 
 // eslint-disable-next-line import/first
 import React from 'react'

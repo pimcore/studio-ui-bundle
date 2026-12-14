@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React, { useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createColumnHelper } from '@tanstack/react-table'
 import { useTranslation } from 'react-i18next'
 import { Flex } from '@Pimcore/components/flex/flex'
@@ -39,6 +39,8 @@ interface ILabelsGridProps {
   field: LabelField
   /** False until this page's labels are here; a write before that would send a blank pair. */
   editable: boolean
+  /** Changes when the user asks for the server's answer; the cells saved so far stop being laid over it. */
+  clearOverlaySignal: number
 }
 
 /** The cells the grid paints as saving; the shape the Grid prop takes, held locally so the
@@ -66,7 +68,8 @@ export const LabelsGrid = ({
   labels,
   languages,
   field,
-  editable
+  editable,
+  clearOverlaySignal
 }: ILabelsGridProps): React.JSX.Element => {
   const { t } = useTranslation()
   // the same display names the Translations grid heads its columns with
@@ -80,6 +83,13 @@ export const LabelsGrid = ({
   // in flight at once: the second would carry the value the first is still replacing.
   const pending = useRef(new Map<string, LabelPair>())
   const queue = useRef(new Map<string, Promise<unknown>>())
+
+  // Only the overlay goes. A write already sent is still the truth about its pair, so `pending`
+  // and `queue` stay: dropping them would let a second write of one pair start beside the first,
+  // which is the race the queue is there to prevent.
+  useEffect(() => {
+    setEdits({})
+  }, [clearOverlaySignal])
 
   // what the server last said, with the cells saved since laid over it
   const shown = useMemo(() => {
@@ -106,7 +116,6 @@ export const LabelsGrid = ({
       size: 260,
       cell: (info) => (
         <Flex
-          gap="mini"
           style={ { padding: '4px 8px' } }
           vertical
         >
@@ -115,7 +124,7 @@ export const LabelsGrid = ({
         </Flex>
       )
     }),
-    ...languages.map((language) =>
+    ...languages.map((language, index) =>
       columnHelper.accessor(languageColumnId(language), {
         id: languageColumnId(language),
         header: () => (
@@ -124,11 +133,14 @@ export const LabelsGrid = ({
             language={ language }
           />
         ),
-        meta: { editable, type: 'input' },
+        meta: { editable, type: 'input', ...(index === languages.length - 1 ? { autoWidth: true } : {}) },
         size: COLUMN_WIDTH
       })
     )
-  ], [languages, field, t, lookupMap])
+    // `editable` belongs here: the cell seeds its own editable state from this meta and only
+    // re-reads it when the column object changes, so leaving it out left the grid at whatever it
+    // was on the first render - permanently read-only for a store whose labels had not arrived.
+  ], [languages, field, t, lookupMap, editable])
 
   const onUpdateCellData = async ({ columnId, value, rowData }: {
     columnId: string
@@ -181,16 +193,15 @@ export const LabelsGrid = ({
   }
 
   return (
-    <div data-testid="classification-store-labels-grid">
-      <Grid
-        columns={ columns }
-        data={ rows }
-        dataTestId="classification-store-labels-grid-table"
-        modifiedCells={ modifiedCells }
-        onUpdateCellData={ (args) => { void onUpdateCellData(args as never) } }
-        resizable
-        setRowId={ (row: LabelGridRow) => String(row.rowId) }
-      />
-    </div>
+    <Grid
+      autoWidth
+      columns={ columns }
+      data={ rows }
+      dataTestId="classification-store-labels-grid-table"
+      modifiedCells={ modifiedCells }
+      onUpdateCellData={ (args) => { void onUpdateCellData(args as never) } }
+      resizable
+      setRowId={ (row: LabelGridRow) => String(row.rowId) }
+    />
   )
 }
