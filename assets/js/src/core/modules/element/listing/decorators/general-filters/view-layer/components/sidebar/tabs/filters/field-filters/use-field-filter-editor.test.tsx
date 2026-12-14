@@ -269,6 +269,42 @@ describe('useFieldFilterEditor', () => {
       expect(messageInfo).toHaveBeenCalledWith('classification-store.keys-without-field-filter:Colour')
     })
 
+    // AC7: the message names each skipped key with its group in front, on every rung that can name it
+    describe('the group half of a skipped key', () => {
+      const inGroup = (item: object): object => ({ ...item, groupTitle: 'Dimensions', groupTitleTranslated: true })
+
+      const skipAndRead = (items: object[]): unknown => {
+        draftFieldFilters = []
+        filterableColumns = [storeColumn]
+        renderHook(() => useFieldFilterEditor({ onCommit: jest.fn() }))
+        applyKeys(items)
+
+        return messageInfo.mock.calls[0][0]
+      }
+
+      it('names a skipped key by its group title and its own title', () => {
+        expect(skipAndRead([inGroup({ ...appliedItem('image', 1), title: 'Colour' })]))
+          .toBe('classification-store.keys-without-field-filter:Dimensions - Colour')
+      })
+
+      it('names a skipped key by its group title and its name where it carries no title', () => {
+        expect(skipAndRead([inGroup(appliedItem('image', 1))]))
+          .toBe('classification-store.keys-without-field-filter:Dimensions - key 1')
+      })
+
+      // the id is the last rung, and it carries the group half like every other
+      it('names a skipped key by its group title and its id where title and name are both empty', () => {
+        expect(skipAndRead([inGroup({ id: 7, name: '', title: '', groupId: 1, definition: { fieldtype: 'image', title: '' } })]))
+          .toBe('classification-store.keys-without-field-filter:Dimensions - 7')
+      })
+
+      // AC10: a group that resolved no title leaves the message exactly as it reads today
+      it('names a skipped key as before where the group resolved no title', () => {
+        expect(skipAndRead([{ ...appliedItem('image', 1), groupTitle: null }]))
+          .toBe('classification-store.keys-without-field-filter:key 1')
+      })
+    })
+
     it('reports nothing when every selected key has a filter', () => {
       draftFieldFilters = []
       filterableColumns = [storeColumn]

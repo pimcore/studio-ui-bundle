@@ -16,6 +16,7 @@ import {
 } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/classification-store/utils/multi-value-members'
 import { variantNameOf } from '@Pimcore/modules/data-object/classification-store/utils/variant-name'
 import { variantColumnSuffix, variantSlotsOf } from '@Pimcore/modules/data-object/classification-store/utils/variant-column'
+import { groupPrefixedLabel } from '@Pimcore/modules/data-object/classification-store/utils/group-prefixed-label'
 import { type AvailableColumn } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/context-layer/provider/available-columns/available-columns-provider'
 import { type IDynamicFilter } from '@Pimcore/components/dynamic-filter/provider/dynamic-filter-provider'
 
@@ -32,7 +33,7 @@ export const filterSlotId = (filter: Pick<IDynamicFilter, 'id' | 'config'>): str
  * declared variant under its own `<key>_<variant>` entry, so a filter that names no variant reads the default
  * slot and never matches a variant's value.
  */
-export const classificationStoreFilterSlots = (column: AvailableColumn, item: Record<string, any>): IDynamicFilter[] => {
+export const classificationStoreFilterSlots = (column: AvailableColumn, item: Record<string, any>, t: (key: string) => string): IDynamicFilter[] => {
   // the layout members where published, so a key declaring variants expands even when `definition` omits them
   const members = multiValueMembersOf(item as ClassificationStoreCollection2)
   const fieldDefinition = { ...item.definition, ...members }
@@ -49,9 +50,12 @@ export const classificationStoreFilterSlots = (column: AvailableColumn, item: Re
       keyId: item.id,
       // `variant: null` addresses the default slot, which is the only slot a key without variants has
       variant: variant === null ? null : variantNameOf(variant),
+      // the row's name is stored, so the group half of its label travels with it and a reloaded filter reads identically
+      groupTitle: item.groupTitle ?? null,
+      groupTitleTranslated: item.groupTitleTranslated === true,
       translationKey: fieldDefinition.title
     }
-    const translationKey = `${String(fieldDefinition.title)}${variantColumnSuffix({ config })}`
+    const translationKey = groupPrefixedLabel(config, String(fieldDefinition.title), t) + variantColumnSuffix({ config })
 
     return {
       data: undefined,

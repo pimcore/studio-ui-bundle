@@ -45,8 +45,8 @@ const groupLayout: ClassificationStoreGroupLayout2 = {
   ]
 }
 
-// no key of these fixtures carries a title, so every column they produce reports a key with no label row
-const untitled = { keyTitle: null, keyTitleTranslated: false }
+// no key or group of these fixtures carries a title, so every column they produce reports both with no label row
+const untitled = { keyTitle: null, keyTitleTranslated: false, groupTitle: null, groupTitleTranslated: false }
 
 const columnForKey = (groupId: number, keyId: number, locale: string, width: number): AvailableColumn => ({
   ...baseColumn,
@@ -118,6 +118,54 @@ describe('classificationStoreColumnsToAdd', () => {
 
     expect(result.map((column) => (column.config as any).keyTitle)).toEqual(['Bauhöhe', 'width'])
     expect(result.map((column) => (column.config as any).keyTitleTranslated)).toEqual([true, false])
+  })
+
+  // AC9: the group half of the label travels with the column, from either tab, so a reload needs no further request
+  describe('the group title a column carries', () => {
+    const groupTitleOf = (columns: AvailableColumn[]): unknown[] =>
+      columns.map((column) => [(column.config as any).groupTitle, (column.config as any).groupTitleTranslated])
+
+    it('takes the title of the picked group, and whether a label row supplied it, on the Group tab', () => {
+      const result = classificationStoreColumnsToAdd({
+        type: TabId.Group,
+        data: [{ ...groupLayout, title: 'Dimensions', titleTranslated: true }]
+      }, baseColumn, [])
+
+      expect(groupTitleOf(result)).toEqual([['Dimensions', true], ['Dimensions', true], ['Dimensions', true]])
+    })
+
+    it('takes the group title off the key payload on the Group by Key tab', () => {
+      const result = classificationStoreColumnsToAdd({
+        type: TabId.GroupByKey,
+        data: [
+          { id: 2, name: 'height', description: '', definition: heightDefinition, groupId: GROUP_ID, groupTitle: 'Dimensions', groupTitleTranslated: true },
+          { id: 9, name: 'width', description: '', definition: widthDefinition, groupId: GROUP_ID, groupTitle: 'dimensions', groupTitleTranslated: false }
+        ]
+      }, baseColumn, [])
+
+      expect(groupTitleOf(result)).toEqual([['Dimensions', true], ['dimensions', false]])
+    })
+
+    // the key's own title is a different member, and must not be read as the group's
+    it('does not take the key title for the group title', () => {
+      const result = classificationStoreColumnsToAdd({
+        type: TabId.GroupByKey,
+        data: [{ id: 2, name: 'height', description: '', definition: heightDefinition, groupId: GROUP_ID, title: 'Bauhöhe', titleTranslated: true }]
+      }, baseColumn, [])
+
+      expect(groupTitleOf(result)).toEqual([[null, false]])
+      expect((result[0].config as any).keyTitle).toBe('Bauhöhe')
+    })
+
+    // AC10: a group whose title resolved to none carries null, so no site shows a prefix
+    it('carries no group title where the group resolved none, from either tab', () => {
+      expect(groupTitleOf(classificationStoreColumnsToAdd({ type: TabId.Group, data: [groupLayout] }, baseColumn, [])))
+        .toEqual([[null, false], [null, false], [null, false]])
+      expect(groupTitleOf(classificationStoreColumnsToAdd({
+        type: TabId.GroupByKey,
+        data: [{ id: 2, name: 'height', description: '', definition: heightDefinition, groupId: GROUP_ID, groupTitle: null }]
+      }, baseColumn, []))).toEqual([[null, false]])
+    })
   })
 
   it('adds nothing for a group without keys', () => {

@@ -35,8 +35,13 @@ const variantKey = (overrides: object = {}): Record<string, any> => ({
   ...overrides
 })
 
+// every translated string is marked, so a half that never saw `t()` is told apart from one that did
+const t = (key: string): string => `t(${key})`
+
+const slotsOf = (col: AvailableColumn, item: Record<string, any>): IDynamicFilter[] => classificationStoreFilterSlots(col, item, t)
+
 const variantsOf = (item: Record<string, any>): Array<string | null> =>
-  classificationStoreFilterSlots(column, item).map((filter) => filter.config?.variant ?? null)
+  slotsOf(column, item).map((filter) => filter.config?.variant ?? null)
 
 describe('classificationStoreFilterSlots', () => {
   it('offers one filter per declared variant in declaration order, then the default slot', () => {
@@ -69,11 +74,55 @@ describe('classificationStoreFilterSlots', () => {
   })
 
   it('names the variant in the label of the row and in the meta it is restored from', () => {
-    const [metric, , bare] = classificationStoreFilterSlots(column, variantKey())
+    const [metric, , bare] = slotsOf(column, variantKey())
 
     expect(metric.translationKey).toBe('Test Variants (Metric)')
     expect(metric.config?.translationKey).toBe('Test Variants (Metric)')
     expect(bare.translationKey).toBe('Test Variants')
+  })
+
+  // AC6 and AC9: the group half is shown in the row's name and stored with it, so a reloaded filter reads identically
+  describe('the group half of a filter row', () => {
+    const titled = (overrides: object = {}): Record<string, any> =>
+      variantKey({ groupTitle: 'Dimensions', groupTitleTranslated: true, ...overrides })
+
+    it('names the row with the group title in front, keeping the variant suffix last', () => {
+      const [metric, , bare] = slotsOf(column, titled())
+
+      expect(metric.translationKey).toBe('Dimensions - Test Variants (Metric)')
+      expect(bare.translationKey).toBe('Dimensions - Test Variants')
+    })
+
+    it('stores the same string the row shows, so a reloaded filter reads identically', () => {
+      const [metric] = slotsOf(column, titled())
+
+      expect(metric.config?.translationKey).toBe(metric.translationKey)
+      expect(metric.config?.translationKey).toBe('Dimensions - Test Variants (Metric)')
+    })
+
+    it('carries the group title and its flag in the row configuration', () => {
+      const [metric] = slotsOf(column, titled())
+
+      expect(metric.config?.groupTitle).toBe('Dimensions')
+      expect(metric.config?.groupTitleTranslated).toBe(true)
+    })
+
+    it('translates a group title that no label row supplied', () => {
+      const [, , bare] = slotsOf(column, titled({ groupTitle: 'dimensions', groupTitleTranslated: false }))
+
+      expect(bare.translationKey).toBe('t(dimensions) - Test Variants')
+    })
+
+    // AC10: a group that resolved no title leaves the row exactly as it reads today
+    it('names the row as before where the group resolved no title', () => {
+      const [, , nullTitle] = slotsOf(column, variantKey({ groupTitle: null }))
+      const [, , absent] = slotsOf(column, variantKey())
+
+      expect(nullTitle.translationKey).toBe('Test Variants')
+      expect(nullTitle.config?.groupTitle).toBeNull()
+      expect(absent.translationKey).toBe('Test Variants')
+      expect(absent.config?.groupTitle).toBeNull()
+    })
   })
 
   // The layout publishes the declaration; a definition blob that omits it must not collapse the slots.
@@ -87,7 +136,7 @@ describe('classificationStoreFilterSlots', () => {
     const localizedColumn: AvailableColumn = { ...column, localizable: true, locale: 'en' }
 
     const slotOf = (col: AvailableColumn, overrides: object): IDynamicFilter =>
-      classificationStoreFilterSlots(col, variantKey({ variants: null, ...overrides }))[0]
+      slotsOf(col, variantKey({ variants: null, ...overrides }))[0]
 
     it('offers a language to a key localized in a non-localized field', () => {
       expect(slotOf(column, { localized: true }).localizable).toBe(true)
@@ -107,8 +156,8 @@ describe('classificationStoreFilterSlots', () => {
   })
 
   it('tells the slots of one key apart and a slot of another key from them', () => {
-    const [metric, imperial, bare] = classificationStoreFilterSlots(column, variantKey())
-    const [other] = classificationStoreFilterSlots(column, variantKey({ id: 101 }))
+    const [metric, imperial, bare] = slotsOf(column, variantKey())
+    const [other] = slotsOf(column, variantKey({ id: 101 }))
 
     expect(new Set([metric, imperial, bare, other].map(filterSlotId)).size).toBe(4)
   })

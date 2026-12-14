@@ -6,6 +6,12 @@ title: Upgrade Information
 
 The following steps are necessary when updating to newer versions.
 
+## Upgrade to 2027.1.0
+
+- [Data Objects] Changed: `buildColumnPickerGroups` (SDK `@pimcore/studio-ui-bundle/modules/element`) now labels a column
+  that addresses a single Classification Store key as `<group title> - <key label>`, so a bundle matching on its label
+  text has to adjust. Columns addressing the Classification Store field itself, and every other column, keep their label.
+
 ## Upgrade to 2026.4.0
 
 - [Reports] Added: a report tab can carry parameter values and a language. `buildReportWidgetConfig(report, { parameters, language })`

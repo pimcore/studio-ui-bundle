@@ -90,6 +90,9 @@ const buildClassificationStoreColumns = (baseColumn: AvailableColumn, items, bat
           keyId: item.id,
           groupId: item.groupId,
           variant: variantName,
+          // the row's tag is built from this configuration, so the group half of its label travels with it
+          groupTitle: item.groupTitle ?? null,
+          groupTitleTranslated: item.groupTitleTranslated === true,
           fieldDefinition: variant === null ? itemDefinition : { ...itemDefinition, variants: declaredVariantsOf(variants) }
         }
       })
