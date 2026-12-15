@@ -15,10 +15,6 @@ import { PreviewModeBar } from './preview-mode-bar'
 import { PreviewModeSwitch } from './preview-mode-switch'
 import { useStyles } from './preview-mode-bar.styles'
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // renders the style factory with a fake token and returns the css text per class
 jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
   createStyles: (factory: any) => (props: any = { x: 0, y: 0 }) => {
@@ -52,7 +48,6 @@ jest.mock('@Pimcore/modules/element/components/language-selection/permission-bas
     >{value}</button>
   )
 }))
-
 
 const LanguageProbe = (): React.JSX.Element => {
   const { language } = usePreviewMode()

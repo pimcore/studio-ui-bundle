@@ -13,13 +13,6 @@ import { render, screen } from '@testing-library/react'
 import { PreviewModeProvider } from '@Pimcore/components/preview-mode/preview-mode-provider'
 import { AdvancedColumnForm } from './advanced-column-form'
 
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@Pimcore/components/form/form', () => {
   const Form: any = ({ children }: any): React.JSX.Element => <form>{children}</form>
   Form.Item = ({ children }: any): React.JSX.Element => <div>{children}</div>

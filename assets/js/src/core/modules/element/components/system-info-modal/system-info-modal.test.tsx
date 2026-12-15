@@ -90,10 +90,6 @@ jest.mock('@Pimcore/utils/date-time', () => ({
   formatDateTime: () => 'date'
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 const createDocument = (settingsData?: Record<string, unknown>): ISystemInfoModalData => ({
   id: 12,
   fullPath: '/gothia/en/about',

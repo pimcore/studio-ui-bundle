@@ -12,10 +12,6 @@ import { useState } from 'react'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { type DisplayManyToManyRelationValue, type ManyToManyRelationValue, useValue } from './use-value'
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@Pimcore/components/modal/alert-modal/hooks/use-alert-modal', () => ({
   useAlertModal: () => ({ warn: jest.fn() })
 }))

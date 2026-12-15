@@ -51,10 +51,6 @@ jest.mock('@Pimcore/components/icon-button/icon-button', () => ({
 jest.mock('@Pimcore/components/text/text', () => ({ Text: ({ children }: { children: React.ReactNode }) => <span>{ children }</span> }))
 jest.mock('antd', () => ({ Tag: ({ children }: { children: React.ReactNode }) => <span>{ children }</span> }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 const resolveField = (fieldKey: string): { storeId: number } | undefined =>
   fieldKey === 'cs' ? { storeId: 1 } : undefined
 

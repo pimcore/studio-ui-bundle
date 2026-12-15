@@ -15,14 +15,6 @@ import userEvent from '@testing-library/user-event'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { StackList } from './stack-list'
 
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: (...classNames: unknown[]) => classNames.filter(Boolean).join(' '), theme: {} })
-}))
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('../icon-button/icon-button', () => ({
   IconButton: React.forwardRef<HTMLButtonElement, Record<string, unknown>>(function IconButton (props, ref) {
     const { icon, theme, ...rest } = props

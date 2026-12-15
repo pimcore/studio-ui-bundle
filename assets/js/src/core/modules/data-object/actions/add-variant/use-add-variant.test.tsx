@@ -15,10 +15,6 @@ import { useAddVariant } from './use-add-variant'
 
 const mockModalInput = jest.fn()
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@sdk/app', () => ({
   useAppDispatch: () => jest.fn()
 }))

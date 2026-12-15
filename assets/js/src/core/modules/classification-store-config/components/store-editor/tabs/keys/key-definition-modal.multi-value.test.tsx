@@ -35,13 +35,6 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string, params?: Record<string, string>) => params?.name !== undefined ? `${key}:${params.name}` : key })
 }))
 
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
-
 jest.mock('@sdk/components', () => {
   const { Form: AntForm, Input: AntInput } = jest.requireActual('antd')
 

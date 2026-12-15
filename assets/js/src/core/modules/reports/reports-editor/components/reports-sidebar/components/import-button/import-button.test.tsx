@@ -44,12 +44,6 @@ const details = (name: string): BundleCustomReportsDetails => ({
 let storeDispatch: (action: unknown) => unknown = jest.fn()
 
 // antd-style ships untranspiled ESM, which jest does not transform.
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
 
 jest.mock('@Pimcore/app/store', () => ({
   useAppDispatch: () => storeDispatch,
@@ -80,10 +74,6 @@ jest.mock('@Pimcore/components/import-modal/import-modal', () => ({
       upload
     </button>
   )
-}))
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
 }))
 
 // eslint-disable-next-line import/first

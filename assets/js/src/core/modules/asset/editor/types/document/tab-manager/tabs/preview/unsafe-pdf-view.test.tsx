@@ -52,10 +52,6 @@ jest.mock('@sdk/components', () => ({
   Spin: () => <span />
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 describe('UnsafePdfView', () => {
   let openSpy: jest.SpyInstance
 

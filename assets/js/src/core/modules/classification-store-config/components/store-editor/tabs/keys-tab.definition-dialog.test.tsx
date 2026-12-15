@@ -30,9 +30,6 @@ function stub (): null {
   return null
 }
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
 jest.mock('antd', () => ({ theme: { useToken: () => ({ token: { paddingXS: 0, padding: 0 } }) } }))
 jest.mock('@Pimcore/app/config/app-config', () => ({ appConfig: { defaultPageSize: 10 } }))
 jest.mock('@Pimcore/app/store', () => ({ useAppDispatch: () => jest.fn() }))

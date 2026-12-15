@@ -14,10 +14,6 @@ import { type McpServerAccessGrant } from '../../mcp-servers-api-slice.gen'
 
 const GridContext = React.createContext<{ value: unknown[], onChange: (next: unknown[]) => void }>({ value: [], onChange: () => {} })
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // The users share list holds a service user name here on purpose: the Users grid must not
 // rely on the backend filtering service users out of it.
 const mockUserShareCollection = { items: [{ username: 'owner' }, { username: 'jane' }, { username: 'svc-c' }] }

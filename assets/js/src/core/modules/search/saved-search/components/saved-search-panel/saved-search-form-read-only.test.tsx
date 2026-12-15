@@ -13,7 +13,6 @@ import { render, screen } from '@testing-library/react'
 import { Form, Input, Switch } from 'antd'
 import { SavedSearchForm } from './saved-search-form'
 
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('./saved-search-panel.styles', () => ({ useStyles: () => ({ styles: {} }) }))
 jest.mock('@Pimcore/modules/search/provider/use-panel-draft-publisher', () => ({ usePanelDraftPublisher: () => jest.fn() }))
 jest.mock('@Pimcore/modules/user/user-api-slice-enhanced', () => ({ useUserGetShareCollectionQuery: () => ({ data: { items: [] } }) }))

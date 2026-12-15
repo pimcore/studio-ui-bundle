@@ -15,10 +15,6 @@ let element: Record<string, unknown> | null = null
 
 jest.mock('@Pimcore/app/router/router', () => ({ baseUrl: '' }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@Pimcore/app/depency-injection', () => ({
   useInjection: () => ({ getTabs: () => [] })
 }))

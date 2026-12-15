@@ -20,10 +20,6 @@ jest.mock('@Pimcore/modules/element/hooks/use-element-helper', () => ({
   useElementHelper: () => ({ openElement: jest.fn() })
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@Pimcore/components/flex/flex', () => ({
   Flex: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>
 }))

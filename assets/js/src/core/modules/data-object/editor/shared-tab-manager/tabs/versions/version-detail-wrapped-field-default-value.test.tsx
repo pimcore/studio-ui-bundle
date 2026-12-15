@@ -21,7 +21,6 @@
  */
 
 // antd-style ships untranspiled ESM, which is what the form barrel reaches for its styles
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => jest.requireActual('@test-utils/mocks/create-styles-mock'))
 // the barrel's own two routes into the application graph: the localisation item and the router
 jest.mock('@Pimcore/components/form/localisation/localized-fields/form-item/with-localized-fields-locale', () => ({
   withLocalizedFieldsLocale: (Component: unknown) => Component
@@ -38,7 +37,6 @@ jest.mock('@sdk/app', () => ({
 jest.mock('@sdk/modules/app', () => jest.requireActual('@test-utils/mocks/sdk-barrel-mock').sdkModulesAppMock)
 
 jest.mock('@Pimcore/app/i18n', () => ({ __esModule: true, default: { t: (key: string) => key } }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@Pimcore/modules/auth/hooks/use-user', () => ({ useUser: () => ({ user: { isAdmin: false } }) }))
 
 // the delegate's own widget and the store's editor widget, neither of which is on the path under test

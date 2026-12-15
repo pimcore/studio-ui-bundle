@@ -14,10 +14,6 @@ jest.mock('./quantity-value-range.styles', () => ({
   useStyles: () => ({ styles: { container: 'container', input: 'input' } })
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@Pimcore/modules/data-object/hooks/use-quantity-value-units', () => ({
   useQuantityValueUnits: () => ({
     getSelectOptions: () => [],

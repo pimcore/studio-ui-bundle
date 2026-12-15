@@ -33,12 +33,6 @@ const useStoreReplaceWarning = jest.fn((storeId: number, enabled: boolean) => co
 const importModal: { confirmUpload?: (files: File[]) => Promise<boolean> } = {}
 
 // antd-style ships untranspiled ESM, which jest does not transform.
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
 
 jest.mock('@Pimcore/modules/auth/permission-helper', () => ({
   isAllowed: (permission: string) => isAllowed(permission)
@@ -113,10 +107,6 @@ jest.mock('@sdk/components', () => ({
   Icon: ({ value }: any) => <i>{value}</i>,
   IconTextButton: ({ children, onClick }: any) => <button onClick={ onClick }>{children}</button>,
   useMessage: () => ({ success })
-}))
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
 }))
 
 // eslint-disable-next-line import/first

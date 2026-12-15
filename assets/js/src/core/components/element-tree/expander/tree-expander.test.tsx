@@ -22,10 +22,6 @@ jest.mock('../element-tree', () => ({
   TreeContext: jest.requireActual<typeof React>('react').createContext({})
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // icons resolve through the dependency injection container, which is not set up here
 jest.mock('@Pimcore/components/icon/icon', () => ({
   Icon: ({ value, className }: { value: string, className?: string }) => (

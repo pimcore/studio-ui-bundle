@@ -37,10 +37,6 @@ jest.mock('@sdk/components', () => ({
   TextArea: () => null
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 const {
   FieldDefinitionDataFormFields
 } = jest.requireActual('./field-defintion-data-form-fields')

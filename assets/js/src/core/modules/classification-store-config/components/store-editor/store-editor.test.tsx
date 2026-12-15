@@ -14,16 +14,6 @@
  */
 
 // antd-style ships untranspiled ESM, which jest does not transform; only the tab bar matters here.
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
 
 // Only reachable for closable tabs, and its import chain pulls in the whole SDK barrel
 jest.mock('@Pimcore/components/tabs/tab-context-menu', () => ({

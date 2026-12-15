@@ -14,7 +14,6 @@ import { PreviewModeProvider } from '@Pimcore/components/preview-mode/preview-mo
 import { SettingsProvider } from '@Pimcore/modules/asset/listing/decorator/column-configuration/view-layer/components/sidebar/tabs/grid-config/povider/settings/settings-provider'
 import { GridConfigList } from './grid-config-list'
 
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@Pimcore/components/stack-list/stack-list', () => ({
   StackList: ({ items, sortable }: any) => (
     <div data-sortable={ String(sortable) }>

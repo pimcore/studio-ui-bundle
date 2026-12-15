@@ -21,8 +21,6 @@ jest.mock('../item/with-annotation.styles', () => ({
   })
 }))
 
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
-
 // the Studio Tag reaches antd-style through Icon; the word it carries is what matters here
 jest.mock('@Pimcore/components/tag/tag', () => ({
   Tag: ({ children, className }: any) => <span className={ className }>{children}</span>

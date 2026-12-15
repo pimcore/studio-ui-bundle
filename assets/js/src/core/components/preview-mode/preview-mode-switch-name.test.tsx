@@ -13,17 +13,6 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { PreviewModeProvider } from './preview-mode-provider'
 import { PreviewModeSwitch } from './preview-mode-switch'
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
-
 const renderSwitch = (): void => {
   render(
     <PreviewModeProvider>

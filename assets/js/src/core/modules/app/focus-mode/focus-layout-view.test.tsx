@@ -15,20 +15,12 @@ import { useAppSelector } from '@sdk/app'
 import { getFocusInnerModelJson, initFocusMode } from './focus-mode'
 import { FocusLayoutView } from './focus-layout-view'
 
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {} })
-}))
-
 jest.mock('@sdk/app', () => ({
   useAppSelector: jest.fn()
 }))
 
 jest.mock('@Pimcore/modules/widget-manager/widget-manager-slice', () => ({
   selectInnerModel: jest.fn()
-}))
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
 }))
 
 jest.mock('@Pimcore/components/button/button', () => ({

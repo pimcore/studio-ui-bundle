@@ -8,10 +8,6 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // antd-style is untranspiled ESM and the real styles inject CSS jsdom cannot parse.
 jest.mock('@Pimcore/components/select/select.styles', () => ({
   useStyles: () => ({ styles: new Proxy({}, { get: (_target, name) => String(name) }) })

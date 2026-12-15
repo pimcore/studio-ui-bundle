@@ -8,14 +8,6 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: (...classNames: unknown[]) => classNames.filter(Boolean).join(' '), theme: {} })
-}))
-
 // The shared Form.Item wrappers namespace field names from the surrounding form contexts (group,
 // locale, list). Simulated here as a trap: the create-object form is standalone and must stay on
 // plain antd fields, otherwise its values would be registered under `localizedfields.<name>.en`

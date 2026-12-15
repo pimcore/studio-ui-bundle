@@ -21,10 +21,6 @@ jest.mock('@sdk/app', () => ({
   useAppSelector: () => undefined
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@Pimcore/modules/user/roles/roles-api-slice.gen', () => ({
   api: {
     endpoints: {

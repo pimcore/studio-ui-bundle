@@ -61,10 +61,6 @@ jest.mock('@sdk/components', () => ({
   useMessage: () => ({ success: jest.fn() })
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 const { ImportExportActions } = jest.requireActual('./import-export-actions')
 
 const uploadSucceeds = (): void => {

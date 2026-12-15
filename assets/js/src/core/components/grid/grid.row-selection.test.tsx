@@ -15,9 +15,6 @@ import { Grid } from './grid'
 
 // antd-style is untranspiled ESM — every `.styles.ts` in the render tree goes through this
 // factory, so stubbing it here avoids mocking each `.styles.ts` file individually
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: (...classNames: unknown[]) => classNames.filter(Boolean).join(' '), theme: {} })
-}))
 
 // Pulls in the untranspiled ESM styles of the antd table
 jest.mock('@Pimcore/modules/ant-design/hooks/use-css-component-hash', () => ({
@@ -27,10 +24,6 @@ jest.mock('@Pimcore/modules/ant-design/hooks/use-css-component-hash', () => ({
 // The grid styles come from antd-style directly, which needs the antd theme token
 jest.mock('./grid.styles', () => ({
   useStyles: () => ({ styles: { grid: 'grid', disabledGrid: 'disabled-grid', headerRow: 'header-row' } })
-}))
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
 }))
 
 // The grid resolves the cell types through the container

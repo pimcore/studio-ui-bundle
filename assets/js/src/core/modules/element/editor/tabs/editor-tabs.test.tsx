@@ -39,12 +39,6 @@ jest.mock('@Pimcore/modules/element/components/element-toolbar/element-toolbar',
 
 // The `.styles` files pull in antd-style's untranspiled ESM build, which jest does not
 // transform. Only the tab selection asserted below matters here.
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
 
 // The icon component resolves its registry through the DI container, which only exists in
 // the running app, and is irrelevant to what is asserted here.

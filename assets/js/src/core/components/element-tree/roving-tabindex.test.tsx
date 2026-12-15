@@ -10,9 +10,6 @@
 
 // antd-style is untranspiled ESM — every `.styles.ts` in the render tree goes through this
 // factory, so stubbing it here avoids mocking each `.styles.ts` file individually
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: (...classNames: unknown[]) => classNames.filter(Boolean).join(' '), theme: {} })
-}))
 
 jest.mock('@Pimcore/components/icon/icon', () => ({
   Icon: (): null => null
@@ -58,7 +55,6 @@ import { TreeNode as TreeNodeComponent } from './node/tree-node'
 import { type DataTransformerReturnType, type DataTransformerSourceNode, type NodeApiHookReturnType } from './types/node-api-hook'
 // eslint-disable-next-line import/first
 import { type NodeState } from './hooks/use-element-tree-node'
-
 
 const permissions = {
   list: true,

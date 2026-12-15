@@ -28,7 +28,6 @@ jest.mock('@Pimcore/modules/user/roles/roles-api-slice-enhanced', () => ({
   useRoleGetShareCollectionQuery: () => ({ data: mockRoleList })
 }))
 jest.mock('@Pimcore/modules/auth/hooks/use-user', () => ({ useUser: () => ({ id: 9 }) }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('../../report-configuration.styles', () => ({ useStyles: () => ({ styles: {} }) }))
 jest.mock('@Pimcore/components/users-roles-dropdown/users-roles-dropdown.styles', () => ({ useStyles: () => ({ styles: {} }) }))
 

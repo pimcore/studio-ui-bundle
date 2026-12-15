@@ -17,10 +17,6 @@ import { type AbstractDocumentEditableDefinition } from '@Pimcore/modules/elemen
 import { type DialogConfig } from './types'
 import { type ValueType } from '@Pimcore/app/public-api/document-editor-iframe/editable-data/editable-data'
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@sdk/components', () => ({
   WindowModal: ({ children, onOk, onCancel, okText, cancelText }: React.ComponentProps<typeof WindowModal>) => (
     <div>

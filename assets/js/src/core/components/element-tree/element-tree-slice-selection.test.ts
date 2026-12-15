@@ -11,15 +11,12 @@
 /* eslint-disable max-lines */
 // antd-style is untranspiled ESM - the icon component pulled in via the lock action goes
 // through this factory. Same mock upstream uses in element-tree-slice.test.ts.
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: (...classNames: unknown[]) => classNames.filter(Boolean).join(' '), theme: {} })
-}))
 
-// eslint-disable-next-line import/first
+ 
 import { type Reducer } from '@reduxjs/toolkit'
-// eslint-disable-next-line import/first
+ 
 import { injectSliceWithState, type RootState } from '@sdk/app'
-// eslint-disable-next-line import/first
+ 
 import {
   clearSelection,
   deselectNodes,

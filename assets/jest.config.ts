@@ -22,7 +22,8 @@ const config: Config = {
   },
   setupFilesAfterEnv: [
     '@testing-library/jest-dom',
-    './js/test-utils/jest-setup.ts'
+    './js/test-utils/jest-setup.ts',
+    './js/test-utils/global-mocks.ts'
   ],
   moduleNameMapper: {
     '^.+\\.inline\\.svg\\?react$': '<rootDir>/js/test-utils/mocks/svg-react-mock.tsx',

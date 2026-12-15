@@ -12,7 +12,6 @@ import React from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { FileDropZone } from './file-drop-zone'
 
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('./file-drop-zone.styles', () => ({
   useStyle: () => ({ styles: new Proxy({}, { get: (_, key) => String(key) }) })
 }))

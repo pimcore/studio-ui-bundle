@@ -15,10 +15,6 @@ import userEvent from '@testing-library/user-event'
 import type { Tag } from '@Pimcore/modules/element/editor/shared-tab-manager/tabs/tags/tags-api-slice.gen'
 import { EditTagModal } from './edit-tag-modal'
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // The Studio form controls wrap the AntD ones, but their `.styles` files reach antd-style's
 // untranspiled ESM and their import tree pulls in the whole app. The AntD controls they wrap stand
 // in for them, so the form, the name input and the destination select behave as they do in the app.

@@ -30,7 +30,6 @@ jest.mock('@Pimcore/components/input-number/input-number', () => jest.requireAct
 jest.mock('./service-user-list.styles', () => ({
   useStyles: () => ({ styles: {}, cx: (...names: unknown[]) => names.filter(Boolean).join(' ') })
 }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
 const DAY = 86400
 const NOW = 1_800_000_000

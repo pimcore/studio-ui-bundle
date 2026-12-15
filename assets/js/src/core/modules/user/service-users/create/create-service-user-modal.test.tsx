@@ -54,7 +54,6 @@ jest.mock('@Pimcore/components/input-number/input-number', () => jest.requireAct
 jest.mock('@Pimcore/components/alert/alert', () => jest.requireActual('@test-utils/mocks/studio-component-mocks'))
 jest.mock('@Pimcore/components/button/button', () => jest.requireActual('@test-utils/mocks/studio-component-mocks'))
 jest.mock('@Pimcore/components/formatted-date-time/formatted-date-time', () => jest.requireActual('@test-utils/mocks/studio-component-mocks'))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
 const credentials = { serviceUserId: 9, clientId: 'svc_9', clientSecret: 'secret-9' }
 const accessToken = { token: 'pmcp_shown-once', expiresAt: 1_800_000_000 }

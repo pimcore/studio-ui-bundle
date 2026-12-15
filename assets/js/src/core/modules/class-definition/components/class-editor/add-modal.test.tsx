@@ -66,10 +66,6 @@ jest.mock('@sdk/components', () => {
   }
 })
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 describe('ClassDefinitionsAddModal', () => {
   beforeEach(() => {
     jest.clearAllMocks()

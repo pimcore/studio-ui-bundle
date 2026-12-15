@@ -16,14 +16,6 @@ import { GridConfigModal } from './grid-config-modal'
 import { GridConfigList } from './grid-config-list'
 import { SaveForm } from './forms/save-form'
 
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
-
 // modal shell
 jest.mock('./grid-config-modal.styles', () => ({ useStyles: () => ({ styles: {} }) }))
 jest.mock('@Pimcore/components/modal/modal', () => ({ Modal: ({ children, title }: any) => <div>{title}{children}</div> }))

@@ -8,7 +8,6 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-
 /**
  * The regression this guards: a Save/Publish click reads the modified-attributes map
  * synchronously and clears it once the save comes back - but that save can run much
@@ -17,7 +16,6 @@
  * typed in that window, since nothing else carries it to the backend. See
  * save-buttons.tsx's handleSaveClick, the only caller that passes a snapshot.
  */
-
 
 import React from 'react'
 import { act, render, screen } from '@testing-library/react'
@@ -30,10 +28,6 @@ let mockSettings: Record<string, unknown> = {}
 jest.mock('lodash', () => ({
   ...jest.requireActual('lodash'),
   debounce: (fn: (...args: unknown[]) => unknown) => fn
-}))
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
 }))
 
 jest.mock('@Pimcore/modules/data-object/hooks/use-data-object-draft', () => ({

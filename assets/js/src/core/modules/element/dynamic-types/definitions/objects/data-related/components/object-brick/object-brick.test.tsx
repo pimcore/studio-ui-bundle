@@ -114,7 +114,6 @@ jest.mock('../block/object-block-content', () => {
 })
 
 // the restore action in the block header, reduced to what the test reads
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@Pimcore/modules/data-object/components/restore-inheritance-button.styles', () => ({ useStyles: () => ({ styles: {} }) }))
 jest.mock('@Pimcore/modules/data-object/components/restore-inheritance-label-extra.styles', () => ({ useStyles: () => ({ styles: {} }) }))
 jest.mock('@Pimcore/components/divider/divider', () => ({ Divider: () => null }))

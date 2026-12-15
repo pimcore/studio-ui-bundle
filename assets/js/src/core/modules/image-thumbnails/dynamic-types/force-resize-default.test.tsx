@@ -33,7 +33,6 @@ jest.mock('@Pimcore/components/flex/flex', () => ({ Flex: ({ children }: { child
 jest.mock('@Pimcore/components/input-number/input-number', () => ({ InputNumber: () => null }))
 jest.mock('@Pimcore/components/select/select', () => ({ Select: () => null }))
 jest.mock('@Pimcore/components/switch/switch', () => ({ Switch: () => null }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
 // numbered lists (field collections) register a field without initial value as null,
 // which the thumbnail adapter rejects for its non-nullable bool $forceResize parameter

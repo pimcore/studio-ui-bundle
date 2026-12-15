@@ -13,7 +13,6 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { type McpServer } from '../../mcp-servers-api-slice.gen'
 import { McpServerEditor } from './mcp-server-editor'
 
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@Pimcore/components/form/form', () => {
   const Form = ({ children }: { children: React.ReactNode }): React.JSX.Element => <>{children}</>
   Form.useForm = () => [{ setFieldValue: () => {}, setFieldsValue: () => {} }]

@@ -11,10 +11,6 @@
 import React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // the styles module reaches antd-style's untranspiled ESM core; class names play no role here
 jest.mock('./details.styles', () => ({
   useStyle: () => ({ styles: {} })

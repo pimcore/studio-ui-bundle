@@ -20,10 +20,6 @@ interface MockSelectProps {
 
 let queryResult: { data?: { items: Array<Record<string, unknown>> }, isFetching: boolean, refetch: jest.Mock }
 
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: (...classNames: unknown[]) => classNames.filter(Boolean).join(' '), theme: {} })
-}))
-
 jest.mock('@Pimcore/components/icon/icon', () => ({
   Icon: (): null => null
 }))
@@ -40,10 +36,6 @@ jest.mock('@Pimcore/modules/app/error-handler', () => {
     isApiErrorData: (error: unknown) => typeof error === 'object' && error !== null && 'status' in error
   }
 })
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
 
 jest.mock('./properties-api-slice-enhanced', () => ({
   usePropertyGetCollectionQuery: () => queryResult

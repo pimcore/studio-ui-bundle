@@ -26,7 +26,6 @@ jest.mock('@Pimcore/components/modal/form-modal/hooks/use-form-modal', () => ({
 jest.mock('@Pimcore/components/button/button', () => ({
   Button: ({ children, onClick }: { children: React.ReactNode, onClick: () => void }) => <button onClick={ onClick }>{children}</button>
 }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
 // eslint-disable-next-line import/first
 import React from 'react'

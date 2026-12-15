@@ -10,10 +10,6 @@
 
 import type { DragEndEvent } from '@dnd-kit/core'
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // antd-style is untranspiled ESM and the real styles inject CSS jsdom cannot parse.
 jest.mock('../../select.styles', () => ({
   useStyles: () => ({ styles: new Proxy({}, { get: (_target, name) => String(name) }) })

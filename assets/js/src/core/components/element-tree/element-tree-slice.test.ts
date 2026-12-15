@@ -9,9 +9,6 @@
  */
 
 // antd-style is untranspiled ESM — the icon component pulled in via the lock action goes through this factory
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: (...classNames: unknown[]) => classNames.filter(Boolean).join(' '), theme: {} })
-}))
 
 jest.mock('@sdk/app', () => ({
   injectSliceWithState: jest.fn()

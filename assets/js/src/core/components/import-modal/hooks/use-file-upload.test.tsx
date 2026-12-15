@@ -32,10 +32,6 @@ jest.mock('@Pimcore/modules/app/error-handler', () => ({
   ApiError: jest.requireActual('@Pimcore/modules/app/error-handler/classes/api-error').default
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // eslint-disable-next-line import/first
 import axios from 'axios'
 // eslint-disable-next-line import/first

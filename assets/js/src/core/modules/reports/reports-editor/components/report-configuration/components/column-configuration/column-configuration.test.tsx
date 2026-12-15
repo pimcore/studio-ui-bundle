@@ -16,7 +16,6 @@ import { ColumnConfiguration } from './column-configuration'
 
 const mockGridProps = jest.fn()
 
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('../../report-configuration.styles', () => ({ useStyles: () => ({ styles: {} }) }))
 jest.mock('@Pimcore/components/form/form-kit', () => ({
   FormKit: { Panel: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }

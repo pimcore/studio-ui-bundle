@@ -37,8 +37,6 @@ jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => {
   }
 })
 
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
-
 jest.mock('@Pimcore/components/tag/tag', () => ({
   Tag: ({ children, className }: any) => <span className={ className }>{children}</span>
 }))

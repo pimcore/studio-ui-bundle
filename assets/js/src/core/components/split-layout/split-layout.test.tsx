@@ -22,8 +22,6 @@ import {
 import { SplitLayout } from './split-layout'
 import { SplitLayoutItem } from './components/item/split-layout-item'
 
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => jest.requireActual('@test-utils/mocks/create-styles-mock'))
-
 const left = { size: 25, minSize: 415, children: <p>left</p> }
 const right = { size: 75, children: <p>right</p> }
 
