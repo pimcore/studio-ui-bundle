@@ -50,6 +50,13 @@ Verify behaviour against the target branch, callers, tests and configuration.
   declarations and the federated runtime. Check shared React, store and
   container identity across host and plugin. An internal alias resolving in
   Jest alone does not establish that an installed plugin can load the export.
+- When changing the implementation behind a public service, interface or
+  extension point, check whether existing consumers outside the repository
+  retain the behavioural and security guarantees of the previous
+  implementation, such as validation, sanitization or read-only restrictions
+  it enforced. Migrating all in-repository callers does not establish
+  compatibility for external consumers. Distinguish demonstrated regressions
+  from risks that depend on external usage.
 - For a break, identify the affected consumer and migration. Check the
   release branch and milestone, applicable BC-BREAK label, deprecation or
   compatibility path, and the relevant section of [Upgrade Information](doc/06_Upgrade.md).
@@ -100,6 +107,13 @@ Verify behaviour against the target branch, callers, tests and configuration.
   keyboard operation, focus restoration and disabled states. Include stories
   for shared UI components. For large grids and trees, demonstrate the extra
   requests or renders before reporting a performance regression.
+- When a change introduces or modifies user-facing translations, check
+  each affected locale against its own linguistic conventions and existing
+  terminology, including capitalization, grammar, pluralization and
+  interpolation. Do not assume that conventions from the source language
+  apply to every locale. Treat demonstrable language errors as user-facing
+  defects. Group equivalent findings across locales into a single comment
+  where practical.
 
 ### Security and server integration
 
