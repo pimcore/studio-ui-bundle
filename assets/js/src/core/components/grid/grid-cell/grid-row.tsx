@@ -9,7 +9,7 @@
  */
 
 import React, { type CSSProperties, useCallback, useLayoutEffect, useMemo, useRef } from 'react'
-import { type Row } from '@tanstack/react-table'
+import type { Row } from '@Pimcore/components/grid/grid-table'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { isNull } from 'lodash'

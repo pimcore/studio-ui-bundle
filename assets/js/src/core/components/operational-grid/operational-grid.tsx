@@ -13,7 +13,7 @@ import React from 'react'
 import { Grid } from '../grid/grid'
 import { OperationalGridProvider, useOperationalGridContext } from './provider/operational-grid-provider'
 import { useOperations } from './hooks/use-operations'
-import { type ColumnDef } from '@tanstack/react-table'
+import type { ColumnDef } from '@Pimcore/components/grid/grid-table'
 
 export interface OperationalGridProps extends Omit<GridProps, 'data' | 'onUpdateCellData'> {
   value?: GridProps['data'] | null

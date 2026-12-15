@@ -136,7 +136,7 @@
     "@module-federation/enhanced": "^2.9.3",
     "@reduxjs/toolkit": "^2.14.0",
     "@rspack/plugin-react-refresh": "^1.5.1",
-    "@tanstack/react-table": "^8.20.5",
+    "@tanstack/react-table": "^9.3.1",
     "@tanstack/react-virtual": "^3.13.12",
     "@types/dompurify": "^3.2.0",
     "@types/leaflet": "^1.9.14",

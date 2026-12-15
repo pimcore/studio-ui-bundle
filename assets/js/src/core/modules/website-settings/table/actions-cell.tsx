@@ -9,7 +9,7 @@
  */
 
 import React from 'react'
-import { type CellContext } from '@tanstack/react-table'
+import type { CellContext } from '@Pimcore/components/grid/grid-table'
 import { Flex, IconButton } from '@sdk/components'
 import { useWebsiteSetting } from '../hooks/use-website-settings'
 import { type WebsiteSettingRow } from '../website-settings-container'

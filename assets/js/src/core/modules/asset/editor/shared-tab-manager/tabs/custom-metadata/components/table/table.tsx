@@ -10,7 +10,7 @@
 
 import React, { useContext, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { createColumnHelper } from '@tanstack/react-table'
+import { createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import { type CustomMetadata as CustomMetadataApi, useAssetCustomMetadataGetByIdQuery } from '@Pimcore/modules/asset/asset-api-slice-enhanced'
 import { Grid } from '@Pimcore/components/grid/grid'
 import { AssetContext } from '@Pimcore/modules/asset/asset-provider'

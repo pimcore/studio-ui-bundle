@@ -11,7 +11,7 @@
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { has, isUndefined, uniqBy } from 'lodash'
-import { type RowSelectionState } from '@tanstack/react-table'
+import type { RowSelectionState } from '@Pimcore/components/grid/grid-table'
 import { Refetch } from '../refetch/refetch'
 import { Pagination } from '../pagination/pagination'
 import { Split } from '@Pimcore/components/split/split'

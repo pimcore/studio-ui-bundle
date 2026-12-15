@@ -11,7 +11,7 @@
 import React, { useState } from 'react'
 import { type Meta } from '@storybook/react'
 import { Grid } from './grid'
-import { createColumnHelper } from '@tanstack/react-table'
+import { type ColumnDef, createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import { DefaultCell } from './columns/default-cell'
 import { type GridProps } from '@Pimcore/types/components/types'
 
@@ -59,7 +59,7 @@ const data: User[] = [
 
 const columnHelper = createColumnHelper<User>()
 
-const columns = [
+const columns: Array<ColumnDef<User, any>> = [
   columnHelper.accessor('firstname', {}),
   columnHelper.accessor('lastname', {
     cell: info => <b><DefaultCell { ...info } /></b>
@@ -89,7 +89,7 @@ export const ModifiedColumns = {
   }
 }
 
-const editableColumns = [
+const editableColumns: Array<ColumnDef<User, any>> = [
   columnHelper.accessor('firstname', {
     meta: {
       editable: true

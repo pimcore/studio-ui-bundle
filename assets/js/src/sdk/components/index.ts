@@ -113,6 +113,27 @@ export * from '@Pimcore/components/geo-map/geo-map'
 export * from '@Pimcore/components/geo-point-picker/geo-point-picker'
 export * from '@Pimcore/components/geo-poly-drawer/geo-poly-drawer'
 export * from '@Pimcore/components/grid/grid'
+// `Header` is left out on purpose: the SDK already exports the `Header` component, so the table header type is published as `GridHeader`
+export {
+  type AccessorColumnDef,
+  type AccessorFnColumnDef,
+  type AccessorKeyColumnDef,
+  type Cell,
+  type CellContext,
+  type Column,
+  type ColumnDef,
+  type ColumnMeta,
+  createColumnHelper,
+  type GridFeatures,
+  gridFeatures,
+  type Header as GridHeader,
+  type HeaderContext,
+  type IdentifiedColumnDef,
+  type Row,
+  type RowSelectionState,
+  type Table,
+  type TableOptions
+} from '@Pimcore/components/grid/grid-table'
 export * from '@Pimcore/components/grid/columns/default-cell'
 export * from '@Pimcore/components/grid/columns/helpers'
 export * from '@Pimcore/components/grid-button/grid-button'

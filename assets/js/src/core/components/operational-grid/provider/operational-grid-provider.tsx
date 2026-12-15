@@ -10,7 +10,7 @@
 
 import React, { createContext } from 'react'
 import { type GridProps } from '@Pimcore/types/components/types'
-import { type ColumnDef } from '@tanstack/react-table'
+import type { ColumnDef } from '@Pimcore/components/grid/grid-table'
 
 export interface IOperationalGridContext {
   value: GridProps['data']

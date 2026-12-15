@@ -11,7 +11,7 @@
 import React from 'react'
 import { Box, Flex, Tooltip } from '@sdk/components'
 import { Grid } from '@Pimcore/components/grid/grid'
-import { createColumnHelper } from '@tanstack/react-table'
+import { createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import { useTranslation } from 'react-i18next'
 import { type ElementUsageItem } from '../../usage-api-slice.gen'
 import { type ElementInfo } from '@sdk/modules/element'

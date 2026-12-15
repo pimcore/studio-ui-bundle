@@ -10,7 +10,7 @@
 
 import React, { useState } from 'react'
 import { Grid } from '@Pimcore/components/grid/grid'
-import { createColumnHelper } from '@tanstack/react-table'
+import { createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import { useTranslation } from 'react-i18next'
 import { type DataProperty } from '@Pimcore/modules/element/draft/hooks/use-properties'
 import { type PredefinedProperty } from '@Pimcore/modules/element/editor/shared-tab-manager/tabs/properties/properties-api-slice-enhanced'

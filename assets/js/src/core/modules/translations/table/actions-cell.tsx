@@ -9,7 +9,7 @@
  */
 
 import React from 'react'
-import { type CellContext } from '@tanstack/react-table'
+import type { CellContext } from '@Pimcore/components/grid/grid-table'
 import { Flex, IconButton } from '@sdk/components'
 import { useTranslation } from '../hooks/use-translation'
 import { type TranslationRow } from '../helpers/translation-helpers'

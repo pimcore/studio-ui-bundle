@@ -10,7 +10,8 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { isNil, isNull, isUndefined } from 'lodash'
-import { type AccessorFnColumnDef, createColumnHelper, type SortingState } from '@tanstack/react-table'
+import { type SortingState } from '@tanstack/react-table'
+import { type AccessorFnColumnDef, createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import { useTranslation } from 'react-i18next'
 import { isEmptyValue } from '@Pimcore/utils/type-utils'
 import { ReportChart } from '@Pimcore/modules/reports/reports-view/components/report-chart/report-chart'

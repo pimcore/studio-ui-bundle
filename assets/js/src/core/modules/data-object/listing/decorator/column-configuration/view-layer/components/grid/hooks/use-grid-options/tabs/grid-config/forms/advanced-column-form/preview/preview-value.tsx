@@ -13,7 +13,7 @@ import { useInjection } from '@Pimcore/app/depency-injection'
 import { GridContentRenderer } from '@Pimcore/components/grid-content-renderer/grid-content-renderer'
 import { Grid } from '@Pimcore/components/grid/grid'
 import { type DynamicTypeGridCellRegistry } from '@Pimcore/modules/element/dynamic-types/definitions/grid-cell/dynamic-type-grid-cell-registry'
-import { createColumnHelper } from '@tanstack/react-table'
+import { createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import React from 'react'
 
 export interface PreviewValueProps {

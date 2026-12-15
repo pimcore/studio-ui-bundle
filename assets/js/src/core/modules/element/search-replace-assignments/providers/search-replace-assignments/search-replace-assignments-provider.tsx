@@ -10,7 +10,7 @@
 
 import React, { createContext, useContext, type ReactNode, useState, useEffect, useMemo, useRef } from 'react'
 import { type ManyToOneRelationValue } from '@Pimcore/components/many-to-one-relation/many-to-one-relation'
-import { type RowSelectionState } from '@tanstack/react-table'
+import type { RowSelectionState } from '@Pimcore/components/grid/grid-table'
 import { type ElementType } from '@Pimcore/types/enums/element/element-type'
 import { api, type ElementUsageItem, type ElementUsageBaseItem } from '../../usage-api-slice-enhanced'
 import { container } from '@Pimcore/app/depency-injection'

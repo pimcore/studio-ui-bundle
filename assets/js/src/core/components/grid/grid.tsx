@@ -18,22 +18,18 @@ import type { AssetGetGridApiResponse } from '@Pimcore/modules/asset/asset-api-s
 import { type DynamicTypeGridCellRegistry } from '@Pimcore/modules/element/dynamic-types/definitions/grid-cell/dynamic-type-grid-cell-registry'
 import { type GridProps } from '@Pimcore/types/components/types'
 import {
-  type CellContext,
-  type Column,
-  type ColumnDef,
+  type CellData,
   type ColumnResizeMode,
-  type ColumnSizingInfoState,
+  type columnResizingState,
   flexRender,
   functionalUpdate,
-  getCoreRowModel,
-  getSortedRowModel,
-  type Row,
   type RowData,
-  type RowSelectionState,
   type SortingState,
-  type TableOptions,
-  useReactTable
+  type TableFeatures,
+  type Updater,
+  useTable
 } from '@tanstack/react-table'
+import { type CellContext, type Column, type ColumnDef, type GridFeatures, gridFeatures, type Row, type RowSelectionState, type TableOptions } from './grid-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Checkbox, ConfigProvider, Skeleton } from 'antd'
 import { type CheckboxChangeEvent } from 'antd/es/checkbox'
@@ -70,10 +66,10 @@ export interface ColumnMetaType {
 
 declare module '@tanstack/react-table' {
    
-  export interface ColumnMeta<TData extends RowData, TValue> extends ColumnMetaType { }
+  export interface ColumnMeta<TFeatures extends TableFeatures, TData extends RowData, TValue extends CellData> extends ColumnMetaType { }
 
    
-  export interface TableMeta<TData extends RowData> {
+  export interface TableMeta<TFeatures extends TableFeatures, TData extends RowData> {
     onUpdateCellData?: ({ rowIndex, columnId, value }: { rowIndex: number, columnId: string, value: any, rowData: TData, meta?: Record<string, any> }) => void
     onSelectionCheckboxChange?: (event: CheckboxChangeEvent, row: Row<TData>) => void
   }
@@ -220,9 +216,10 @@ export const Grid = ({
   }, [columns, isRowSelectionEnabled, rowSelectionColumn, enableRowDrag, selectedRows])
 
   const tableProps: TableOptions<any> = useMemo(() => ({
+    features: gridFeatures,
     data,
     state: {
-      rowSelection,
+      rowSelection: rowSelection as Record<string, true>,
       sorting: internalSorting
     },
     columns,
@@ -230,8 +227,8 @@ export const Grid = ({
     defaultColumn: {
       cell: DefaultCell
     },
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
+    // the grid selects a range itself (see selectRowRange), so the handler must not do it a second time
+    enableRowRangeSelection: false,
     enableRowSelection: isRowSelectionEnabled,
     enableMultiRowSelection: enableMultipleRowSelection,
     onRowSelectionChange: updateRowSelection,
@@ -265,12 +262,12 @@ export const Grid = ({
     tableProps.columnResizeMode = columnResizeMode
   }
 
-  const [columnSizingInfo, setColumnSizingInfo] = useState<ColumnSizingInfoState>()
+  const [columnResizing, setColumnResizing] = useState<columnResizingState>()
 
-  tableProps.onColumnSizingInfoChange = (updater) => {
+  tableProps.onColumnResizingChange = (updater) => {
     // Update your own state with the new column sizing info
-    const newValue = functionalUpdate(updater, columnSizingInfo)
-    const previousResizingColumn = columnSizingInfo?.isResizingColumn
+    const newValue = functionalUpdate(updater, columnResizing)
+    const previousResizingColumn = columnResizing?.isResizingColumn
 
     if (tableAutoWidth && typeof newValue !== 'undefined' && typeof newValue?.isResizingColumn === 'string') {
       const column = table.getColumn(newValue.isResizingColumn)
@@ -289,13 +286,13 @@ export const Grid = ({
           }
         }
 
-        setColumnSizingInfo(newValue)
+        setColumnResizing(newValue)
         setTableAutoWidth(false)
         return
       }
     }
 
-    setColumnSizingInfo(updater)
+    setColumnResizing(updater)
 
     if (
       !isUndefined(props.onColumnResizeEnd) &&
@@ -308,7 +305,7 @@ export const Grid = ({
         props.onColumnResizeEnd({
           columnId: previousResizingColumn,
           width: column.getSize(),
-          columnSizing: table.getState().columnSizing
+          columnSizing: table.store.state.columnSizing
         })
       }
     }
@@ -329,7 +326,7 @@ export const Grid = ({
     }
   }, [columns, tableAutoWidth])
 
-  const table = useReactTable(tableProps)
+  const table = useTable(tableProps)
 
   const onFocusCell = useCallback((cell: GridCellReference) => {
     setActiveCell(cell)
@@ -423,7 +420,7 @@ export const Grid = ({
     })
   }
 
-  const columnSizingKey = JSON.stringify(table.getState().columnSizing)
+  const columnSizingKey = JSON.stringify(table.state.columnSizing)
 
   const renderRows = (): React.JSX.Element[] => {
     const rowsData = isEnableRowVirtualizer
@@ -597,8 +594,9 @@ export const Grid = ({
     return memoModifiedCells.filter(({ rowIndex: rIndex }) => String(rIndex) === String(rowIndex)) ?? []
   }
 
-  function updateRowSelection (selectedRows: RowSelectionState): void {
-    props.onSelectedRowsChange?.(selectedRows)
+  function updateRowSelection (selectedRows: Updater<Record<string, true>>): void {
+    // TanStack hands over a state value or an updater function; the consumers pass React state setters, which take both
+    props.onSelectedRowsChange?.(selectedRows as RowSelectionState)
   }
 
   function onSelectionCheckboxChange (event: CheckboxChangeEvent, row: Row<any>): void {
@@ -619,14 +617,14 @@ export const Grid = ({
       return false
     }
 
-    const rangeSelection: RowSelectionState = { ...table.getState().rowSelection }
+    const rangeSelection: RowSelectionState = { ...table.store.state.rowSelection }
 
     rows
       .slice(Math.min(anchorIndex, targetIndex), Math.max(anchorIndex, targetIndex) + 1)
       .filter(row => row.getCanSelect())
       .forEach(row => { rangeSelection[row.id] = true })
 
-    table.setRowSelection(rangeSelection)
+    table.setRowSelection(rangeSelection as Record<string, true>)
 
     return true
   }
@@ -647,7 +645,7 @@ export const Grid = ({
           <div style={ { display: 'Flex', alignItems: 'center', justifyContent: 'center', width: '100%' } }>
             <Checkbox
               checked={ table.getIsAllRowsSelected() }
-              indeterminate={ table.getIsSomeRowsSelected() }
+              indeterminate={ table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected() }
               onChange={ table.getToggleAllRowsSelectedHandler() }
             />
           </div>

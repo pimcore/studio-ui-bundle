@@ -9,7 +9,7 @@
  */
 
 import React, { createContext, useCallback, useContext, useState, type ReactNode, useMemo } from 'react'
-import { type AccessorFnColumnDef } from '@tanstack/react-table'
+import type { AccessorFnColumnDef } from '@Pimcore/components/grid/grid-table'
 import { isUndefined } from 'lodash'
 
 interface IColumnsContext {

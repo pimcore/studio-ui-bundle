@@ -11,7 +11,7 @@
 import React from 'react'
 import { useTheme } from 'antd-style'
 import { useTranslation } from 'react-i18next'
-import { type RowSelectionState } from '@tanstack/react-table'
+import type { RowSelectionState } from '@Pimcore/components/grid/grid-table'
 import { Flex } from '@Pimcore/components/flex/flex'
 import { Grid } from '@Pimcore/components/grid/grid'
 import { Text } from '@Pimcore/components/text/text'

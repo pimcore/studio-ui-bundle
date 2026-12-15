@@ -10,7 +10,7 @@
 
 import React, { useCallback, useMemo } from 'react'
 import { Grid, type GridCellReference } from '@Pimcore/components/grid/grid'
-import { type ColumnDef, createColumnHelper } from '@tanstack/react-table'
+import { type ColumnDef, createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import { type TableValue } from '../../hooks/use-table-value'
 
 interface TableGridProps {

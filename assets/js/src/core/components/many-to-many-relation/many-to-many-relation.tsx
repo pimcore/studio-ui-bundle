@@ -9,7 +9,7 @@
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import type { ColumnDef, RowSelectionState } from '@tanstack/react-table'
+import type { RowSelectionState, ColumnDef } from '@Pimcore/components/grid/grid-table'
 import { isEqual, isNil } from 'lodash'
 import { Droppable } from '@Pimcore/components/drag-and-drop/droppable'
 import { getDraggedElements, toElementType } from '@Pimcore/components/drag-and-drop/element-drag'

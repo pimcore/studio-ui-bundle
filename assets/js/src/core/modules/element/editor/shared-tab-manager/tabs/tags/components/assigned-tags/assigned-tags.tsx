@@ -10,7 +10,7 @@
 
 import React from 'react'
 import { Flex } from 'antd'
-import { createColumnHelper } from '@tanstack/react-table'
+import { createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import { useTranslation } from 'react-i18next'
 import { type Tag, useTagUnassignFromElementMutation } from '@Pimcore/modules/element/editor/shared-tab-manager/tabs/tags/tags-api-slice-enhanced'
 import { Grid } from '@Pimcore/components/grid/grid'

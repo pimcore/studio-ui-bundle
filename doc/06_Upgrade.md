@@ -38,6 +38,33 @@ The following steps are necessary when updating to newer versions.
     `@reduxjs/toolkit/src/...`, `@reduxjs/toolkit/dist/...` or `@storybook/react/*`, and the published type
     declarations now reference `@reduxjs/toolkit/query/react` instead of `@reduxjs/toolkit/dist/query/react`.
 
+- [Dependencies] BC-BREAK: `@tanstack/react-table` is now `^9.3` (was `^8.20`). TanStack Table 9 is ESM only, declares
+  the table features it uses, and puts the feature set in front of the type parameters. The Studio grid is built with
+  one feature set (sorting, row selection, column sizing, column resizing, column visibility, column order); the
+  Studio and the SDK publish the v8-shaped types and `createColumnHelper` bound to it, so most column definitions keep
+  compiling unchanged. A plugin has to move to the same major: two versions of the library cannot share a table, and a
+  column definition written for v8 is not read by the v9 grid. Changes that touch plugin code:
+  - Import `ColumnDef`, `AccessorKeyColumnDef`, `Column`, `Row`, `Cell`, `CellContext`, `HeaderContext`, `Table`,
+    `TableOptions`, `ColumnMeta`, `RowSelectionState` and `createColumnHelper` from `@pimcore/studio-ui-bundle/components` instead of
+    `@tanstack/react-table`. They are used as before (`ColumnDef<MyRow>`, `createColumnHelper<MyRow>()`). The table
+    header type is exported as `GridHeader`, because `Header` is the SDK's header component. `RowData` is now
+    `Record<string, any> | Array<any>`; the Studio types treat a row type that is not one of them as `any`.
+  - A column definition uses `sortFn` where it used `sortingFn`.
+  - `table.getState()` is gone; read `table.state` (or `table.store.state`). The resizing state is `columnResizing`
+    (was `columnSizingInfo`): `onColumnResizingChange` and `table.setColumnResizing` replace `onColumnSizingInfoChange`
+    and `table.setColumnSizingInfo`, and the `ColumnSizingInfoState` type is `columnResizingState`.
+  - `ColumnMeta` and `TableMeta` augmentations take the feature set first:
+    `interface ColumnMeta<TFeatures extends TableFeatures, TData extends RowData, TValue extends CellData>`.
+  - `table.getIsSomeRowsSelected()` is also `true` when every row is selected (it used to mean "some, but not all"),
+    so a tri-state checkbox needs `getIsSomeRowsSelected() && !getIsAllRowsSelected()`.
+  - `row.getToggleSelectedHandler()` selects a range on Shift+click unless `enableRowRangeSelection` is `false`. The
+    Studio grid keeps its own range selection and turns it off.
+  - Only a table built outside `Grid` is affected by the rest: `useReactTable` is `useTable`, a `features` option is
+    required, and the row models are options of the feature set (`sortedRowModel: createSortedRowModel()`) instead of
+    `getCoreRowModel()` / `getSortedRowModel()` calls.
+  - Jest needs `@tanstack` in the `transformIgnorePatterns` exception (`/node_modules/(?!(@tanstack)/)`), as the
+    package is ESM only.
+
 ## Upgrade to 2026.4.0
 
 - [Reports] Added: a report tab can carry parameter values and a language. `buildReportWidgetConfig(report, { parameters, language })`

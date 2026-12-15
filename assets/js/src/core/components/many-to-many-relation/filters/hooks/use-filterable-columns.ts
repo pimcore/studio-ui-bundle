@@ -10,7 +10,7 @@
 
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type ColumnDef } from '@tanstack/react-table'
+import type { ColumnDef } from '@Pimcore/components/grid/grid-table'
 import { isNil } from 'lodash'
 import { useDynamicTypeResolver } from '@Pimcore/modules/element/dynamic-types/resolver/hooks/use-dynamic-type-resolver'
 import { useSelectedColumns } from '@Pimcore/modules/element/listing/abstract/configuration-layer/provider/selected-columns/use-selected-columns'

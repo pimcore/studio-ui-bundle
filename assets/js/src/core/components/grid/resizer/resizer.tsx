@@ -10,7 +10,7 @@
 
 import React, { type KeyboardEvent } from 'react'
 import { useStyles } from './resizer.styles'
-import { type Header, type Table } from '@tanstack/react-table'
+import type { Header, Table } from '@Pimcore/components/grid/grid-table'
 import { useTranslation } from 'react-i18next'
 
 export interface ResizerProps {
@@ -42,7 +42,7 @@ const Resizer = (props: ResizerProps): React.JSX.Element => {
       return
     }
 
-    table.setColumnSizingInfo((oldInfo) => {
+    table.setColumnResizing((oldInfo) => {
       return {
         ...oldInfo,
         isResizingColumn: header!.column.id
@@ -53,7 +53,7 @@ const Resizer = (props: ResizerProps): React.JSX.Element => {
   function onBlur (): void {
     const { table } = props
 
-    table.setColumnSizingInfo((oldInfo) => {
+    table.setColumnResizing((oldInfo) => {
       return {
         ...oldInfo,
         isResizingColumn: false
@@ -120,7 +120,7 @@ const Resizer = (props: ResizerProps): React.JSX.Element => {
   }
 
   const columnResizeMultiplier = (props.table.options.columnResizeDirection === 'rtl' ? -1 : 1)
-  const offsetValue = (props.table.getState().columnSizingInfo.deltaOffset ?? 0)
+  const offsetValue = (props.table.store.state.columnResizing.deltaOffset ?? 0)
 
   return (
     <div

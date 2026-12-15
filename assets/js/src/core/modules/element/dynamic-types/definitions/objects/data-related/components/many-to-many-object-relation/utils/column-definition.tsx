@@ -9,7 +9,7 @@
  */
 
 import { type VisibleFieldDefinition } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/many-to-many-object-relation/many-to-many-object-relation'
-import { type ColumnDef, createColumnHelper, type IdentifiedColumnDef } from '@tanstack/react-table'
+import { type ColumnDef, createColumnHelper, type IdentifiedColumnDef } from '@Pimcore/components/grid/grid-table'
 import type { ManyToManyRelationValueItem } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/many-to-many-relation/hooks/use-value'
 
 import { isNonEmptyString } from '@Pimcore/utils/type-utils'

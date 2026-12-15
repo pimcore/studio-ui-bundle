@@ -10,7 +10,8 @@
 
 import React, { type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type ColumnDef, createColumnHelper, flexRender, type HeaderContext } from '@tanstack/react-table'
+import { flexRender } from '@tanstack/react-table'
+import { type ColumnDef, createColumnHelper, type HeaderContext } from '@Pimcore/components/grid/grid-table'
 import { isUndefined } from 'lodash'
 import { Tooltip } from 'antd'
 import type { DisplayManyToManyRelationValueItem } from './use-value'

@@ -9,7 +9,7 @@
  */
 
 import { useOperationalGridContext } from '../provider/operational-grid-provider'
-import { type ColumnDef } from '@tanstack/react-table'
+import type { ColumnDef } from '@Pimcore/components/grid/grid-table'
 import { isNil } from 'lodash'
 
 export interface UseOperationsReturn {

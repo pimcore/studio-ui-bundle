@@ -14,7 +14,7 @@ import React, { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { OperationalGrid } from '@Pimcore/components/operational-grid/operational-grid'
 import { isArray, isNumber } from 'lodash'
-import { type ColumnDef, createColumnHelper } from '@tanstack/react-table'
+import { type ColumnDef, createColumnHelper } from '@Pimcore/components/grid/grid-table'
 
 interface ColumnConfigItem {
   key: string | number

@@ -67,7 +67,7 @@ export const useKeyboardNavigation = (props: DefaultCellProps): KeyboardNavigati
   function findNextCell (row: number, col: number): { row: number, column: number } | undefined {
     const nextCol = findNextColumn(col)
     if (nextCol !== undefined) return { row, column: nextCol }
-    const totalRows = props.table.getRowCount()
+    const totalRows = props.table.getRowModel().rows.length
     if (row + 1 < totalRows) return { row: row + 1, column: 0 }
     return undefined
   }
