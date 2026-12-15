@@ -3201,7 +3201,7 @@ rule-condition.validation.brackets-closing-without-opening: "Closing bracket ')'
 rule-condition.validation.brackets-missing-closing: "Opening bracket '(' found without a matching closing bracket ')'"
 rule-condition.validation.brackets-invalid: Brackets are not properly balanced
 rule-builder.add-action: Add action
-rule-builder.add-trigger: Add trigger
+rule-builder.add-trigger: New Trigger
 rule-builder.move-up: Move up
 rule-builder.move-down: Move down
 rule-builder.remove: Remove

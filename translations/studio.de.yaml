@@ -3191,7 +3191,7 @@ rule-condition.validation.brackets-closing-without-opening: "Schließende Klamme
 rule-condition.validation.brackets-missing-closing: "Öffnende Klammer '(' ohne passende schließende Klammer ')' gefunden"
 rule-condition.validation.brackets-invalid: Klammern sind nicht korrekt ausbalanciert
 rule-builder.add-action: Aktion hinzufügen
-rule-builder.add-trigger: Trigger hinzufügen
+rule-builder.add-trigger: Neuer Trigger
 rule-builder.move-up: Nach oben
 rule-builder.move-down: Nach unten
 rule-builder.remove: Entfernen

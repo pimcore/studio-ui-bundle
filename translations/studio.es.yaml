@@ -3191,7 +3191,7 @@ rule-condition.validation.brackets-closing-without-opening: "Se encontró un par
 rule-condition.validation.brackets-missing-closing: "Se encontró un paréntesis de apertura '(' sin un paréntesis de cierre ')' correspondiente"
 rule-condition.validation.brackets-invalid: Los paréntesis no están correctamente equilibrados
 rule-builder.add-action: Añadir acción
-rule-builder.add-trigger: Añadir disparador
+rule-builder.add-trigger: Nuevo activador
 rule-builder.move-up: Mover arriba
 rule-builder.move-down: Mover abajo
 rule-builder.remove: Eliminar

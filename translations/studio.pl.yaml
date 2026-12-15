@@ -3191,7 +3191,7 @@ rule-condition.validation.brackets-closing-without-opening: Znaleziono nawias za
 rule-condition.validation.brackets-missing-closing: Znaleziono nawias otwierający '(' bez odpowiadającego nawiasu zamykającego ')'
 rule-condition.validation.brackets-invalid: Nawiasy nie są poprawnie zbalansowane
 rule-builder.add-action: Dodaj akcję
-rule-builder.add-trigger: Dodaj wyzwalacz
+rule-builder.add-trigger: Nowy wyzwalacz
 rule-builder.move-up: Przenieś w górę
 rule-builder.move-down: Przenieś w dół
 rule-builder.remove: Usuń

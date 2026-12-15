@@ -3191,7 +3191,7 @@ rule-condition.validation.brackets-closing-without-opening: "Avslutande parentes
 rule-condition.validation.brackets-missing-closing: "Öppnande parentes '(' hittades utan matchande avslutande parentes ')'"
 rule-condition.validation.brackets-invalid: Parenteser är inte korrekt balanserade
 rule-builder.add-action: Lägg till åtgärd
-rule-builder.add-trigger: Lägg till utlösare
+rule-builder.add-trigger: Ny utlösare
 rule-builder.move-up: Flytta upp
 rule-builder.move-down: Flytta ner
 rule-builder.remove: Ta bort

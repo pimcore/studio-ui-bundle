@@ -3191,7 +3191,7 @@ rule-condition.validation.brackets-closing-without-opening: Sluitend haakje ')' 
 rule-condition.validation.brackets-missing-closing: Openend haakje '(' gevonden zonder bijbehorend sluitend haakje ')'
 rule-condition.validation.brackets-invalid: Haakjes zijn niet correct gebalanceerd
 rule-builder.add-action: Actie toevoegen
-rule-builder.add-trigger: Trigger toevoegen
+rule-builder.add-trigger: Nieuwe trigger
 rule-builder.move-up: Omhoog verplaatsen
 rule-builder.move-down: Omlaag verplaatsen
 rule-builder.remove: Verwijderen

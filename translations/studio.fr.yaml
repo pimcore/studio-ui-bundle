@@ -3191,7 +3191,7 @@ rule-condition.validation.brackets-closing-without-opening: "Parenthèse fermant
 rule-condition.validation.brackets-missing-closing: "Parenthèse ouvrante '(' trouvée sans parenthèse fermante ')' correspondante"
 rule-condition.validation.brackets-invalid: Les parenthèses ne sont pas correctement équilibrées
 rule-builder.add-action: Ajouter une action
-rule-builder.add-trigger: Ajouter un déclencheur
+rule-builder.add-trigger: Nouveau déclencheur
 rule-builder.move-up: Monter
 rule-builder.move-down: Descendre
 rule-builder.remove: Supprimer

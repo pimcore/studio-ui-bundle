@@ -3191,7 +3191,7 @@ rule-condition.validation.brackets-closing-without-opening: "Lukkende parentes '
 rule-condition.validation.brackets-missing-closing: "Åpningsparentes '(' funnet uten matchende lukkende parentes ')'"
 rule-condition.validation.brackets-invalid: Parenteser er ikke riktig balansert
 rule-builder.add-action: Legg til handling
-rule-builder.add-trigger: Legg til utløser
+rule-builder.add-trigger: Ny utløser
 rule-builder.move-up: Flytt opp
 rule-builder.move-down: Flytt ned
 rule-builder.remove: Fjern
