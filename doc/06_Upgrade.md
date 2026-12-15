@@ -22,8 +22,21 @@ The following steps are necessary when updating to newer versions.
   - A service id bound twice now fails with `Ambiguous bindings found for service: "<id>"`.
   - The package is ESM only. TypeScript needs `"moduleResolution": "Bundler"` (or `node16`/`nodenext`) to resolve it,
     and Jest needs `transformIgnorePatterns: ['/node_modules/(?!(inversify|@inversifyjs)/)']`.
+  - `@inject` on a class property throws `Found an @inject decorator in a non setter property method` when the
+    module loads, if the build compiles the class with Babel's legacy decorator transform (it hands the decorator a
+    property descriptor; Inversify 6 ignored it). That is the case for every `.tsx` file that goes through
+    `@rsbuild/plugin-babel` (the React Compiler loader of the Studio build config). Exclude such files from the
+    Babel loader so SWC compiles them like the `.ts` files, or inject through the constructor:
+    ```typescript
+    pluginBabel({
+      include: /\.(?:jsx|tsx)$/,
+      exclude: (file) => /^\s*@(?:inject|multiInject)\(/m.test(fs.readFileSync(file, 'utf8')),
+      // ...
+    })
+    ```
   - The SDK itself needs the same `moduleResolution`; its sources no longer import
-    `@reduxjs/toolkit/src/...`, `@reduxjs/toolkit/dist/...` or `@storybook/react/*`.
+    `@reduxjs/toolkit/src/...`, `@reduxjs/toolkit/dist/...` or `@storybook/react/*`, and the published type
+    declarations now reference `@reduxjs/toolkit/query/react` instead of `@reduxjs/toolkit/dist/query/react`.
 
 ## Upgrade to 2026.4.0
 
