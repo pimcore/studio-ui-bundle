@@ -34,9 +34,9 @@ export const ObjectBrickContent = (props: ObjectBrickContentProps): React.JSX.El
   const valuesKeys = Object.keys(values)
   const isNoteditable = props.noteditable === true
 
-  const allowedTypes = props.allowedTypes?.filter((item) => !valuesKeys.includes(item))
+  const allowedTypes = props.allowedTypes ?? []
   const isItemLimitReached = maxItemsCount > 0 && valuesKeys.length === maxItemsCount
-  const isHideAddButton = isNoteditable || isItemLimitReached || isEmpty(allowedTypes)
+  const isHideAddButton = isNoteditable || isEmpty(allowedTypes)
 
   const tabItems: ITabsProps['items'] = valuesKeys?.map((key) => {
     return {
@@ -77,8 +77,11 @@ export const ObjectBrickContent = (props: ObjectBrickContentProps): React.JSX.El
       contentPadding={ 'none' }
       extra={ !isHideAddButton && (
       <ObjectBrickAddButton
+        addedKeys={ valuesKeys }
         allowedTypes={ allowedTypes }
+        canAdd={ !isItemLimitReached }
         objectBrick={ objectBrick?.data?.items }
+        onRemove={ onClose }
       />
       ) }
       extraPosition='start'
