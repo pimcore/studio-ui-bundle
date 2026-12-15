@@ -59,6 +59,31 @@ const mockDispatch = jest.fn()
 jest.mock('@sdk/app', () => ({ useAppDispatch: () => mockDispatch }))
 ```
 
+## Testing a grid cell renderer
+
+`@test-utils/grid-cell` hosts a cell the way `DefaultCell` does:
+
+```tsx
+import { buildGridCellProps, renderGridCell } from '@test-utils/grid-cell'
+
+const onUpdateCellData = jest.fn()
+const { editModeChanges } = renderGridCell(
+  <TextCell { ...buildGridCellProps({ value: 'Hello', onUpdateCellData }) } />,
+  { editMode: true }
+)
+
+fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' })
+expect(onUpdateCellData).toHaveBeenCalledWith(expect.objectContaining({ value: 'Hello' }))
+expect(editModeChanges).toHaveBeenLastCalledWith(false)
+```
+
+The `EditableCellContext` is live — `useEditMode()` stays real, and a cell that calls
+`disableEditMode()` really re-renders in display mode. Edits surface through
+`onUpdateCellData`. Two import traps around grid cells: `@Pimcore/components/grid/grid`
+pulls antd's table styles (import `useEditMode` from `grid/edit-mode/use-edit-mode`, or mock
+`grid` to re-export it), and `@Pimcore/app/i18n` boots the whole redux store (mock it with a
+plain `{ t }` when a helper only translates).
+
 ## Conventions that keep suites honest
 
 - Test behavior, not implementation: drive the component/hook through its public surface
