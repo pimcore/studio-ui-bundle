@@ -9,8 +9,7 @@
  */
 
 import { isUndefined } from 'lodash'
-import type { EntityAdapter } from '@reduxjs/toolkit/src/entities/models'
-import { createEntityAdapter, createSlice, type PayloadAction, type Update } from '@reduxjs/toolkit'
+import { createEntityAdapter, createSlice, type EntityAdapter, type PayloadAction, type Update } from '@reduxjs/toolkit'
 import { injectSliceWithState, type RootState } from '@sdk/app'
 import type { DetailedUserRole } from '@Pimcore/modules/user/roles/roles-api-slice.gen'
 

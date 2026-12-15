@@ -16,7 +16,7 @@
 // deliberately NOT re-exported from here. A standalone host must import it from there and
 // pass it to createHost({ installServices }): importing it through this module would bind
 // the whole graph once as a side effect and then again via the installer, leaving every
-// identifier double-bound and every container.get() throwing "Ambiguous match found".
+// identifier double-bound and every container.get() throwing an "Ambiguous bindings" error.
 import { container } from '@Pimcore/app/depency-injection'
 import { installCoreServices } from './install-core-services'
 

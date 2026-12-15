@@ -20,6 +20,9 @@ const config: Config = {
       }
     }]
   },
+  // ESM-only packages have to go through the transform: inversify (and its @inversifyjs dependencies) since 8, and the
+  // `es`/`esm` builds of the component libraries, which only tests that load the whole service graph reach
+  transformIgnorePatterns: ['/node_modules/(?!(inversify|@inversifyjs)/)(?!.*/(es|esm)/)'],
   setupFilesAfterEnv: [
     '@testing-library/jest-dom',
     './js/test-utils/jest-setup.ts'
