@@ -3195,6 +3195,7 @@ rule-builder.add-trigger: Ny utløser
 rule-builder.move-up: Flytt opp
 rule-builder.move-down: Flytt ned
 rule-builder.remove: Fjern
+rule-builder.inactive: Inaktiv
 document-restrictions: Dokumentbegrensninger
 asset-restrictions: Ressursbegrensninger
 object-restrictions: Objektbegrensninger

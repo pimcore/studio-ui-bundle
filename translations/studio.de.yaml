@@ -3195,6 +3195,7 @@ rule-builder.add-trigger: Neuer Trigger
 rule-builder.move-up: Nach oben
 rule-builder.move-down: Nach unten
 rule-builder.remove: Entfernen
+rule-builder.inactive: Inaktiv
 document-restrictions: Dokumentbeschränkungen
 asset-restrictions: Asset-Beschränkungen
 object-restrictions: Objektbeschränkungen

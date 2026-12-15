@@ -3195,6 +3195,7 @@ rule-builder.add-trigger: Nieuwe trigger
 rule-builder.move-up: Omhoog verplaatsen
 rule-builder.move-down: Omlaag verplaatsen
 rule-builder.remove: Verwijderen
+rule-builder.inactive: Inactief
 document-restrictions: Documentbeperkingen
 asset-restrictions: Assetbeperkingen
 object-restrictions: Objectbeperkingen
