@@ -3181,7 +3181,7 @@ system-settings.update.success: Systeeminstellingen succesvol bijgewerkt
 rule-condition.operator.and: EN
 rule-condition.operator.or: OF
 rule-condition.operator.and-not: EN NIET
-rule-condition.add-condition: Voorwaarde toevoegen
+rule-condition.add-condition: Nieuwe voorwaarde
 rule-condition.move-up: Omhoog verplaatsen
 rule-condition.move-down: Omlaag verplaatsen
 rule-condition.remove: Verwijderen
@@ -3190,7 +3190,7 @@ rule-condition.bracket.toggle-right: Rechter haakje aan/uit
 rule-condition.validation.brackets-closing-without-opening: Sluitend haakje ')' gevonden zonder bijbehorend openend haakje '('
 rule-condition.validation.brackets-missing-closing: Openend haakje '(' gevonden zonder bijbehorend sluitend haakje ')'
 rule-condition.validation.brackets-invalid: Haakjes zijn niet correct gebalanceerd
-rule-builder.add-action: Actie toevoegen
+rule-builder.add-action: Nieuwe actie
 rule-builder.add-trigger: Nieuwe trigger
 rule-builder.move-up: Omhoog verplaatsen
 rule-builder.move-down: Omlaag verplaatsen

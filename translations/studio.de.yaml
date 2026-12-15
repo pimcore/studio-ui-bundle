@@ -3181,7 +3181,7 @@ system-settings.update.success: Systemeinstellungen erfolgreich aktualisiert
 rule-condition.operator.and: UND
 rule-condition.operator.or: ODER
 rule-condition.operator.and-not: UND NICHT
-rule-condition.add-condition: Bedingung hinzufügen
+rule-condition.add-condition: Neue Bedingung
 rule-condition.move-up: Nach oben
 rule-condition.move-down: Nach unten
 rule-condition.remove: Entfernen
@@ -3190,7 +3190,7 @@ rule-condition.bracket.toggle-right: Rechte Klammer umschalten
 rule-condition.validation.brackets-closing-without-opening: "Schließende Klammer ')' ohne passende öffnende Klammer '(' gefunden"
 rule-condition.validation.brackets-missing-closing: "Öffnende Klammer '(' ohne passende schließende Klammer ')' gefunden"
 rule-condition.validation.brackets-invalid: Klammern sind nicht korrekt ausbalanciert
-rule-builder.add-action: Aktion hinzufügen
+rule-builder.add-action: Neue Aktion
 rule-builder.add-trigger: Neuer Trigger
 rule-builder.move-up: Nach oben
 rule-builder.move-down: Nach unten
