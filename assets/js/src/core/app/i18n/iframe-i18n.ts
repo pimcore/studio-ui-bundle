@@ -66,6 +66,8 @@ export const initializeIframeI18n = async (): Promise<void> => {
         defaultNS: 'translation',
         keySeparator: false,
         resources,
+        // Same as the main app: keep '' so that the returnKeyIfEmpty post-processor can show the key
+        returnEmptyString: true,
         saveMissing: true,
         postProcess: ['returnKeyIfEmpty'],
         interpolation: {

@@ -26,6 +26,9 @@ i18n
     ns: ['translation'],
     resources: {},
     keySeparator: false,
+    // An empty translation is kept as '' so that the returnKeyIfEmpty post-processor can show the key
+    // (i18next >= 27 would otherwise fall back to the fallback language)
+    returnEmptyString: true,
     saveMissing: true,
     postProcess: ['returnKeyIfEmpty', 'debugTranslations']
   })

@@ -15,7 +15,7 @@ import ApiError from '@Pimcore/modules/app/error-handler/classes/api-error'
 import { ErrorKeyTypes } from '@Pimcore/modules/app/error-handler/constants/errorTypes'
 import type { ApiErrorData } from '@Pimcore/modules/app/error-handler/types'
 
-const t = jest.fn((key: string, params?: Record<string, unknown>) => `<b>${key}${params === undefined ? '' : ':' + JSON.stringify(params)}</b>`)
+const t = jest.fn((key: string, params?: Record<string, unknown>) => `<b>${key}${params === undefined || Object.keys(params).length === 0 ? '' : ':' + JSON.stringify(params)}</b>`)
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t })
@@ -79,7 +79,7 @@ describe('ApiErrorViewUI', () => {
   it('renders a translated error key as sanitized HTML', () => {
     const { container } = render(<ApiErrorViewUI errorContent={ { errorKey: 'error_permission_denied' } } />)
 
-    expect(t).toHaveBeenCalledWith('error.error_permission_denied', undefined)
+    expect(t).toHaveBeenCalledWith('error.error_permission_denied', {})
     expect(container.querySelector('b')?.textContent).toBe('error.error_permission_denied')
   })
 
