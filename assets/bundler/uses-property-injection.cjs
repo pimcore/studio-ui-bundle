@@ -10,7 +10,7 @@
 
 const fs = require('node:fs');
 
-const PROPERTY_INJECTION = /^\s*@(?:inject|multiInject)\(/m;
+const PROPERTY_INJECTION = /^[ \t]*@(?:inject|multiInject)\(/m;
 
 /**
  * Whether a source file injects services into class properties (`@inject(id) prop: Type`).

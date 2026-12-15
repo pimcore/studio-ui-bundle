@@ -30,7 +30,7 @@ The following steps are necessary when updating to newer versions.
     ```typescript
     pluginBabel({
       include: /\.(?:jsx|tsx)$/,
-      exclude: (file) => /^\s*@(?:inject|multiInject)\(/m.test(fs.readFileSync(file, 'utf8')),
+      exclude: (file) => /^[ \t]*@(?:inject|multiInject)\(/m.test(fs.readFileSync(file, 'utf8')),
       // ...
     })
     ```

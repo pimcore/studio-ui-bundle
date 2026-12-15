@@ -24,6 +24,12 @@
     "declarationDir": "./dist/build/types",
     "skipLibCheck": true,
   },
+  "ts-node": {
+    "compilerOptions": {
+      "module": "CommonJS",
+      "moduleResolution": "Node"
+    }
+  },
   "include": [
     "./js/**/*"
   ]
