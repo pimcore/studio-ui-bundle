@@ -50,6 +50,13 @@ Verify behaviour against the target branch, callers, tests and configuration.
   declarations and the federated runtime. Check shared React, store and
   container identity across host and plugin. An internal alias resolving in
   Jest alone does not establish that an installed plugin can load the export.
+- When changing the implementation behind a public service, interface or
+  extension point, check whether existing consumers outside the repository
+  retain the behavioural and security guarantees of the previous
+  implementation, such as validation, sanitization or read-only restrictions
+  it enforced. Migrating all in-repository callers does not establish
+  compatibility for external consumers. Distinguish demonstrated regressions
+  from risks that depend on external usage.
 - For a break, identify the affected consumer and migration. Check the
   release branch and milestone, applicable BC-BREAK label, deprecation or
   compatibility path, and the relevant section of [Upgrade Information](doc/06_Upgrade.md).
