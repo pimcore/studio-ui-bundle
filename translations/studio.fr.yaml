@@ -3182,6 +3182,8 @@ rule-condition.operator.and: ET
 rule-condition.operator.or: OU
 rule-condition.operator.and-not: ET NON
 rule-condition.add-condition: Nouvelle condition
+rule-condition.empty-title: Commencez avec une nouvelle condition
+rule-condition.empty-description: Ajoutez une condition pour filtrer quand cette règle doit s'appliquer
 rule-condition.move-up: Monter
 rule-condition.move-down: Descendre
 rule-condition.remove: Supprimer
@@ -3192,6 +3194,10 @@ rule-condition.validation.brackets-missing-closing: "Parenthèse ouvrante '(' tr
 rule-condition.validation.brackets-invalid: Les parenthèses ne sont pas correctement équilibrées
 rule-builder.add-action: Nouvelle action
 rule-builder.add-trigger: Nouveau déclencheur
+rule-builder.triggers.empty-title: Commencez avec un nouveau déclencheur
+rule-builder.triggers.empty-description: Ajoutez un déclencheur pour définir quand cette règle doit être exécutée
+rule-builder.actions.empty-title: Commencez avec une nouvelle action
+rule-builder.actions.empty-description: Ajoutez une action pour définir ce qui doit se passer lorsque cette règle se déclenche
 rule-builder.move-up: Monter
 rule-builder.move-down: Descendre
 rule-builder.remove: Supprimer

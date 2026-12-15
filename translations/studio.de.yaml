@@ -3182,6 +3182,8 @@ rule-condition.operator.and: UND
 rule-condition.operator.or: ODER
 rule-condition.operator.and-not: UND NICHT
 rule-condition.add-condition: Neue Bedingung
+rule-condition.empty-title: Beginne mit einer neuen Bedingung
+rule-condition.empty-description: Füge eine Bedingung hinzu, um zu filtern, wann diese Regel gelten soll
 rule-condition.move-up: Nach oben
 rule-condition.move-down: Nach unten
 rule-condition.remove: Entfernen
@@ -3192,6 +3194,10 @@ rule-condition.validation.brackets-missing-closing: "Öffnende Klammer '(' ohne 
 rule-condition.validation.brackets-invalid: Klammern sind nicht korrekt ausbalanciert
 rule-builder.add-action: Neue Aktion
 rule-builder.add-trigger: Neuer Trigger
+rule-builder.triggers.empty-title: Beginne mit einem neuen Trigger
+rule-builder.triggers.empty-description: Füge einen Trigger hinzu, der definiert, wann diese Regel ausgeführt werden soll
+rule-builder.actions.empty-title: Beginne mit einer neuen Aktion
+rule-builder.actions.empty-description: Füge eine Aktion hinzu, die definiert, was passieren soll, wenn diese Regel ausgelöst wird
 rule-builder.move-up: Nach oben
 rule-builder.move-down: Nach unten
 rule-builder.remove: Entfernen

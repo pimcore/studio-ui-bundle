@@ -13,6 +13,7 @@ import { Alert } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { Box } from '@Pimcore/components/box/box'
 import { Flex } from '@Pimcore/components/flex/flex'
+import { Text } from '@Pimcore/components/text/text'
 import { type RuleBaseCondition } from '../../types/rule-condition.types'
 import { useRuleConditionContext } from '../../provider/rule-condition-provider/use-rule-condition-context'
 import { ConditionItem } from '../condition-item/condition-item'
@@ -66,17 +67,20 @@ export const ConditionList = ({ conditions }: ConditionListProps): React.JSX.Ele
 
   if (conditions.length === 0) {
     return (
-      <Box padding={ { y: 'extra-small' } }>
-        <Flex
-          align="center"
-          justify="flex-start"
-        >
-          <AddConditionButton
-            afterIndex={ -1 }
-            disabled={ disabled }
-          />
-        </Flex>
-      </Box>
+      <Flex
+        align="center"
+        gap="small"
+        justify="center"
+        style={ { padding: '32px 16px' } }
+        vertical
+      >
+        <Text strong>{ t('rule-condition.empty-title') }</Text>
+        <AddConditionButton
+          afterIndex={ -1 }
+          disabled={ disabled }
+        />
+        <Text type="secondary">{ t('rule-condition.empty-description') }</Text>
+      </Flex>
     )
   }
 

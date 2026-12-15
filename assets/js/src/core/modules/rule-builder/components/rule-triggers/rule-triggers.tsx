@@ -9,6 +9,7 @@
  */
 
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import { TriggerItem } from './components/trigger-item'
 import { AddTriggerButton } from './components/add-trigger-button/add-trigger-button'
 import type { RuleTriggersProps } from './types/rule-triggers.types'
@@ -16,9 +17,13 @@ import { RuleTriggersProvider } from './provider/rule-triggers-provider/rule-tri
 import { RuleItemList } from '../shared/rule-item-list'
 
 export const RuleTriggers = (props: RuleTriggersProps): React.JSX.Element => {
+  const { t } = useTranslation()
+
   return (
     <RuleItemList
       Provider={ RuleTriggersProvider }
+      emptyStateDescription={ t('rule-builder.triggers.empty-description') }
+      emptyStateTitle={ t('rule-builder.triggers.empty-title') }
       providerProps={ props }
       renderAddButton={ (disabled) => <AddTriggerButton disabled={ disabled } /> }
       renderItem={ (trigger, disabled) => (
