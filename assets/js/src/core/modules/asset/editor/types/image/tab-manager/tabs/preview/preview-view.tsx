@@ -63,7 +63,7 @@ const PreviewView = (props: PreviewViewProps): React.JSX.Element => {
   }, [])
 
   return (
-    <>
+    <div className={ styles.previewWrapper }>
       <div
         className={ styles.imageContainer }
         ref={ containerRef }
@@ -81,7 +81,7 @@ const PreviewView = (props: PreviewViewProps): React.JSX.Element => {
           />
         </div>
       </div>
-    </>
+    </div>
   )
 }
 
