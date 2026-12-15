@@ -35,7 +35,7 @@ export const ObjectBrickContent = (props: ObjectBrickContentProps): React.JSX.El
   const isNoteditable = props.noteditable === true
 
   const allowedTypes = props.allowedTypes ?? []
-  const isItemLimitReached = maxItemsCount > 0 && valuesKeys.length === maxItemsCount
+  const isItemLimitReached = maxItemsCount > 0 && valuesKeys.length >= maxItemsCount
   const isHideAddButton = isNoteditable || isEmpty(allowedTypes)
 
   const tabItems: ITabsProps['items'] = valuesKeys?.map((key) => {
