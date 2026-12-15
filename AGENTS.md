@@ -30,6 +30,20 @@ Verify behaviour against the target branch, callers, tests and configuration.
   an identical patch incorrect here. Route shared defects to the original
   change and identify any outstanding risk for this release.
 
+### Review summary
+
+- Include a concise "What changed in this PR" section in the review
+  summary, even when no actionable findings are identified.
+- Derive the summary from the actual diff rather than repeating the
+  PR description. Explain the purpose, the main behavioural changes
+  and the affected components.
+- Highlight changes to public APIs, compatibility, security guarantees,
+  persisted data and external dependencies where relevant.
+- Include a compact table of changed files and their purpose. Group
+  related files, generated files and translations where appropriate.
+- Keep the change summary separate from review findings and
+  verification gaps. Use a collapsible Markdown section where supported.
+
 ### Behaviour and compatibility
 
 - Trace the user action through the owning component, hook, service or
