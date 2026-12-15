@@ -107,6 +107,13 @@ Verify behaviour against the target branch, callers, tests and configuration.
   keyboard operation, focus restoration and disabled states. Include stories
   for shared UI components. For large grids and trees, demonstrate the extra
   requests or renders before reporting a performance regression.
+- When a change introduces or modifies user-facing translations, check
+  each affected locale against its own linguistic conventions and existing
+  terminology, including capitalization, grammar, pluralization and
+  interpolation. Do not assume that conventions from the source language
+  apply to every locale. Treat demonstrable language errors as user-facing
+  defects. Group equivalent findings across locales into a single comment
+  where practical.
 
 ### Security and server integration
 
