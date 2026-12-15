@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next'
 import { type AbstractDecoratorProps } from '@Pimcore/modules/element/listing/decorators/abstract-decorator'
 import { isEmptyValue } from '@Pimcore/utils/type-utils'
 import { hasFieldDefinition } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/has-field-definition'
+import { groupPrefixedLabel } from '@Pimcore/modules/data-object/classification-store/utils/group-prefixed-label'
 import { classificationStoreKeyLabel } from './classification-store-key-label'
 
 export const withAdvancedColumnConfig = (useBaseHook: AbstractDecoratorProps['useGridOptions']): AbstractDecoratorProps['useGridOptions'] => {
@@ -36,10 +37,12 @@ export const withAdvancedColumnConfig = (useBaseHook: AbstractDecoratorProps['us
 
       // a classification store key labelled by a label row is already in the requested language
       const keyLabel = classificationStoreKeyLabel(column)
+      // the group the key belongs to goes in front of it; the variant and locale suffixes stay last
+      const label = groupPrefixedLabel(column.config, keyLabel ?? t(translationKey), t)
 
       return {
         ...baseColumn,
-        header: (keyLabel ?? t(translationKey)) + variantColumnSuffix(column) + (column.locale !== undefined && column.locale !== null ? ` (${column.locale})` : ''),
+        header: label + variantColumnSuffix(column) + (column.locale !== undefined && column.locale !== null ? ` (${column.locale})` : ''),
         meta: {
           ...baseColumn.meta,
           config: {

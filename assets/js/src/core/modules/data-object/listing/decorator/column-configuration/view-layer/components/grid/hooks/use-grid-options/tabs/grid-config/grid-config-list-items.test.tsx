@@ -47,6 +47,24 @@ const simple = { key: 'title', group: ['a', 'b'], config: { fieldDefinition: { t
 const plain = { key: 'id', config: {} } as unknown as AvailableColumn
 const advanced = { key: 'advanced', __meta: { advancedColumnConfig: { title: 'Mine' } } } as unknown as AvailableColumn
 
+const GROUP_TITLE = 'Dimensions'
+const KEY_COLUMN_KEY = 'technicalAttributes'
+
+const keyColumn = (config: Record<string, unknown>): AvailableColumn => ({
+  key: KEY_COLUMN_KEY,
+  type: 'dataobject.classificationstore',
+  group: ['Structured Data'],
+  config: { groupId: 7, keyId: 2, variant: null, fieldDefinition: { name: 'height', title: 'height' }, ...config }
+}) as unknown as AvailableColumn
+
+const titleOf = (column: AvailableColumn): string => {
+  const { container, unmount } = render(<>{renderColumnTitle(column, t)}</>)
+  const text = container.textContent ?? ''
+  unmount()
+
+  return text
+}
+
 describe('AC1: the list helpers render the same items as before', () => {
   it('AC1: a simple column shows its translated field title with the group as tooltip', () => {
     render(<>{renderColumnTitle(simple, t)}</>)
@@ -89,6 +107,41 @@ describe('AC1: the list helpers render the same items as before', () => {
 
     render(<>{renderRightToolbar({ column: plain, uniqueId: 'u', t, isConvertible: false, languageSelection: null, onConvert, onRemove })}</>)
     expect(screen.queryByText('t:listing.grid-config.convert-to-advanced')).toBeNull()
+  })
+})
+
+// AC4: the row gains the group prefix and keeps the key half it shows today
+describe('the group half of a grid-config row', () => {
+  it('shows the group title in front of the key half, with the variant suffix last', () => {
+    const title = titleOf(keyColumn({
+      groupTitle: GROUP_TITLE,
+      groupTitleTranslated: true,
+      variant: 'metric',
+      fieldDefinition: { name: 'height', title: 'height', fieldtype: 'multiValue', variants: [{ name: 'metric', label: 'Metric' }] }
+    }))
+
+    expect(title).toBe(`${GROUP_TITLE} - t:height (Metric)`)
+  })
+
+  it('translates a group title that no label row supplied', () => {
+    expect(titleOf(keyColumn({ groupTitle: 'dimensions', groupTitleTranslated: false }))).toBe('t:dimensions - t:height')
+  })
+
+  // the row's key half is unchanged: the field definition title, else the key, through t()
+  it('keeps falling back to the column key for the key half', () => {
+    expect(titleOf(keyColumn({ groupTitle: GROUP_TITLE, groupTitleTranslated: true, fieldDefinition: { name: 'height' } })))
+      .toBe(`${GROUP_TITLE} - t:${KEY_COLUMN_KEY}`)
+  })
+
+  // AC10: a group that resolved no title leaves the row exactly as it reads today
+  it('leaves the row untouched where the group resolved no title', () => {
+    expect(titleOf(keyColumn({ groupTitle: null, groupTitleTranslated: false }))).toBe('t:height')
+    expect(titleOf(keyColumn({}))).toBe('t:height')
+  })
+
+  // AC8: an advanced column is labelled by the title it carries, which no prefix is added to
+  it('leaves an advanced column showing the title it carries', () => {
+    expect(titleOf(advanced)).toBe('Mine')
   })
 })
 

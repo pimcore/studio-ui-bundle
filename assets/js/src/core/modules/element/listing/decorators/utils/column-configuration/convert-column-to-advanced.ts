@@ -9,6 +9,7 @@
  */
 
 import { isObject } from 'lodash'
+import { groupPrefixedLabel } from '@Pimcore/modules/data-object/classification-store/utils/group-prefixed-label'
 import { type AvailableColumn, resolveColumnTranslationKey } from './context-layer/provider/available-columns/available-columns-provider'
 import { type DynamicTypePipelineAbstract } from '@Pimcore/modules/element/dynamic-types/definitions/pipelines/dynamic-type-pipeline-abstract'
 
@@ -97,7 +98,7 @@ export const convertColumnToAdvanced = ({
       // so it shows up with its pipeline form expanded.
       uniqueId: undefined,
       advancedColumnConfig: {
-        title: getUniqueTitle(translate(resolveColumnTranslationKey(column)), locale, siblingColumns),
+        title: getUniqueTitle(groupPrefixedLabel(column.config, translate(resolveColumnTranslationKey(column)), translate), locale, siblingColumns),
         advancedColumns: [conversion],
         transformers: []
       }

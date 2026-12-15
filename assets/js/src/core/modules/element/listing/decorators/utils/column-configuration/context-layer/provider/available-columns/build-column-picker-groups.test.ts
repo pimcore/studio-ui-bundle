@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import { ADVANCED_COLUMN_KEY, type AvailableColumn, buildColumnPickerGroups } from './available-columns-provider'
+import { ADVANCED_COLUMN_KEY, type AvailableColumn, buildColumnPickerGroups, resolveColumnTranslationKey } from './available-columns-provider'
 
 const column = (key: string, group: unknown, title?: string): AvailableColumn => ({
   key,
@@ -16,7 +16,16 @@ const column = (key: string, group: unknown, title?: string): AvailableColumn =>
   config: title === undefined ? {} : { fieldDefinition: { title } }
 }) as unknown as AvailableColumn
 
+const keyColumn = (config: Record<string, unknown>): AvailableColumn => ({
+  key: 'technicalAttributes',
+  group: ['Structured Data'],
+  type: 'dataobject.classificationstore',
+  config: { groupId: 7, keyId: 2, variant: null, fieldDefinition: { name: 'height', title: 'height' }, ...config }
+}) as unknown as AvailableColumn
+
 const t = (key: string): string => `t(${key})`
+
+const labelOf = (col: AvailableColumn): string => buildColumnPickerGroups([col], t)[0].items[0].label
 
 describe('buildColumnPickerGroups', () => {
   it('nests a column under its group path and carries the column as meta', () => {
@@ -76,5 +85,33 @@ describe('buildColumnPickerGroups', () => {
 
   it('leaves out a column without a group', () => {
     expect(buildColumnPickerGroups([column('sku', null)], t)).toEqual([])
+  })
+
+  // AC11: the picker offers the classification store FIELD, whose configuration carries no group title
+  it('labels a classification store field entry as it did before, with no group half', () => {
+    expect(labelOf(keyColumn({ groupId: undefined, keyId: undefined, variant: undefined, fieldDefinition: { name: 'technicalAttributes' } })))
+      .toBe('t(technicalAttributes)')
+  })
+
+  it('labels a column addressing one key with its group title in front', () => {
+    expect(labelOf(keyColumn({ groupTitle: 'Dimensions', groupTitleTranslated: true }))).toBe('Dimensions - t(height)')
+  })
+
+  // AC10: a key whose group resolved no title is labelled exactly as it was
+  it('labels a column addressing one key as before where the group resolved no title', () => {
+    expect(labelOf(keyColumn({ groupTitle: null, groupTitleTranslated: false }))).toBe('t(height)')
+    expect(labelOf(keyColumn({}))).toBe('t(height)')
+  })
+})
+
+// AC14: the label is composed around it, so this still answers with a translation key and never a composed label
+describe('resolveColumnTranslationKey', () => {
+  it('answers with the field definition title of a column addressing one key', () => {
+    expect(resolveColumnTranslationKey(keyColumn({ groupTitle: 'Dimensions', groupTitleTranslated: true }))).toBe('height')
+  })
+
+  it('answers with the column key where the field definition states no title', () => {
+    expect(resolveColumnTranslationKey(keyColumn({ groupTitle: 'Dimensions', groupTitleTranslated: true, fieldDefinition: { name: 'height' } })))
+      .toBe('technicalAttributes')
   })
 })

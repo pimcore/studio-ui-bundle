@@ -9,6 +9,7 @@
  */
 
 import { variantColumnSuffix } from '@Pimcore/modules/data-object/classification-store/utils/variant-column'
+import { groupPrefixedLabel } from '@Pimcore/modules/data-object/classification-store/utils/group-prefixed-label'
 import { type DropdownProps } from '@Pimcore/components/dropdown/dropdown'
 import { type ColumnPickerGroup } from '@Pimcore/components/column-picker/column-picker.types'
 import React, { createContext, useMemo, useState } from 'react'
@@ -169,7 +170,7 @@ export function buildColumnPickerGroups (
           .filter((column) => column.key !== ADVANCED_COLUMN_KEY)
           .map((column) => ({
             key: column.key,
-            label: t(resolveColumnTranslationKey(column)) + variantColumnSuffix(column),
+            label: groupPrefixedLabel(column.config, t(resolveColumnTranslationKey(column)), t) + variantColumnSuffix(column),
             meta: column
           }))
 
@@ -216,7 +217,7 @@ export const AvailableColumnsProvider = ({ children }: AvailableColumnsProviderP
           const columnItems = groupData.items.map((column: AvailableColumn) => {
             return {
               key: column.key,
-              label: t(resolveColumnTranslationKey(column)),
+              label: groupPrefixedLabel(column.config, t(resolveColumnTranslationKey(column)), t),
               group: column.group,
               mainType: column.type,
               frontendType: column.frontendType,

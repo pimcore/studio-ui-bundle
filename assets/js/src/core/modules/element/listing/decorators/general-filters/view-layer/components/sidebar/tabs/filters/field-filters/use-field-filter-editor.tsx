@@ -25,6 +25,8 @@ import { type ClassificationStoreModalProps } from '@Pimcore/modules/element/dyn
 import { hasFieldDefinition } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/has-field-definition'
 import { useFilterableColumns } from '../../../../../../search-modes/use-filterable-columns'
 import { getKeyLabel } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/classification-store/utils/key-label'
+import { groupPrefixedLabel } from '@Pimcore/modules/data-object/classification-store/utils/group-prefixed-label'
+import { type ClassificationStoreKeySelection } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 import { keyFilterTypeOf } from '@Pimcore/modules/element/dynamic-types/definitions/field-filters/utils/key-filter-type'
 import { isNonEmptyString } from '@Pimcore/utils/type-utils'
 import { type FilterOperator } from '@Pimcore/components/dynamic-filter/filter-operator'
@@ -117,16 +119,18 @@ export const useFieldFilterEditor = ({ onCommit }: UseFieldFilterEditorProps): U
   /**
    * A configured empty title is a valid key state, so every level is tested for a non-empty string
    * rather than for null - the same rule as the shared `getKeyLabel`, which this delegates to for
-   * the title/name pair. The id is the last resort, so the message always names the skipped key.
+   * the title/name pair. The id is the last resort, so the message always names the skipped key,
+   * and the group half goes in front of whichever rung named it.
    */
-  const keyLabel = (item: Record<string, any>): string => {
-    const label = getKeyLabel({ name: item.name as string, title: item.title as string | null })
+  const keyLabel = (item: ClassificationStoreKeySelection): string => {
+    const label = getKeyLabel({ name: item.name, title: item.title ?? null })
+    // the schema publishes a key's layout definition as free-form JSON; only its title is read here
+    const definitionTitle = (item.definition as { title?: unknown }).title
+    const keyHalf = isNonEmptyString(label)
+      ? label
+      : (isNonEmptyString(definitionTitle) ? definitionTitle : String(item.id))
 
-    if (isNonEmptyString(label)) {
-      return label
-    }
-
-    return isNonEmptyString(item.definition?.title) ? item.definition.title : String(item.id)
+    return groupPrefixedLabel(item, keyHalf, t)
   }
 
   const toFieldFilters = (data: FieldFiltersProps['data']): FieldFilter[] => data.map((filter) => ({
@@ -165,10 +169,10 @@ export const useFieldFilterEditor = ({ onCommit }: UseFieldFilterEditorProps): U
     }
 
     // A key whose type reports no grid filter is not offered one; filters already saved are untouched.
-    const filterableItems: Array<Record<string, any>> = []
+    const filterableItems: ClassificationStoreKeySelection[] = []
     const skippedKeyNames: string[] = []
 
-    for (const item of data.data as Array<Record<string, any>>) {
+    for (const item of data.data as ClassificationStoreKeySelection[]) {
       if (keyReportsFilter(keyFilterTypeOf(item.definition))) {
         filterableItems.push(item)
       } else {
@@ -181,7 +185,7 @@ export const useFieldFilterEditor = ({ onCommit }: UseFieldFilterEditorProps): U
       void messageApi.info(t('classification-store.keys-without-field-filter', { keyNames: skippedKeyNames.join(', ') }))
     }
 
-    const newFilters = filterableItems.flatMap((item) => classificationStoreFilterSlots(column, item))
+    const newFilters = filterableItems.flatMap((item) => classificationStoreFilterSlots(column, item, t))
 
     setFilters((prevFilters) => {
       // Prevent duplicates in case the user added the same classification store column twice

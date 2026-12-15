@@ -20,6 +20,8 @@ jest.mock('react-i18next', () => ({
 const STORE_TYPE = 'dataobject.classificationstore'
 const FIELD_NAME = 'technicalAttributes'
 const BASE_HEADER = 'base header'
+const GROUP_TITLE = 'Dimensions'
+const KEY_TITLE = 'Bauhöhe'
 
 const useBaseGridOptions = (): any => ({
   transformGridColumn: () => ({ header: BASE_HEADER, meta: { fromBase: true } }),
@@ -102,6 +104,56 @@ describe('withAdvancedColumnConfig', () => {
     }, 'de'))
 
     expect(header).toBe(`t(${FIELD_NAME}) (Metric) (de)`)
+  })
+
+  // AC1: the group the key belongs to goes in front of the key label, the suffixes stay behind it
+  describe('the group half of the header', () => {
+    const variantDefinition = { fieldtype: 'multiValue', name: 'height', variants: [{ name: 'metric', label: 'Metric' }] }
+
+    it('shows the group title in front of the key label, with the variant and locale suffixes last', () => {
+      const header = headerOf(storeColumn({
+        keyTitle: KEY_TITLE,
+        keyTitleTranslated: true,
+        groupTitle: GROUP_TITLE,
+        groupTitleTranslated: true,
+        variant: 'metric',
+        fieldDefinition: variantDefinition
+      }, 'de'))
+
+      expect(header).toBe(`${GROUP_TITLE} - ${KEY_TITLE} (Metric) (de)`)
+    })
+
+    it('translates a group title that no label row supplied, and leaves the key half as it was', () => {
+      expect(headerOf(storeColumn({
+        keyTitle: KEY_TITLE,
+        keyTitleTranslated: true,
+        groupTitle: 'dimensions',
+        groupTitleTranslated: false
+      }))).toBe(`t(dimensions) - ${KEY_TITLE}`)
+    })
+
+    it('puts the group title in front of a key half the header still translates', () => {
+      expect(headerOf(storeColumn({
+        groupTitle: GROUP_TITLE,
+        groupTitleTranslated: true,
+        keyTitleTranslated: false
+      }))).toBe(`${GROUP_TITLE} - t(${FIELD_NAME})`)
+    })
+
+    // AC10: a group that resolved no title leaves the header exactly as it reads today
+    it('leaves the header untouched where the group resolved no title', () => {
+      const today = headerOf(storeColumn({ keyTitle: KEY_TITLE, keyTitleTranslated: true, variant: 'metric', fieldDefinition: variantDefinition }, 'de'))
+
+      expect(headerOf(storeColumn({
+        keyTitle: KEY_TITLE,
+        keyTitleTranslated: true,
+        groupTitle: null,
+        groupTitleTranslated: false,
+        variant: 'metric',
+        fieldDefinition: variantDefinition
+      }, 'de'))).toBe(today)
+      expect(today).toBe(`${KEY_TITLE} (Metric) (de)`)
+    })
   })
 
   it('carries the field type and the column config through to the cell meta', () => {
