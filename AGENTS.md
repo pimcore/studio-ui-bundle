@@ -53,6 +53,13 @@ Verify behaviour against the target branch, callers, tests and configuration.
   for active limits. Preserve unlimited settings and the ability to
   reduce excess values. Compare with previous behaviour before calling
   it a regression.
+- When a PR updates a documented value repeated across the repository,
+  such as a maintenance branch or supported-version list, check all
+  active references, including `CONTRIBUTING.md`, the PR template and
+  automated workflow checklists. Flag each stale reference by file and
+  line when it gives contradictory instructions for the same action.
+  Exclude historical examples and rules specific to other branches
+  or versions.
 - Trace the user action through the owning component, hook, service or
   registry to the request, stored value and next read. Check alternate entry
   points such as tree, grid, context menu, keyboard, drop zone and deep link.
