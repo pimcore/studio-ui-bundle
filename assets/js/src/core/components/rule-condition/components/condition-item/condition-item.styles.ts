@@ -34,6 +34,8 @@ export const useStyles = createStyles(({ token, css }) => {
   return {
     conditionItemWrapper: css`
       position: relative;
+      padding-top: ${token.paddingXS}px;
+      padding-bottom: ${token.paddingXS}px;
       padding-left: ${token.paddingXS}px;
       padding-right: ${token.paddingXS}px;
       ${borderPseudoElements}

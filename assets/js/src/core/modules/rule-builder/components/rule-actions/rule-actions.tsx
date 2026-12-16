@@ -9,6 +9,7 @@
  */
 
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import { ActionItem } from './components/action-item'
 import { AddActionButton } from './components/add-action-button/add-action-button'
 import type { RuleActionsProps } from './types/rule-actions.types'
@@ -16,9 +17,13 @@ import { RuleActionsProvider } from './provider/rule-actions-provider/rule-actio
 import { RuleItemList } from '../shared/rule-item-list'
 
 export const RuleActions = (props: RuleActionsProps): React.JSX.Element => {
+  const { t } = useTranslation()
+
   return (
     <RuleItemList
       Provider={ RuleActionsProvider }
+      emptyStateDescription={ t('rule-builder.actions.empty-description') }
+      emptyStateTitle={ t('rule-builder.actions.empty-title') }
       onChange={ props.onChange }
       providerProps={ props }
       renderAddButton={ (disabled) => <AddActionButton disabled={ disabled } /> }
