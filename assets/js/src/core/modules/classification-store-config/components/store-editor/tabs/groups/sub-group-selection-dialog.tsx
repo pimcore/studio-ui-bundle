@@ -94,7 +94,6 @@ export const SubGroupSelectionDialog = ({
     columnHelper.accessor('description', {
       header: t('classification-store.columns.description'),
       size: 150,
-      cell: (info) => <span style={ { display: 'flex', justifyContent: 'center', width: '100%' } }>{ info.getValue() ?? '-' }</span>,
       meta: { autoWidth: true }
     })
   ]

@@ -143,26 +143,6 @@ describe('SubGroupSelectionDialog', () => {
     expect(screen.queryByText('classification-store.add-sub-group')).not.toBeInTheDocument()
   })
 
-  it('centers the description column cells', async () => {
-    render(
-      <Provider store={ createStore() }>
-        <App>
-          <SubGroupSelectionDialog
-            onCancel={ jest.fn() }
-            onConfirm={ jest.fn() }
-            open
-            storeId={ STORE_ID }
-          />
-        </App>
-      </Provider>
-    )
-
-    const descriptionCell = await screen.findByText('Size related')
-    expect(descriptionCell.style.display).toBe('flex')
-    expect(descriptionCell.style.justifyContent).toBe('center')
-    expect(descriptionCell.style.width).toBe('100%')
-  })
-
   it('reports a refused vocabulary request instead of showing an empty picker', async () => {
     showErrorMock.mockClear()
     globalThis.fetch = jest.fn(async () => new Response(JSON.stringify({ message: 'forbidden' }), {
