@@ -15,10 +15,12 @@ import { Flex } from 'antd'
 
 export interface IconTextButtonProps extends Omit<ButtonProps, 'icon'> {
   icon: IconProps
+  /** @deprecated This prop is unused and will be removed in a future version. */
+  iconOptions?: IconProps['options']
   iconPlacement?: 'left' | 'right'
 }
 
-export const IconTextButton = ({ icon, children, iconPlacement = 'left', ...buttonProps }: IconTextButtonProps): React.JSX.Element => {
+export const IconTextButton = ({ icon, children, iconOptions, iconPlacement = 'left', ...buttonProps }: IconTextButtonProps): React.JSX.Element => {
   return (
     <Button
       { ...buttonProps }
