@@ -158,7 +158,9 @@ describe('SubGroupSelectionDialog', () => {
     )
 
     const descriptionCell = await screen.findByText('Size related')
+    expect(descriptionCell.style.display).toBe('flex')
     expect(descriptionCell.style.justifyContent).toBe('center')
+    expect(descriptionCell.style.width).toBe('100%')
   })
 
   it('reports a refused vocabulary request instead of showing an empty picker', async () => {
