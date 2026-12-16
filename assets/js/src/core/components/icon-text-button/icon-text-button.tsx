@@ -15,11 +15,10 @@ import { Flex } from 'antd'
 
 export interface IconTextButtonProps extends Omit<ButtonProps, 'icon'> {
   icon: IconProps
-  iconOptions?: IconProps['options']
   iconPlacement?: 'left' | 'right'
 }
 
-export const IconTextButton = ({ icon, children, iconOptions, iconPlacement = 'left', ...buttonProps }: IconTextButtonProps): React.JSX.Element => {
+export const IconTextButton = ({ icon, children, iconPlacement = 'left', ...buttonProps }: IconTextButtonProps): React.JSX.Element => {
   return (
     <Button
       { ...buttonProps }
@@ -28,6 +27,7 @@ export const IconTextButton = ({ icon, children, iconOptions, iconPlacement = 'l
         align='center'
         gap={ 6 }
         justify='center'
+        style={ { display: 'inline-flex' } }
       >
         { iconPlacement === 'left' && (
           <Icon { ...icon } />
