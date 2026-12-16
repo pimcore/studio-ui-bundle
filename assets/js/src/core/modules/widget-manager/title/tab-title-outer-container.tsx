@@ -56,7 +56,12 @@ const TabTitleOuterContainerInner = ({ node }: TabTitleOuterContainerProps): Rea
     return <config.titleComponent node={ node } />
   }
 
-  return <TabTitleContainer modified={ modified } node={ node } />
+  return (
+    <TabTitleContainer
+      modified={ modified }
+      node={ node }
+    />
+  )
 }
 
 export const TabTitleOuterContainer = memo(TabTitleOuterContainerInner)
