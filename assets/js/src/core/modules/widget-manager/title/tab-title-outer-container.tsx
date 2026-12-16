@@ -8,11 +8,12 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React, { memo } from 'react'
+import React, { memo, useEffect, useState } from 'react'
 import { useInjection } from '@Pimcore/app/depency-injection'
 import { type WidgetRegistry } from '../services/widget-registry'
 import { TabTitleContainer, type TabTitleContainerProps } from './tab-title-container'
 import { serviceIds } from '@Pimcore/app/config/services/service-ids'
+import { store } from '@Pimcore/app/store'
 
 export interface TabTitleOuterContainerProps {
   node: TabTitleContainerProps['node']
@@ -24,18 +25,38 @@ const TabTitleOuterContainerInner = ({ node }: TabTitleOuterContainerProps): Rea
 
   const config = widgetConfig.getWidget(componentName!)
 
-  let Component = (
-    <TabTitleContainer
-      modified={ false }
-      node={ node }
-    />
-  )
+  // For widgets without a custom titleComponent, reactively check isModified
+  // so the tab title shows the dirty indicator and close confirmation.
+  const isModifiedFn = config?.titleComponent === undefined ? config?.isModified : undefined
+  const [modified, setModified] = useState(false)
+
+  useEffect(() => {
+    if (isModifiedFn === undefined) {
+      setModified(false)
+      return
+    }
+
+    const checkModified = (): void => {
+      setModified(isModifiedFn(node))
+    }
+
+    checkModified()
+    const unsubscribe = store.subscribe(checkModified)
+    // Periodic fallback for isModified implementations that read from
+    // non-Redux state (e.g. module-level variables in external bundles).
+    const intervalId = setInterval(checkModified, 2000)
+
+    return () => {
+      unsubscribe()
+      clearInterval(intervalId)
+    }
+  }, [isModifiedFn, node])
 
   if (config?.titleComponent !== undefined) {
-    Component = <config.titleComponent node={ node } />
+    return <config.titleComponent node={ node } />
   }
 
-  return <> {Component} </>
+  return <TabTitleContainer modified={ modified } node={ node } />
 }
 
 export const TabTitleOuterContainer = memo(TabTitleOuterContainerInner)
