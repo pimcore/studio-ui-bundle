@@ -28,6 +28,7 @@ export const IconTextButton = ({ icon, children, iconOptions, iconPlacement = 'l
         align='center'
         gap={ 6 }
         justify='center'
+        style={ { display: 'inline-flex' } }
       >
         { iconPlacement === 'left' && (
           <Icon { ...icon } />
