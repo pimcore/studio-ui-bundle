@@ -12,18 +12,24 @@ import { createStyles } from '@Pimcore/modules/ant-design/styles/create-styles'
 
 export const useStyle = createStyles(({ token, css }) => {
   return {
+    previewWrapper: css`
+      position: relative;
+      height: 100%;
+      width: 100%;
+    `,
+
     imageContainer: css`
       display: grid;
-      height: 100%; 
+      height: 100%;
       width: 100%;
       overflow-x: auto;
       overflow-y: auto;
     `,
 
     floatingContainer: css`
-      position: fixed;
-      bottom: 60px;
-      right: 60px;
+      position: absolute;
+      bottom: 24px;
+      right: 24px;
     `,
 
     flexContainer: css`
