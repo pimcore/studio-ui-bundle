@@ -15,7 +15,7 @@ import { Flex } from 'antd'
 
 export interface IconTextButtonProps extends Omit<ButtonProps, 'icon'> {
   icon: IconProps
-  /** @deprecated This prop is unused and will be removed in a future version. */
+  // Unused – kept for SDK backward compatibility; will be removed in a future major version.
   iconOptions?: IconProps['options']
   iconPlacement?: 'left' | 'right'
 }
