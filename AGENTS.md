@@ -46,20 +46,6 @@ Verify behaviour against the target branch, callers, tests and configuration.
 
 ### Behaviour and compatibility
 
-- Where a count, quota or item limit gates an action, check behaviour
-  below, at and above the limit, including existing data after a limit
-  reduction. A strict equality guard (`=== max`) can re-enable additions
-  once the count exceeds the maximum. Expect `>=` or equivalent logic
-  for active limits. Preserve unlimited settings and the ability to
-  reduce excess values. Compare with previous behaviour before calling
-  it a regression.
-- When a PR updates a documented value repeated across the repository,
-  such as a maintenance branch or supported-version list, check all
-  active references, including `CONTRIBUTING.md`, the PR template and
-  automated workflow checklists. Flag each stale reference by file and
-  line when it gives contradictory instructions for the same action.
-  Exclude historical examples and rules specific to other branches
-  or versions.
 - Trace the user action through the owning component, hook, service or
   registry to the request, stored value and next read. Check alternate entry
   points such as tree, grid, context menu, keyboard, drop zone and deep link.
@@ -104,6 +90,19 @@ Verify behaviour against the target branch, callers, tests and configuration.
   API, including caching, transaction isolation and retry semantics. A
   documented recovery path must obtain the fresh state it depends on and
   allow the caller to complete the operation successfully.
+- Where a count, quota or item limit gates an action, check behaviour
+  below, at and above the limit, including existing data after a limit
+  reduction. A strict equality guard (`=== max`) can re-enable additions
+  once the count exceeds the maximum. Expect `>=` or equivalent logic
+  for active limits. Preserve unlimited settings and the ability to
+  reduce excess values. Compare with previous behaviour before calling
+  it a regression.
+- When a PR updates a documented value repeated across the repository,
+  such as a maintenance branch or supported-version list, check all
+  active references, including `CONTRIBUTING.md` and the PR template.
+  Flag each stale reference by file and line when it gives contradictory
+  instructions for the same action. Exclude historical examples and
+  rules specific to other branches or versions.
 
 ### React, TypeScript and Studio state
 
