@@ -46,6 +46,13 @@ Verify behaviour against the target branch, callers, tests and configuration.
 
 ### Behaviour and compatibility
 
+- Where a count, quota or item limit gates an action, check behaviour
+  below, at and above the limit, including existing data after a limit
+  reduction. A strict equality guard (`=== max`) can re-enable additions
+  once the count exceeds the maximum. Expect `>=` or equivalent logic
+  for active limits. Preserve unlimited settings and the ability to
+  reduce excess values. Compare with previous behaviour before calling
+  it a regression.
 - Trace the user action through the owning component, hook, service or
   registry to the request, stored value and next read. Check alternate entry
   points such as tree, grid, context menu, keyboard, drop zone and deep link.
