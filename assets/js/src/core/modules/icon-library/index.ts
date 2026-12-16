@@ -237,6 +237,7 @@ import geographicalBounds from '@Pimcore/assets/icons/geographical-bounds.inline
 import geographicalPolygon from '@Pimcore/assets/icons/geographical-polygon.inline.svg?react'
 import geographicalPolyline from '@Pimcore/assets/icons/geographical-polyline.inline.svg?react'
 import graph from '@Pimcore/assets/icons/graph.inline.svg?react'
+import globalTargetingRules from '@Pimcore/assets/icons/global-targeting-rules.inline.svg?react'
 import graphql from '@Pimcore/assets/icons/graphql.inline.svg?react'
 import groupAlt from '@Pimcore/assets/icons/group-alt.inline.svg?react'
 import groupByKeys from '@Pimcore/assets/icons/group-by-keys.inline.svg?react'
@@ -1418,6 +1419,10 @@ moduleSystem.registerModule({
     iconLibrary.register({
       name: 'graph',
       component: graph
+    })
+    iconLibrary.register({
+      name: 'global-targeting-rules',
+      component: globalTargetingRules
     })
     iconLibrary.register({
       name: 'graphql',

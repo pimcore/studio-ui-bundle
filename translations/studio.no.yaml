@@ -3181,7 +3181,7 @@ system-settings.update.success: Systeminnstillinger oppdatert
 rule-condition.operator.and: AND
 rule-condition.operator.or: OR
 rule-condition.operator.and-not: AND NOT
-rule-condition.add-condition: Legg til betingelse
+rule-condition.add-condition: Ny betingelse
 rule-condition.move-up: Flytt opp
 rule-condition.move-down: Flytt ned
 rule-condition.remove: Fjern
@@ -3190,7 +3190,7 @@ rule-condition.bracket.toggle-right: Slå av/på høyre parentes
 rule-condition.validation.brackets-closing-without-opening: "Lukkende parentes ')' funnet uten matchende åpningsparentes '('"
 rule-condition.validation.brackets-missing-closing: "Åpningsparentes '(' funnet uten matchende lukkende parentes ')'"
 rule-condition.validation.brackets-invalid: Parenteser er ikke riktig balansert
-rule-builder.add-action: Legg til handling
+rule-builder.add-action: Ny handling
 rule-builder.add-trigger: Legg til utløser
 rule-builder.move-up: Flytt opp
 rule-builder.move-down: Flytt ned

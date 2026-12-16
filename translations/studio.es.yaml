@@ -3181,7 +3181,7 @@ system-settings.update.success: Configuración del sistema actualizada con éxit
 rule-condition.operator.and: AND
 rule-condition.operator.or: OR
 rule-condition.operator.and-not: AND NOT
-rule-condition.add-condition: Añadir condición
+rule-condition.add-condition: Nueva condición
 rule-condition.move-up: Mover arriba
 rule-condition.move-down: Mover abajo
 rule-condition.remove: Eliminar
@@ -3190,7 +3190,7 @@ rule-condition.bracket.toggle-right: Alternar paréntesis derecho
 rule-condition.validation.brackets-closing-without-opening: "Se encontró un paréntesis de cierre ')' sin un paréntesis de apertura '(' correspondiente"
 rule-condition.validation.brackets-missing-closing: "Se encontró un paréntesis de apertura '(' sin un paréntesis de cierre ')' correspondiente"
 rule-condition.validation.brackets-invalid: Los paréntesis no están correctamente equilibrados
-rule-builder.add-action: Añadir acción
+rule-builder.add-action: Nueva acción
 rule-builder.add-trigger: Añadir disparador
 rule-builder.move-up: Mover arriba
 rule-builder.move-down: Mover abajo
