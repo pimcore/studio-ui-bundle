@@ -18,6 +18,7 @@ import { type IconLibrary } from './services/icon-library'
 import icon3d from '@Pimcore/assets/icons/3d.inline.svg?react'
 import aToZOrder from '@Pimcore/assets/icons/a-to-z-order.inline.svg?react'
 import accessory from '@Pimcore/assets/icons/accessory.inline.svg?react'
+import assignSubgroup from '@Pimcore/assets/icons/assign-subgroup.inline.svg?react'
 import accordion from '@Pimcore/assets/icons/accordion.inline.svg?react'
 import activities from '@Pimcore/assets/icons/activities.inline.svg?react'
 import addFind from '@Pimcore/assets/icons/add-find.inline.svg?react'
@@ -91,7 +92,9 @@ import checkbox from '@Pimcore/assets/icons/checkbox.inline.svg?react'
 import checkmark from '@Pimcore/assets/icons/checkmark.inline.svg?react'
 import chevronDown from '@Pimcore/assets/icons/chevron-down.inline.svg?react'
 import chevronLeft from '@Pimcore/assets/icons/chevron-left.inline.svg?react'
+import chevronLeftPipe from '@Pimcore/assets/icons/chevron-left-pipe.inline.svg?react'
 import chevronRight from '@Pimcore/assets/icons/chevron-right.inline.svg?react'
+import chevronRightPipe from '@Pimcore/assets/icons/chevron-right-pipe.inline.svg?react'
 import chevronSelectorHorizontal from '@Pimcore/assets/icons/chevron-selector-horizontal.inline.svg?react'
 import chevronUp from '@Pimcore/assets/icons/chevron-up.inline.svg?react'
 import childrenGrid from '@Pimcore/assets/icons/children-grid.inline.svg?react'
@@ -183,6 +186,8 @@ import draft from '@Pimcore/assets/icons/draft.inline.svg?react'
 import dragOption from '@Pimcore/assets/icons/drag-option.inline.svg?react'
 import dropTarget from '@Pimcore/assets/icons/drop-target.inline.svg?react'
 import duplicateAsset from '@Pimcore/assets/icons/duplicate-asset.inline.svg?react'
+import duplicatesConfiguration from '@Pimcore/assets/icons/duplicates-configuration.inline.svg?react'
+import embeddingConfiguration from '@Pimcore/assets/icons/embedding-configuration.inline.svg?react'
 import duplicateObject from '@Pimcore/assets/icons/duplicate-object.inline.svg?react'
 import dynamicPermission from '@Pimcore/assets/icons/dynamic-permission.inline.svg?react'
 import editAlt from '@Pimcore/assets/icons/edit-alt.inline.svg?react'
@@ -264,6 +269,8 @@ import inheritanceBroken from '@Pimcore/assets/icons/inheritance-broken.inline.s
 import inlineHelp from '@Pimcore/assets/icons/inline-help.inline.svg?react'
 import innovation from '@Pimcore/assets/icons/innovation.inline.svg?react'
 import inputQuantityValue from '@Pimcore/assets/icons/input-quantity-value.inline.svg?react'
+import insertAbove from '@Pimcore/assets/icons/insert-above.inline.svg?react'
+import insertBelow from '@Pimcore/assets/icons/insert-below.inline.svg?react'
 import integration2 from '@Pimcore/assets/icons/integration-2.inline.svg?react'
 import integration from '@Pimcore/assets/icons/integration.inline.svg?react'
 import interactionAction from '@Pimcore/assets/icons/interaction-action.inline.svg?react'
@@ -421,6 +428,7 @@ import save from '@Pimcore/assets/icons/save.inline.svg?react'
 import schedule from '@Pimcore/assets/icons/schedule.inline.svg?react'
 import scissorsCut01 from '@Pimcore/assets/icons/scissors-cut-01.inline.svg?react'
 import search from '@Pimcore/assets/icons/search.inline.svg?react'
+import searchReplace from '@Pimcore/assets/icons/search-replace.inline.svg?react'
 import security from '@Pimcore/assets/icons/security.inline.svg?react'
 import seemode from '@Pimcore/assets/icons/seemode.inline.svg?react'
 import segmentTagging from '@Pimcore/assets/icons/segment-tagging.inline.svg?react'
@@ -447,6 +455,7 @@ import splitView from '@Pimcore/assets/icons/split-view.inline.svg?react'
 import star from '@Pimcore/assets/icons/star.inline.svg?react'
 import structuredTable from '@Pimcore/assets/icons/structured-table.inline.svg?react'
 import style from '@Pimcore/assets/icons/style.inline.svg?react'
+import subgroups from '@Pimcore/assets/icons/subgroups.inline.svg?react'
 import subscriptionCommunity from '@Pimcore/assets/icons/subscription-community.inline.svg?react'
 import subscriptionEnterprise from '@Pimcore/assets/icons/subscription-enterprise.inline.svg?react'
 import substring from '@Pimcore/assets/icons/substring.inline.svg?react'
@@ -535,6 +544,10 @@ moduleSystem.registerModule({
       component: accessory
     })
     iconLibrary.register({
+      name: 'assign-subgroup',
+      component: assignSubgroup
+    })
+    iconLibrary.register({
       name: 'accordion',
       component: accordion
     })
@@ -601,6 +614,14 @@ moduleSystem.registerModule({
     iconLibrary.register({
       name: 'alternative-element-tree',
       component: alternativeElementTree
+    })
+    iconLibrary.register({
+      name: 'embedding-configuration',
+      component: embeddingConfiguration
+    })
+    iconLibrary.register({
+      name: 'duplicates-configuration',
+      component: duplicatesConfiguration
     })
     iconLibrary.register({
       name: 'appearance-branding',
@@ -827,8 +848,16 @@ moduleSystem.registerModule({
       component: chevronLeft
     })
     iconLibrary.register({
+      name: 'chevron-left-pipe',
+      component: chevronLeftPipe
+    })
+    iconLibrary.register({
       name: 'chevron-right',
       component: chevronRight
+    })
+    iconLibrary.register({
+      name: 'chevron-right-pipe',
+      component: chevronRightPipe
     })
     iconLibrary.register({
       name: 'chevron-selector-horizontal',
@@ -1519,6 +1548,14 @@ moduleSystem.registerModule({
       component: inputQuantityValue
     })
     iconLibrary.register({
+      name: 'insert-above',
+      component: insertAbove
+    })
+    iconLibrary.register({
+      name: 'insert-below',
+      component: insertBelow
+    })
+    iconLibrary.register({
       name: 'integration-2',
       component: integration2
     })
@@ -2147,6 +2184,10 @@ moduleSystem.registerModule({
       component: search
     })
     iconLibrary.register({
+      name: 'search-replace',
+      component: searchReplace
+    })
+    iconLibrary.register({
       name: 'security',
       component: security
     })
@@ -2245,6 +2286,10 @@ moduleSystem.registerModule({
     iconLibrary.register({
       name: 'structured-table',
       component: structuredTable
+    })
+    iconLibrary.register({
+      name: 'subgroups',
+      component: subgroups
     })
     iconLibrary.register({
       name: 'style',

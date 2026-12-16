@@ -53,6 +53,12 @@ export const useStyles = createStyles(({ css, token }) => {
       display: flex;
       flex-direction: column;
 
+      // The extra-content slot is kept for future tab-bar additions; the Unique ID
+      // and engine indicator now live in the footer toolbar.
+      .ant-tabs-extra-content {
+        padding-inline-end: ${token.paddingSM}px;
+      }
+
       .ant-tabs-content-holder {
         flex: 1;
         overflow: hidden;
@@ -67,7 +73,7 @@ export const useStyles = createStyles(({ css, token }) => {
     tabContent: css`
       height: 100%;
       overflow: auto;
-      padding: ${token.paddingMD}px;
+      padding: ${token.paddingXS}px;
     `
   }
 })

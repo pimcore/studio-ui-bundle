@@ -115,9 +115,33 @@ const injectedRtkApi = api
                 }),
                 providesTags: ["User Management"],
             }),
+            userSendInvitation: build.mutation<UserSendInvitationApiResponse, UserSendInvitationApiArg>({
+                query: (queryArg) => ({ url: `/pimcore-studio/api/user/invitation/${queryArg.id}`, method: "POST" }),
+                invalidatesTags: ["User Management"],
+            }),
             userTokenLinkGet: build.query<UserTokenLinkGetApiResponse, UserTokenLinkGetApiArg>({
                 query: (queryArg) => ({ url: `/pimcore-studio/api/user/token-link/${queryArg.id}`, method: "POST" }),
                 providesTags: ["User Management"],
+            }),
+            userTwoFactorConfirm: build.mutation<UserTwoFactorConfirmApiResponse, UserTwoFactorConfirmApiArg>({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/user/two-factor/confirm`,
+                    method: "POST",
+                    body: queryArg.twoFactorCode,
+                }),
+                invalidatesTags: ["User Management"],
+            }),
+            userTwoFactorDisable: build.mutation<UserTwoFactorDisableApiResponse, UserTwoFactorDisableApiArg>({
+                query: () => ({ url: `/pimcore-studio/api/user/two-factor`, method: "DELETE" }),
+                invalidatesTags: ["User Management"],
+            }),
+            userTwoFactorResetById: build.mutation<UserTwoFactorResetByIdApiResponse, UserTwoFactorResetByIdApiArg>({
+                query: (queryArg) => ({ url: `/pimcore-studio/api/user/${queryArg.id}/two-factor`, method: "DELETE" }),
+                invalidatesTags: ["User Management"],
+            }),
+            userTwoFactorSetup: build.mutation<UserTwoFactorSetupApiResponse, UserTwoFactorSetupApiArg>({
+                query: () => ({ url: `/pimcore-studio/api/user/two-factor/setup`, method: "POST" }),
+                invalidatesTags: ["User Management"],
             }),
             userUpdateActivePerspective: build.mutation<
                 UserUpdateActivePerspectiveApiResponse,
@@ -275,6 +299,11 @@ export type PimcoreStudioApiUserSearchApiArg = {
     /** Query to search for an user. This can be a part of username, firstname, lastname, email or ID. */
     searchQuery?: string;
 };
+export type UserSendInvitationApiResponse = unknown;
+export type UserSendInvitationApiArg = {
+    /** Id of the user */
+    id: number;
+};
 export type UserTokenLinkGetApiResponse = /** status 200 Token login link for the user */ {
     /** Token link URL including the generated token as parameter. */
     link: string;
@@ -283,6 +312,20 @@ export type UserTokenLinkGetApiArg = {
     /** Id of the user */
     id: number;
 };
+export type UserTwoFactorConfirmApiResponse = unknown;
+export type UserTwoFactorConfirmApiArg = {
+    twoFactorCode: TwoFactorCode;
+};
+export type UserTwoFactorDisableApiResponse = unknown;
+export type UserTwoFactorDisableApiArg = void;
+export type UserTwoFactorResetByIdApiResponse = unknown;
+export type UserTwoFactorResetByIdApiArg = {
+    /** Id of the User */
+    id: number;
+};
+export type UserTwoFactorSetupApiResponse =
+    /** status 200 The new secret, its otpauth URI and the number of digits in a code. */ TwoFactorSetup;
+export type UserTwoFactorSetupApiArg = void;
 export type UserUpdateActivePerspectiveApiResponse = unknown;
 export type UserUpdateActivePerspectiveApiArg = {
     /** Set active perspective by Id */
@@ -441,6 +484,8 @@ export type UserInformation = {
     activePerspective: string | null;
     /** Allowed studio perspectives */
     perspectives: PerspectiveConfig[];
+    /** Welcome screen opened after login, as `<provider>:<id>` */
+    welcomeScreenTarget: string | null;
 };
 export type UserWorkspace = {
     /** ID of the element */
@@ -567,6 +612,8 @@ export type User = {
     objectDependencies: UserObjectDependencies;
     /** Allowed studio perspectives */
     perspectives: PerspectiveConfig[];
+    /** Welcome screen opened after login, as `<provider>:<id>` */
+    welcomeScreenTarget: string | null;
 };
 export type User2 = {
     /** Email of the User */
@@ -621,6 +668,8 @@ export type User2 = {
     perspectives: string[];
     /** Theme of the User */
     theme?: string;
+    /** Welcome screen after login as `<provider>:<id>`; omit or null keeps it, empty clears it */
+    welcomeScreenTarget?: string | null;
     /** Current password of the logged-in user, needed to change the own email. */
     oldPassword?: string | null;
 };
@@ -650,6 +699,22 @@ export type ResetPassword = {
     /** Reset password URL */
     resetPasswordUrl: string;
 };
+export type TwoFactorCode = {
+    /** Code */
+    code: string;
+};
+export type TwoFactorSetup = {
+    /** AdditionalAttributes */
+    additionalAttributes?: {
+        [key: string]: string | number | boolean | object;
+    };
+    /** Secret, for manual entry */
+    secret: string;
+    /** otpauth URI to show as a QR code */
+    otpauthUri: string;
+    /** Number of digits in a code */
+    digits: number;
+};
 export type UserProfile = {
     /** Firstname of the User */
     firstname: string | null;
@@ -671,6 +736,8 @@ export type UserProfile = {
     keyBindings: KeyBindingForAUser[];
     /** Theme of the User */
     theme?: string;
+    /** Welcome screen after login as `<provider>:<id>`; omit or null keeps it, empty clears it */
+    welcomeScreenTarget?: string | null;
     /** Current password of the user, needed to change the email. */
     oldPassword?: string | null;
 };
@@ -692,7 +759,12 @@ export const {
     useUserListWithPermissionQuery,
     useUserResetPasswordMutation,
     usePimcoreStudioApiUserSearchQuery,
+    useUserSendInvitationMutation,
     useUserTokenLinkGetQuery,
+    useUserTwoFactorConfirmMutation,
+    useUserTwoFactorDisableMutation,
+    useUserTwoFactorResetByIdMutation,
+    useUserTwoFactorSetupMutation,
     useUserUpdateActivePerspectiveMutation,
     useUserUpdatePasswordByIdMutation,
     useUserUpdateProfileMutation,

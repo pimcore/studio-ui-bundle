@@ -8,10 +8,12 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
+import { variantColumnSuffix } from '@Pimcore/modules/data-object/classification-store/utils/variant-column'
 import { useTranslation } from 'react-i18next'
 import { type AbstractDecoratorProps } from '@Pimcore/modules/element/listing/decorators/abstract-decorator'
 import { isEmptyValue } from '@Pimcore/utils/type-utils'
 import { hasFieldDefinition } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/has-field-definition'
+import { classificationStoreKeyLabel } from './classification-store-key-label'
 
 export const withAdvancedColumnConfig = (useBaseHook: AbstractDecoratorProps['useGridOptions']): AbstractDecoratorProps['useGridOptions'] => {
   const useAdvancedColumnConfigExtension: AbstractDecoratorProps['useGridOptions'] = () => {
@@ -32,9 +34,12 @@ export const withAdvancedColumnConfig = (useBaseHook: AbstractDecoratorProps['us
         translationKey = !isEmptyValue(fieldDefinition?.title) ? fieldDefinition?.title : column.key
       }
 
+      // a classification store key labelled by a label row is already in the requested language
+      const keyLabel = classificationStoreKeyLabel(column)
+
       return {
         ...baseColumn,
-        header: t(translationKey) + (column.locale !== undefined && column.locale !== null ? ` (${column.locale})` : ''),
+        header: (keyLabel ?? t(translationKey)) + variantColumnSuffix(column) + (column.locale !== undefined && column.locale !== null ? ` (${column.locale})` : ''),
         meta: {
           ...baseColumn.meta,
           config: {

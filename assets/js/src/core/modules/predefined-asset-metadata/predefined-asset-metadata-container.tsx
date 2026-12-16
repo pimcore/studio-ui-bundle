@@ -78,7 +78,9 @@ export const PredefinedAssetMetadataContainer = (): React.JSX.Element => {
     void fetchMetadata()
   }
 
-  const sortedRows = [...predefinedAssetMetadataRows].sort((a, b) => b.creationDate - a.creationDate)
+  // the schema reports a creation date that may be absent; a row without one sorts as the oldest
+  const sortedRows = [...predefinedAssetMetadataRows]
+    .sort((a, b) => (b.creationDate ?? 0) - (a.creationDate ?? 0))
 
   const showNone = !isDataLoading && predefinedAssetMetadataRows.length === 0
 
@@ -113,9 +115,11 @@ export const PredefinedAssetMetadataContainer = (): React.JSX.Element => {
       renderToolbar={ (
         <Toolbar justify="space-between">
           <IconButton
+            aria-label={ t('toolbar.reload') }
             disabled={ isDataLoading }
             icon={ { value: 'refresh' } }
             onClick={ handleRefresh }
+            tooltip={ { title: t('toolbar.reload') } }
           />
 
           <IconTextButton

@@ -42,6 +42,8 @@ jest.mock('@Pimcore/modules/user/management/detail/tabs/settings/components/user
 jest.mock('@Pimcore/modules/user/management/detail/tabs/settings/components/form/appearance-branding-accordion', () => ({ AppearanceBrandingAccordion: () => null }))
 jest.mock('@Pimcore/modules/user/management/detail/tabs/settings/components/form/editor-settings-accordion', () => ({ EditorSettingsAccordion: () => null }))
 jest.mock('@Pimcore/modules/user/management/detail/tabs/key-bindings/key-bindings', () => ({ KeyBindings: () => null }))
+jest.mock('@Pimcore/modules/auth/profile/two-factor-accordion/two-factor-accordion', () => ({ TwoFactorAccordion: () => null }))
+jest.mock('@Pimcore/modules/auth/profile/welcome-screen-fields/welcome-screen-fields', () => ({ WelcomeScreenFields: () => null }))
 
 jest.mock('@Pimcore/modules/app/settings/hooks/use-settings', () => ({
   useSettings: () => ({ availableAdminLanguages: ['en'], validLocales: {} })

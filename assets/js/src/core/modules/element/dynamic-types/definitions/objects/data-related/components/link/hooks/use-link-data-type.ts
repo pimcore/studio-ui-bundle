@@ -12,7 +12,7 @@ import type React from 'react'
 import { createElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconButton } from '@Pimcore/components/icon-button/icon-button'
-import { Tooltip } from '@Pimcore/components/tooltip/tooltip'
+import { actionTooltipDelay, Tooltip } from '@Pimcore/components/tooltip/tooltip'
 import { useItemOptional } from '@Pimcore/components/form/item/provider/item/use-item'
 import { isEmpty, isNil } from 'lodash'
 import { useElementHelper } from '@Pimcore/modules/element/hooks/use-element-helper'
@@ -91,6 +91,7 @@ export const useLinkDataType = (props: LinkProps): UseLinkDataTypeReturn => {
     if (value !== null && !isEmpty(value.fullPath)) {
       actions.push(
         createElement(Tooltip, {
+          mouseEnterDelay: actionTooltipDelay,
           key: 'open',
           title: t('open')
         }, createElement(IconButton, {
@@ -105,6 +106,7 @@ export const useLinkDataType = (props: LinkProps): UseLinkDataTypeReturn => {
     if (props.disabled !== true) {
       actions.push(
         createElement(Tooltip, {
+          mouseEnterDelay: actionTooltipDelay,
           key: 'edit',
           title: t('edit')
         }, createElement(IconButton, {
@@ -117,11 +119,12 @@ export const useLinkDataType = (props: LinkProps): UseLinkDataTypeReturn => {
     } else {
       actions.push(
         createElement(Tooltip, {
+          mouseEnterDelay: actionTooltipDelay,
           key: 'details',
           title: t('details')
         }, createElement(IconButton, {
           id: buttonId,
-          icon: { value: 'info-circle' },
+          icon: { value: 'info-outline' },
           onClick: showModal,
           type: 'default'
         }))

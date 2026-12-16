@@ -25,6 +25,14 @@ export interface FieldDefinitionContext extends Record<string, any> {
   fieldDefinitions: ILayoutContext['fieldDefinitions']
   disableName?: boolean
   isEncryptedField?: boolean
+  hideMandatory?: boolean
+  hideIndex?: boolean
+  hideUnique?: boolean
+  hideNotEditable?: boolean
+  hideVisibleGridView?: boolean
+  hideVisibleSearch?: boolean
+  /** Optional content rendered between the Tooltip field and the Indexed switch (e.g. localization controls). */
+  renderAfterTooltip?: () => React.ReactNode
 }
 
 export interface FieldDefinitionConvertibleContext extends FieldDefinitionContext {

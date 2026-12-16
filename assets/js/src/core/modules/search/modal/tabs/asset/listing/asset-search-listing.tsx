@@ -9,7 +9,7 @@
  */
 
 import { useDataQueryHelper } from '@Pimcore/modules/asset/listing/data-layer/use-data-query-helper'
-import { TagFilterDecorator } from '@Pimcore/modules/asset/listing/decorator/tag-filter/tag-filter-decorator'
+import { TagFilterDecorator, type TagFilterDecoratorConfig } from '@Pimcore/modules/asset/listing/decorator/tag-filter/tag-filter-decorator'
 import { useRootElementId } from '@Pimcore/modules/asset/listing/hooks/use-root-element-id'
 import { DynamicTypeRegistryProvider } from '@Pimcore/modules/element/dynamic-types/registry/provider/dynamic-type-registry-provider'
 import { ListingContainer, defaultProps as listingDefaultProps } from '@Pimcore/modules/element/listing/abstract/listing-container'
@@ -19,8 +19,9 @@ import { PagingDecorator } from '@Pimcore/modules/element/listing/decorators/pag
 import { SortingDecorator } from '@Pimcore/modules/element/listing/decorators/sorting/sorting-decorator'
 import { useAssetGetSearchQuery } from '@Pimcore/modules/search/search-api-slice.gen'
 import { compose } from '@Pimcore/utils/compose'
-import React from 'react'
-import { StaticColumnConfigurationDecorator } from './decorator/static-column-configuration/static-column-configuration-decorator'
+import React, { useMemo } from 'react'
+import { type SearchListingProps, withExtraSidebarEntries } from '@Pimcore/modules/search/modal/tabs/search-listing-props'
+import { StaticColumnConfigurationDecorator, type StaticColumnConfigurationDecoratorConfig } from './decorator/static-column-configuration/static-column-configuration-decorator'
 import { SavedSearchDecorator, type SavedSearchDecoratorConfig } from '@Pimcore/modules/search/saved-search/saved-search-decorator'
 import { DefaultView } from './view/view-layer/views/default-view'
 import { TypeFilterDecorator, type TypeFilterDecoratorConfig } from '../../../../../element/listing/decorators/type-filter/type-filter-decorator'
@@ -38,21 +39,29 @@ const defaultProps = {
 }
 
 /* eslint-disable @typescript-eslint/consistent-type-assertions */
-const listingProps = compose<AbstractDecoratorProps>(
+const buildListingProps = (savedSearchReadOnly: boolean, hideSavedSearchActions: boolean): AbstractDecoratorProps => compose<AbstractDecoratorProps>(
   PagingDecorator,
-  StaticColumnConfigurationDecorator,
-  TagFilterDecorator,
-  [GeneralFiltersDecorator, { handleSearchTermInSidebar: false, showOnlyUnreferencedFilter: true, elementType: elementTypes.asset } as GeneralFiltersDecoratorConfig],
+  [StaticColumnConfigurationDecorator, { readOnly: savedSearchReadOnly } as StaticColumnConfigurationDecoratorConfig],
+  [TagFilterDecorator, { showOnlyUntaggedFilter: true } as TagFilterDecoratorConfig],
+  [GeneralFiltersDecorator, { handleSearchTermInSidebar: false, showOnlyUnreferencedFilter: true, elementType: elementTypes.asset, readOnly: savedSearchReadOnly } as GeneralFiltersDecoratorConfig],
   [TypeFilterDecorator, { elementType: elementTypes.asset } as TypeFilterDecoratorConfig],
   SortingDecorator,
   [OpenElementDecorator, { elementType: elementTypes.asset } as OpenElementDecoratorConfig],
   // Composed last so its sidebar entry prepends ahead of the filter/tag entries (first icon).
-  [SavedSearchDecorator, { elementType: elementTypes.asset, supportsLoadedState: true } as SavedSearchDecoratorConfig]
+  [SavedSearchDecorator, { elementType: elementTypes.asset, supportsLoadedState: true, readOnly: savedSearchReadOnly || hideSavedSearchActions, fieldsReadOnly: savedSearchReadOnly } as SavedSearchDecoratorConfig]
 )(defaultProps)
 /* eslint-enable @typescript-eslint/consistent-type-assertions */
 
-export const AssetSearchListing = (): React.JSX.Element => {
+export const AssetSearchListing = ({ savedSearchReadOnly = false, hideSavedSearchActions = false, defaultSidebarTab, extraSidebarEntries, listingSlot }: SearchListingProps = {}): React.JSX.Element => {
   const { close } = useSearch()
+  // buildListingProps composes NEW component types per call, and fresh types remount the whole
+  // listing tree — so the composition is memoized apart from the entries, which an embedder may
+  // well pass inline and which only wrap the sidebar hook
+  const baseProps = useMemo(() => buildListingProps(savedSearchReadOnly, hideSavedSearchActions), [savedSearchReadOnly, hideSavedSearchActions])
+  const listingProps = useMemo(
+    () => withExtraSidebarEntries(baseProps, extraSidebarEntries),
+    [baseProps, extraSidebarEntries]
+  )
 
   return (
     <ElementClickBehaviorProvider onElementClick={ close }>
@@ -65,6 +74,8 @@ export const AssetSearchListing = (): React.JSX.Element => {
       >
         <ListingContainer
           { ...listingProps }
+          defaultSidebarTab={ defaultSidebarTab }
+          listingSlot={ listingSlot }
         />
       </DynamicTypeRegistryProvider>
     </ElementClickBehaviorProvider>

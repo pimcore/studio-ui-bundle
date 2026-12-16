@@ -665,6 +665,13 @@ export const GlobalStyles = createGlobalStyle`
     inset: 0;
   }
 
+  /** FORM LABELS — consistent weight and color across all forms (editor, configurator, settings) **/
+  .ant-form-item-label > label,
+  .ant-form-item-label label {
+    font-weight: ${props => props.theme.fontWeightStrong};
+    color: ${props => props.theme.colorTextTreeElement};
+  }
+
   //fix notification enter transition bug
   .ant-notification-stack > .ant-notification-notice-wrapper {
       transition: transform 0.3s, backdrop-filter 0s;

@@ -147,9 +147,9 @@ export type PredefinedMetadata = {
     /** Group */
     group?: string | null;
     /** Creation Date */
-    creationDate: number;
+    creationDate: number | null;
     /** Modfication Date */
-    modificationDate: number;
+    modificationDate: number | null;
     /** Writable */
     isWriteable: boolean;
 };

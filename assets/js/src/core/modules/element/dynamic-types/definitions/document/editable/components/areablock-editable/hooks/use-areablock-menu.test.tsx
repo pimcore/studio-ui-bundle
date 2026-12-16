@@ -11,17 +11,43 @@
 import React from 'react'
 import { render } from '@testing-library/react'
 import { useAreablockMenu, type UseAreablockMenuReturn } from './use-areablock-menu'
-import { type AreablockEditableConfig } from '../areablock-editable'
+import { type AreaInsertPosition, type AreablockEditableConfig } from '../areablock-editable'
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key })
 }))
 
-const getMenuItems = (config?: AreablockEditableConfig, typeUsageCounts?: Record<string, number>): NonNullable<UseAreablockMenuReturn['menuItems']> => {
+// The menu item labels pull in IconButton, and through it antd-style, which is
+// untranspiled ESM that jest cannot parse. Stub the style factory at the root of
+// that chain; these tests only read the label props, never render them.
+jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
+  createStyles: () => () => ({ styles: {}, cx: (...classNames: unknown[]) => classNames.filter(Boolean).join(' '), theme: {} })
+}))
+
+type MenuItems = NonNullable<UseAreablockMenuReturn['menuItems']>
+type OnAddArea = (areaType: string, position: AreaInsertPosition) => void
+
+interface MenuItemLabelProps {
+  tooltipTitle: React.ReactNode
+  onInsert?: (position: AreaInsertPosition) => void
+}
+
+interface GetMenuItemsOptions {
+  onAddArea?: OnAddArea
+  showInsertPosition?: boolean
+  typeUsageCounts?: Record<string, number>
+}
+
+const getMenuItems = (config?: AreablockEditableConfig, options?: GetMenuItemsOptions): MenuItems => {
   let result: UseAreablockMenuReturn['menuItems']
 
   const Probe = (): null => {
-    result = useAreablockMenu({ config, onAddArea: jest.fn(), typeUsageCounts }).menuItems
+    result = useAreablockMenu({
+      config,
+      onAddArea: options?.onAddArea ?? jest.fn(),
+      showInsertPosition: options?.showInsertPosition,
+      typeUsageCounts: options?.typeUsageCounts
+    }).menuItems
     return null
   }
 
@@ -30,10 +56,11 @@ const getMenuItems = (config?: AreablockEditableConfig, typeUsageCounts?: Record
   return result ?? []
 }
 
-const getTooltipTitle = (item: NonNullable<UseAreablockMenuReturn['menuItems']>[number]): React.ReactNode => {
-  const label = (item as { label: React.ReactElement<{ title: React.ReactNode }> }).label
-  return label.props.title
+const getLabelProps = (item: MenuItems[number]): MenuItemLabelProps => {
+  return (item as { label: React.ReactElement<MenuItemLabelProps> }).label.props
 }
+
+const getTooltipTitle = (item: MenuItems[number]): React.ReactNode => getLabelProps(item).tooltipTitle
 
 const renderTooltipTitle = (title: React.ReactNode): HTMLElement => render(<div>{ title }</div>).container
 
@@ -113,11 +140,50 @@ describe('useAreablockMenu previewHtml tooltip', () => {
 
     expect(items).toHaveLength(1)
 
-    const children = (items[0] as { children: NonNullable<UseAreablockMenuReturn['menuItems']> }).children
+    const children = (items[0] as { children: MenuItems }).children
     expect(children).toHaveLength(1)
 
     const container = renderTooltipTitle(getTooltipTitle(children[0]))
     expect(container.textContent).toBe('grouped preview')
+  })
+})
+
+describe('useAreablockMenu insert position', () => {
+  const config: AreablockEditableConfig = {
+    types: [{ name: 'My Brick', type: 'my-brick' }]
+  }
+
+  it('leaves the position buttons out unless they are asked for', () => {
+    expect(getLabelProps(getMenuItems(config)[0]).onInsert).toBeUndefined()
+  })
+
+  it('adds below when the row itself is clicked', () => {
+    const onAddArea = jest.fn()
+    const item = getMenuItems(config, { onAddArea, showInsertPosition: true })[0]
+
+    ;(item as unknown as { onClick: () => void }).onClick()
+
+    expect(onAddArea).toHaveBeenCalledWith('my-brick', 'below')
+  })
+
+  it.each<AreaInsertPosition>(['above', 'below'])('passes %s on from the position buttons', (position) => {
+    const onAddArea = jest.fn()
+    const item = getMenuItems(config, { onAddArea, showInsertPosition: true })[0]
+
+    getLabelProps(item).onInsert?.(position)
+
+    expect(onAddArea).toHaveBeenCalledWith('my-brick', position)
+  })
+
+  it('offers the position buttons on grouped entries too', () => {
+    const items = getMenuItems(
+      { ...config, group: { 'My Group': ['my-brick'] } },
+      { showInsertPosition: true }
+    )
+
+    const children = (items[0] as { children: MenuItems }).children
+
+    expect(getLabelProps(children[0]).onInsert).toBeDefined()
   })
 })
 
@@ -129,11 +195,11 @@ describe('useAreablockMenu per-brick-type limits', () => {
     { name: 'Brick B', type: 'b' }
   ]
 
-  const isDisabled = (item: NonNullable<UseAreablockMenuReturn['menuItems']>[number]): boolean =>
+  const isDisabled = (item: MenuItems[number]): boolean =>
     Boolean((item as { disabled?: boolean }).disabled)
 
   it('disables a brick type whose limit is reached and keeps other types enabled', () => {
-    const items = getMenuItems({ types, limits: { a: 1 } }, { a: 1 })
+    const items = getMenuItems({ types, limits: { a: 1 } }, { typeUsageCounts: { a: 1 } })
 
     expect(items).toHaveLength(2)
     expect(isDisabled(items[0])).toBe(true)
@@ -141,7 +207,7 @@ describe('useAreablockMenu per-brick-type limits', () => {
   })
 
   it('keeps a limited brick type enabled while its usage is below the limit', () => {
-    const items = getMenuItems({ types, limits: { a: 2 } }, { a: 1 })
+    const items = getMenuItems({ types, limits: { a: 2 } }, { typeUsageCounts: { a: 1 } })
 
     expect(isDisabled(items[0])).toBe(false)
   })
@@ -155,7 +221,7 @@ describe('useAreablockMenu per-brick-type limits', () => {
   it('explains a disabled entry with the limit-reached hint instead of the description', () => {
     const items = getMenuItems(
       { types: [{ name: 'Brick A', type: 'a', description: 'My description' }], limits: { a: 1 } },
-      { a: 1 }
+      { typeUsageCounts: { a: 1 } }
     )
 
     expect(getTooltipTitle(items[0])).toBe('areablock.type-limit-reached')
@@ -164,13 +230,23 @@ describe('useAreablockMenu per-brick-type limits', () => {
   it('disables limit-reached entries inside grouped menus too', () => {
     const items = getMenuItems(
       { types, limits: { a: 1 }, group: { 'My Group': ['a', 'b'] } },
-      { a: 1 }
+      { typeUsageCounts: { a: 1 } }
     )
 
     expect(items).toHaveLength(1)
-    const children = (items[0] as { children: NonNullable<UseAreablockMenuReturn['menuItems']> }).children
+    const children = (items[0] as { children: MenuItems }).children
     expect(children).toHaveLength(2)
     expect(isDisabled(children[0])).toBe(true)
     expect(isDisabled(children[1])).toBe(false)
+  })
+
+  it('drops the insert position buttons from a limit-reached entry only', () => {
+    const items = getMenuItems(
+      { types, limits: { a: 1 } },
+      { showInsertPosition: true, typeUsageCounts: { a: 1 } }
+    )
+
+    expect(getLabelProps(items[0]).onInsert).toBeUndefined()
+    expect(getLabelProps(items[1]).onInsert).toBeDefined()
   })
 })

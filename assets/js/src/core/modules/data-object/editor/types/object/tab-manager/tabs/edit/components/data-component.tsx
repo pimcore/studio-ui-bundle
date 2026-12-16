@@ -27,7 +27,7 @@ import {
 } from '@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edit/providers/edit-form-provider/edit-form-provider'
 import { useFormGroupOptional } from '@Pimcore/components/form/group/provider/use-form-group-optional'
 import { useLocalizedFields } from '@Pimcore/components/form/localisation/localized-fields/provider/localized-fields-provider/use-localized-fields'
-import { isArray } from 'lodash'
+import { isArray, isNil } from 'lodash'
 import { useFieldWidth } from '../../../../../../../../element/dynamic-types/definitions/objects/data-related/providers/field-width/use-field-width'
 import { useCombinedFieldName } from '../providers/combined-field-name-provider/use-combined-field-name'
 import { useKeyedListOptional } from '@Pimcore/components/form/controls/keyed-list/provider/keyed-list/use-keyed-list-optional'
@@ -44,6 +44,7 @@ export interface DataComponentProps extends ObjectComponentProps {
 export const DataComponent = (props: DataComponentProps): React.JSX.Element => {
   const objectDataRegistry = useInjection<DynamicTypeObjectDataRegistry>(serviceIds['DynamicTypes/ObjectDataRegistry'])
   const { name, fieldType, fieldtype } = props
+  const { technicalName, ...fieldProps } = props
   const formList = useFormList()
   const hasFormList = formList !== undefined
   let formFieldName: Array<number | string> = [name]
@@ -56,7 +57,11 @@ export const DataComponent = (props: DataComponentProps): React.JSX.Element => {
   const groupContext = useFormGroupOptional()
   const localizedContext = useLocalizedFields()
   const combinedParentName = useCombinedFieldName()
-  const combinedFieldName: string[] = combinedParentName !== undefined ? [...combinedParentName.combinedFieldNameParent, name] : [name]
+  const derivedCombinedFieldName: string[] = combinedParentName !== undefined ? [...combinedParentName.combinedFieldNameParent, name] : [name]
+  // A delegate mounted under a form name of its own — a multiValue entry is bound to `v` — still addresses the backend field of the key that wraps it, so an explicitly supplied name wins over the derived one.
+  const combinedFieldName: string = typeof props.combinedFieldName === 'string' && props.combinedFieldName !== ''
+    ? props.combinedFieldName
+    : derivedCombinedFieldName.join('.')
 
   if (groupContext !== undefined) {
     virtualFieldName = [...(isArray(groupContext.name) ? groupContext.name : [groupContext.name]), ...virtualFieldName]
@@ -90,11 +95,11 @@ export const DataComponent = (props: DataComponentProps): React.JSX.Element => {
   const listOperations = (keyedList ?? numberedList)?.operations
 
   const _props = {
-    ...props,
+    ...fieldProps,
     title,
     defaultFieldWidth: fieldWidth,
     name: formFieldName,
-    combinedFieldName: combinedFieldName.join('.'),
+    combinedFieldName,
     inherited: inheritanceStateValue?.inherited === true,
     noteditable: props.noteditable === true || disabled
   }
@@ -117,15 +122,21 @@ export const DataComponent = (props: DataComponentProps): React.JSX.Element => {
     })
   }, [form, listOperations])
 
+  // Form.useFormInstance() gives no instance outside a Form, which is how the version detail view
+  // mounts a wrapped field's delegate: no field to seed, and handleDefaultValue dereferences it.
   useEffect(() => {
+    if (isNil(form) || objectDataType.isCollectionType) {
+      return
+    }
+
     // the value of a field in a list or group can be handed over as part of a bigger one (the list on any change, the
     // group by the language comparison view), so a default meant for display only must stay out of it
     const isPartOfBiggerValue = listOperations !== undefined || groupContext !== undefined
-    const isKeptOut = isPartOfBiggerValue && objectDataType.isDefaultValueDisplayOnly
-
-    if (!objectDataType.isCollectionType && !isKeptOut) {
-      objectDataType.handleDefaultValue(_props, defaultValueForm, virtualFieldName)
+    if (isPartOfBiggerValue && objectDataType.isDefaultValueDisplayOnly) {
+      return
     }
+
+    objectDataType.handleDefaultValue(_props, defaultValueForm, virtualFieldName)
   }, [defaultValueForm])
 
   if (!objectDataType.isCollectionType) {
@@ -134,6 +145,7 @@ export const DataComponent = (props: DataComponentProps): React.JSX.Element => {
         _props={ _props }
         formFieldName={ formFieldName }
         objectDataType={ objectDataType }
+        technicalName={ technicalName ?? name }
       />
     )
   }

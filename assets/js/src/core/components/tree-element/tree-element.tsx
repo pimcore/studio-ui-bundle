@@ -74,10 +74,12 @@ const TreeElement = (props: ITreeElementProps): React.JSX.Element => {
     onLoadData,
     onExpand,
     defaultExpandAll,
+    disabled,
     withCustomSwitcherIcon,
     isHideRootChecker = true,
     hasRoot = true,
     hideExpanders,
+    height,
     titleRender
   } = props
 
@@ -184,7 +186,9 @@ const TreeElement = (props: ITreeElementProps): React.JSX.Element => {
               checkedKeys={ checkedKeys }
               className={ cn(styles.treeContainer, className) }
               defaultExpandAll={ defaultExpandAll }
+              disabled={ disabled }
               draggable={ draggable }
+              height={ height }
               loadData={ onLoadData !== null ? onLoadData : undefined }
               onCheck={ (checkedKeys, event): void => onCheck?.(checkedKeys, event) }
               onDragStart={ (evt): void => {

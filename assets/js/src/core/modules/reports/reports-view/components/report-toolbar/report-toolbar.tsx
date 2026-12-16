@@ -25,6 +25,7 @@ import { CsvDownloadJob } from '@Pimcore/modules/execution-engine/jobs/download/
 import trackError, { ApiError } from '@Pimcore/modules/app/error-handler'
 import { useStyles } from '@Pimcore/modules/reports/reports-view/reports-view.styles'
 import { useExecutionEngine } from '@Pimcore/modules/execution-engine/hooks/use-execution-engine'
+import { useReportToolbarControlsTarget } from '@Pimcore/modules/reports/reports-view/context/report-toolbar-controls-context'
 
 interface IReportToolbarProps {
   currentReport: string | null
@@ -47,6 +48,7 @@ export const ReportToolbar = ({ currentReport, showPagination, page, setPage, pa
 
   const { t } = useTranslation()
   const { styles } = useStyles()
+  const setControlsTarget = useReportToolbarControlsTarget()
 
   const handleExportCSV = (): void => {
     const job = new CsvDownloadJob({
@@ -98,11 +100,22 @@ export const ReportToolbar = ({ currentReport, showPagination, page, setPage, pa
         justify="space-between"
         theme="secondary"
       >
-        <Dropdown menu={ { items: dropdownItems } }>
-          <DropdownButton data-testid="report-export-button">
-            {renderDropdownLabel('reports.export', false)}
-          </DropdownButton>
-        </Dropdown>
+        <Flex
+          align="center"
+          gap="small"
+        >
+          {/* the controls of a custom report view (useReportToolbarControls), left of the export */}
+          <div
+            className={ styles.toolbarControls }
+            data-testid="report-toolbar-controls"
+            ref={ setControlsTarget }
+          />
+          <Dropdown menu={ { items: dropdownItems } }>
+            <DropdownButton data-testid="report-export-button">
+              {renderDropdownLabel('reports.export', false)}
+            </DropdownButton>
+          </Dropdown>
+        </Flex>
         {showPagination && (
           <Pagination
             page={ page }

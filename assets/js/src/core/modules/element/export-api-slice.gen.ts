@@ -200,6 +200,10 @@ export type RelationFieldConfig = {
     groupId?: number | null;
     /** Classification store key id */
     keyId?: number | null;
+    /** Classification store group identifier */
+    groupIdentifier?: string | null;
+    /** Classification store key identifier */
+    keyIdentifier?: string | null;
 };
 export type SimpleFieldConfig = {
     /** Field getter */
@@ -208,6 +212,10 @@ export type SimpleFieldConfig = {
     groupId?: number | null;
     /** Classification store key id */
     keyId?: number | null;
+    /** Classification store group identifier */
+    groupIdentifier?: string | null;
+    /** Classification store key identifier */
+    keyIdentifier?: string | null;
 };
 export type StaticTextConfig = {
     /** Static Text */
@@ -238,7 +246,7 @@ export type GridColumnRequest = {
     type: string;
     /** Group */
     group?: string[] | null;
-    /** Config */
+    /** Config; a classification store column names its key by ID or identifier and may name a variant */
     config?: (string | AdvancedColumnConfig)[];
     /** Width of the Column */
     width?: number | null;

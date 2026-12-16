@@ -10,11 +10,14 @@
 
 const mockLogin = jest.fn()
 const mockSendStatistics = jest.fn()
+const mockSlotRenderer = jest.fn()
 
 jest.mock('@Pimcore/modules/auth/authorization-api-slice.gen', () => ({
   useLoginMutation: () => [mockLogin]
 }))
 jest.mock('@Pimcore/modules/auth/hooks/use-user', () => ({ useUser: () => ({ isAdmin: false }) }))
+// the two-factor hooks reach antd-style through the user slices; a login without a challenge is all this needs
+jest.mock('@Pimcore/modules/auth/hooks/use-two-factor-authentication', () => ({ getTwoFactorChallenge: () => undefined }))
 jest.mock('@Pimcore/modules/auth/services/statisticsService', () => ({
   sendStatistics: (...args: unknown[]) => mockSendStatistics(...args)
 }))
@@ -26,7 +29,12 @@ jest.mock('@Pimcore/modules/app/error-handler', () => ({
   ApiError: class ApiError extends Error {}
 }))
 jest.mock('@Pimcore/modules/app/component-registry/component-config', () => ({ componentConfig: { form: { login: { name: 'form.login' } } } }))
-jest.mock('@Pimcore/modules/app/component-registry/slot-renderer', () => ({ SlotRenderer: () => null }))
+jest.mock('@Pimcore/modules/app/component-registry/slot-renderer', () => ({
+  SlotRenderer: (props: unknown) => {
+    mockSlotRenderer(props)
+    return null
+  }
+}))
 jest.mock('@Pimcore/components/icon/icon', () => ({ Icon: () => null }))
 jest.mock('../../../../components/icon/icon', () => ({ Icon: () => null }))
 // The real button pulls in antd-style, which jest does not transpile
@@ -53,6 +61,7 @@ describe('LoginForm', () => {
   beforeEach(() => {
     mockLogin.mockReset()
     mockSendStatistics.mockReset()
+    mockSlotRenderer.mockReset()
   })
 
   it('does not offer a "Remember me" option, because the login has no remember-me support', () => {
@@ -81,5 +90,14 @@ describe('LoginForm', () => {
 
     await waitFor(() => { expect(mockLogin).toHaveBeenCalled() })
     expect(mockLogin).toHaveBeenCalledWith({ credentials: { username: 'admin', password: 'secret' } })
+  })
+
+  it.each([true, false])('passes isLoginRoute=%s on to the login slot', (isLoginRoute) => {
+    render(<LoginForm isLoginRoute={ isLoginRoute } />)
+
+    expect(mockSlotRenderer).toHaveBeenLastCalledWith(expect.objectContaining({
+      slot: 'form.login',
+      props: expect.objectContaining({ isLoginRoute })
+    }))
   })
 })

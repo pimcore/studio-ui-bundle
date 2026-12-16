@@ -20,6 +20,8 @@ export type MercureCreateCookieApiArg = void;
 export type MercureAuthorization = {
     /** Lifetime of the authorization cookie in seconds, renew it before it elapses */
     cookieLifetime: number;
+    /** Mercure protocol: "topic"/"lastEventID" for 0.x, "match"/"last_event_id" for 1.0 */
+    protocolVersion: "0.x" | "1.0";
 };
 export type Error = {
     /** Message */

@@ -70,6 +70,8 @@ export type SettingsCountryCollectionApiResponse = /** status 200 List of availa
 };
 export type SettingsCountryCollectionApiArg = void;
 export type SystemSettingsGetApiResponse = /** status 200 System settings data */ {
+    /** Whether the system settings are writeable */
+    isWriteable: boolean;
     [key: string]: any;
 };
 export type SystemSettingsGetApiArg = void;

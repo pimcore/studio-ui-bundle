@@ -34,6 +34,7 @@ import { SelectionType } from '@Pimcore/modules/element/element-selector/provide
 import { ModalUploadButton } from '@Pimcore/components/modal-upload/components/modal-upload-button/modal-upload-button'
 import { useAlertModal } from '@Pimcore/components/modal/alert-modal/hooks/use-alert-modal'
 import { type Asset } from '@Pimcore/modules/asset/asset-api-slice.gen'
+import { actionTooltipDelay } from '@Pimcore/components/tooltip/tooltip'
 
 export type ManyToOneRelationValueType = ManyToOneRelationValue | PathTextInputValue | null
 
@@ -148,51 +149,19 @@ export const ManyToOneRelation = (props: ManyToOneRelationProps): React.JSX.Elem
         value={ value }
       />
       <Flex
-        gap="extra-small"
+        gap="mini"
         justify={ props.vertical === true ? 'start' : undefined }
       >
         {props.hideOpenButton !== true && (props.allowPathTextInput !== true || props.showOpenForTextInput === true) && !isNull(value) && (
           <Tooltip
             key="open"
+            mouseEnterDelay={ actionTooltipDelay }
             title={ t('open') }
           >
             <IconButton
               icon={ { value: 'open-folder' } }
               onClick={ clickOpenElement }
               style={ { flex: '0 0 auto' } }
-              type="default"
-            />
-          </Tooltip>
-        )}
-
-        {props.assetInlineDownloadAllowed === true && value?.textInput !== true && (
-          <Tooltip
-            key="download"
-            title={ t('download') }
-          >
-            <IconButton
-              disabled={ value?.type !== 'asset' || value?.subtype === 'folder' }
-              icon={ { value: 'download' } }
-              onClick={ () => {
-                download(
-                  String(value?.id)
-                )
-              } }
-              type="default"
-            />
-          </Tooltip>
-        )}
-
-        {props.allowToClearRelation === true && !(isNull(value) || props.disabled === true) && (
-          <Tooltip
-            key="empty"
-            title={ t('empty') }
-          >
-            <IconButton
-              icon={ { value: 'trash' } }
-              onClick={ () => {
-                handleValueChange(null)
-              } }
               type="default"
             />
           </Tooltip>
@@ -219,6 +188,25 @@ export const ManyToOneRelation = (props: ManyToOneRelationProps): React.JSX.Elem
           />
         )}
 
+        {props.assetInlineDownloadAllowed === true && value?.textInput !== true && (
+          <Tooltip
+            key="download"
+            mouseEnterDelay={ actionTooltipDelay }
+            title={ t('download') }
+          >
+            <IconButton
+              disabled={ value?.type !== 'asset' || value?.subtype === 'folder' }
+              icon={ { value: 'download' } }
+              onClick={ () => {
+                download(
+                  String(value?.id)
+                )
+              } }
+              type="default"
+            />
+          </Tooltip>
+        )}
+
         {isEnabled && props.assetsAllowed === true && props.disableInlineUpload !== true && (
           <ModalUploadButton
             maxItems={ 1 }
@@ -226,6 +214,22 @@ export const ManyToOneRelation = (props: ManyToOneRelationProps): React.JSX.Elem
             onSuccess={ handleAssetUpload }
             targetFolderPath={ props.assetUploadPath ?? undefined }
           />
+        )}
+
+        {props.allowToClearRelation === true && !(isNull(value) || props.disabled === true) && (
+          <Tooltip
+            key="empty"
+            mouseEnterDelay={ actionTooltipDelay }
+            title={ t('empty') }
+          >
+            <IconButton
+              icon={ { value: 'trash' } }
+              onClick={ () => {
+                handleValueChange(null)
+              } }
+              type="default"
+            />
+          </Tooltip>
         )}
 
         {props.additionalButtons?.(value)}

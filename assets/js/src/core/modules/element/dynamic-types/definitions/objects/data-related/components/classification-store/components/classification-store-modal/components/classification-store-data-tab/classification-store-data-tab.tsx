@@ -176,7 +176,10 @@ export const ClassificationStoreDataTab = <T,>({ tabId, queryHook, queryArgs, co
   }
 
   return (
-    <Content loading={ isApplyingSelection }>
+    <Content
+      loading={ isApplyingSelection }
+      style={ { height: '100%' } }
+    >
       <ContentLayout
         renderToolbar={
           <Toolbar

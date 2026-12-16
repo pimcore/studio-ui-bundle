@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React, { useMemo, useState } from 'react'
+import React, { memo, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isUndefined } from 'lodash'
 import { FormKit } from '@Pimcore/components/form/form-kit'
@@ -24,8 +24,9 @@ import { Text } from '@Pimcore/components/text/text'
 import { Icon } from '@Pimcore/components/icon/icon'
 import { Flex } from '@Pimcore/components/flex/flex'
 import { useStyles } from '../../report-configuration.styles'
+import { createSectionPropsComparator, PERMISSION_FIELDS } from '../../helpers'
 
-export const Permissions = ({ currentData, updateFormData }: IReportConfigurationSectionProps): React.JSX.Element => {
+const PermissionsComponent = ({ currentData, updateFormData }: IReportConfigurationSectionProps): React.JSX.Element => {
   const { t } = useTranslation()
   const { styles } = useStyles()
 
@@ -65,7 +66,6 @@ export const Permissions = ({ currentData, updateFormData }: IReportConfiguratio
       .filter(name => roleList?.items?.every(role => role.name !== name))
 
     updateFormData?.({
-      ...currentData,
       sharedUserNames: [...updatedSharedUsers, ...unlistedUsers],
       sharedRoleNames: [...updatedSharedRoles, ...unlistedRoles]
     })
@@ -73,7 +73,6 @@ export const Permissions = ({ currentData, updateFormData }: IReportConfiguratio
 
   const handleClear = (): void => {
     updateFormData?.({
-      ...currentData,
       sharedUserNames: [],
       sharedRoleNames: []
     })
@@ -174,3 +173,5 @@ export const Permissions = ({ currentData, updateFormData }: IReportConfiguratio
     </FormKit.Panel>
   )
 }
+
+export const Permissions = memo(PermissionsComponent, createSectionPropsComparator(PERMISSION_FIELDS, 'only'))

@@ -16,7 +16,7 @@ import { useDocumentEditor } from '@Pimcore/modules/document/editor/shared-tab-m
 import { DocumentContext } from '@Pimcore/modules/document/document-provider'
 import trackError, { GeneralError, ApiError } from '@Pimcore/modules/app/error-handler'
 import { type AbstractDocumentEditableDefinition } from '../../../dynamic-type-document-editable-abstract'
-import { type AreablockEditableConfig, type AreablockValue, type AreablockRenderTrigger } from '../areablock-editable'
+import { type AreaInsertPosition, type AreablockEditableConfig, type AreablockValue, type AreablockRenderTrigger } from '../areablock-editable'
 import { type AreablockManager } from '../utils/areablock-manager'
 import { createEditableDataFromDefinitions } from '../../../utils/editable-utils'
 import { createDropzoneContainer } from '../../../helpers/editable-dropzone-sorting/utils/dom-utils'
@@ -39,7 +39,7 @@ export interface UseAreablockEditableParams {
 export interface UseAreablockEditableReturn {
   dynamicEditables: AbstractDocumentEditableDefinition[]
   getCurrentElements: () => HTMLElement[]
-  addArea: (element: HTMLElement | null, areaType?: string) => Promise<void>
+  addArea: (element: HTMLElement | null, areaType?: string, position?: AreaInsertPosition) => Promise<void>
   removeArea: (element: HTMLElement) => void
   moveAreaUp: (element: HTMLElement) => void
   moveAreaDown: (element: HTMLElement) => void
@@ -47,6 +47,11 @@ export interface UseAreablockEditableReturn {
   copyArea: (element: HTMLElement) => void
   cutArea: (element: HTMLElement) => void
   pasteArea: (element: HTMLElement | null) => void
+}
+
+// 'above' takes the current element's own index, 'below' the one after it.
+function getInsertIndex (elementIndex: number, position: AreaInsertPosition): number {
+  return position === 'above' ? elementIndex : elementIndex + 1
 }
 
 function mergeAreablockTypesFromDefinitions (documentId: number, editableDefinitions: AbstractDocumentEditableDefinition[]): void {
@@ -139,7 +144,9 @@ export const useAreablockEditable = ({
     onChange?.(newValue)
   }, [onChange, areablockManager])
 
-  const insertRenderedAreaElement = useCallback((container: HTMLElement, htmlCode: string, index: number): void => {
+  // Puts the rendered markup into the DOM at `index`. Kept out of addArea so that
+  // function stays within the cognitive complexity budget.
+  const insertRenderedArea = useCallback((container: HTMLElement, htmlCode: string, index: number): void => {
     const tempDiv = document.createElement('div')
     tempDiv.innerHTML = htmlCode
     const newElement = tempDiv.firstElementChild
@@ -167,7 +174,7 @@ export const useAreablockEditable = ({
     applyStylesToAreaEntries()
   }, [areablockManager, hideElementUntilRendered, applyStylesToAreaEntries])
 
-  const addArea = useCallback(async (element: HTMLElement | null, areaType?: string) => {
+  const addArea = useCallback(async (element: HTMLElement | null, areaType?: string, position: AreaInsertPosition = 'below') => {
     if (disabled) return
 
     const currentElements = getCurrentElements()
@@ -177,7 +184,8 @@ export const useAreablockEditable = ({
 
     if (!canAddAreaType(typeToUse, currentElements)) return
 
-    const index = !isNil(element) ? areablockManager.findElementIndex(element) + 1 : 0
+    // Without an element the area becomes the first one.
+    const index = isNil(element) ? 0 : getInsertIndex(areablockManager.findElementIndex(element), position)
     const nextKey = areablockManager.calculateNextKey()
 
     if (configUtils.isReloadMode(config)) {
@@ -225,7 +233,7 @@ export const useAreablockEditable = ({
       }
 
       if (!isNil(data?.htmlCode)) {
-        insertRenderedAreaElement(container, data.htmlCode, index)
+        insertRenderedArea(container, data.htmlCode, index)
       }
 
       if (!isNil(data?.editableDefinitions) && isArray(data?.editableDefinitions)) {
@@ -248,7 +256,8 @@ export const useAreablockEditable = ({
       // has served its purpose; on failure it must not keep the slot occupied.
       pendingAdditions[typeToUse] = Math.max(0, (pendingAdditions[typeToUse] ?? 1) - 1)
     }
-  }, [disabled, config, handleReloadMode, handlePostOperation, areablockManager, documentId, insertRenderedAreaElement, getCurrentElements, canAddAreaType])
+  }, [disabled, config, handleReloadMode, handlePostOperation, areablockManager, documentId, insertRenderedArea, getCurrentElements, canAddAreaType])
+
   const removeArea = useCallback((element: HTMLElement) => {
     if (disabled) return
 

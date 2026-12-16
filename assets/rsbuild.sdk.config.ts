@@ -10,6 +10,9 @@ import fs from 'fs';
 import { getBuildGroupId } from './bundler/build-id';
 import packages from './package.json'
 
+// dayjs is declared for the host's shared singleton only; the SDK build does not share it
+const { dayjs: _hostOnlyDayjs, ...sdkSharedDependencies } = packages.dependencies
+
 const buildGroupId = getBuildGroupId();
 const buildId = `${buildGroupId}-sdk`;
 const buildPath = path.resolve(__dirname, '..', 'public', 'build', buildId);
@@ -115,6 +118,7 @@ export default defineConfig({
       './api/perspectives': './js/src/sdk/api/perspectives/index.ts',
       './api/properties': './js/src/sdk/api/properties/index.ts',
       './api/role': './js/src/sdk/api/role/index.ts',
+      './api/service-user': './js/src/sdk/api/service-user/index.ts',
       './api/schedule': './js/src/sdk/api/schedule/index.ts',
       './api/settings': './js/src/sdk/api/settings/index.ts',
       './api/tags': './js/src/sdk/api/tags/index.ts',
@@ -136,6 +140,7 @@ export default defineConfig({
       './modules/icon-library': './js/src/sdk/modules/icon-library/index.ts',
       './modules/reports': './js/src/sdk/modules/reports/index.ts',
       './modules/rule-builder': './js/src/sdk/modules/rule-builder/index.ts',
+      './modules/select-option': './js/src/sdk/modules/select-option/index.ts',
       './modules/translations': './js/src/sdk/modules/translations/index.ts',
       './modules/user': './js/src/sdk/modules/user/index.ts',
       './modules/widget-editor': './js/src/sdk/modules/widget-editor/index.ts',
@@ -150,7 +155,7 @@ export default defineConfig({
       },
       dts: false,
       shared: {
-        ...packages.dependencies,
+        ...sdkSharedDependencies,
         classnames: {
           singleton: true,
           eager: true,

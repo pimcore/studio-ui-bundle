@@ -83,7 +83,7 @@ const Harness = ({ initial }: { initial: Shares }): React.JSX.Element => {
     <StyleProvider mock="server">
       <Permissions
         currentData={ currentData as any }
-        updateFormData={ (data) => { setCurrentData(data as unknown as Shares) } }
+        updateFormData={ (data) => { setCurrentData(previous => ({ ...previous, ...data as Partial<Shares> })) } }
       />
     </StyleProvider>
   )

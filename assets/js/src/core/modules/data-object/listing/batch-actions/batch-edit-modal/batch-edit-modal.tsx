@@ -20,6 +20,7 @@ import { Flex } from '@Pimcore/components/flex/flex'
 import { ModalTitle } from '@Pimcore/components/modal/modal-title/modal-title'
 import { useAvailableColumns } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/context-layer/provider/available-columns/use-available-columns'
 import { useBatchEdit } from './hooks/use-batch-edit'
+import { useApplyEnabled } from './hooks/use-apply-enabled'
 import { BatchEditListContainer } from './batch-edit-list-container'
 import { Form } from '@Pimcore/components/form/form'
 import { FieldWidthProvider } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/providers/field-width/field-width-provider'
@@ -35,6 +36,11 @@ import { useAppDispatch } from '@sdk/app'
 import { useDynamicTypeResolver } from '@Pimcore/modules/element/dynamic-types/resolver/hooks/use-dynamic-type-resolver'
 import { useRefreshGrid } from '@Pimcore/modules/element/actions/refresh-grid/use-refresh-grid'
 import { shouldIncludeColumnItem } from './utils/dropdown-filter'
+import { type ClassificationStoreCollection2 } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice.gen'
+import { variantNameOf } from '@Pimcore/modules/data-object/classification-store/utils/variant-name'
+import { variantOfColumn, variantSlotsOf } from '@Pimcore/modules/data-object/classification-store/utils/variant-column'
+import { declaredVariantsOf } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/multi-value/multi-value-slots'
+import { defaultVariantDeclarationOf } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/classification-store/utils/multi-value-members'
 import { buildPatchData } from './utils/build-patch-data'
 import { FieldCollectionProvider } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/field-collection/providers/field-collection-provider'
 import { useClassDefinitionSelection } from '../../decorator/class-definition-selection/context-layer/provider/use-class-definition-selection'
@@ -51,6 +57,46 @@ import { type ExecutionEngine } from '@Pimcore/modules/execution-engine/services
 export interface BatchEditModalProps {
   batchEditModalOpen: boolean
   setBatchEditModalOpen: (showBatchEditModal: boolean) => void
+}
+
+type BatchEditColumn = ReturnType<typeof useBatchEdit>['batchEdits'][number]
+
+const isInBatchEdits = (batchEdits: BatchEditColumn[], baseColumn: AvailableColumn, item, variantName: string | null): boolean => {
+  return batchEdits.some((batchEdit) => {
+    const config = batchEdit.config as { keyId: string, groupId: string } | undefined
+    return batchEdit.key === baseColumn.key && config?.keyId === item.id && config?.groupId === item.groupId && variantOfColumn(batchEdit) === variantName
+  })
+}
+
+const buildClassificationStoreColumns = (baseColumn: AvailableColumn, items, batchEdits: BatchEditColumn[]): AvailableColumn[] => {
+  const columnsToAdd: AvailableColumn[] = []
+
+  for (const item of items) {
+    const itemDefinition = item.definition
+    const variants = item.variants as ClassificationStoreCollection2['variants']
+
+    for (const variant of variantSlotsOf(variants, defaultVariantDeclarationOf(item as ClassificationStoreCollection2))) {
+      const variantName = variant === null ? null : variantNameOf(variant)
+
+      if (isInBatchEdits(batchEdits, baseColumn, item, variantName)) {
+        continue
+      }
+
+      columnsToAdd.push({
+        ...baseColumn,
+        key: `${baseColumn.key}`,
+        frontendType: itemDefinition?.fieldtype,
+        config: {
+          keyId: item.id,
+          groupId: item.groupId,
+          variant: variantName,
+          fieldDefinition: variant === null ? itemDefinition : { ...itemDefinition, variants: declaredVariantsOf(variants) }
+        }
+      })
+    }
+  }
+
+  return columnsToAdd
 }
 
 export const BatchEditModal = ({ batchEditModalOpen, setBatchEditModalOpen }: BatchEditModalProps): React.JSX.Element => {
@@ -75,6 +121,7 @@ export const BatchEditModal = ({ batchEditModalOpen, setBatchEditModalOpen }: Ba
   const { openModal } = useClassificationStoreModal({ onUpdate: onClassificationStoreUpdate })
   const { availableColumns } = useAvailableColumns()
   const [fieldsToAddOpen, setFieldsToAddOpen] = useState<boolean>(true)
+  const { applyEnabled, onRowMount } = useApplyEnabled(form, batchEdits)
 
   const resetModal = (): void => {
     resetBatchEdits()
@@ -105,36 +152,8 @@ export const BatchEditModal = ({ batchEditModalOpen, setBatchEditModalOpen }: Ba
       throw new Error('Could not find base column for classification store field ' + fieldDefinition.name)
     }
 
-    const columnsToAdd: AvailableColumn[] = []
-
     if (data.type === 'group-by-key') {
-      data.data.forEach((item) => {
-        const itemDefinition = item.definition
-        let alreadyInBatchEdits = false
-
-        batchEdits.forEach((batchEdit) => {
-          if (batchEdit.key === baseColumn.key && (batchEdit.config as { keyId: string, groupId: string })?.keyId === item.id && (batchEdit.config as { keyId: string, groupId: string })?.groupId === item.groupId) {
-            alreadyInBatchEdits = true
-          }
-        })
-
-        if (alreadyInBatchEdits) {
-          return
-        }
-
-        columnsToAdd.push({
-          ...baseColumn,
-          key: `${baseColumn.key}`,
-          frontendType: itemDefinition?.fieldtype,
-          config: {
-            keyId: item.id,
-            groupId: item.groupId,
-            fieldDefinition: itemDefinition
-          }
-        })
-      })
-
-      addOrUpdateBatchEdits(columnsToAdd)
+      addOrUpdateBatchEdits(buildClassificationStoreColumns(baseColumn, data.data, batchEdits))
     }
   }
 
@@ -251,6 +270,7 @@ export const BatchEditModal = ({ batchEditModalOpen, setBatchEditModalOpen }: Ba
                   {t('batch-edit.modal-footer.discard-all-changes')}
                 </IconTextButton>
                 <Button
+                  disabled={ !applyEnabled }
                   onClick={ handleApplyChanges }
                   type='primary'
                 >
@@ -291,7 +311,7 @@ export const BatchEditModal = ({ batchEditModalOpen, setBatchEditModalOpen }: Ba
                 form={ form }
                 onFinish={ onFormFinish }
               >
-                <BatchEditListContainer />
+                <BatchEditListContainer onRowMount={ onRowMount } />
               </Form>
             </div>
           </Flex>
