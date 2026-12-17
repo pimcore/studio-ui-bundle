@@ -8,22 +8,61 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React, { useContext } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import { PreviewView } from './preview-view'
-import { useAssetGetByIdQuery } from '@Pimcore/modules/asset/asset-api-slice-enhanced'
 import { AssetContext } from '@Pimcore/modules/asset/asset-provider'
 import {
   ContentLayout
 } from '@Pimcore/components/content-layout/content-layout'
+import { Content } from '@Pimcore/components/content/content'
+import { getPrefix } from '@Pimcore/app/api/pimcore/route'
+import { useAssetDraft } from '@Pimcore/modules/asset/hooks/use-asset-draft'
+import { fetchBlobWithPolling } from '@Pimcore/utils/polling-helper'
 
 const PreviewContainer = (): React.JSX.Element => {
-  const assetContext = useContext(AssetContext)
-  const { data } = useAssetGetByIdQuery({ id: assetContext.id })
+  const [url, setUrl] = useState<string>('')
+  const { id } = useContext(AssetContext)
+  const { isLoading } = useAssetDraft(id)
+
+  useEffect(() => {
+    if (isLoading) {
+      return
+    }
+
+    let objectUrl: string | undefined
+    let isCancelled = false
+
+    setUrl('')
+
+    fetchBlobWithPolling({
+      url: `${getPrefix()}/assets/${id}/download`,
+      onSuccess: (blob) => {
+        if (isCancelled) {
+          return
+        }
+
+        objectUrl = URL.createObjectURL(blob)
+        setUrl(objectUrl)
+      }
+    }).catch(console.error)
+
+    return () => {
+      isCancelled = true
+
+      if (objectUrl !== undefined) {
+        URL.revokeObjectURL(objectUrl)
+      }
+    }
+  }, [id, isLoading])
+
+  if (isLoading || url === '') {
+    return <Content loading />
+  }
 
   return (
     <ContentLayout>
       <PreviewView
-        src={ data!.fullPath }
+        src={ url }
       />
     </ContentLayout>
   )
