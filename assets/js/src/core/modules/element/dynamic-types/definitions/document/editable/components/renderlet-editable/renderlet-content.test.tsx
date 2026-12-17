@@ -24,10 +24,6 @@ jest.mock('@Pimcore/modules/document/document-api-slice-enhanced', () => ({
     useDocumentRenderletRenderQuery(params, options)
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 const useElementSelector = jest.fn((_config: ElementSelectorConfig) => ({ open: jest.fn() }))
 
 jest.mock('@Pimcore/modules/element/element-selector/provider/element-selector/use-element-selector', () => ({

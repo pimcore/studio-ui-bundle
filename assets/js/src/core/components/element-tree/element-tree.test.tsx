@@ -10,9 +10,6 @@
 
 // antd-style is untranspiled ESM — every `.styles.ts` in the render tree goes through this
 // factory, so stubbing it here avoids mocking each `.styles.ts` file individually
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: (...classNames: unknown[]) => classNames.filter(Boolean).join(' '), theme: {} })
-}))
 
 // element-tree.tsx only needs these as default prop/value fallbacks — the test supplies its own stubs
 jest.mock('./node/tree-node', () => ({

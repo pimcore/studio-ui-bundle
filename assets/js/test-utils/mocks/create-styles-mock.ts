@@ -9,8 +9,15 @@
  */
 
 // Stands in for create-styles (antd-style's ESM build is not transformed by jest): each style key becomes a readable class.
+// Registered globally for every suite (see global-mocks.ts); a per-file jest.mock of the same module overrides it.
+export const cx = (...classNames: unknown[]): string => classNames.filter(Boolean).join(' ')
+
+export const css = (): string => ''
+
+export const keyframes = (): string => ''
+
 export const createStyles = () => () => ({
   styles: new Proxy({}, { get: (_target, key) => `style-${String(key)}` }),
-  cx: (...classNames: unknown[]) => classNames.filter(Boolean).join(' '),
+  cx,
   theme: {}
 })

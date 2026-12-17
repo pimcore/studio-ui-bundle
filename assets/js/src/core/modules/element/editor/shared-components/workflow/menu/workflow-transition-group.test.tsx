@@ -28,7 +28,6 @@ jest.mock('./workflow-transition-group.styles', () => ({ useStyles: () => ({ sty
 jest.mock('../hooks/use-workflow-action', () => ({
   useWorkflowAction: () => ({ triggerAction: jest.fn(), submissionLoading: false })
 }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
 const status = (title: string, color: string): object => ({
   color, colorInverted: false, title, label: title, layoutId: null, visibleInDetail: true

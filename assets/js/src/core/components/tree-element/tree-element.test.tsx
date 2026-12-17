@@ -22,7 +22,6 @@ jest.mock('antd', () => ({
     return <div data-testid="antd-tree" />
   }
 }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@Pimcore/components/icon/icon', () => ({ Icon: () => null }))
 jest.mock('./tree-element-item', () => ({ TreeElementItem: () => null }))
 jest.mock('./tree-element.styles', () => ({ useStyles: () => ({ styles: { treeContainer: '' } }) }))

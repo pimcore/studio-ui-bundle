@@ -47,10 +47,6 @@ jest.mock('@sdk/components', () => ({
   Form: { useForm: () => [{ resetFields, submit: jest.fn() }] }
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 describe('AddNoteModal', () => {
   const renderModal = (): void => {
     render(

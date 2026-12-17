@@ -25,10 +25,6 @@ jest.mock('./dynamic-type-field-filter-text-component', () => ({
 
 jest.mock('i18next', () => ({ t: (key: string) => key }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // eslint-disable-next-line import/first
 import React from 'react'
 // eslint-disable-next-line import/first

@@ -16,10 +16,6 @@ import { SearchContainer } from './search-container'
 import { useElementTreeNode } from '@Pimcore/components/element-tree/hooks/use-element-tree-node'
 import { type TreeNodeProps } from '@Pimcore/components/element-tree/node/tree-node'
 
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: (...classNames: unknown[]) => classNames.filter(Boolean).join(' '), theme: {} })
-}))
-
 jest.mock('@Pimcore/components/icon/icon', () => ({
   Icon: ({ value }: { value: string }) => <span data-testid={ `icon-${value}` } />
 }))

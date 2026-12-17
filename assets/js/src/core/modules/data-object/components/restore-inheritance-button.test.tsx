@@ -32,10 +32,6 @@ jest.mock('@Pimcore/components/icon-text-button/icon-text-button', () => ({
   )
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 describe('RestoreInheritanceButton', () => {
   it('restores without toggling the collapsible header it sits in', async () => {
     const user = userEvent.setup()

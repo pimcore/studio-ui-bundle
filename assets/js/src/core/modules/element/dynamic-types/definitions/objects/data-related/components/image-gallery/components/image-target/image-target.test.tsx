@@ -12,10 +12,6 @@ import React from 'react'
 import { render, screen } from '@testing-library/react'
 import { ImageGalleryImageTarget } from './image-target'
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // The drop zone hands its validators and drop handler to Droppable; capture them.
 let droppableProps: any
 const mockWarn = jest.fn()

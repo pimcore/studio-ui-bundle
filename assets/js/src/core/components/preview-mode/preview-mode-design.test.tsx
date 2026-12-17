@@ -15,10 +15,6 @@ import { PreviewModeBar } from './preview-mode-bar'
 import { ColumnPreview } from './column-preview'
 import { getFallbackItem } from './fallback-item'
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
   createStyles: () => () => ({ styles: { description: 'description' }, cx: () => '', theme: {} }),
   css: () => '',

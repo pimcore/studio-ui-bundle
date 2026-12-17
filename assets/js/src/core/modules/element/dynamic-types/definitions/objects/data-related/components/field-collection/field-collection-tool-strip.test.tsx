@@ -75,10 +75,6 @@ jest.mock('@Pimcore/components/space/space', () => ({
   Space: ({ children }: any) => <>{children}</>
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 const add = jest.fn()
 
 const numberedListContext = {

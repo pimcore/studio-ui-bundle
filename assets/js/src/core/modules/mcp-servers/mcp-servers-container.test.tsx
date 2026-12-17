@@ -17,7 +17,6 @@ const mockIsAllowed = jest.fn((_permission: string) => true)
 const mockToolsQuery = jest.fn((_arg?: unknown, _options?: { skip?: boolean }) => ({ data: undefined, error: undefined }))
 
 jest.mock('@Pimcore/modules/auth/permission-helper', () => ({ isAllowed: (permission: string) => mockIsAllowed(permission) }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@Pimcore/components/predefined-layouts/config/config-layout', () => ({ ConfigLayout: () => null }))
 jest.mock('@Pimcore/components/modal/hooks/use-studio-modal', () => ({ useStudioModal: () => ({ modal: {} }) }))
 jest.mock('@Pimcore/components/message/useMessage', () => ({ useMessage: () => ({}) }))

@@ -30,10 +30,6 @@ jest.mock('@Pimcore/app/depency-injection', () => ({
   }
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@sdk/components', () => ({
   Flex: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   Icon: ({ value }: { value: string }) => <span data-testid={ `icon-${value}` } />,

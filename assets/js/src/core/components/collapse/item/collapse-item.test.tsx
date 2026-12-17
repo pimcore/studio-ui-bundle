@@ -10,12 +10,6 @@
 
 // The `.styles` files pull in antd-style's untranspiled ESM build, which jest does not
 // transform. Only the markup asserted below matters here.
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
 
 // icons resolve through the dependency injection container, which is not set up here
 jest.mock('@Pimcore/components/icon/icon', () => ({

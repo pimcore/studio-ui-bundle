@@ -19,7 +19,6 @@ import { ReportViewContent } from './report-view-content'
 const mockGetDynamicType = jest.fn()
 const mockUseReportDataContext = jest.fn()
 
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@Pimcore/app/depency-injection', () => ({
   container: { get: () => ({ getDynamicType: mockGetDynamicType }) }
 }))

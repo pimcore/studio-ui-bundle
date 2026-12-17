@@ -36,10 +36,6 @@ jest.mock('@Pimcore/modules/auth/hooks/use-user-draft', () => ({
   useUserDraft: () => ({ user: undefined })
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@Pimcore/components/filename/filename', () => ({
   Filename: ({ value }: { value: string }) => <span>{value}</span>
 }))

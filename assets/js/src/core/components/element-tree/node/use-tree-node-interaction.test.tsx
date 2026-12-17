@@ -9,9 +9,6 @@
  */
 
 // antd-style is untranspiled ESM — the tree context module pulls styles in through this factory
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: (...classNames: unknown[]) => classNames.filter(Boolean).join(' '), theme: {} })
-}))
 
 jest.mock('@Pimcore/components/icon/icon', () => ({
   Icon: (): null => null

@@ -12,15 +12,8 @@ import React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { AreablockMenuItem } from './areablock-menu-item'
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // antd-style is untranspiled ESM that jest cannot parse, and every `.styles.ts` in
 // the render tree goes through this factory, so stub it once instead of per file.
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: (...classNames: unknown[]) => classNames.filter(Boolean).join(' '), theme: {} })
-}))
 
 jest.mock('@Pimcore/components/icon-button/icon-button', () => ({
   IconButton: (props: { 'aria-label'?: string, onClick?: (event: React.MouseEvent) => void }) => (

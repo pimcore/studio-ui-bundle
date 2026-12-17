@@ -13,20 +13,14 @@
  */
 
 // The `.styles` files pull in antd-style's untranspiled ESM build, which jest does not transform.
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
 
-// eslint-disable-next-line import/first
+ 
 import React from 'react'
-// eslint-disable-next-line import/first
+ 
 import { render, screen } from '@testing-library/react'
-// eslint-disable-next-line import/first
+ 
 import { ElementTreeTooltip } from './element-tree-tooltip'
-// eslint-disable-next-line import/first
+ 
 import { type TreeNodeProps } from '../node/tree-node'
 
 // the tooltip content is rendered right away, opening it is not part of this test
@@ -37,10 +31,6 @@ jest.mock('../../tooltip/tooltip', () => ({
       {children}
     </>
   )
-}))
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
 }))
 
 const node = (isPublished?: boolean): TreeNodeProps => ({

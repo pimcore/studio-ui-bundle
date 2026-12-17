@@ -38,7 +38,6 @@ jest.mock('@Pimcore/modules/app/error-handler', () => ({
   default: jest.fn(),
   ApiError: jest.fn()
 }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
 const INDICATOR = 'maintenance-mode-indicator'
 

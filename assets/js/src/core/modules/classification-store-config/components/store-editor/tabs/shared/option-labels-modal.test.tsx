@@ -11,12 +11,6 @@
 /* eslint-disable max-lines */
 
 // antd-style ships untranspiled ESM, which jest does not transform
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
 
 jest.mock('@Pimcore/modules/ant-design/hooks/use-css-component-hash', () => ({
   useCssComponentHash: () => ''

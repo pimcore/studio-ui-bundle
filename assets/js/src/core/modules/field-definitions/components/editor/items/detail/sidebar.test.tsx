@@ -115,10 +115,6 @@ jest.mock('@sdk/components', () => ({
   }
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('antd', () => ({
   Divider: () => null,
   theme: { useToken: () => ({ token: {} }) }

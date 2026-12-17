@@ -14,13 +14,6 @@ import { SettingsProvider } from './povider/settings/settings-provider'
 import { GridConfigList } from './grid-config-list'
 import { EditView, type EditViewProps } from './views/edit-view'
 
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
 jest.mock('@Pimcore/components/stack-list/stack-list', () => ({
   StackList: ({ items, sortable }: any) => (
     <div data-sortable={ String(sortable) }>

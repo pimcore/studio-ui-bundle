@@ -34,10 +34,6 @@ jest.mock('@Pimcore/components/message/useMessage', () => ({
   useMessage: () => ({ success: mockSuccess, error: mockError })
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // eslint-disable-next-line import/first
 import { renderHook } from '@testing-library/react'
 // eslint-disable-next-line import/first

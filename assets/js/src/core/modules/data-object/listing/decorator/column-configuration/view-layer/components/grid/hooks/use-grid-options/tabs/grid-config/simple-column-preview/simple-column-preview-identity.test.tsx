@@ -14,15 +14,6 @@ import { PreviewModeProvider, usePreviewMode } from '@Pimcore/components/preview
 import { type AvailableColumn } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/context-layer/provider/available-columns/available-columns-provider'
 import { SimpleColumnPreview, SimpleColumnPreviewsProvider } from './simple-column-preview'
 
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
-
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
-
 jest.mock('@Pimcore/components/language-selection', () => ({
   useLanguageSelection: () => ({ currentLanguage: 'en' })
 }))

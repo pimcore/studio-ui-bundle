@@ -39,10 +39,6 @@ jest.mock('@Pimcore/utils/hooks/use-element-visible', () => ({
   default: () => true
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 const { Sidebar } = jest.requireActual('./sidebar')
 const { SidebarProvider } = jest.requireActual('./sidebar-provider')
 

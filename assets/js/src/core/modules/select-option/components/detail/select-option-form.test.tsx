@@ -19,8 +19,6 @@ const updateSelectOption = jest.fn()
 const setSelectOptions = jest.fn()
 const setFieldsValue = jest.fn()
 
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
-
 jest.mock('../../hooks/use-select-option-editor', () => ({
   useSelectOptionEditor: () => ({
     getSelectOptionById,

@@ -61,10 +61,6 @@ jest.mock('@Pimcore/components/many-to-one-relation', () => ({
   ManyToOneRelationPath: () => null
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 const {
   FieldDefinitionManyToOneRelationFormFields
 } = jest.requireActual('./field-definition-many-to-one-relation-form-fields')

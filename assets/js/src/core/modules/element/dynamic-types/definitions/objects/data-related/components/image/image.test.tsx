@@ -12,10 +12,6 @@ import React from 'react'
 import { render, screen } from '@testing-library/react'
 import { Image } from './image'
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('./image.styles', () => ({
   useStyles: () => ({ styles: { image: 'image' } })
 }))

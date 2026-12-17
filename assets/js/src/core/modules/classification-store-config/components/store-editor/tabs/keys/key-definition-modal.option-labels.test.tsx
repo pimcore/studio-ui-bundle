@@ -37,17 +37,7 @@ jest.mock('../shared/option-labels-modal', () => ({
   }
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // antd-style ships untranspiled ESM, which jest does not transform
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
 
 // The @sdk/components barrel reaches antd-style's untranspiled ESM, so the AntD controls it wraps
 // stand in for it. `Form.Conditional` is the SDK's own addition and is rebuilt on a watch here.

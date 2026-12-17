@@ -30,12 +30,6 @@ const trackError = jest.fn()
 const refreshLayout = jest.fn()
 
 // antd-style ships untranspiled ESM, which jest does not transform.
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
 
 jest.mock('@Pimcore/app/store', () => ({
   useAppDispatch: () => jest.fn()
@@ -101,10 +95,6 @@ jest.mock('@sdk/components', () => ({
   ),
   useMessage: () => ({ success }),
   useFormModal: () => ({ confirm })
-}))
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
 }))
 
 // eslint-disable-next-line import/first

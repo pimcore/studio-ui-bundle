@@ -14,7 +14,6 @@ import { awaitEditLockPersistAllowed } from '@Pimcore/modules/element/services/e
 import { elementOpeningService } from '@Pimcore/app/public-api/element/element-api'
 
 // Factories, so the real modules — and the SDK barrels they pull in — are never loaded.
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@sdk/app', () => ({ useAppDispatch: () => dispatch }))
 jest.mock('@Pimcore/modules/element/element-api-slice-enhanced', () => ({
   useElementLockMutation: () => [lockElement],

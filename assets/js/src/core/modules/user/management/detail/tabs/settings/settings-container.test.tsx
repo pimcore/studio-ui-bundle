@@ -54,7 +54,6 @@ jest.mock('@Pimcore/modules/user/management/detail/tabs/settings/components/form
 jest.mock('@Pimcore/modules/user/management/detail/tabs/settings/components/form/types-classes-accordion', () => ({ TypesAndClassesAccordion: () => null }))
 jest.mock('@Pimcore/modules/user/management/detail/tabs/settings/components/form/editor-settings-accordion', () => ({ EditorSettingsAccordion: () => null }))
 jest.mock('@Pimcore/modules/user/management/detail/tabs/settings/components/form/shared-translation-settings-accordion', () => ({ SharedTranslationSettingsAccordion: () => null }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
 // eslint-disable-next-line import/first
 import React from 'react'

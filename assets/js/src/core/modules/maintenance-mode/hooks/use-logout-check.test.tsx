@@ -35,7 +35,6 @@ jest.mock('@Pimcore/modules/app/error-handler', () => ({
   default: (error: unknown) => mockTrackError(error),
   ApiError: jest.fn()
 }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
 interface ConfirmConfig {
   title: string

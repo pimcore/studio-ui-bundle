@@ -15,10 +15,6 @@ import { type EmailLog } from '../emails-api-slice.gen'
 import { useEmailLogGetCollectionQuery, useEmailLogSearchQuery } from '../emails-api-slice-enhanced'
 import { EmailLogContainer } from './email-log-container'
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@Pimcore/app/store', () => ({
   useAppDispatch: () => jest.fn()
 }))

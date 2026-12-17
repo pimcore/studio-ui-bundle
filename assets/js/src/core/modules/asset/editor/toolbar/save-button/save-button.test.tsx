@@ -22,7 +22,6 @@ const mockMessageSuccess = jest.fn()
 const mockExecuteProcessors = jest.fn()
 const mockPublish = jest.fn()
 
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@Pimcore/components/button/button', () => ({
   Button: ({ children, onClick, disabled }: { children: React.ReactNode, onClick: () => void, disabled: boolean }) => (
     <button

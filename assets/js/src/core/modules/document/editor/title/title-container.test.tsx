@@ -15,7 +15,6 @@ import { TitleContainer } from './title-container'
 import { useDocumentDraft } from '../../hooks/use-document-draft'
 
 jest.mock('@Pimcore/app/router/router', () => ({ baseUrl: '' }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 // like the real TabTitleContainer: memoised, resolves the title from the node unless a title prop is given
 jest.mock('@Pimcore/modules/widget-manager/title/tab-title-container', () => {
   const { memo } = jest.requireActual('react')

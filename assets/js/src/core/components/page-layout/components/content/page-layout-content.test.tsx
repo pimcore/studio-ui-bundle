@@ -13,8 +13,6 @@ import { render } from '@testing-library/react'
 import { getContainerOf, getContentLayoutSlots } from '@test-utils/page-layout-queries'
 import { PageLayout } from '../../page-layout'
 
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => jest.requireActual('@test-utils/mocks/create-styles-mock'))
-
 describe('PageLayout content variant', () => {
   it('renders all slots in grid order with a custom class name', () => {
     const { container } = render(

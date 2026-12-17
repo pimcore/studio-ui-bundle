@@ -13,16 +13,9 @@ import { render } from '@testing-library/react'
 import { useAreablockMenu, type UseAreablockMenuReturn } from './use-areablock-menu'
 import { type AreaInsertPosition, type AreablockEditableConfig } from '../areablock-editable'
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // The menu item labels pull in IconButton, and through it antd-style, which is
 // untranspiled ESM that jest cannot parse. Stub the style factory at the root of
 // that chain; these tests only read the label props, never render them.
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: (...classNames: unknown[]) => classNames.filter(Boolean).join(' '), theme: {} })
-}))
 
 type MenuItems = NonNullable<UseAreablockMenuReturn['menuItems']>
 type OnAddArea = (areaType: string, position: AreaInsertPosition) => void

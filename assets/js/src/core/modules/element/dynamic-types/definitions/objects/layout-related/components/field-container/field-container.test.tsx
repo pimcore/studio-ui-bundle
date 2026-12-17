@@ -45,10 +45,6 @@ jest.mock('@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edi
   ObjectComponent: ({ name }: any) => <div>{name}</div>
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // The @sdk/utils barrel re-exports date-time, which pulls the whole app (and
 // antd-style) in with it. Only these two helpers are needed here, so they are
 // taken from the modules they actually live in.

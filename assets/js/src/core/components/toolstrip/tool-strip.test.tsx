@@ -11,12 +11,6 @@
 // The `.styles` files pull in antd-style's untranspiled ESM build, which jest does not
 // transform. Only the class names asserted below matter here, and those come from
 // `classnames`, not from emotion.
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
 
 // `Flex` is imported from the SDK barrel, which transitively pulls in the router and the
 // base layout — a circular import that cannot be resolved outside the running app.

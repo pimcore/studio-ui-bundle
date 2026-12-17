@@ -33,7 +33,6 @@ jest.mock('@Pimcore/components/select/select', () => ({
     </>
   )
 }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
 /**
  * Regression test for platform-version#622: the "published" batch edit used a bare checkbox that was

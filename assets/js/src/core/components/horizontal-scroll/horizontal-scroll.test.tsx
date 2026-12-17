@@ -20,10 +20,6 @@ jest.mock('@Pimcore/components/icon-button/icon-button', () => ({
   IconButton: ({ icon, theme, ...props }: any) => <button { ...props } />
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 const { HorizontalScroll } = jest.requireActual('./horizontal-scroll')
 
 describe('HorizontalScroll', () => {

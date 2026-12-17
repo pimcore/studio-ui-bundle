@@ -37,10 +37,6 @@ jest.mock('@Pimcore/modules/app/settings/hooks/use-settings', () => ({
   useSettings: () => ({ upload_max_filesize: 1024 })
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@Pimcore/components/message/useMessage', () => ({
   useMessage: () => ({ success: jest.fn() })
 }))

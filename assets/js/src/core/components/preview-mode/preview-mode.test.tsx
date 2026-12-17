@@ -23,10 +23,6 @@ jest.mock('@Pimcore/components/language-selection/provider/use-language-selectio
   useLanguageSelection: () => ({ currentLanguage: 'en' })
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
   createStyles: () => () => ({ styles: { description: 'description' }, cx: () => '', theme: {} }),
   css: () => '',

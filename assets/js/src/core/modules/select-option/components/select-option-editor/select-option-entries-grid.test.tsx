@@ -12,7 +12,6 @@ import React from 'react'
 import { render, screen } from '@testing-library/react'
 import { SelectOptionEntriesGrid } from './select-option-entries-grid'
 
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('./select-option-entries-grid.styles', () => ({ useStyles: () => ({ styles: { removed: 'removed' } }) }))
 // antd-style ships untranspiled ESM; the class names are all the cells need from these
 jest.mock('@Pimcore/components/grid/columns/default-cell.styles', () => ({ useStyle: () => ({ styles: { 'default-cell': 'default-cell' } }) }))

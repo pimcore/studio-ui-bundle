@@ -53,7 +53,6 @@ jest.mock('@Pimcore/components/select/select', () => ({
     </select>
   )
 }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
 const SWITCH_NAME = 'user-management.welcomeScreen'
 const SELECT_NAME = 'user-management.welcomeScreenDashboard'

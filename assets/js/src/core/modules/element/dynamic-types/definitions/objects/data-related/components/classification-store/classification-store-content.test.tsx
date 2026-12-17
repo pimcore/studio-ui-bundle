@@ -26,22 +26,16 @@
 
 // The `.styles` files pull in antd-style's untranspiled ESM build, which jest does not
 // transform. Only the markup asserted below matters here.
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
 
-// eslint-disable-next-line import/first
+ 
 import React from 'react'
-// eslint-disable-next-line import/first
+ 
 import { render, screen } from '@testing-library/react'
-// eslint-disable-next-line import/first
+ 
 import userEvent from '@testing-library/user-event'
-// eslint-disable-next-line import/first
+ 
 import { ClassificationStoreContent } from './classification-store-content'
-// eslint-disable-next-line import/first
+ 
 import { type ClassificationStoreProps } from './classification-store'
 
 let mockGroupKeys: string[] = []

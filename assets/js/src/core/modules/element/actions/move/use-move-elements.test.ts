@@ -13,7 +13,6 @@ const mockRunJob = jest.fn(async () => {})
 let mockJobOptions: { onFinish?: () => Promise<void>, items: Array<{ id: number, parentId: number, index?: number }> } | undefined
 
 jest.mock('@sdk/app', () => ({ useAppDispatch: () => mockDispatch }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@Pimcore/components/modal/alert-modal/hooks/use-alert-modal', () => ({ useAlertModal: () => ({ warn: jest.fn() }) }))
 jest.mock('@Pimcore/modules/execution-engine/hooks/use-execution-engine', () => ({ useExecutionEngine: () => ({ runJob: mockRunJob }) }))
 jest.mock('./use-move-element', () => ({ useMoveElement: () => ({ move: jest.fn(async () => {}) }) }))

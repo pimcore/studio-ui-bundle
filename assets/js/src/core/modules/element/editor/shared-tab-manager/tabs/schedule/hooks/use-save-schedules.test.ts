@@ -19,7 +19,6 @@ jest.mock('@Pimcore/modules/element/editor/shared-tab-manager/tabs/schedule/sche
 jest.mock('@Pimcore/modules/element/hooks/use-element-draft', () => ({ useElementDraft: jest.fn() }))
 const showError = jest.fn()
 jest.mock('@Pimcore/components/message/useMessage', () => ({ useMessage: () => ({ success: jest.fn(), error: showError }) }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
 // The mutation's state as the hook sees it on the next render.
 const mutationState = { isLoading: false, isSuccess: false, isError: false, error: undefined }
