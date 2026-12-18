@@ -37,6 +37,7 @@ error.error_login_token_no_user_password: Nie można wygenerować linku logowani
 error.error_invitation_as_admin_non_admin_user: Tylko administratorzy mogą wysłać zaproszenie do użytkownika administracyjnego
 error.error_invitation_no_email: Nie można wysłać zaproszenia, ponieważ użytkownik nie ma prawidłowego adresu e-mail
 error.error_invitation_user_inactive: Nie można wysłać zaproszenia do nieaktywnego użytkownika
+error.error_invitation_no_main_domain: Zaproszenie nie może być wysłane, ponieważ w ustawieniach systemowych nie jest ustawiona żadna domena główna
 error.syntax_error: Błąd składni
 validation.mandatory: "{{field}} jest wymagane"
 validation.regex_mismatch: "{{field}} nie pasuje do wymaganego wzorca {{regex}}"
@@ -591,6 +592,7 @@ schedule.all: Wszystkie zaplanowane (nadchodzące i archiwum)
 schedule.toolbar.filters.active-switch: Tylko aktywne
 schedule.toolbar.new: Nowy
 schedule.toolbar.save-scheduled-tasks: Zapisz zaplanowane zadania
+schedule.missing-date: 'Zaplanowane zadania nie zostały zapisane: ustaw datę i godzinę dla każdego nowego lub aktywnego zadania.'
 schedule.action.delete: Usuń
 schedule.action.publish: Opublikuj
 schedule.action.unpublish: Cofnij publikację
@@ -715,6 +717,7 @@ mcp-servers.save-success: Zapisano serwer MCP
 mcp-servers.access.users-count: "Użytkownicy: {{number}}"
 mcp-servers.access.roles-count: "Role: {{number}}"
 mcp-servers.access.service-users-count: 'Użytkownicy serwisowi: {{number}}'
+mcp-servers.access.unclassified-users-count: "Użytkownicy i użytkownicy serwisowi: {{number}}"
 mcp-servers.access.global-extra: dowolny uwierzytelniony użytkownik
 mcp-servers.access.nobody: "Jeszcze nikt"
 mcp-servers.badge.read: Odczyt
@@ -749,6 +752,7 @@ mcp-servers.sharing.service-users: Użytkownicy serwisowi
 mcp-servers.sharing.add-service-user: Dodaj użytkownika serwisowego…
 mcp-servers.sharing.service-users-hint: Użytkownicy serwisowi mogą się tylko łączyć; nie mogą odczytywać ani edytować konfiguracji.
 mcp-servers.sharing.service-users-unavailable: Użytkownicy serwisowi nie są wyświetlani, ponieważ nie masz uprawnienia do zarządzania użytkownikami. Ich dotychczasowy dostęp zostaje zachowany.
+mcp-servers.sharing.user-types-unknown: "Nie można odróżnić użytkowników od użytkowników serwisowych, ponieważ brakuje uprawnień do użytkowników. Wszyscy są wymienieni tutaj, a ich dostęp zostaje zachowany. Nie można zmienić uprawnień Odczyt konfiguracji i Edycja konfiguracji."
 mcp-servers.sharing.inactive: nieaktywny
 mcp-servers.sharing.name: Nazwa
 mcp-servers.sharing.config-read: Odczyt konfiguracji
@@ -2243,13 +2247,13 @@ classification-store.tabs.keys: Klucze
 classification-store.add-store: Dodaj magazyn
 classification-store.rename-store: Zmień nazwę magazynu
 classification-store.delete-store: 'Usunąć magazyn "{{storeName}}"?'
-classification-store.add-group: Dodaj grupę
+classification-store.add-group: Nowy
 classification-store.rename-group: Zmień nazwę grupy
 classification-store.delete-group: 'Usunąć grupę "{{groupName}}"?'
-classification-store.add-collection: Dodaj kolekcję
+classification-store.add-collection: Nowy
 classification-store.rename-collection: Zmień nazwę kolekcji
 classification-store.delete-collection: 'Usunąć kolekcję "{{collectionName}}"?'
-classification-store.add-key: Dodaj klucz
+classification-store.add-key: Nowy
 classification-store.rename-key: Zmień nazwę klucza
 classification-store.delete-key: 'Usunąć klucz "{{keyName}}" ze wszystkich grup?'
 classification-store.delete-key-relation: 'Usunąć klucz "{{keyName}}" z tej grupy?'
@@ -2260,6 +2264,8 @@ classification-store.delete-key-relation-consequence: "Klucz zostaje usunięty t
 classification-store.delete-key-consequence: 'Klucz zostaje usunięty ze wszystkich grup, do których należy, i nie jest już nigdzie oferowany. Nic, co przechowuje obiekt, nie jest usuwane, ale te wartości pozostają niedostępne, dopóki klucz nie zostanie przywrócony i ponownie przypisany do grupy. Jego przypisania do grup, ich kolejność, flagi obowiązkowości i nadpisania dla poszczególnych grup nie wracają razem z nim.'
 classification-store.keys-view.active: Aktywne
 classification-store.keys-view.deleted: Usunięte
+classification-store.id-display.id-only: Tylko ID
+classification-store.id-display.id-and-unique: ID i unikalny ID
 classification-store.restore-key: Przywróć
 classification-store.restore-key-question: 'Przywrócić klucz "{{keyName}}"?'
 classification-store.restore-key-consequence: 'Klucz wraca bez przynależności do żadnej grupy. Jego przypisania do grup, ich kolejność, flagi obowiązkowości i nadpisania dla poszczególnych grup przepadły i nie można ich odzyskać. Przypisz klucz ponownie do grupy, aby jego wartości znów były dostępne.'
@@ -2269,7 +2275,7 @@ classification-store.delete-group-relation-consequence: "Grupa zostaje usunięta
 classification-store.edit-definition: Edytuj definicję
 classification-store.edit-key-definition: "Edytuj definicję klucza: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "ID dopasowania"
+classification-store.columns.matching-id: "Unikalny ID"
 classification-store.columns.name: Nazwa
 classification-store.columns.title: Tytuł
 classification-store.columns.type: Typ
@@ -2294,7 +2300,7 @@ classification-store.engine.eav: "EAV"
 classification-store.engine.document: "Dokument"
 classification-store.key-type-needs-document-engine: "Silnik tego store'a nie może przechowywać tego typu klucza. Wymaga silnika dokumentowego."
 classification-store.keys-without-field-filter: "Dla tych kluczy nie jest dostępny żaden filtr pola, więc nie zostały dodane: {{keyNames}}"
-classification-store.add-sub-group: Dodaj podgrupę
+classification-store.add-sub-group: Nowy
 classification-store.delete-sub-group: "Usunąć podgrupę \"{{subGroupName}}\"?"
 classification-store.add-sub-group-store-hint: Podgrupa należy do magazynu, więc nowa staje się dostępna dla każdej grupy tego magazynu.
 classification-store.key-indexed: Uwzględnij w indeksie wyszukiwania Classification Store
@@ -2303,8 +2309,15 @@ classification-store.delete-sub-group-in-use-hint: Najpierw usuń przypisanie kl
 classification-store.no-sub-groups: Ten magazyn nie ma jeszcze podgrup
 classification-store.select-sub-group: Wybierz podgrupę
 classification-store.search-sub-groups: Szukaj podgrup…
-classification-store.assign-sub-group: Przypisz podgrupę
+classification-store.assign-sub-group: Przypisz do podgrupy
 classification-store.unassign-sub-group: Usuń przypisanie
+classification-store.view-keys: "Klucze ({{count}})"
+classification-store.view-organised: Zorganizowane w podgrupy
+classification-store.filter-keys: Filtruj klucze
+classification-store.add-keys: Dodaj klucze
+classification-store.remove-from-group: Usuń z grupy
+classification-store.reassign-sub-group: Ponownie przypisz do podgrupy
+classification-store.remove-from-sub-group: Usuń z podgrupy
 classification-store.select-keys-hint: Najpierw wybierz co najmniej jeden klucz
 classification-store.no-sub-group: Brak podgrupy
 classification-store.sub-group-with-count: "{{name}} ({{keyCount}})"
@@ -2362,9 +2375,9 @@ classification-store.pair-key: "Klucz"
 classification-store.pair-value: "Wartość"
 classification-store.pair-locale: "Język"
 classification-store.pair-title: "Tytuł wewnętrzny"
-classification-store.pair-no-content: "Brak par"
+classification-store.pair-no-content: "Brak wpisów. Kliknij Nowy, aby dodać jeden."
 classification-store.pair-key-duplicate: "Ten klucz jest już używany przez inną parę"
-classification-store.pair-key-reserved: "Ten prefiks jest zarezerwowany dla tytułów wewnętrznych. Użyj okna \"Edytuj tytuły wewnętrzne\" lub innego klucza"
+classification-store.pair-key-reserved: "Ten prefiks jest zarezerwowany dla tytułów wewnętrznych zapisanych przed istnieniem etykiet. Nie jest już edytowany tutaj - użyj innego klucza"
 classification-store.pair-locale-duplicate: "Ten język jest już używany przez inny tytuł"
 classification-store.pair-key-list: "Te klucze zostałyby zapisane jako lista. Użyj klucza, który nie jest liczbą"
 classification-store.pair-type.object: "Obiekt"
@@ -2375,6 +2388,57 @@ classification-store.pair-type.null: "Null"
 classification-store.titles-locale-hint: "Języki są dowolnym tekstem i nie są sprawdzane z językami skonfigurowanymi w systemie."
 classification-store.metadata-saved: "Metadane zapisane"
 classification-store.titles-saved: "Tytuły zapisane"
+classification-store.tabs.localization: "Lokalizacja"
+classification-store.edit-labels: "Edytuj etykiety: {{name}}"
+classification-store.add-label: "Dodaj język"
+classification-store.label-language: "Język"
+classification-store.label-title: "Tytuł"
+classification-store.label-description: "Opis"
+classification-store.label-language-duplicate: "Ten język ma już wiersz"
+classification-store.label-no-content: "Jeszcze brak etykiet"
+classification-store.label-will-be-removed: "Zostanie usunięty"
+classification-store.label-remove-tooltip: "Usuń ten język"
+classification-store.aria.remove-label: "Usuń etykiety dla \"{{name}}\""
+classification-store.aria.remove-label-at: "Usuń etykiety w wierszu {{position}}"
+classification-store.labels-hint: "Każdy język, który ta jednostka przechowuje, jest wymieniony. Język, który instalacja nie włączyła, można wprowadzić i zachować. Usunięcie zarówno tytułu, jak i opisu usuwa ten język, co jest tym samym co usunięcie jego wiersza."
+classification-store.labels-saved: "Etykiety zapisane"
+classification-store.labels-load-failed: "Nie można było załadować etykiet tej jednostki."
+classification-store.labels-reloading: "Przeładowywanie zapisanych etykiet…"
+classification-store.labels.entity-type: "Typ jednostki"
+classification-store.labels.entity-type.key: "Klucze"
+classification-store.labels.entity-type.group: "Grupy"
+classification-store.labels.entity-type.subgroup: "Podgrupy"
+classification-store.labels.entity-type.collection: "Kolekcje"
+classification-store.labels.no-entities: "Brak jednostek tego typu w tym magazynie"
+classification-store.labels.columns.entity: "Jednostka"
+classification-store.labels.field: "Pole"
+classification-store.labels.field.title: "Tytuł"
+classification-store.labels.field.description: "Opis"
+classification-store.labels.add-language: "Dodaj kolumnę języka"
+classification-store.labels.new-language-column: "Nowa kolumna języka"
+classification-store.labels.language-to-add: "Wybierz język"
+classification-store.labels.no-language-column: "Nie jest wyświetlana żadna kolumna języka. Wybierz jeden lub dodaj język, aby rozpocząć."
+classification-store.option-labels.title: "Etykiety opcji: {{name}}"
+classification-store.option-labels.localize-options: "Zlokalizuj opcje"
+classification-store.option-labels.value: "Wartość"
+classification-store.option-labels.label: "Etykieta"
+classification-store.option-labels.state: "Źródło etykiety"
+classification-store.option-labels.state-localized: "Przetłumaczony"
+classification-store.option-labels.state-fallback: "Powrót"
+classification-store.option-labels.state-unknown: "Niezgłoszony"
+classification-store.option-labels.state-not-reported: "Ta odpowiedź nie zawiera źródła etykiety dla jej opcji, dlatego nie może powiedzieć, które z nich są przetłumaczone."
+classification-store.option-labels.hint: "Napisz etykietę dla każdej opcji dla każdego języka. Pusta opcja powraca do etykiety, którą nosi sam klucz."
+classification-store.option-labels.not-authored-hint: "Opcje tego klucza są wypełniane przez dostawcę lub generowane z skonfigurowanych ustawień regionalnych, ich etykiety należą do tego, kto je produkuje i nie mogą być tutaj zapisane."
+classification-store.option-labels.label-in-language: "Etykieta w {{language}}"
+classification-store.option-labels.add-language: "Dodaj język"
+classification-store.option-labels.language-to-add: "Język do dodania"
+classification-store.option-labels.remove-language-tooltip: "Usuń wszystkie etykiety tego języka"
+classification-store.option-labels.aria.remove-language: "Usuń wszystkie etykiety w {{language}}"
+classification-store.option-labels.saved: "Etykiety opcji zapisane"
+classification-store.option-labels.load-failed: "Nie można było załadować etykiet opcji tego klucza."
+classification-store.option-labels.reloading: "Przeładowywanie zapisanych etykiet opcji…"
+classification-store.option-labels.none: "Ten klucz nie publikuje opcji."
+classification-store.option-labels.unavailable: "Nie można było rozwiązać opcji tego klucza: {{reason}}"
 classification-store.unassign-sub-group-confirm_one: "Usunąć przypisanie 1 klucza pokazanego tutaj do podgrupy \"{{name}}\"? Klucze tej grupy na innych stronach je zachowają."
 classification-store.unassign-sub-group-confirm_other: "Usunąć przypisanie {{count}} kluczy pokazanych tutaj do podgrupy \"{{name}}\"? Klucze tej grupy na innych stronach je zachowają."
 classification-store.sub-groups-strip-hint: To są podgrupy używane przez klucze tej grupy. Słownik pozostaje w magazynie.
@@ -2383,10 +2447,13 @@ classification-store.sub-group-unused: "Żaden klucz tej grupy nie używa już p
 classification-store.assign-sub-group-progress: "Przypisywanie podgrupy do {{done}} z {{total}} kluczy…"
 classification-store.assign-sub-group-failed: "Nie udało się przypisać podgrupy do: {{keyNames}}"
 classification-store.assign-sub-group-running: Poczekaj na zakończenie przypisywania podgrupy
-classification-store.key-localization: "Lokalizacja"
+classification-store.key-localization: "Użyj innej lokalizacji dla tego klucza"
 classification-store.key-localization.inherit: "Dziedzicz"
 classification-store.key-localization.localized: "Zlokalizowane"
 classification-store.key-localization.not-localized: "Niezlokalizowane"
+classification-store.key-localization.inherit-description: "Podąża za ustawieniem magazynu: wartości są zlokalizowane dla każdego języka."
+classification-store.key-localization.values-are: "Wartości tego klucza są"
+classification-store.key-localization.override-description: "Zmienia się tylko ten klucz. Ustawienie magazynu pozostaje takie, jakie jest."
 classification-store.key-localization-confirm: "Wartości, które ten klucz przechowuje w innych językach, mogą przestać być wyświetlane lub zapisywane. Zapisać mimo to?"
 classification-store.key-localized: "Zlokalizowany klucz"
 classification-store.key-localized-tooltip: "Ten klucz przechowuje własną wartość dla każdego języka."
@@ -2584,6 +2651,7 @@ user-profile.two-factor-authentication.disable.confirmation.title: Wyłącz uwie
 user-profile.two-factor-authentication.disable.confirmation.text: Będziesz logować się tylko za pomocą nazwy użytkownika i hasła. Uwierzytelnianie dwuetapowe możesz ponownie skonfigurować w dowolnym momencie.
 user-profile.two-factor-authentication.disable.success: Uwierzytelnianie dwuetapowe zostało wyłączone
 user-profile.two-factor-authentication.disable.error: Nie udało się wyłączyć uwierzytelniania dwuetapowego
+user-profile.current-password: Aktualne hasło
 creatable-select.add-custom-option: Dodaj niestandardową opcję
 creatable-select.press-enter-to-add: Naciśnij Enter, aby dodać
 creatable-select.option-added: '{{label}} dodane'
@@ -3113,7 +3181,9 @@ system-settings.update.success: Ustawienia systemowe zaktualizowane pomyślnie
 rule-condition.operator.and: I
 rule-condition.operator.or: LUB
 rule-condition.operator.and-not: I NIE
-rule-condition.add-condition: Dodaj warunek
+rule-condition.add-condition: Nowy warunek
+rule-condition.empty-title: Zacznij od nowego warunku
+rule-condition.empty-description: Dodaj warunek, aby określić, kiedy ta reguła ma obowiązywać
 rule-condition.move-up: Przenieś w górę
 rule-condition.move-down: Przenieś w dół
 rule-condition.remove: Usuń
@@ -3122,11 +3192,16 @@ rule-condition.bracket.toggle-right: Przełącz prawy nawias
 rule-condition.validation.brackets-closing-without-opening: Znaleziono nawias zamykający ')' bez odpowiadającego nawiasu otwierającego '('
 rule-condition.validation.brackets-missing-closing: Znaleziono nawias otwierający '(' bez odpowiadającego nawiasu zamykającego ')'
 rule-condition.validation.brackets-invalid: Nawiasy nie są poprawnie zbalansowane
-rule-builder.add-action: Dodaj akcję
-rule-builder.add-trigger: Dodaj wyzwalacz
+rule-builder.add-action: Nowa akcja
+rule-builder.add-trigger: Nowy wyzwalacz
+rule-builder.triggers.empty-title: Zacznij od nowego wyzwalacza
+rule-builder.triggers.empty-description: Dodaj wyzwalacz, aby określić, kiedy ta reguła ma być wykonana
+rule-builder.actions.empty-title: Zacznij od nowej akcji
+rule-builder.actions.empty-description: Dodaj akcję, aby określić, co ma się stać po wyzwoleniu tej reguły
 rule-builder.move-up: Przenieś w górę
 rule-builder.move-down: Przenieś w dół
 rule-builder.remove: Usuń
+rule-builder.inactive: Nieaktywny
 document-restrictions: Ograniczenia dokumentów
 asset-restrictions: Ograniczenia assetów
 object-restrictions: Ograniczenia obiektów

@@ -37,6 +37,7 @@ error.error_login_token_no_user_password: "Impossibile generare un link di acces
 error.error_invitation_as_admin_non_admin_user: Solo gli utenti amministratori possono inviare un invito a un utente amministratore
 error.error_invitation_no_email: Impossibile inviare un invito perché l'utente non ha un indirizzo email valido
 error.error_invitation_user_inactive: Impossibile inviare un invito a un utente inattivo
+error.error_invitation_no_main_domain: Impossibile inviare un invito perché nessun dominio principale è impostato nelle impostazioni di sistema
 error.syntax_error: Errore di sintassi
 validation.mandatory: "{{field}} è obbligatorio"
 validation.regex_mismatch: "{{field}} non corrisponde al modello richiesto {{regex}}"
@@ -591,6 +592,7 @@ schedule.all: Tutti programmati (futuri e archivio)
 schedule.toolbar.filters.active-switch: Solo attivi
 schedule.toolbar.new: Nuovo
 schedule.toolbar.save-scheduled-tasks: Salva attività programmate
+schedule.missing-date: 'Le attività programmate non sono state salvate: impostare una data e un''ora per ogni attività nuova o attiva.'
 schedule.action.delete: Elimina
 schedule.action.publish: Pubblica
 schedule.action.unpublish: Annulla pubblicazione
@@ -715,6 +717,7 @@ mcp-servers.save-success: Server MCP salvato
 mcp-servers.access.users-count: "Utenti: {{number}}"
 mcp-servers.access.roles-count: "Ruoli: {{number}}"
 mcp-servers.access.service-users-count: 'Utenti di servizio: {{number}}'
+mcp-servers.access.unclassified-users-count: "Utenti e utenti di servizio: {{number}}"
 mcp-servers.access.global-extra: qualsiasi utente autenticato
 mcp-servers.access.nobody: "Ancora nessuno"
 mcp-servers.badge.read: Lettura
@@ -749,6 +752,7 @@ mcp-servers.sharing.service-users: Utenti di servizio
 mcp-servers.sharing.add-service-user: Aggiungi un utente di servizio…
 mcp-servers.sharing.service-users-hint: Gli utenti di servizio possono solo connettersi; non possono leggere né modificare la configurazione.
 mcp-servers.sharing.service-users-unavailable: Gli utenti di servizio non sono elencati perché manca il permesso di gestione utenti. Il loro accesso esistente viene mantenuto.
+mcp-servers.sharing.user-types-unknown: "Non è possibile distinguere tra utenti e utenti di servizio perché mancano i permessi utente. Sono tutti elencati qui e il loro accesso viene mantenuto. Lettura configurazione e Modifica configurazione non possono essere modificati."
 mcp-servers.sharing.inactive: inattivo
 mcp-servers.sharing.name: Nome
 mcp-servers.sharing.config-read: Lettura configurazione
@@ -2243,13 +2247,13 @@ classification-store.tabs.keys: Chiavi
 classification-store.add-store: Aggiungi store
 classification-store.rename-store: Rinomina store
 classification-store.delete-store: "Eliminare lo store \"{{storeName}}\"?"
-classification-store.add-group: Aggiungi gruppo
+classification-store.add-group: Nuovo
 classification-store.rename-group: Rinomina gruppo
 classification-store.delete-group: "Eliminare il gruppo \"{{groupName}}\"?"
-classification-store.add-collection: Aggiungi collection
+classification-store.add-collection: Nuovo
 classification-store.rename-collection: Rinomina collection
 classification-store.delete-collection: "Eliminare la collection \"{{collectionName}}\"?"
-classification-store.add-key: Aggiungi chiave
+classification-store.add-key: Nuovo
 classification-store.rename-key: Rinomina chiave
 classification-store.delete-key: "Rimuovere la chiave \"{{keyName}}\" da tutti i gruppi?"
 classification-store.delete-key-relation: "Rimuovere la chiave \"{{keyName}}\" da questo gruppo?"
@@ -2260,6 +2264,8 @@ classification-store.delete-key-relation-consequence: "La chiave viene rimossa s
 classification-store.delete-key-consequence: "La chiave viene rimossa da ogni gruppo a cui appartiene e non viene più offerta da nessuna parte. Nulla di ciò che un oggetto conserva viene eliminato, ma quei valori restano irraggiungibili finché la chiave non viene ripristinata e assegnata di nuovo a un gruppo. Le sue assegnazioni ai gruppi, il loro ordine, i loro flag di obbligatorietà e i loro override per gruppo non tornano con essa."
 classification-store.keys-view.active: Attive
 classification-store.keys-view.deleted: Eliminate
+classification-store.id-display.id-only: Solo ID
+classification-store.id-display.id-and-unique: ID e ID univoco
 classification-store.restore-key: Ripristina
 classification-store.restore-key-question: "Ripristinare la chiave \"{{keyName}}\"?"
 classification-store.restore-key-consequence: "La chiave torna senza appartenere ad alcun gruppo. Le sue assegnazioni ai gruppi, il loro ordine, i loro flag di obbligatorietà e i loro override per gruppo sono andati persi e non possono essere recuperati. Assegna di nuovo la chiave a un gruppo per rendere nuovamente raggiungibili i suoi valori."
@@ -2269,7 +2275,7 @@ classification-store.delete-group-relation-consequence: "Il gruppo viene rimosso
 classification-store.edit-definition: Modifica definizione
 classification-store.edit-key-definition: "Modifica definizione chiave: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "ID di corrispondenza"
+classification-store.columns.matching-id: "ID univoco"
 classification-store.columns.name: Nome
 classification-store.columns.title: Titolo
 classification-store.columns.type: Tipo
@@ -2294,7 +2300,7 @@ classification-store.engine.eav: "EAV"
 classification-store.engine.document: "Documento"
 classification-store.key-type-needs-document-engine: "Il motore di questo store non può contenere questo tipo di chiave. Richiede il motore documenti."
 classification-store.keys-without-field-filter: "Per queste chiavi non è disponibile alcun filtro di campo, quindi non sono state aggiunte: {{keyNames}}"
-classification-store.add-sub-group: Aggiungi sottogruppo
+classification-store.add-sub-group: Nuovo
 classification-store.delete-sub-group: "Eliminare il sottogruppo \"{{subGroupName}}\"?"
 classification-store.add-sub-group-store-hint: Un sottogruppo appartiene allo store, quindi uno nuovo diventa disponibile per ogni gruppo di questo store.
 classification-store.key-indexed: "Includi nell'indice di ricerca del Classification Store"
@@ -2303,8 +2309,15 @@ classification-store.delete-sub-group-in-use-hint: Rimuovi prima l'assegnazione 
 classification-store.no-sub-groups: Questo store non ha ancora sottogruppi
 classification-store.select-sub-group: Seleziona sottogruppo
 classification-store.search-sub-groups: Cerca sottogruppi…
-classification-store.assign-sub-group: Assegna sottogruppo
+classification-store.assign-sub-group: Assegna a sottogruppo
 classification-store.unassign-sub-group: Rimuovi assegnazione
+classification-store.view-keys: "Chiavi ({{count}})"
+classification-store.view-organised: Organizzate in sottogruppi
+classification-store.filter-keys: Filtra chiavi
+classification-store.add-keys: Aggiungi chiavi
+classification-store.remove-from-group: Rimuovi dal gruppo
+classification-store.reassign-sub-group: Riassegna a sottogruppo
+classification-store.remove-from-sub-group: Rimuovi dal sottogruppo
 classification-store.select-keys-hint: Seleziona prima almeno una chiave
 classification-store.no-sub-group: Nessun sottogruppo
 classification-store.sub-group-with-count: "{{name}} ({{keyCount}})"
@@ -2362,9 +2375,9 @@ classification-store.pair-key: "Chiave"
 classification-store.pair-value: "Valore"
 classification-store.pair-locale: "Lingua"
 classification-store.pair-title: "Titolo interno"
-classification-store.pair-no-content: "Ancora nessuna coppia"
+classification-store.pair-no-content: "Nessuna voce ancora. Fare clic su Nuovo per aggiungerne una."
 classification-store.pair-key-duplicate: "Questa chiave è già usata da un'altra coppia"
-classification-store.pair-key-reserved: "Questo prefisso è riservato ai titoli interni. Usa la finestra \"Modifica titoli interni\" o una chiave diversa"
+classification-store.pair-key-reserved: "Questo prefisso è riservato ai titoli interni memorizzati prima dell'esistenza delle etichette. Non viene più modificato qui - usa una chiave diversa"
 classification-store.pair-locale-duplicate: "Questa lingua è già usata da un altro titolo"
 classification-store.pair-key-list: "Queste chiavi verrebbero salvate come elenco. Usa una chiave che non sia un numero"
 classification-store.pair-type.object: "Oggetto"
@@ -2375,6 +2388,57 @@ classification-store.pair-type.null: "Null"
 classification-store.titles-locale-hint: "Le lingue sono testo libero e non vengono confrontate con le lingue configurate nel sistema."
 classification-store.metadata-saved: "Metadati salvati"
 classification-store.titles-saved: "Titoli salvati"
+classification-store.tabs.localization: "Localizzazione"
+classification-store.edit-labels: "Modifica etichette: {{name}}"
+classification-store.add-label: "Aggiungi Lingua"
+classification-store.label-language: "Language"
+classification-store.label-title: "Titolo"
+classification-store.label-description: "Descrizione"
+classification-store.label-language-duplicate: "Questa lingua ha già una riga"
+classification-store.label-no-content: "Nessuna etichetta ancora"
+classification-store.label-will-be-removed: "Verrà rimosso"
+classification-store.label-remove-tooltip: "Rimuovi questa lingua"
+classification-store.aria.remove-label: "Rimuovi le etichette per \"{{name}}\""
+classification-store.aria.remove-label-at: "Rimuovi le etichette nella riga {{position}}"
+classification-store.labels-hint: "Ogni lingua memorizzata da questa entità è elencata. Una lingua non abilitata dall'installazione può essere inserita e conservata. Cancellando sia il titolo che la descrizione si rimuove quella lingua, che è lo stesso che rimuovere la sua riga."
+classification-store.labels-saved: "Etichette salvate"
+classification-store.labels-load-failed: "Le etichette di questa entità non hanno potuto essere caricate."
+classification-store.labels-reloading: "Ricaricamento delle etichette memorizzate…"
+classification-store.labels.entity-type: "Tipo di entità"
+classification-store.labels.entity-type.key: "Chiavi"
+classification-store.labels.entity-type.group: "Gruppi"
+classification-store.labels.entity-type.subgroup: "Sottogruppi"
+classification-store.labels.entity-type.collection: "Raccolte"
+classification-store.labels.no-entities: "Nessuna entità di questo tipo in questo store"
+classification-store.labels.columns.entity: "Entità"
+classification-store.labels.field: "Campo"
+classification-store.labels.field.title: "Titolo"
+classification-store.labels.field.description: "Descrizione"
+classification-store.labels.add-language: "Aggiungi una colonna di lingua"
+classification-store.labels.new-language-column: "Nuova colonna lingua"
+classification-store.labels.language-to-add: "Seleziona lingua"
+classification-store.labels.no-language-column: "Nessuna colonna di lingua è visualizzata. Scegline una o aggiungi una lingua per iniziare."
+classification-store.option-labels.title: "Etichette opzione: {{name}}"
+classification-store.option-labels.localize-options: "Localizza Opzioni"
+classification-store.option-labels.value: "Valore"
+classification-store.option-labels.label: "Etichetta"
+classification-store.option-labels.state: "Fonte etichetta"
+classification-store.option-labels.state-localized: "Tradotto"
+classification-store.option-labels.state-fallback: "Fallback"
+classification-store.option-labels.state-unknown: "Non segnalato"
+classification-store.option-labels.state-not-reported: "Questa risposta non contiene una fonte di etichetta per le sue opzioni, quindi non può dire quali di esse sono tradotte."
+classification-store.option-labels.hint: "Scrivi un'etichetta per opzione per ogni lingua. Un'opzione lasciata vuota ricade all'etichetta che la chiave stessa porta."
+classification-store.option-labels.not-authored-hint: "Le opzioni di questa chiave sono compilate da un provider o generate dalle impostazioni locali configurate, le loro etichette appartengono a chi le produce e non possono essere scritte qui."
+classification-store.option-labels.label-in-language: "Etichetta in {{language}}"
+classification-store.option-labels.add-language: "Aggiungi Lingua"
+classification-store.option-labels.language-to-add: "Lingua da aggiungere"
+classification-store.option-labels.remove-language-tooltip: "Rimuovi ogni etichetta di questa lingua"
+classification-store.option-labels.aria.remove-language: "Rimuovi ogni etichetta in {{language}}"
+classification-store.option-labels.saved: "Etichette opzione salvate"
+classification-store.option-labels.load-failed: "Le etichette opzione di questa chiave non hanno potuto essere caricate."
+classification-store.option-labels.reloading: "Ricaricamento delle etichette opzione memorizzate…"
+classification-store.option-labels.none: "Questa chiave non pubblica opzioni."
+classification-store.option-labels.unavailable: "Le opzioni di questa chiave non hanno potuto essere risolte: {{reason}}"
 classification-store.unassign-sub-group-confirm_one: "Rimuovere l'assegnazione di 1 chiave mostrata qui dal sottogruppo \"{{name}}\"? Le chiavi di questo gruppo in altre pagine la mantengono."
 classification-store.unassign-sub-group-confirm_other: "Rimuovere l'assegnazione di {{count}} chiavi mostrate qui dal sottogruppo \"{{name}}\"? Le chiavi di questo gruppo in altre pagine la mantengono."
 classification-store.sub-groups-strip-hint: Questi sono i sottogruppi usati dalle chiavi di questo gruppo. Il vocabolario resta dello store.
@@ -2383,10 +2447,13 @@ classification-store.sub-group-unused: "Nessuna chiave di questo gruppo usa più
 classification-store.assign-sub-group-progress: "Assegnazione del sottogruppo a {{done}} di {{total}} chiavi…"
 classification-store.assign-sub-group-failed: "Non è stato possibile assegnare il sottogruppo a: {{keyNames}}"
 classification-store.assign-sub-group-running: Attendere il termine dell'assegnazione del sottogruppo
-classification-store.key-localization: "Localizzazione"
+classification-store.key-localization: "Usa una diversa localizzazione per questa chiave"
 classification-store.key-localization.inherit: "Eredita"
 classification-store.key-localization.localized: "Localizzato"
 classification-store.key-localization.not-localized: "Non localizzato"
+classification-store.key-localization.inherit-description: "Segue l'impostazione dello store: i valori sono localizzati per lingua."
+classification-store.key-localization.values-are: "I valori di questa chiave sono"
+classification-store.key-localization.override-description: "Solo questa chiave cambia. L'impostazione dello store rimane come è."
 classification-store.key-localization-confirm: "I valori che questa chiave contiene in altre lingue potrebbero non essere più visualizzati né salvati. Salvare comunque?"
 classification-store.key-localized: "Chiave localizzata"
 classification-store.key-localized-tooltip: "Questa chiave contiene un valore proprio per ogni lingua."
@@ -2584,6 +2651,7 @@ user-profile.two-factor-authentication.disable.confirmation.title: Disattiva aut
 user-profile.two-factor-authentication.disable.confirmation.text: Accederà solo con nome utente e password. Può configurare di nuovo l'autenticazione a due fattori in qualsiasi momento.
 user-profile.two-factor-authentication.disable.success: L'autenticazione a due fattori è stata disattivata
 user-profile.two-factor-authentication.disable.error: Impossibile disattivare l'autenticazione a due fattori
+user-profile.current-password: Password attuale
 creatable-select.add-custom-option: Aggiungi opzione personalizzata
 creatable-select.press-enter-to-add: Premere Invio per aggiungere
 creatable-select.option-added: '{{label}} aggiunto'
@@ -3113,7 +3181,9 @@ system-settings.update.success: Impostazioni di sistema aggiornate con successo
 rule-condition.operator.and: AND
 rule-condition.operator.or: OR
 rule-condition.operator.and-not: AND NOT
-rule-condition.add-condition: Aggiungi condizione
+rule-condition.add-condition: Nuova condizione
+rule-condition.empty-title: Inizia con una nuova condizione
+rule-condition.empty-description: Aggiungi una condizione per filtrare quando deve applicarsi questa regola
 rule-condition.move-up: Sposta su
 rule-condition.move-down: Sposta giù
 rule-condition.remove: Rimuovi
@@ -3122,11 +3192,16 @@ rule-condition.bracket.toggle-right: Attiva/disattiva parentesi destra
 rule-condition.validation.brackets-closing-without-opening: "Parentesi chiusa ')' trovata senza una corrispondente parentesi aperta '('"
 rule-condition.validation.brackets-missing-closing: "Parentesi aperta '(' trovata senza una corrispondente parentesi chiusa ')'"
 rule-condition.validation.brackets-invalid: Le parentesi non sono bilanciate correttamente
-rule-builder.add-action: Aggiungi azione
-rule-builder.add-trigger: Aggiungi trigger
+rule-builder.add-action: Nuova azione
+rule-builder.add-trigger: Nuovo trigger
+rule-builder.triggers.empty-title: Inizia con un nuovo trigger
+rule-builder.triggers.empty-description: Aggiungi un trigger per definire quando questa regola deve essere eseguita
+rule-builder.actions.empty-title: Inizia con una nuova azione
+rule-builder.actions.empty-description: Aggiungi un'azione per definire cosa deve accadere quando questa regola viene attivata
 rule-builder.move-up: Sposta su
 rule-builder.move-down: Sposta giù
 rule-builder.remove: Rimuovi
+rule-builder.inactive: Inattivo
 document-restrictions: Restrizioni documento
 asset-restrictions: Restrizioni asset
 object-restrictions: Restrizioni oggetto

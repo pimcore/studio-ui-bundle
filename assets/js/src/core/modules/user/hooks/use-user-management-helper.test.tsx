@@ -29,6 +29,7 @@ jest.mock('@Pimcore/modules/user/user-api-slice-enhanced', () => ({
   api: {
     endpoints: {
       userGetById: { initiate: (arg: unknown) => ({ endpoint: 'userGetById', arg }) },
+      userCloneById: { initiate: (arg: unknown) => ({ endpoint: 'userCloneById', arg }) },
       userUpdateById: { initiate: (arg: unknown) => ({ endpoint: 'userUpdateById', arg }) },
       userUpdatePasswordById: { initiate: (arg: unknown) => ({ endpoint: 'userUpdatePasswordById', arg }) }
     }
@@ -36,7 +37,7 @@ jest.mock('@Pimcore/modules/user/user-api-slice-enhanced', () => ({
 }))
 
 jest.mock('@Pimcore/modules/user/user-management-slice', () => ({
-  userOpened: jest.fn(),
+  userOpened: (payload: unknown) => ({ type: 'user/userOpened', payload }),
   userClosed: jest.fn(),
   changeUser: jest.fn(),
   userAvailablePermissionsFetched: jest.fn(),
@@ -53,6 +54,10 @@ jest.mock('@Pimcore/modules/app/error-handler', () => ({
 
 jest.mock('@Pimcore/modules/auth/hooks/use-user', () => ({
   useUser: () => ({ id: 1, isAdmin: true })
+}))
+
+jest.mock('@Pimcore/modules/auth/user/user-slice', () => ({
+  setUser: (payload: unknown) => ({ type: 'auth/setUser', payload })
 }))
 
 jest.mock('@Pimcore/modules/perspectives/hooks/use-perspectives', () => ({
@@ -78,6 +83,9 @@ const dispatchedEndpoints = (): unknown[] =>
   mockDispatch.mock.calls
     .map(([action]) => action?.endpoint)
     .filter((endpoint) => !isUndefined(endpoint))
+
+const requestOf = (endpoint: string): any =>
+  mockDispatch.mock.calls.map(([action]) => action).find((action) => action?.endpoint === endpoint)?.arg
 
 const dispatchedUserUpdated = (): unknown[] =>
   mockDispatch.mock.calls
@@ -148,6 +156,61 @@ describe('useUserManagementHelper.updateUserById', () => {
     expect(dispatchedUserUpdated()).toHaveLength(1)
     expect(mockMessageError).toHaveBeenCalledWith('Password too short')
   })
+
+  it('sends the current password with the user and the password change', async () => {
+    setupDispatch({ userUpdateById: { data: user }, userUpdatePasswordById: { data: null } })
+
+    const { result } = renderHook(() => useUserManagementHelper())
+    await result.current.updateUserById({ id: 1, user: { ...user, password: 'new-password-1', currentPassword: 'current' } })
+
+    expect(requestOf('userUpdateById').updateUser).toMatchObject({ oldPassword: 'current' })
+    expect(requestOf('userUpdateById').updateUser).not.toHaveProperty('currentPassword')
+    expect(requestOf('userUpdatePasswordById').body).toMatchObject({ oldPassword: 'current' })
+  })
+
+  it('sends no current password when none was entered', async () => {
+    setupDispatch({ userUpdateById: { data: user } })
+
+    const { result } = renderHook(() => useUserManagementHelper())
+    await result.current.updateUserById({ id: 1, user: { ...user, currentPassword: '' } })
+
+    expect(requestOf('userUpdateById').updateUser.oldPassword).toBeUndefined()
+  })
+
+  it('sends no current password once the new email was reverted', async () => {
+    setupDispatch({ userUpdateById: { data: user } })
+    const draft = { ...user, id: 1, email: 'old@example.com', storedEmail: 'old@example.com', currentPassword: 'current' }
+
+    const { result } = renderHook(() => useUserManagementHelper())
+    await result.current.updateUserById({ id: 1, user: draft })
+
+    expect(requestOf('userUpdateById').updateUser.oldPassword).toBeUndefined()
+    expect(requestOf('userUpdateById').updateUser).not.toHaveProperty('storedEmail')
+  })
+
+  it('leaves the logged-in user as it is when saving the own account is refused', async () => {
+    setupDispatch({ userUpdateById: { error: { status: 422, data: { message: 'Current password is incorrect' } } } })
+
+    const { result } = renderHook(() => useUserManagementHelper())
+    await result.current.updateUserById({ id: 1, user: { ...user, id: 1, email: 'new@example.com', currentPassword: 'wrong' } })
+
+    expect(mockDispatch.mock.calls.map(([action]) => action?.type)).not.toContain('auth/setUser')
+    expect(mockMessageError).toHaveBeenCalledWith('Current password is incorrect')
+  })
+
+  it.each([
+    ['the own account', 1, ['auth/setUser']],
+    ['another user', 42, []]
+  ])('updates the email of the logged-in user as needed after saving %s', async (_, id, expected) => {
+    setupDispatch({ userUpdateById: { data: { ...user, id, email: 'new@example.com' } } })
+
+    const { result } = renderHook(() => useUserManagementHelper())
+    await result.current.updateUserById({ id, user })
+
+    const taken = mockDispatch.mock.calls.map(([action]) => action).filter((action) => action?.type === 'auth/setUser')
+    expect(taken.map((action) => action.type)).toEqual(expected)
+    expect(taken.every((action) => action.payload.email === 'new@example.com')).toBe(true)
+  })
 })
 
 describe('useUserManagementHelper.moveUserById', () => {
@@ -167,5 +230,43 @@ describe('useUserManagementHelper.moveUserById', () => {
     const [[update]] = mockDispatch.mock.calls.filter(([action]) => action?.endpoint === 'userUpdateById')
     expect(update.arg.updateUser.parentId).toBe(7)
     expect(update.arg.updateUser.welcomeScreenTarget).toBeUndefined()
+  })
+})
+
+describe('useUserManagementHelper.cloneUser', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+  })
+
+  const dispatchedUserOpened = (): unknown[] =>
+    mockDispatch.mock.calls
+      .map(([action]) => action)
+      .filter((action) => action?.type === 'user/userOpened')
+
+  it('shows the error and resolves without opening a user when the name is already taken', async () => {
+    const error = { status: 500, data: { message: 'A user with this name already exists' } }
+    setupDispatch({ userCloneById: { error } })
+
+    const { result } = renderHook(() => useUserManagementHelper())
+    const cloned = await result.current.cloneUser({ id: 42, name: 'editor' })
+
+    expect(cloned).toBeUndefined()
+    expect(dispatchedUserOpened()).toEqual([])
+    expect(mockMessageError).toHaveBeenCalledWith('A user with this name already exists')
+    expect(mockMessageSuccess).not.toHaveBeenCalled()
+  })
+
+  it('opens the cloned user and reports success', async () => {
+    const clonedUser = { id: 43, name: 'editor-copy' }
+    setupDispatch({ userCloneById: { data: clonedUser } })
+
+    const { result } = renderHook(() => useUserManagementHelper())
+    const cloned = await result.current.cloneUser({ id: 42, name: 'editor-copy' })
+
+    expect(cloned).toEqual(clonedUser)
+    expect(requestOf('userCloneById')).toEqual({ id: 42, body: { name: 'editor-copy' } })
+    expect(dispatchedUserOpened()).toEqual([{ type: 'user/userOpened', payload: 43 }])
+    expect(mockMessageSuccess).toHaveBeenCalledWith('user-management.clone-user.success')
+    expect(mockMessageError).not.toHaveBeenCalled()
   })
 })

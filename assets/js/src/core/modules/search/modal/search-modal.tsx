@@ -11,7 +11,7 @@
 import { Modal } from '@Pimcore/components/modal/modal'
 import { Tabs, type ITabsProps } from '@Pimcore/components/tabs/tabs'
 import { elementTypes } from '@Pimcore/types/enums/element/element-type'
-import React from 'react'
+import React, { useState } from 'react'
 import { GeneralTab } from './tabs/general/general-tab'
 import { useSearch } from '../provider/use-search'
 import { AssetTab } from './tabs/asset/asset-tab'
@@ -19,10 +19,12 @@ import { ObjectTab } from './tabs/object/object-tab'
 import { DocumentTab } from './tabs/document/document-tab'
 import { SavedSearchesTab } from '../saved-search/components/saved-searches-tab/saved-searches-tab'
 import { useTranslation } from 'react-i18next'
+import { SearchInputFocusContext } from './search-input-focus'
 
-export const SearchModal = (): React.JSX.Element => {
-  const { isOpen, setActiveKey, close, activeKey } = useSearch()
+const SearchModalContent = (): React.JSX.Element => {
+  const { setActiveKey, close, activeKey } = useSearch()
   const { t } = useTranslation()
+  const [hasOpened, setHasOpened] = useState(false)
 
   const tabItems: ITabsProps['items'] = [
     {
@@ -53,31 +55,34 @@ export const SearchModal = (): React.JSX.Element => {
   ]
 
   return (
-    <>
-      {isOpen && (
-        <Modal
-          closable
-          data-testid="search-modal"
-          footer={ null }
-          onCancel={ () => { close() } }
-          open={ isOpen }
-          size={ 'XL' }
-          styles={ { body: { height: '65vh', display: 'flex', flexDirection: 'column' } } }
-          title={ t('search-modal.title') }
-        >
-          <Tabs
-            activeKey={ activeKey }
-            data-testid="search-modal-tabs"
-            fullHeight
-            items={ tabItems }
-            noPadding
-            noTabBarMargin
-            onChange={ (key) => {
-              setActiveKey(key)
-            } }
-          />
-        </Modal>
-      )}
-    </>
+    <Modal
+      afterOpenChange={ setHasOpened }
+      closable
+      data-testid="search-modal"
+      footer={ null }
+      onCancel={ () => { close() } }
+      open
+      size={ 'XL' }
+      styles={ { body: { height: '65vh', display: 'flex', flexDirection: 'column' } } }
+      title={ t('search-modal.title') }
+    >
+      <SearchInputFocusContext.Provider value={ hasOpened ? activeKey : undefined }>
+        <Tabs
+          activeKey={ activeKey }
+          data-testid="search-modal-tabs"
+          fullHeight
+          items={ tabItems }
+          noPadding
+          noTabBarMargin
+          onChange={ setActiveKey }
+        />
+      </SearchInputFocusContext.Provider>
+    </Modal>
   )
+}
+
+export const SearchModal = (): React.JSX.Element | null => {
+  const { isOpen } = useSearch()
+
+  return isOpen ? <SearchModalContent /> : null
 }

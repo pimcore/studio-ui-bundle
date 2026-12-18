@@ -26,15 +26,20 @@ import { Text } from '@Pimcore/components/text/text'
 import { isEmptyValue } from '@Pimcore/utils/type-utils'
 import { useReportDataContext } from '@Pimcore/modules/reports/reports-view/context/report-data-context'
 import type { ISourceDefinition } from '@Pimcore/modules/reports/reports-editor/types'
+import { ReportToolbarControlsProvider } from '@Pimcore/modules/reports/reports-view/context/report-toolbar-controls-context'
 import { getCustomReportDefinitionAdapter, providesCustomReportView } from '@Pimcore/modules/reports/dynamic-types/definitions/custom-report-definition-adapters/get-custom-report-definition-adapter'
 
 interface IReportViewContentProps {
   currentReport: string | null
   setCurrentReport: (report: string) => void
   reportsTreeOptions: DefaultOptionType[] | undefined
+  /** The report the tab was opened with, and what the tab hands to its custom view */
+  initialReport?: string | null
+  parameters?: Record<string, unknown>
+  language?: string
 }
 
-export const ReportViewContent = ({ currentReport, setCurrentReport, reportsTreeOptions }: IReportViewContentProps): React.JSX.Element => {
+export const ReportViewContent = ({ currentReport, setCurrentReport, reportsTreeOptions, initialReport, parameters, language }: IReportViewContentProps): React.JSX.Element => {
   const { t } = useTranslation()
 
   const reportData = useReportDataContext()
@@ -76,7 +81,9 @@ export const ReportViewContent = ({ currentReport, setCurrentReport, reportsTree
           )
     }
 
-    const view = currentAdapter.getCustomReportView({ reportName: currentReport, reportDetailData, reportData, refreshToken })
+    // the parameters and the language of the tab belong to the report it was opened with, not to one chosen later
+    const tabOptions = currentReport === initialReport ? { parameters, language } : {}
+    const view = currentAdapter.getCustomReportView({ reportName: currentReport, reportDetailData, reportData, refreshToken, ...tabOptions })
 
     // Keyed so that switching between two reports of the same adapter does not keep the previous view state
     return <Fragment key={ currentReport }>{view}</Fragment>
@@ -115,11 +122,12 @@ export const ReportViewContent = ({ currentReport, setCurrentReport, reportsTree
   )
 
   const renderContent = (): React.JSX.Element => (
-    <ContentLayout
-      renderSidebar={ !hasCustomView && !isEmpty(reportDetailData) && (
+    <ReportToolbarControlsProvider>
+      <ContentLayout
+        renderSidebar={ !hasCustomView && !isEmpty(reportDetailData) && (
         <ReportSidebar />
-      ) }
-      renderToolbar={ (isCustomViewShowingReport || (!hasCustomView && !isEmpty(chartDetailData?.items) && !isFetching)) && (
+        ) }
+        renderToolbar={ (isCustomViewShowingReport || (!hasCustomView && !isEmpty(chartDetailData?.items) && !isFetching)) && (
         <ReportToolbar
           currentReport={ currentReport }
           page={ page }
@@ -129,17 +137,18 @@ export const ReportViewContent = ({ currentReport, setCurrentReport, reportsTree
           showPagination={ !isCustomViewShowingReport && showPagination }
           totalItems={ chartDetailData?.totalItems ?? 0 }
         />
+        ) }
+        renderTopBar={ (
+          <ReportTopBar
+            currentReport={ currentReport }
+            reportsTreeOptions={ reportsTreeOptions }
+            setCurrentReport={ setCurrentReport }
+          />
       ) }
-      renderTopBar={ (
-        <ReportTopBar
-          currentReport={ currentReport }
-          reportsTreeOptions={ reportsTreeOptions }
-          setCurrentReport={ setCurrentReport }
-        />
-      ) }
-    >
-      {hasCustomView ? customView : renderMainContent()}
-    </ContentLayout>
+      >
+        {hasCustomView ? customView : renderMainContent()}
+      </ContentLayout>
+    </ReportToolbarControlsProvider>
   )
 
   return (

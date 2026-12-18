@@ -28,9 +28,11 @@ interface ICustomisationAccordion {
   lastLogin?: number | null
   active?: boolean | null
   hasUnsavedChanges?: boolean
+  /** shown below the email */
+  emailPasswordField?: React.ReactNode
 }
 const CustomisationAccordion = (
-  { isAdmin, userId, email, lastLogin, active, hasUnsavedChanges, ...props }: ICustomisationAccordion
+  { isAdmin, userId, email, lastLogin, active, hasUnsavedChanges, emailPasswordField, ...props }: ICustomisationAccordion
 ): React.JSX.Element => {
   const { t } = useTranslation()
   const { availableAdminLanguages, validLocales } = useSettings()
@@ -128,6 +130,8 @@ const CustomisationAccordion = (
             />
           )}
         </Flex>
+
+        {emailPasswordField}
 
         <Form.Item
           label={ t('user-management.language') }

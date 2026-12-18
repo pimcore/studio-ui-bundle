@@ -75,6 +75,10 @@ export interface AbstractObjectDataDefinition extends DataComponentProps {
   invisible?: boolean | null
   noteditable?: boolean | null
   title?: ReactNode
+  /** Whether `title` already carries the requested language, which keeps it out of the shared translations. */
+  titleTranslated?: boolean
+  /** Whether `tooltip` already carries the requested language, which keeps it out of the shared translations. */
+  tooltipTranslated?: boolean
   defaultFieldWidth: IFieldWidthContext
   combinedFieldName?: string
 }
@@ -100,6 +104,8 @@ export abstract class DynamicTypeObjectDataAbstract implements DynamicTypeAbstra
   abstract readonly id: string
   readonly dynamicTypeFieldFilterType: InstanceType<typeof DynamicTypeFieldFilterAbstract> = container.get(serviceIds['DynamicTypes/FieldFilter/None'])
   isCollectionType: boolean = false
+  /** set when handleDefaultValue writes a placeholder to show, not a value that may be saved */
+  isDefaultValueDisplayOnly: boolean = false
   inheritedMaskOverlay: InheritanceOverlayType = false
   supportsBatchAppendModes: boolean = false
   isAllowedInBatchEdit: boolean = true
@@ -165,12 +171,13 @@ export abstract class DynamicTypeObjectDataAbstract implements DynamicTypeAbstra
   getObjectDataFormItemProps (props: AbstractObjectDataDefinition): FormItemProps {
     return {
       className: 'w-full',
-      label: React.createElement(FieldLabel, { label: props.title, name: props.name }),
+      label: React.createElement(FieldLabel, { label: props.title, labelTranslated: props.titleTranslated, name: props.name }),
       required: props.mandatory === true,
       hidden: props.invisible === true,
       tooltip: isNonEmptyString(props.tooltip)
         ? {
-            title: respectLineBreak(t(props.tooltip), false),
+            // A tooltip that already carries the requested language is rendered as-is; every other one is looked up.
+            title: respectLineBreak(props.tooltipTranslated === true ? props.tooltip : t(props.tooltip), false),
             icon: <Icon
               options={ { width: 14, height: 14 } }
               value="help-circle"
@@ -198,7 +205,8 @@ export abstract class DynamicTypeObjectDataAbstract implements DynamicTypeAbstra
         editComponent: this.getGridCellEditComponent(cellProps),
         formItemProps: this.getObjectDataFormItemProps(cellProps.objectProps),
         editModalSettings: this.gridCellEditModalSettings,
-        handleDefaultValue: this.handleDefaultValue,
+        // the modal applies its whole form value, so a display-only default must not be written into it
+        handleDefaultValue: this.isDefaultValueDisplayOnly ? undefined : this.handleDefaultValue,
         supportsBatchAppendModes: this.supportsBatchAppendModes
       }
     }

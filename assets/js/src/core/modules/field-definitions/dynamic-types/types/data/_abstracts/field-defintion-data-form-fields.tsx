@@ -58,6 +58,8 @@ export const FieldDefinitionDataFormFields = (props: FieldDefinitionAbstractForm
         <TextArea />
       </Form.Item>
 
+      {context.renderAfterTooltip?.()}
+
       {context.hideMandatory !== true && (
       <Form.Item name="mandatory">
         <Switch

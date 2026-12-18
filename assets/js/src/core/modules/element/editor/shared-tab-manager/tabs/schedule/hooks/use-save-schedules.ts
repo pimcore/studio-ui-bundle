@@ -26,9 +26,13 @@ interface UseCleanupArchivedSchedulesResponseInterface {
   isSuccess: boolean
   isError: boolean
   error: FetchBaseQueryError | SerializedError | undefined
-  /** Resolves whether the schedules were saved (also true without changes). */
+  /** Resolves to true when the schedules were saved (or had no changes), false when they were not saved. */
   saveSchedules: () => Promise<boolean>
 }
+
+// A task without a date counts as overdue and runs at the next scheduled tasks run. A stored
+// inactive one never runs and is sent along unchanged with the others.
+const isMissingDate = (schedule: Schedule): boolean => schedule.date <= 0 && (schedule.id <= 0 || schedule.active)
 
 export const useSaveSchedules = (elementType: ElementType, id: number, showNotifications: boolean = true): UseCleanupArchivedSchedulesResponseInterface => {
   const [updateSchedulesApi, { isLoading, isSuccess: isApiSuccess, isError, error }] = useScheduleUpdateForElementByTypeAndIdMutation()
@@ -61,7 +65,13 @@ export const useSaveSchedules = (elementType: ElementType, id: number, showNotif
       setIsSuccess(true)
       return true
     }
+    // A save without schedule changes leaves isSuccess true; it must not report this request as done.
     setIsSuccess(false)
+    // Shown regardless of showNotifications: the editor save buttons rely on this message.
+    if (schedules?.some(isMissingDate) === true) {
+      void messageApi.error(t('schedule.missing-date'))
+      return false
+    }
     const result = await updateSchedulesApi({
       elementType,
       id,
@@ -76,7 +86,7 @@ export const useSaveSchedules = (elementType: ElementType, id: number, showNotif
       }
     })
 
-    return !('error' in result)
+    return result.error === undefined
   }
 
   return { isLoading, isSuccess, isError, error, saveSchedules }

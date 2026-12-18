@@ -19,6 +19,7 @@ import { GroupsTab } from '@Pimcore/modules/classification-store-config/componen
 import { KeysTab } from '@Pimcore/modules/classification-store-config/components/store-editor/tabs/keys-tab'
 import { CollectionsTab } from '@Pimcore/modules/classification-store-config/components/store-editor/tabs/collections-tab'
 import { SubGroupsTab } from '@Pimcore/modules/classification-store-config/components/store-editor/tabs/sub-groups-tab'
+import { LabelsTab } from '@Pimcore/modules/classification-store-config/components/store-editor/tabs/labels-tab'
 import { StoreIdentifier } from '@Pimcore/modules/classification-store-config/components/store-editor/store-identifier'
 import { StoreEngineIndicator } from '@Pimcore/modules/classification-store-config/components/store-editor/store-engine-indicator'
 import { StoreImportProvider } from '@Pimcore/modules/classification-store-config/components/store-editor/store-import-provider'
@@ -51,7 +52,7 @@ export const StoreEditor = ({ storeId, importExportActions }: IStoreEditorProps)
     },
     {
       key: SUB_GROUPS_TAB_KEY,
-      icon: <Icon value='hierarchy' />,
+      icon: <Icon value='subgroups' />,
       label: t('classification-store.tabs.sub-groups'),
       children: (
         <SubGroupsTab storeId={ storeId } />
@@ -75,6 +76,14 @@ export const StoreEditor = ({ storeId, importExportActions }: IStoreEditorProps)
       children: (
         <CollectionsTab storeId={ storeId } />
       )
+    },
+    {
+      key: 'labels',
+      icon: <Icon value='translations' />,
+      label: t('classification-store.tabs.localization'),
+      children: (
+        <LabelsTab storeId={ storeId } />
+      )
     }
   ]
 
@@ -84,8 +93,14 @@ export const StoreEditor = ({ storeId, importExportActions }: IStoreEditorProps)
       <ContentLayout
         renderToolbar={ (
           <Toolbar>
-            <Flex gap="mini">
+            <Flex
+              align="center"
+              gap="mini"
+              style={ { width: '100%' } }
+            >
               {importExportActions}
+              <StoreIdentifier storeId={ storeId } />
+              <StoreEngineIndicator storeId={ storeId } />
             </Flex>
           </Toolbar>
         ) }
@@ -96,15 +111,6 @@ export const StoreEditor = ({ storeId, importExportActions }: IStoreEditorProps)
           items={ tabItems }
           noTabBarMargin
           onChange={ setActiveKey }
-          tabBarExtraContent={ (
-            <Flex
-              align="center"
-              gap="small"
-            >
-              <StoreIdentifier storeId={ storeId } />
-              <StoreEngineIndicator storeId={ storeId } />
-            </Flex>
-          ) }
         />
       </ContentLayout>
     </StoreImportProvider>

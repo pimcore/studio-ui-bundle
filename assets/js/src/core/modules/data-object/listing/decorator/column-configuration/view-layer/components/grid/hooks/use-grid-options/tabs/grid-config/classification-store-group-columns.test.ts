@@ -45,6 +45,9 @@ const groupLayout: ClassificationStoreGroupLayout2 = {
   ]
 }
 
+// no key of these fixtures carries a title, so every column they produce reports a key with no label row
+const untitled = { keyTitle: null, keyTitleTranslated: false }
+
 const columnForKey = (groupId: number, keyId: number, locale: string, width: number): AvailableColumn => ({
   ...baseColumn,
   locale,
@@ -58,9 +61,9 @@ describe('classificationStoreColumnsToAdd', () => {
 
     expect(result).toHaveLength(3)
     expect(result.map((column) => column.config)).toEqual([
-      { groupId: GROUP_ID, keyId: 9, variant: null, fieldDefinition: widthDefinition },
-      { groupId: GROUP_ID, keyId: 2, variant: null, fieldDefinition: heightDefinition },
-      { groupId: GROUP_ID, keyId: 5, variant: null, fieldDefinition: depthDefinition }
+      { groupId: GROUP_ID, keyId: 9, variant: null, ...untitled, fieldDefinition: widthDefinition },
+      { groupId: GROUP_ID, keyId: 2, variant: null, ...untitled, fieldDefinition: heightDefinition },
+      { groupId: GROUP_ID, keyId: 5, variant: null, ...untitled, fieldDefinition: depthDefinition }
     ])
     expect(result.map((column) => column.frontendType)).toEqual([NUMERIC, 'input', NUMERIC])
     expect(result.map((column) => column.key)).toEqual([FIELD_NAME, FIELD_NAME, FIELD_NAME])
@@ -77,7 +80,7 @@ describe('classificationStoreColumnsToAdd', () => {
     const result = classificationStoreColumnsToAdd({ type: TabId.Group, data: [groupLayout] }, baseColumn, columns)
 
     expect(result).toHaveLength(1)
-    expect(result[0].config).toEqual({ groupId: GROUP_ID, keyId: 9, variant: null, fieldDefinition: widthDefinition })
+    expect(result[0].config).toEqual({ groupId: GROUP_ID, keyId: 9, variant: null, ...untitled, fieldDefinition: widthDefinition })
 
     const applied = [...columns, ...result]
 
@@ -99,8 +102,22 @@ describe('classificationStoreColumnsToAdd', () => {
     }, baseColumn, columns)
 
     expect(result.map((column) => column.config)).toEqual([
-      { groupId: GROUP_ID, keyId: 9, variant: null, fieldDefinition: widthDefinition }
+      { groupId: GROUP_ID, keyId: 9, variant: null, ...untitled, fieldDefinition: widthDefinition }
     ])
+  })
+
+  // the header is built from the column configuration, which no later payload names this key in
+  it('carries the picked key label and whether a label row supplied it', () => {
+    const result = classificationStoreColumnsToAdd({
+      type: TabId.GroupByKey,
+      data: [
+        { id: 2, name: 'height', description: '', definition: heightDefinition, groupId: GROUP_ID, title: 'Bauhöhe', titleTranslated: true },
+        { id: 9, name: 'width', description: '', definition: widthDefinition, groupId: GROUP_ID, title: 'width', titleTranslated: false }
+      ]
+    }, baseColumn, [])
+
+    expect(result.map((column) => (column.config as any).keyTitle)).toEqual(['Bauhöhe', 'width'])
+    expect(result.map((column) => (column.config as any).keyTitleTranslated)).toEqual([true, false])
   })
 
   it('adds nothing for a group without keys', () => {

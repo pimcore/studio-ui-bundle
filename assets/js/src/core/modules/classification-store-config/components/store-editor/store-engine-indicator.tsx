@@ -11,7 +11,6 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { isNil } from 'lodash'
-import { Flex } from '@Pimcore/components/flex/flex'
 import { Text } from '@Pimcore/components/text/text'
 import { useStoreEngine } from '@Pimcore/modules/classification-store-config/hooks/use-store-engine'
 
@@ -33,11 +32,9 @@ export const StoreEngineIndicator = ({ storeId }: IStoreEngineIndicatorProps): R
   const engineName = t('classification-store.engine.' + engine.toLowerCase(), { defaultValue: engine })
 
   return (
-    <Flex
-      align="center"
-      gap="small"
-    >
-      <Text strong>{t('classification-store.engine.label', { engine: engineName })}</Text>
-    </Flex>
+    <Text
+      strong
+      type="secondary"
+    >{t('classification-store.engine.label', { engine: engineName })}</Text>
   )
 }

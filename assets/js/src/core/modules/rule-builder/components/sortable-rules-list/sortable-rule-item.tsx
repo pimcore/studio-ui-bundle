@@ -12,8 +12,10 @@ import React from 'react'
 import { Flex } from '@Pimcore/components/flex/flex'
 import { Icon } from '@Pimcore/components/icon/icon'
 import { Text } from '@Pimcore/components/text/text'
+import { Tooltip } from '@Pimcore/components/tooltip/tooltip'
 import { Dropdown, type DropdownProps } from '@Pimcore/components/dropdown/dropdown'
 import cn from 'classnames'
+import { useTranslation } from 'react-i18next'
 import { useSortableItem } from '../shared/hooks/use-sortable-item'
 import { useStyles } from './sortable-rules-list.styles'
 import type { SortableItem } from './sortable-rules-list.types'
@@ -35,6 +37,7 @@ export function SortableRuleItem ({
   renderContent
 }: SortableRuleItemProps): React.JSX.Element {
   const { styles } = useStyles()
+  const { t } = useTranslation()
 
   const {
     attributes,
@@ -42,6 +45,18 @@ export function SortableRuleItem ({
     setNodeRef,
     style
   } = useSortableItem(String(item.id), { disabled: isDragDisabled })
+
+  const icon = (
+    <Icon
+      className={ cn(
+        styles.ruleItemIcon,
+        { [styles.inactiveIcon]: item.active === false }
+      ) }
+      subIconName={ item.active === false ? 'eye-off' : undefined }
+      type={ item.icon?.type ?? 'name' }
+      value={ item.icon?.value ?? 'target' }
+    />
+  )
 
   const content = (
     <Flex
@@ -54,15 +69,10 @@ export function SortableRuleItem ({
       { ...attributes }
       { ...(!isDragDisabled ? listeners : {}) }
     >
-      <Icon
-        className={ cn(
-          styles.ruleItemIcon,
-          { [styles.inactiveIcon]: item.active === false }
-        ) }
-        subIconName={ item.active === false ? 'eye-off' : undefined }
-        type={ item.icon?.type ?? 'name' }
-        value={ item.icon?.value ?? 'target' }
-      />
+      {item.active === false
+        ? <Tooltip title={ t('rule-builder.inactive') }>{icon}</Tooltip>
+        : icon
+      }
       {isNil(renderContent)
         ? (
           <Text className={ styles.ruleItemTitle }>

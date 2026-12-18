@@ -16,14 +16,20 @@ import { DynamicTypeRegistryProvider } from '@Pimcore/modules/element/dynamic-ty
 
 interface IReportsViewWrapperProps {
   reportId: string
+  parameters?: Record<string, unknown>
+  language?: string
 }
 
-export const ReportsViewWrapper = ({ reportId }: IReportsViewWrapperProps): React.JSX.Element => {
+export const ReportsViewWrapper = ({ reportId, parameters, language }: IReportsViewWrapperProps): React.JSX.Element => {
   return (
     <GridFilterProvider initialValue={ { columnFilters: [], drillDownFilters: {} } }>
       <ColumnsProvider>
         <DynamicTypeRegistryProvider serviceIds={ ['DynamicTypes/FieldFilterRegistry'] }>
-          <ReportsView reportId={ reportId } />
+          <ReportsView
+            language={ language }
+            parameters={ parameters }
+            reportId={ reportId }
+          />
         </DynamicTypeRegistryProvider>
       </ColumnsProvider>
     </GridFilterProvider>

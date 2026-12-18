@@ -365,9 +365,9 @@ export type BundleCustomReportsDetails = {
     /** Chart type */
     chartType: string;
     /** Modification date time stamp */
-    modificationDate: number;
+    modificationDate: number | null;
     /** Creation date time stamp */
-    creationDate: number;
+    creationDate: number | null;
     /** Array with user names the report is shared with */
     sharedUserNames: string[];
     /** Array with roles the report is shared with */

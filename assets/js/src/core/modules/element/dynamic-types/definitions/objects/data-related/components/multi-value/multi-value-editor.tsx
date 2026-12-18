@@ -8,8 +8,9 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Alert } from 'antd'
+import { useTheme } from 'antd-style'
 import { isEqual, isNil, omit } from 'lodash'
 import { useTranslation } from 'react-i18next'
 import { Flex } from '@Pimcore/components/flex/flex'
@@ -79,19 +80,25 @@ const EntryInput = ({ index, ...props }: SlotsProps & { index: number }): React.
 
 const storedValueText = (value: unknown): string => typeof value === 'string' ? value : JSON.stringify(value)
 
-const SlotView = ({ slot, ...props }: SlotsProps & { slot: MultiValueSlot }): React.JSX.Element => {
+const LABEL_WIDTH = 168
+
+/**
+ * Horizontal variant row: label on the left, input in the center, trash on the right.
+ * Each slot is one row inside the shared bordered container.
+ */
+const SlotRow = ({ slot, isFirst, ...props }: SlotsProps & { slot: MultiValueSlot, isFirst: boolean }): React.JSX.Element => {
   const { t } = useTranslation()
+  const token = useTheme()
   const objectDataRegistry = useInjection<DynamicTypeObjectDataRegistry>(serviceIds['DynamicTypes/ObjectDataRegistry'])
   const { values, operations } = useNumberedList()
   const entries = values as ClassificationStoreMultiValueEntry[]
   const indexes = indexesOf(entries, slot)
   const isEditable = props.noteditable !== true
   const hasVariants = declaredVariantsOf(props.variants).length > 0
-  const heading = slot.label ?? (hasVariants || !slot.declared ? t('classification-store.multi-value.default-variant') : null)
+  const label = slot.label ?? (hasVariants || !slot.declared ? t('classification-store.multi-value.default-variant') : null)
 
   const canReadEntry = (index: number): boolean => objectDataRegistry.getDynamicType(props.delegateDatatype).canReadValue(entries[index].v)
 
-  // Clearing keeps a declared slot's entry as an empty one, which the payload leaves out; a slot only an entry named goes with its last entry.
   const clear = (index: number): void => {
     if (slot.declared && indexes.length === 1) {
       operations.update([index, 'v'], null, false)
@@ -102,35 +109,47 @@ const SlotView = ({ slot, ...props }: SlotsProps & { slot: MultiValueSlot }): Re
   }
 
   return (
-    <Flex
-      gap='extra-small'
-      vertical
-    >
-      {heading !== null && (
-        <Flex
-          align='center'
-          gap='extra-small'
-        >
-          {/* Subordinate to the key's own label, and not the bold sub-group heading it sat beside. */}
-          <Title
-            level={ 5 }
-            theme='secondary'
-            weight='normal'
-          >
-            {heading}
-          </Title>
-          {!slot.declared && <Tag>{t('classification-store.multi-value.not-declared')}</Tag>}
-        </Flex>
-      )}
-
+    <>
       {indexes.map((index, position) => (
-        <Flex
-          align='start'
-          gap='extra-small'
-          // Keyed by slot, so seeding an empty entry keeps the input mounted; by position too, so a slot holding two stored values keys them apart.
+        <div
           key={ `${slotKeyOf(slot)}-${position}` }
+          style={ {
+            display: 'flex',
+            alignItems: 'center',
+            gap: token.marginSM,
+            padding: `${token.paddingXS}px 0`,
+            ...(!isFirst || position > 0 ? { borderTop: `1px solid ${token.colorBorderSecondary}` } : {})
+          } }
         >
-          <div className='w-full'>
+          {/* Label column */}
+          <div style={ {
+            width: LABEL_WIDTH,
+            flex: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            minHeight: token.controlHeight,
+            padding: '2px 0'
+          } }
+          >
+            {label !== null && (
+              <h6
+                style={ {
+                  margin: 0,
+                  fontSize: token.fontSize,
+                  lineHeight: '16px',
+                  color: token.colorTextSecondary,
+                  fontWeight: 400,
+                  minWidth: 0,
+                  overflowWrap: 'anywhere'
+                } }
+                title={ label }
+              >{label}</h6>
+            )}
+            {!slot.declared && <Tag style={ { marginLeft: 4 } }>{t('classification-store.multi-value.not-declared')}</Tag>}
+          </div>
+
+          {/* Input column */}
+          <div style={ { flex: 1, minWidth: 0 } }>
             {canReadEntry(index)
               ? (
                 <EntryInput
@@ -148,37 +167,54 @@ const SlotView = ({ slot, ...props }: SlotsProps & { slot: MultiValueSlot }): Re
                 </Flex>
                 )}
           </div>
-          {isEditable && (
-            <IconButton
-              icon={ { value: 'trash' } }
-              onClick={ () => { clear(index) } }
-              tooltip={ { title: t('delete') } }
-            />
-          )}
-        </Flex>
+
+          {/* No slot-level delete — each delegate provides its own clear if the component supports it */}
+        </div>
       ))}
-    </Flex>
+    </>
   )
 }
 
+const MV_STYLE_ID = 'mv-slots-style'
+
 const Slots = (props: SlotsProps): React.JSX.Element => {
   const { values } = useNumberedList()
+  const token = useTheme()
   const entries = values as ClassificationStoreMultiValueEntry[]
   const slots = buildSlots(props.variants, entries, props)
 
+  // Inject a scoped style that removes the Form.Item label padding and margin inside the multivalue slots container.
+  useEffect(() => {
+    if (!document.getElementById(MV_STYLE_ID)) {
+      const style = document.createElement('style')
+      style.id = MV_STYLE_ID
+      style.textContent = '.mv-slots .ant-form-item-label{padding:0!important}.mv-slots .ant-form-item{margin-bottom:0!important}.mv-slots .virtual-item__label{display:none!important}'
+      document.head.appendChild(style)
+    }
+  }, [])
+
   return (
-    <Flex
-      gap='small'
-      vertical
+    <div
+      className="mv-slots"
+      style={ {
+        background: token.colorBgContainer,
+        border: `1px solid ${token.colorBorderFieldset}`,
+        borderRadius: token.borderRadius,
+        padding: `2px ${token.paddingSM}px`,
+        display: 'flex',
+        flexDirection: 'column',
+        maxWidth: '100%'
+      } }
     >
-      {slots.map((slot) => (
-        <SlotView
+      {slots.map((slot, index) => (
+        <SlotRow
           { ...props }
+          isFirst={ index === 0 }
           key={ slotKeyOf(slot) }
           slot={ slot }
         />
       ))}
-    </Flex>
+    </div>
   )
 }
 

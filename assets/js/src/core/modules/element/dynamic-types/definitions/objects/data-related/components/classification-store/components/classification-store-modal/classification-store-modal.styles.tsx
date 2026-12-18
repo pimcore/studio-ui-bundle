@@ -16,6 +16,23 @@ export const useStyles = createStyles(({ css, token }) => {
       &.anticon {
         margin-right: 0 !important;
       }
+    `,
+
+    modalTabs: css`
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+
+      .ant-tabs-content-holder {
+        flex: 1;
+        overflow: hidden;
+        min-height: 0;
+      }
+
+      .ant-tabs-content,
+      .ant-tabs-tabpane {
+        height: 100%;
+      }
     `
   }
 })

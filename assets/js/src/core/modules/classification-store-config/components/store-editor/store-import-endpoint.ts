@@ -21,11 +21,13 @@ const FILE_FIELD = 'file'
 const DRY_RUN_FIELD = 'dryRun'
 
 /**
- * Whether importing `file` into `storeId` replaces the store's configuration, or null where the
- * dry run could not say. False for a restore into the store the file describes, which removes
- * nothing.
+ * What importing `file` into `storeId` would do, or null where the dry run could not say. The
+ * store is not written: the endpoint is asked to report and stop.
  */
-export const fetchImportReplaces = async (storeId: number, file: File): Promise<boolean | null> => {
+export const fetchImportReport = async (
+  storeId: number,
+  file: File
+): Promise<ClassificationStoreConfigurationImportReport | null> => {
   if (!IMPORT_DRY_RUN_SUPPORTED) {
     return null
   }
@@ -43,12 +45,24 @@ export const fetchImportReplaces = async (storeId: number, file: File): Promise<
       return null
     }
 
-    const report = await response.json() as ClassificationStoreConfigurationImportReport
+    const report = await response.json() as ClassificationStoreConfigurationImportReport | null
 
-    // only a report that states the answer gives one: a body missing the member says nothing
-    return typeof report.replaced === 'boolean' ? report.replaced : null
+    // a body that is not an object at all reports nothing, however well-formed it is
+    return typeof report === 'object' && report !== null ? report : null
   } catch {
-    // A preview that cannot be fetched must not stop the warning itself from being shown.
+    // A preview that cannot be fetched must not stop the surface asking for it from working.
     return null
   }
+}
+
+/**
+ * Whether importing `file` into `storeId` replaces the store's configuration, or null where the
+ * dry run could not say. False for a restore into the store the file describes, which removes
+ * nothing.
+ */
+export const fetchImportReplaces = async (storeId: number, file: File): Promise<boolean | null> => {
+  const report = await fetchImportReport(storeId, file)
+
+  // only a report that states the answer gives one: a body missing the member says nothing
+  return typeof report?.replaced === 'boolean' ? report.replaced : null
 }

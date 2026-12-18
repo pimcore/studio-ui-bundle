@@ -20,8 +20,10 @@ import { useSearch } from '@Pimcore/modules/search/provider/use-search'
 import { useGlobalSearchMode } from '@Pimcore/modules/element/listing/decorators/general-filters/search-modes/use-global-search-mode'
 import { SearchModeDropdown } from '@Pimcore/modules/element/listing/decorators/general-filters/view-layer/components/search/search-mode-dropdown'
 import { SearchBar } from '@Pimcore/modules/element/listing/decorators/general-filters/view-layer/components/search/search-bar'
+import { useSearchInputFocus } from '../../search-input-focus'
 
 export const GeneralTab = (): React.JSX.Element => {
+  const searchInputRef = useSearchInputFocus('all')
   const { t } = useTranslation()
   const { searchTerm: sharedSearchTerm, setSearchTerm: setSharedSearchTerm } = useSearch()
   const globalMode = useGlobalSearchMode()
@@ -81,6 +83,7 @@ export const GeneralTab = (): React.JSX.Element => {
               onChange={ (event) => { setSearchQuery(event.target.value) } }
               onSearch={ onSearch }
               placeholder={ globalMode.activeMode !== undefined ? t('listing.search-mode.smart-placeholder') : 'Search' }
+              ref={ searchInputRef }
               value={ searchQuery }
             />
           </SearchBar>

@@ -150,7 +150,7 @@ describe('MultiValueEditor', () => {
     expect(inputs()[0]).toHaveAttribute('data-fieldtype', 'quantityValue')
     // a slot holds one value: nothing is added to it
     expect(screen.queryByText(ADD)).toBeNull()
-    expect(screen.getAllByLabelText(REMOVE)).toHaveLength(1)
+    // No slot-level delete buttons — each delegate type provides its own clear if needed
   })
 
   /**
@@ -334,18 +334,12 @@ describe('MultiValueEditor', () => {
     expect(screen.getAllByRole('heading').map((heading) => heading.textContent)).toEqual(['metric', 'Base'])
   })
 
-  it('offers a clear action on every entry, and none to add or move', async () => {
+  it('offers no add or move actions', () => {
     renderEditor({ variants: [{ name: 'metric' }], value: [{ var: 'metric', v: 'm' }, { v: 'd' }] })
 
-    expect(screen.getAllByLabelText(REMOVE)).toHaveLength(2)
     expect(screen.queryByLabelText(MOVE_UP)).not.toBeInTheDocument()
     expect(screen.queryByLabelText(MOVE_DOWN)).not.toBeInTheDocument()
     expect(screen.queryByText(ADD)).not.toBeInTheDocument()
-
-    fireEvent.click(screen.getAllByLabelText(REMOVE)[0])
-
-    expect(await lastEmitted()).toEqual([{ v: 'd' }])
-    expect(inputs()).toHaveLength(2)
   })
 
   it('offers no clear action when the key is not editable', () => {
@@ -354,16 +348,10 @@ describe('MultiValueEditor', () => {
     expect(screen.queryByLabelText(REMOVE)).not.toBeInTheDocument()
   })
 
-  it('drops the slot of an undeclared variant with its last entry, and its tag', async () => {
+  it('shows an undeclared variant as not declared', () => {
     renderEditor({ variants: [{ name: 'metric' }], value: [{ var: 'legacy', v: 'l' }] })
 
     expect(screen.getByText('classification-store.multi-value.not-declared')).toBeInTheDocument()
-
-    // after the metric slot and the default slot the key permits
-    fireEvent.click(screen.getAllByLabelText(REMOVE)[2])
-
-    expect(await lastEmitted()).toEqual([])
-    expect(screen.queryByText('classification-store.multi-value.not-declared')).not.toBeInTheDocument()
   })
 
   it('shows an entry the delegate cannot read as a line, keeps it in the payload and writes nothing on render', async () => {

@@ -11,17 +11,22 @@
 import { Dropdown, type DropdownMenuProps } from '@Pimcore/components/dropdown/dropdown'
 import React, { useMemo } from 'react'
 import { IconTextButton } from '@Pimcore/components/icon-text-button/icon-text-button'
+import { Icon } from '@Pimcore/components/icon/icon'
+import { Flex } from '@Pimcore/components/flex/flex'
 import { useTranslation } from 'react-i18next'
 import { useKeyedListContext } from '@Pimcore/components/form/controls/keyed-list/provider/keyed-list/use-keyed-list-value'
 import { sortByLabel } from './utils/sort-by-label'
 
 export interface ObjectBrickAddButtonProps {
   allowedTypes: string[]
+  addedKeys: string[]
   objectBrick: any[]
+  onRemove: (key: string) => void
+  canAdd?: boolean
 }
 
 export const ObjectBrickAddButton = (props: ObjectBrickAddButtonProps): React.JSX.Element => {
-  const { allowedTypes, objectBrick } = props
+  const { allowedTypes, addedKeys, objectBrick, onRemove, canAdd = true } = props
   const { t, i18n } = useTranslation()
   const { operations } = useKeyedListContext()
 
@@ -33,25 +38,40 @@ export const ObjectBrickAddButton = (props: ObjectBrickAddButtonProps): React.JS
 
     return sortByLabel(allowedTypes.map((type) => ({ type, label: getLabel(type) })), i18n.language)
       .map(({ type, label }) => {
+        const isAdded = addedKeys.includes(type)
         return {
           key: type,
-          label,
+          disabled: !isAdded && !canAdd,
+          label: (
+            <Flex
+              align="center"
+              justify="space-between"
+              style={ { width: '100%' } }
+            >
+              <span>{ label }</span>
+              <Icon value={ isAdded ? 'close' : 'new' } />
+            </Flex>
+          ),
           onClick: (e: any) => {
             e.domEvent.stopPropagation()
-            operations.add(type, {})
+            if (isAdded) {
+              onRemove(type)
+            } else {
+              operations.add(type, {})
+            }
           }
         }
       })
-  }, [allowedTypes, objectBrick, t, i18n.language])
+  }, [allowedTypes, addedKeys, objectBrick, t, i18n.language, canAdd])
 
   return (
     <Dropdown
       menu={ { items: dropdownItems } }
     >
       <IconTextButton
-        icon={ { value: 'new' } }
+        icon={ { value: 'edit-pen' } }
         onClick={ (e) => { e.stopPropagation() } }
-      >{t('add')}</IconTextButton>
+      >{ t('edit') }</IconTextButton>
     </Dropdown>
   )
 }

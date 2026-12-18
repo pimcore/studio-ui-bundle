@@ -9,6 +9,7 @@
  */
 
 import { type TFunction } from 'i18next'
+import { isEmpty, xor } from 'lodash'
 import { type McpServer, type McpServerAccessGrant, type McpTool } from './mcp-servers-api-slice.gen'
 
 /**
@@ -39,6 +40,23 @@ export const deriveScopes = (toolNames: string[], tools: McpTool[]): string[] =>
 }
 
 /**
+ * The scopes the editor shows: derived from the selection. Without a catalogue to derive them
+ * from, the server's saved ones hold only while the saved tools are selected; otherwise they
+ * are unknown (undefined).
+ */
+export const advertisedScopes = (
+  toolNames: string[],
+  tools: McpTool[],
+  server: Pick<McpServer, 'tools' | 'scopes'> | null
+): string[] | undefined => {
+  if (!isEmpty(tools)) {
+    return deriveScopes(toolNames, tools)
+  }
+
+  return isEmpty(xor(toolNames, server?.tools ?? [])) ? server?.scopes ?? [] : undefined
+}
+
+/**
  * Service users share the `sharedUsers` list with human users; they are told apart
  * by name against the service user collection.
  */
@@ -61,7 +79,12 @@ type AccessInfo = Pick<McpServer, 'shareGlobal' | 'sharedUsers' | 'sharedRoles'>
  * neither admins nor the owner get it implicitly, and a grant with only Config Read
  * or Edit connects no one, so only grants with `canAccess` are counted.
  */
-export const describeAccess = (server: AccessInfo, t: TFunction, serviceUserNames: string[] = []): string => {
+export const describeAccess = (
+  server: AccessInfo,
+  t: TFunction,
+  serviceUserNames: string[] = [],
+  userTypesUnknown = false
+): string => {
   if (server.shareGlobal) {
     return t('mcp-servers.access.global-extra')
   }
@@ -78,7 +101,8 @@ export const describeAccess = (server: AccessInfo, t: TFunction, serviceUserName
   // English keys, so a "N user(s)" phrase cannot be right in every language.
   // `number`, not `count`, keeps i18next's plural resolution out of it.
   if (userCount > 0) {
-    parts.push(t('mcp-servers.access.users-count', { number: userCount }))
+    const key = userTypesUnknown ? 'mcp-servers.access.unclassified-users-count' : 'mcp-servers.access.users-count'
+    parts.push(t(key, { number: userCount }))
   }
 
   if (roleCount > 0) {

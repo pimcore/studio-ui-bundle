@@ -78,7 +78,7 @@ const AnnotatedItem = ({ Component, annotation, itemProps }: AnnotatedItemProps)
         itemProps.className,
         'pimcore-form-item-annotated',
         `pimcore-form-item-annotated--${annotation.status}`,
-        hasLabel ? undefined : styles.tagOnControlRow
+        hasLabel ? styles.annotatedLabel : styles.tagOnControlRow
       ) }
       extra={ extra }
       label={ hasLabel ? <>{ itemProps.label }{ tag }</> : itemProps.label }

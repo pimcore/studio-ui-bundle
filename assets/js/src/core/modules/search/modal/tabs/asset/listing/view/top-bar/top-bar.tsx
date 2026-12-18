@@ -14,16 +14,24 @@ import { Header } from '@Pimcore/components/header/header'
 import { Title } from '@Pimcore/components/title/title'
 import { ProvidedTypeSelect } from '@Pimcore/modules/element/components/type-select/provided-type-select'
 import { SearchTermFilter } from '@Pimcore/modules/element/listing/decorators/general-filters/view-layer/components/search/search-term-filter'
+import { useSearchInputFocus } from '@Pimcore/modules/search/modal/search-input-focus'
 import { useSearch } from '@Pimcore/modules/search/provider/use-search'
 import { useStyles } from '@Pimcore/modules/search/modal/tabs/shared/saved-search-top-bar.styles'
+import { elementTypes } from '@Pimcore/types/enums/element/element-type'
 import React from 'react'
 
 export const TopBar = (): React.JSX.Element => {
   const { isOpen, setSearchTerm, loadedSavedSearch } = useSearch()
   const isSavedSearchWidget = loadedSavedSearch !== undefined
   const { styles } = useStyles()
+  const searchInputRef = useSearchInputFocus(elementTypes.asset)
 
-  const search = <SearchTermFilter onCommit={ isOpen ? setSearchTerm : undefined } />
+  const search = (
+    <SearchTermFilter
+      onCommit={ isOpen ? setSearchTerm : undefined }
+      searchInputRef={ searchInputRef }
+    />
+  )
 
   if (isSavedSearchWidget) {
     return (
@@ -53,6 +61,7 @@ export const TopBar = (): React.JSX.Element => {
       <SearchTermFilter
         onCommit={ isOpen ? setSearchTerm : undefined }
         prefixControls={ <ProvidedTypeSelect /> }
+        searchInputRef={ searchInputRef }
       />
     </Toolbar>
   )

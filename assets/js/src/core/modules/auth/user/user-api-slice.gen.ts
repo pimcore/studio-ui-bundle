@@ -668,8 +668,10 @@ export type User2 = {
     perspectives: string[];
     /** Theme of the User */
     theme?: string;
-    /** Welcome screen opened after login, as `<provider>:<id>`. Omitted or null keeps the stored target, an empty string clears it */
+    /** Welcome screen after login as `<provider>:<id>`; omit or null keeps it, empty clears it */
     welcomeScreenTarget?: string | null;
+    /** Current password of the logged-in user, needed to change the own email. */
+    oldPassword?: string | null;
 };
 export type UserPermission = {
     /** AdditionalAttributes */
@@ -734,8 +736,10 @@ export type UserProfile = {
     keyBindings: KeyBindingForAUser[];
     /** Theme of the User */
     theme?: string;
-    /** Welcome screen opened after login, as `<provider>:<id>`. Omitted or null keeps the stored target, an empty string clears it */
+    /** Welcome screen after login as `<provider>:<id>`; omit or null keeps it, empty clears it */
     welcomeScreenTarget?: string | null;
+    /** Current password of the user, needed to change the email. */
+    oldPassword?: string | null;
 };
 export const {
     useUserCloneByIdMutation,

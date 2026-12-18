@@ -238,13 +238,24 @@ const renderGrid = (): void => {
   )
 }
 
+/** The flat "Keys" view, shown first, assigns a selection to a sub group. */
 const assignButton = (): HTMLElement => screen.getByRole('button', { name: 'classification-store.assign-sub-group' })
-const unassignButton = (): HTMLElement => screen.getByRole('button', { name: 'classification-store.unassign-sub-group' })
+const removeFromGroupButton = (): HTMLElement => screen.getByRole('button', { name: 'classification-store.remove-from-group' })
+/** The "Organised into sub groups" view reassigns a selection and unassigns it from its sub group. */
+const reassignButton = (): HTMLElement => screen.getByRole('button', { name: 'classification-store.reassign-sub-group' })
+const unassignButton = (): HTMLElement => screen.getByRole('button', { name: 'classification-store.remove-from-sub-group' })
 
-/** The row actions carry their label in a tooltip only, so they are the row's non-cell buttons. */
+/**
+ * The per-row delete carries its label in a tooltip only, so it is the row's button that is
+ * neither a cell nor the override action (which names itself).
+ */
 const deleteButtons = (): HTMLElement[] => screen.getAllByRole('row')
   .flatMap((row) => within(row).queryAllByRole('button'))
-  .filter((button) => !(button.getAttribute('aria-label') ?? '').startsWith('cell-'))
+  .filter((button) => {
+    const label = button.getAttribute('aria-label') ?? ''
+
+    return !label.startsWith('cell-') && !label.startsWith('classification-store.aria.edit-key-override')
+  })
 
 /** Accessor columns the grid renders, read off the cells of the row of the given key. */
 const renderedColumnIds = (keyId: number): string[] => screen.getAllByRole('row')
@@ -273,6 +284,12 @@ const selectKeys = async (user: UserEvent, ...keyNames: string[]): Promise<void>
     // The first checkbox of a section toggles the whole section.
     await user.click(screen.getAllByRole('checkbox')[index + 1])
   }
+}
+
+/** Switches the key list to the view grouped by sub group, where Remove from sub group lives. */
+const showOrganised = async (user: UserEvent): Promise<void> => {
+  await user.click(screen.getByText('classification-store.view-organised'))
+  await screen.findByRole('button', { name: 'classification-store.remove-from-sub-group' }, WAIT_BUDGET)
 }
 
 const confirmAssign = async (user: UserEvent): Promise<void> => {
@@ -416,6 +433,7 @@ describe('KeyGroupRelationsGrid', () => {
 
     renderGrid()
     await screen.findByText('height', undefined, WAIT_BUDGET)
+    await showOrganised(user)
 
     await selectKeys(user, 'height')
     expect(unassignButton()).toBeEnabled()
@@ -424,7 +442,7 @@ describe('KeyGroupRelationsGrid', () => {
 
     // In flight: no row of page two has arrived, so there is nothing to assign or unassign
     await waitFor(() => { expect(unassignButton()).toBeDisabled() }, WAIT_BUDGET)
-    expect(assignButton()).toBeDisabled()
+    expect(reassignButton()).toBeDisabled()
 
     releasePage2()
 
@@ -432,7 +450,7 @@ describe('KeyGroupRelationsGrid', () => {
     // reported rather than left looking like a page with no keys on it
     await waitFor(() => { expect(showErrorMock).toHaveBeenCalled() }, WAIT_BUDGET)
     expect(unassignButton()).toBeDisabled()
-    expect(assignButton()).toBeDisabled()
+    expect(reassignButton()).toBeDisabled()
     expect(upsertRequests()).toHaveLength(0)
   })
 
@@ -462,6 +480,7 @@ describe('KeyGroupRelationsGrid', () => {
 
     renderGrid()
     await screen.findByText('height', undefined, WAIT_BUDGET)
+    await showOrganised(user)
 
     await user.click(screen.getAllByRole('checkbox')[1])
     await user.click(unassignButton())
@@ -489,11 +508,18 @@ describe('KeyGroupRelationsGrid', () => {
     // one for the whole section plus one per key
     expect(screen.getAllByRole('checkbox')).toHaveLength(relations.length + 1)
     expect(assignButton()).toBeDisabled()
-    expect(unassignButton()).toBeDisabled()
+    expect(removeFromGroupButton()).toBeDisabled()
 
     await selectKeys(user, 'height', 'width')
 
     expect(assignButton()).toBeEnabled()
+    expect(removeFromGroupButton()).toBeEnabled()
+
+    // The grouped view acts on the same selection
+    await showOrganised(user)
+
+    expect(screen.getAllByRole('checkbox')).toHaveLength(relations.length + 1)
+    expect(reassignButton()).toBeEnabled()
     expect(unassignButton()).toBeEnabled()
   })
 
@@ -536,10 +562,13 @@ describe('KeyGroupRelationsGrid', () => {
       { keyId: 13, groupId: GROUP_ID, subGroup: SUB_GROUP }
     ])
 
-    // the two keys the server accepted keep the assignment
-    expect(
-      await screen.findByText('classification-store.sub-group-with-count:Dimensions,2', undefined, WAIT_BUDGET)
-    ).toBeInTheDocument()
+    // the two keys the server accepted keep the assignment: the grouped view heads them with the
+    // sub group's name and their count
+    await showOrganised(user)
+
+    const count = await screen.findByText('classification-store.key-count:2', undefined, WAIT_BUDGET)
+
+    expect(count.parentElement).toHaveTextContent('Dimensions')
   })
 
   it('names every key it could not assign in a single message', async () => {
@@ -577,6 +606,7 @@ describe('KeyGroupRelationsGrid', () => {
     const user = setupUser()
     renderGrid()
     await screen.findByText('height', undefined, WAIT_BUDGET)
+    await showOrganised(user)
 
     await selectKeys(user, 'height')
     await user.click(unassignButton())
@@ -619,6 +649,7 @@ describe('KeyGroupRelationsGrid', () => {
 
     renderGrid()
     await screen.findByText('height', undefined, WAIT_BUDGET)
+    await showOrganised(user)
 
     await selectKeys(user, 'height')
     await user.click(unassignButton())
@@ -626,11 +657,12 @@ describe('KeyGroupRelationsGrid', () => {
     await waitFor(() => { expect(upsertRequests()).toHaveLength(1) }, WAIT_BUDGET)
 
     // The batch's own buttons and every row's delete are held until it settles
+    expect(deleteButtons()).toHaveLength(relations.length)
     for (const button of deleteButtons()) {
       expect(button).toBeDisabled()
     }
     expect(unassignButton()).toBeDisabled()
-    expect(assignButton()).toBeDisabled()
+    expect(reassignButton()).toBeDisabled()
     // and so are the cells the batch could overwrite
     expect(screen.getByLabelText('cell-mandatory-11')).toBeDisabled()
     expect(screen.getByLabelText('cell-sorter-11')).toBeDisabled()
@@ -685,6 +717,7 @@ describe('KeyGroupRelationsGrid', () => {
 
     const { rerender } = render(mounted('visit-1'))
     await screen.findByText('height', undefined, WAIT_BUDGET)
+    await showOrganised(user)
 
     await selectKeys(user, 'height')
     await user.click(unassignButton())
@@ -695,11 +728,18 @@ describe('KeyGroupRelationsGrid', () => {
     rerender(mounted('visit-2'))
     await screen.findByText('height', undefined, WAIT_BUDGET)
 
+    // The fresh mount opens on the flat view; both views' batch buttons are held
+    expect(deleteButtons()).toHaveLength(relations.length)
     for (const button of deleteButtons()) {
       expect(button).toBeDisabled()
     }
-    expect(unassignButton()).toBeDisabled()
+    expect(removeFromGroupButton()).toBeDisabled()
     expect(assignButton()).toBeDisabled()
+
+    await showOrganised(user)
+
+    expect(unassignButton()).toBeDisabled()
+    expect(reassignButton()).toBeDisabled()
     expect(screen.getByLabelText('cell-mandatory-11')).toBeDisabled()
 
     releaseUpsert()
@@ -938,6 +978,7 @@ describe('KeyGroupRelationsGrid override action and tags', () => {
 
     renderGrid()
     await screen.findByText('plain', undefined, WAIT_BUDGET)
+    await showOrganised(user)
     await user.click(screen.getAllByRole('checkbox')[1])
     await user.click(unassignButton())
 

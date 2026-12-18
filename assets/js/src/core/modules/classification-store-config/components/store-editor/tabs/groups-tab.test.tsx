@@ -71,21 +71,29 @@ jest.mock('@sdk/app', () => ({
 
 // The key definition dialog stays closed here. The pair editors open, and their footer buttons are
 // the stand-in's own.
+// The pair editors put their add button into a custom footer, so the stand-in renders that
+// footer when one is given, handing it the ok button.
 jest.mock('@Pimcore/components/modal/modal', () => ({
-  Modal: ({ children, open, onOk }: any) => (open === true
-    ? (
-      <div>
-        {children}
-        <button
-          data-testid="modal-ok"
-          onClick={ onOk }
-          type="button"
-        >
-          ok
-        </button>
-      </div>
-      )
-    : null)
+  Modal: ({ children, open, onOk, footer }: any) => {
+    const OkBtn = (): React.JSX.Element => (
+      <button
+        data-testid="modal-ok"
+        onClick={ onOk }
+        type="button"
+      >
+        ok
+      </button>
+    )
+
+    return open === true
+      ? (
+        <div>
+          {children}
+          {typeof footer === 'function' ? footer(null, { OkBtn, CancelBtn: () => null }) : <OkBtn />}
+        </div>
+        )
+      : null
+  }
 }))
 
 // The real cell resolves its renderer through the dynamic type registry. This stand-in shows
@@ -299,7 +307,6 @@ describe('GroupsTab delete dialog', () => {
 describe('GroupsTab pair actions', () => {
   const PAIR_VALUE = 'classification-store.pair-value'
   const EDIT_METADATA = 'classification-store.aria.edit-metadata:measurements'
-  const EDIT_TITLES = 'classification-store.aria.edit-titles:measurements'
   const ROW_NAME = 'measurements'
 
   const originalFetch = globalThis.fetch
@@ -350,29 +357,28 @@ describe('GroupsTab pair actions', () => {
     globalThis.fetch = originalFetch
   })
 
-  it('puts the metadata and titles actions before delete, named after the row', async () => {
+  it('puts the metadata action before delete, named after the row', async () => {
     renderTab()
     expect(await screen.findByDisplayValue(ROW_NAME, undefined, WAIT_BUDGET)).toBeInTheDocument()
 
     const labels = rowButtons(1).map((button) => button.getAttribute('aria-label'))
 
-    expect(labels.slice(0, 2)).toEqual([
-      EDIT_METADATA,
-      EDIT_TITLES
-    ])
-    expect(labels).toHaveLength(3)
-    expect(screen.getByLabelText('classification-store.aria.edit-titles:weights')).toBeInTheDocument()
+    expect(labels.slice(0, 1)).toEqual([EDIT_METADATA])
+    expect(labels).toHaveLength(2)
+    // labels are authored on the store's Localization tab, not from the row
+    expect(screen.queryByLabelText('classification-store.aria.edit-labels:weights')).not.toBeInTheDocument()
   })
 
-  it('counts the generic pairs on the metadata button only and shows no number for none', async () => {
+  it('shows no pair count on the actions, whether a row has pairs or not', async () => {
     renderTab()
     expect(await screen.findByDisplayValue(ROW_NAME, undefined, WAIT_BUDGET)).toBeInTheDocument()
 
-    expect(within(screen.getAllByRole('row')[1]).getByText('1')).toBeInTheDocument()
-    expect(rowButtons(1)[0].closest('.ant-badge')).not.toBeNull()
+    expect(within(screen.getAllByRole('row')[1]).queryByText('1')).not.toBeInTheDocument()
+    expect(rowButtons(1)[0].closest('.ant-badge')).toBeNull()
     expect(rowButtons(1)[1].closest('.ant-badge')).toBeNull()
-    expect(screen.getAllByRole('row')[2].querySelector('.ant-scroll-number')).toBeNull()
-    expect(screen.getAllByRole('row')[3].querySelector('.ant-scroll-number')).toBeNull()
+    screen.getAllByRole('row').slice(1).forEach((row) => {
+      expect(row.querySelector('.ant-scroll-number')).toBeNull()
+    })
   })
 
   it('declares the widths that leave the name column room in the pane', async () => {
@@ -381,10 +387,10 @@ describe('GroupsTab pair actions', () => {
 
     const widthOf = (header: string): string => screen.getByText(header).closest('th')!.style.width
 
-    expect(widthOf('classification-store.columns.actions')).toBe('124px')
+    expect(widthOf('classification-store.columns.actions')).toBe('88px')
     expect(widthOf('classification-store.columns.id')).toBe('60px')
-    // 50 selection + 60 id + 120 name floor + 124 actions: a narrower pane scrolls, it never cuts names
-    expect(screen.getByRole('table').style.minWidth).toBe('354px')
+    // 50 selection + 60 id + 120 name floor + 88 actions: a narrower pane scrolls, it never cuts names
+    expect(screen.getByRole('table').style.minWidth).toBe('318px')
     // The table fills a wide pane, which is what hands the spare width to the name column
     expect(screen.getByRole('table').style.width).toBe('100%')
   })
@@ -408,21 +414,6 @@ describe('GroupsTab pair actions', () => {
     })
   })
 
-  it('sends the title editor payload with the generic pairs kept', async () => {
-    const user = userEvent.setup({ delay: null })
-
-    renderTab()
-    expect(await screen.findByDisplayValue(ROW_NAME, undefined, WAIT_BUDGET)).toBeInTheDocument()
-
-    await user.click(screen.getByLabelText(EDIT_TITLES))
-    await user.type(screen.getAllByLabelText(rowLabel('classification-store.pair-title'))[0], 'y')
-    await user.click(screen.getByTestId('modal-ok'))
-
-    await waitFor(() => { expect(updates).toHaveLength(1) }, WAIT_BUDGET)
-
-    expect(updates[0].customMetadata).toEqual({ a: '1', 'localized_internal_title.de': 'xy' })
-  })
-
   it('opens an empty editor for an entity without pairs', async () => {
     const user = userEvent.setup({ delay: null })
 
@@ -432,7 +423,7 @@ describe('GroupsTab pair actions', () => {
     await user.click(screen.getByLabelText('classification-store.aria.edit-metadata:weights'))
 
     expect(screen.getByText('classification-store.pair-no-content')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /classification-store.add-pair/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^new$/ })).toBeInTheDocument()
   })
 
   it('sends the name edited inline after the editor opened', async () => {

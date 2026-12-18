@@ -8,6 +8,14 @@ The following steps are necessary when updating to newer versions.
 
 ## Upgrade to 2026.4.0
 
+- [Reports] Added: a report tab can carry parameter values and a language. `buildReportWidgetConfig(report, { parameters, language })`
+  (SDK `@pimcore/studio-ui-bundle/modules/reports`) builds the `dynamic-report` tab config, one tab per report and set of
+  them; the custom view of that report (`getCustomReportView`) receives them as `parameters` and `language`. Tabs without
+  them keep their id and behave as before.
+
+- [Reports] Added: `useReportToolbarControls()` (same SDK module) lets a custom report view show its own controls in the
+  report toolbar, left of the export; the controls keep the view's state and contexts.
+
 - [Mercure] Changed: subscriptions follow the hub's protocol, `match`/`last_event_id` for 1.x and `topic`/`lastEventID`
   for 0.x hubs, as reported in `protocolVersion` by `POST /pimcore-studio/api/mercure/auth` (without it, from an older
   backend, the UI keeps `topic`/`lastEventID`). See the Mercure Setup page of the Studio Backend.
@@ -51,6 +59,7 @@ The following steps are necessary when updating to newer versions.
 - [Listings] Search modes can contribute columns while they are applied (`SearchModeAbstract.getAdditionalColumns()`, default: none). They are shown via the new `visibleColumns` of `useSelectedColumns()`, can be filtered and reordered for the session, and are never stored in grid configurations or saved searches. A bundle with its own listing data query must request `visibleColumns` instead of `selectedColumns`, otherwise mode columns stay empty.
 - [Layout] New SDK component `PageLayout` (`@pimcore/studio-ui-bundle/components`) with `variant: 'content' | 'split' | 'config'` replaces three layout components. `ContentLayout` becomes `<PageLayout variant="content">` with the same props. `SplitLayout` becomes `<PageLayout variant="split">` and `ConfigLayout` becomes `<PageLayout variant="config">` (same defaults: 20/80 split, 170px minimum for the left item, divider and toolbar alignment on); for both, `resizeAble` is renamed to `resizable`. For `SplitLayout`, `leftItemFullWidth`/`rightItemFullWidth` are replaced by `fullWidth="left"`/`fullWidth="right"`; `ConfigLayout` ignores these flags, so drop them when migrating it (`fullWidth` on the config variant does hide the other item). The split and config variants also take a `className`, which the deprecated components do not. `SplitLayoutItem` has no replacement: `PageLayout` renders its items from `leftItem` and `rightItem`. New types: `PageLayoutProps`, `PageLayoutContentProps`, `PageLayoutSplitProps`, `PageLayoutConfigProps` and `PageLayoutPaneProps`. `ContentLayout`, `SplitLayout`, `SplitLayoutProps`, `SplitLayoutItem`, `SplitLayoutItemProps`, `ConfigLayout` and `ConfigLayoutProps` are deprecated: they keep their props, defaults and rendered markup, and will be removed in the next major version. The one exception: `SplitLayout` with both full-width flags set now shows both items at their own sizes instead of both at 100% width. `SplitLayoutDivider` is not deprecated. The `ConfigLayout` documentation now states its real defaults (20/80, 170px minimum, no maximum) instead of 25/75 with a 280px maximum.
 - [Classification Store] An open data object editor now picks up Classification Store configuration changes made in the same session (keys assigned, removed, renamed or retyped, groups renamed) without being closed and reopened; entered values are kept.
+- [Auth] Added: components in the `form.login` slot receive `isLoginRoute`, `true` on the login route and `false` when the login form stands in for a guarded route. `LoginFormContainer` (`@pimcore/studio-ui-bundle/components`) takes it as an optional prop.
 
 ## Upgrade to 2026.3.7
 

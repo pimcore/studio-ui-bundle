@@ -39,6 +39,7 @@ error.error_login_token_no_user_password: A login link cannot be generated for t
 error.error_invitation_as_admin_non_admin_user: Only admin users can send an invitation to an admin user
 error.error_invitation_no_email: An invitation cannot be sent because the user has no valid email address
 error.error_invitation_user_inactive: An invitation cannot be sent to an inactive user
+error.error_invitation_no_main_domain: An invitation cannot be sent because no main domain is set in the system settings
 error.syntax_error: Syntax error
 validation.mandatory: "{{field}} is mandatory"
 validation.regex_mismatch: "{{field}} does not match the required pattern {{regex}}"
@@ -593,6 +594,7 @@ schedule.all: All scheduled (upcoming & archive)
 schedule.toolbar.filters.active-switch: Active only
 schedule.toolbar.new: New
 schedule.toolbar.save-scheduled-tasks: Save scheduled tasks
+schedule.missing-date: 'Scheduled tasks were not saved: set a date and time for each new or active task.'
 schedule.action.delete: Delete
 schedule.action.publish: Publish
 schedule.action.unpublish: Unpublish
@@ -717,6 +719,7 @@ mcp-servers.save-success: MCP server saved
 mcp-servers.access.users-count: "Users: {{number}}"
 mcp-servers.access.roles-count: "Roles: {{number}}"
 mcp-servers.access.service-users-count: "Service users: {{number}}"
+mcp-servers.access.unclassified-users-count: "Users and service users: {{number}}"
 mcp-servers.access.global-extra: any authenticated user
 mcp-servers.access.nobody: Nobody yet
 mcp-servers.badge.read: Read
@@ -751,6 +754,7 @@ mcp-servers.sharing.service-users: Service users
 mcp-servers.sharing.add-service-user: Add a service user…
 mcp-servers.sharing.service-users-hint: Service users can only connect; they cannot read or edit the configuration.
 mcp-servers.sharing.service-users-unavailable: Service users are not listed because you lack the user management permission. Their existing access is kept.
+mcp-servers.sharing.user-types-unknown: "Users and service users cannot be told apart because you lack the user permissions. All of them are listed here and their access is kept. Config Read and Config Edit cannot be changed."
 mcp-servers.sharing.inactive: inactive
 mcp-servers.sharing.name: Name
 mcp-servers.sharing.config-read: Config Read
@@ -1493,6 +1497,8 @@ jobs.data-object-clone-job.title: Cloning data objects
 latitude: Latitude
 longitude: Longitude
 search-address: Search address
+search-path: Search Path
+search-path-tooltip: Default asset folder for the search dialog of this field. It is applied as a pre-filled full path filter, which can be changed or removed in the search dialog.
 search: Search
 geocode.address-not-found: The entered address was not found
 geocode.possible-causes: Possible causes
@@ -2247,13 +2253,13 @@ classification-store.tabs.keys: Keys
 classification-store.add-store: Add store
 classification-store.rename-store: Rename store
 classification-store.delete-store: "Delete store \"{{storeName}}\"?"
-classification-store.add-group: Add group
+classification-store.add-group: New
 classification-store.rename-group: Rename group
 classification-store.delete-group: "Delete group \"{{groupName}}\"?"
-classification-store.add-collection: Add collection
+classification-store.add-collection: New
 classification-store.rename-collection: Rename collection
 classification-store.delete-collection: "Delete collection \"{{collectionName}}\"?"
-classification-store.add-key: Add key
+classification-store.add-key: New
 classification-store.rename-key: Rename key
 classification-store.delete-key: "Remove key \"{{keyName}}\" from every group?"
 classification-store.delete-key-relation: "Remove key \"{{keyName}}\" from this group?"
@@ -2264,6 +2270,8 @@ classification-store.delete-key-relation-consequence: "The key is removed from t
 classification-store.delete-key-consequence: "The key is removed from every group it belongs to and is no longer offered anywhere. Nothing an object holds is deleted, but those values stay out of reach until the key is restored and assigned to a group again. Its group assignments, their order, their mandatory flags and their per-group overrides do not come back with it."
 classification-store.keys-view.active: Active
 classification-store.keys-view.deleted: Deleted
+classification-store.id-display.id-only: ID only
+classification-store.id-display.id-and-unique: ID and Unique ID
 classification-store.restore-key: Restore
 classification-store.restore-key-question: "Restore key \"{{keyName}}\"?"
 classification-store.restore-key-consequence: "The key comes back belonging to no group. Its group assignments, their order, their mandatory flags and their per-group overrides are gone and cannot be recovered, so assign the key to a group again before its values are reachable."
@@ -2273,7 +2281,7 @@ classification-store.delete-group-relation-consequence: "The group is removed fr
 classification-store.edit-definition: Edit definition
 classification-store.edit-key-definition: "Edit key definition: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "Matching ID"
+classification-store.columns.matching-id: "Unique ID"
 classification-store.columns.name: Name
 classification-store.columns.title: Title
 classification-store.columns.type: Type
@@ -2298,7 +2306,7 @@ classification-store.engine.eav: "EAV"
 classification-store.engine.document: "Document"
 classification-store.key-type-needs-document-engine: "The engine of this store cannot hold this key type. It needs the document engine."
 classification-store.keys-without-field-filter: "No field filter is available for these keys, so they were not added: {{keyNames}}"
-classification-store.add-sub-group: Add sub group
+classification-store.add-sub-group: New
 classification-store.delete-sub-group: "Delete sub group \"{{subGroupName}}\"?"
 classification-store.add-sub-group-store-hint: A sub group belongs to the store, so a new one becomes available to every group of this store.
 classification-store.key-indexed: Include in the Classification Store search index
@@ -2307,8 +2315,15 @@ classification-store.delete-sub-group-in-use-hint: Unassign the keys from this s
 classification-store.no-sub-groups: This store has no sub groups yet
 classification-store.select-sub-group: Select sub group
 classification-store.search-sub-groups: Search sub groups…
-classification-store.assign-sub-group: Assign sub group
+classification-store.assign-sub-group: Assign to sub group
 classification-store.unassign-sub-group: Unassign
+classification-store.view-keys: "Keys ({{count}})"
+classification-store.view-organised: Organised into sub groups
+classification-store.filter-keys: Filter keys
+classification-store.add-keys: Add keys
+classification-store.remove-from-group: Remove from group
+classification-store.reassign-sub-group: Reassign to sub group
+classification-store.remove-from-sub-group: Remove from sub group
 classification-store.select-keys-hint: Select at least one key first
 classification-store.no-sub-group: No sub group
 classification-store.sub-group-with-count: "{{name}} ({{keyCount}})"
@@ -2366,9 +2381,9 @@ classification-store.pair-key: "Key"
 classification-store.pair-value: "Value"
 classification-store.pair-locale: "Locale"
 classification-store.pair-title: "Internal title"
-classification-store.pair-no-content: "No pairs yet"
+classification-store.pair-no-content: "No entries yet. Click New to add one."
 classification-store.pair-key-duplicate: "This key is already used by another pair"
-classification-store.pair-key-reserved: "This prefix is reserved for internal titles. Use the \"Edit internal titles\" dialog, or a different key"
+classification-store.pair-key-reserved: "This prefix is reserved for the internal titles stored before labels existed. It is no longer edited here - use a different key"
 classification-store.pair-locale-duplicate: "This locale is already used by another title"
 classification-store.pair-key-list: "These keys would be stored as a list. Use a key that is not a number"
 classification-store.pair-type.object: "Object"
@@ -2379,6 +2394,61 @@ classification-store.pair-type.null: "Null"
 classification-store.titles-locale-hint: "Locales are free text and are not checked against the languages configured in the system."
 classification-store.metadata-saved: "Metadata saved"
 classification-store.titles-saved: "Titles saved"
+
+# Labels: one entity, many languages, each with a title and a description
+classification-store.tabs.localization: "Localization"
+classification-store.edit-labels: "Edit labels: {{name}}"
+classification-store.add-label: "Add language"
+classification-store.label-language: "Language"
+classification-store.label-title: "Title"
+classification-store.label-description: "Description"
+classification-store.label-language-duplicate: "This language already has a row"
+classification-store.label-no-content: "No labels yet"
+classification-store.label-will-be-removed: "Will be removed"
+classification-store.label-remove-tooltip: "Remove this language"
+classification-store.aria.remove-label: "Remove the labels for \"{{name}}\""
+classification-store.aria.remove-label-at: "Remove the labels in row {{position}}"
+classification-store.labels-hint: "Every language this entity stores is listed. A language the installation has not enabled can be entered and is kept. Clearing both the title and the description removes that language, which is the same as removing its row."
+classification-store.labels-saved: "Labels saved"
+classification-store.labels-load-failed: "The labels of this entity could not be loaded."
+classification-store.labels-reloading: "Reloading the stored labels…"
+classification-store.labels.entity-type: "Entity type"
+classification-store.labels.entity-type.key: "Keys"
+classification-store.labels.entity-type.group: "Groups"
+classification-store.labels.entity-type.subgroup: "Sub groups"
+classification-store.labels.entity-type.collection: "Collections"
+classification-store.labels.no-entities: "No entities of this kind in this store"
+classification-store.labels.columns.entity: "Entity"
+classification-store.labels.field: "Field"
+classification-store.labels.field.title: "Title"
+classification-store.labels.field.description: "Description"
+classification-store.labels.add-language: "Add a language column"
+classification-store.labels.new-language-column: "New language column"
+classification-store.labels.language-to-add: "Select language"
+classification-store.labels.no-language-column: "No language column is shown. Pick one, or add a language to start it."
+
+# Option labels: a label per option per language, saved in one request
+classification-store.option-labels.title: "Option labels: {{name}}"
+classification-store.option-labels.localize-options: "Localize Options"
+classification-store.option-labels.value: "Value"
+classification-store.option-labels.label: "Label"
+classification-store.option-labels.state: "Label source"
+classification-store.option-labels.state-localized: "Translated"
+classification-store.option-labels.state-fallback: "Falling back"
+classification-store.option-labels.state-unknown: "Not reported"
+classification-store.option-labels.state-not-reported: "This response carries no label source for its options, so it cannot say which of them are translated."
+classification-store.option-labels.hint: "Write a label per option for each language. An option left empty falls back to the label the key itself carries."
+classification-store.option-labels.not-authored-hint: "The options of this key are filled by a provider or generated from the configured locales, so their labels belong to whoever produces them and cannot be written here."
+classification-store.option-labels.label-in-language: "Label in {{language}}"
+classification-store.option-labels.add-language: "Add language"
+classification-store.option-labels.language-to-add: "Language to add"
+classification-store.option-labels.remove-language-tooltip: "Remove every label of this language"
+classification-store.option-labels.aria.remove-language: "Remove every label in {{language}}"
+classification-store.option-labels.saved: "Option labels saved"
+classification-store.option-labels.load-failed: "The option labels of this key could not be loaded."
+classification-store.option-labels.reloading: "Reloading the stored option labels…"
+classification-store.option-labels.none: "This key publishes no options."
+classification-store.option-labels.unavailable: "The options of this key could not be resolved: {{reason}}"
 classification-store.unassign-sub-group-confirm_one: "Unassign the 1 key shown here from sub group \"{{name}}\"? Keys of this group on other pages keep it."
 classification-store.unassign-sub-group-confirm_other: "Unassign the {{count}} keys shown here from sub group \"{{name}}\"? Keys of this group on other pages keep it."
 classification-store.sub-groups-strip-hint: These are the sub groups the keys of this group use. The store keeps the vocabulary.
@@ -2387,10 +2457,13 @@ classification-store.sub-group-unused: "No key of this group uses sub group \"{{
 classification-store.assign-sub-group-progress: "Assigning the sub group to {{done}} of {{total}} keys…"
 classification-store.assign-sub-group-failed: "The sub group could not be assigned to: {{keyNames}}"
 classification-store.assign-sub-group-running: Wait for the sub group assignment to finish
-classification-store.key-localization: "Localization"
+classification-store.key-localization: "Use a different localization for this key"
 classification-store.key-localization.inherit: "Inherit"
 classification-store.key-localization.localized: "Localized"
 classification-store.key-localization.not-localized: "Not localized"
+classification-store.key-localization.inherit-description: "Follows the store setting: values are localized per language."
+classification-store.key-localization.values-are: "Values of this key are"
+classification-store.key-localization.override-description: "Only this key changes. The store setting stays as it is."
 classification-store.key-localization-confirm: "Values this key holds in other languages may no longer be shown or saved. Save anyway?"
 classification-store.key-localized: "Localized key"
 classification-store.key-localized-tooltip: "This key holds its own value per language."
@@ -2588,6 +2661,7 @@ user-profile.two-factor-authentication.disable.confirmation.title: Disable two-f
 user-profile.two-factor-authentication.disable.confirmation.text: You will log in with your username and password only. You can set up two-factor authentication again at any time.
 user-profile.two-factor-authentication.disable.success: Two-factor authentication has been disabled
 user-profile.two-factor-authentication.disable.error: Two-factor authentication could not be disabled
+user-profile.current-password: Current Password
 creatable-select.add-custom-option: Add custom option
 creatable-select.press-enter-to-add: Press Enter to add
 creatable-select.option-added: '{{label}} added'
@@ -3117,7 +3191,9 @@ system-settings.update.success: System settings updated successfully
 rule-condition.operator.and: AND
 rule-condition.operator.or: OR
 rule-condition.operator.and-not: AND NOT
-rule-condition.add-condition: Add condition
+rule-condition.add-condition: New Condition
+rule-condition.empty-title: Get started with a new condition
+rule-condition.empty-description: Add a condition to filter when this rule should apply
 rule-condition.move-up: Move up
 rule-condition.move-down: Move down
 rule-condition.remove: Remove
@@ -3126,11 +3202,16 @@ rule-condition.bracket.toggle-right: Toggle right bracket
 rule-condition.validation.brackets-closing-without-opening: "Closing bracket ')' found without a matching opening bracket '('"
 rule-condition.validation.brackets-missing-closing: "Opening bracket '(' found without a matching closing bracket ')'"
 rule-condition.validation.brackets-invalid: Brackets are not properly balanced
-rule-builder.add-action: Add action
-rule-builder.add-trigger: Add trigger
+rule-builder.add-action: New Action
+rule-builder.add-trigger: New Trigger
+rule-builder.triggers.empty-title: Get started with a new trigger
+rule-builder.triggers.empty-description: Add a trigger to define when this rule should be executed
+rule-builder.actions.empty-title: Get started with a new action
+rule-builder.actions.empty-description: Add an action to define what should happen when this rule fires
 rule-builder.move-up: Move up
 rule-builder.move-down: Move down
 rule-builder.remove: Remove
+rule-builder.inactive: Inactive
 document-restrictions: Document restrictions
 asset-restrictions: Asset restrictions
 object-restrictions: Object restrictions
@@ -3386,3 +3467,4 @@ classification-store.multi-value.no-writable-slot: "This key declares no variant
 classification-store.multi-value.unreadable-entry: "This value is not a number the input can show; it is kept as stored until it is cleared."
 focus-view.open-in-studio: "Open in Pimcore Studio"
 focus-view.nothing-to-show: "Nothing to show here. Open the link again or continue in Pimcore Studio."
+classification-store.key-count: "{{count}} keys"

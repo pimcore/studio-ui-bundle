@@ -20,8 +20,11 @@ import { FieldDefinitionDataFormFields } from '@Pimcore/modules/field-definition
 import { KeyDefinitionModal } from './key-definition-modal'
 
 const updateKey = jest.fn()
+const mockOptionLabelUpdate = jest.fn()
 const confirmWarning = jest.fn()
 
+// the option labels keep their own dialog; this file is about the definition
+jest.mock('../shared/option-labels-modal', () => ({ OptionLabelsModal: () => null }))
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key })
 }))
@@ -76,8 +79,9 @@ jest.mock('@sdk/utils', () => {
 // The stub button stays enabled whatever confirmLoading says, so a second press reaches the
 // dialog's own in-flight guard instead of being swallowed by the stub.
 jest.mock('@Pimcore/components/modal/modal', () => ({
-  Modal: ({ children, onOk, okText, confirmLoading }: any) => (
+  Modal: ({ children, onOk, okText, confirmLoading, title }: any) => (
     <div>
+      <div data-testid='modal-title'>{title}</div>
       {children}
       <span data-testid='confirm-loading'>{String(confirmLoading)}</span>
       <button
@@ -113,7 +117,9 @@ jest.mock('@Pimcore/modules/data-object/classification-store/classification-stor
     }
 
     return [trigger, { isLoading }]
-  }
+  },
+  // the option labels are stubbed out above, so the dialog never triggers this; it only has to exist
+  useClassificationStoreOptionLabelUpdateMutation: () => [mockOptionLabelUpdate, { isLoading: false }]
 }))
 
 jest.mock('@Pimcore/components/modal/form-modal/hooks/use-form-modal', () => ({
@@ -156,11 +162,14 @@ const STORED_OPTIONS = {
   visibleSearch: true
 }
 
+const KEY_IDENTIFIER = '01M98QA0ZZVRBSMG7H781AY3SR'
+
 const keyDetail = {
   id: 7,
   name: KEY_NAME,
   title: 'Height',
   description: null,
+  identifier: KEY_IDENTIFIER,
   type: KEY_TYPE,
   definition: {
     name: KEY_NAME,
@@ -303,7 +312,40 @@ const tooltipControl = (): HTMLElement => screen.getByLabelText('tooltip')
 
 const indexedControl = (): HTMLElement => screen.getByLabelText('classification-store.key-indexed')
 
+/**
+ * The localization control is a switch that overrides the inherited state, and, once on, a
+ * Localized / Not localized choice. Off is inherit; turning it on starts at not localized.
+ */
+const overrideSwitch = (): HTMLElement => screen.getByRole('switch')
+
 const option = (name: string): HTMLElement => screen.getByRole('radio', { name })
+
+/** Moves the control to one of the three states, the way a user gets there. */
+const choose = (state: string): void => {
+  const isOverridden = overrideSwitch().getAttribute('aria-checked') === 'true'
+
+  if (state === INHERIT) {
+    if (isOverridden) fireEvent.click(overrideSwitch())
+
+    return
+  }
+
+  if (!isOverridden) fireEvent.click(overrideSwitch())
+  fireEvent.click(option(state))
+}
+
+/** Asserts the control shows the given one of the three states. */
+const expectState = (state: string): void => {
+  if (state === INHERIT) {
+    expect(overrideSwitch()).not.toBeChecked()
+    expect(screen.queryByRole('radio')).toBeNull()
+
+    return
+  }
+
+  expect(overrideSwitch()).toBeChecked()
+  expect(option(state)).toBeChecked()
+}
 
 const save = (): void => { fireEvent.click(screen.getByText('save')) }
 
@@ -392,10 +434,7 @@ describe('KeyDefinitionModal', () => {
   ])('seeds the localization control from %s', (_name, localized, expected) => {
     renderLocalized(localized)
 
-    expect(option(expected)).toBeChecked()
-    expect(option(INHERIT)).toBeInTheDocument()
-    expect(option(LOCALIZED)).toBeInTheDocument()
-    expect(option(NOT_LOCALIZED)).toBeInTheDocument()
+    expectState(expected)
   })
 
   it.each([
@@ -406,7 +445,7 @@ describe('KeyDefinitionModal', () => {
     // Each row moves the control, because an unchanged control sends no member at all.
     renderLocalized(STORED_LOCALIZED[from])
 
-    fireEvent.click(option(selected))
+    choose(selected)
     await saveConfirmingWarning()
 
     const payload = await savedPayload()
@@ -444,8 +483,8 @@ describe('KeyDefinitionModal', () => {
   it('omits the localized member again when the control is moved back to the stored state', async () => {
     renderLocalized(true)
 
-    fireEvent.click(option(NOT_LOCALIZED))
-    fireEvent.click(option(LOCALIZED))
+    choose(NOT_LOCALIZED)
+    choose(LOCALIZED)
     save()
 
     expect(sendsLocalized(await savedPayload())).toBe(false)
@@ -483,7 +522,7 @@ describe('KeyDefinitionModal', () => {
   it('still sends the state the control was moved to when a same-key refresh arrives after it', async () => {
     const patchCache = renderLocalized(null)
 
-    fireEvent.click(option(LOCALIZED))
+    choose(LOCALIZED)
     patchCache(false)
 
     await saveConfirmingWarning()
@@ -492,7 +531,7 @@ describe('KeyDefinitionModal', () => {
 
     expect(sendsLocalized(payload)).toBe(true)
     expect(payload.localized).toBe(true)
-    expect(option(LOCALIZED)).toBeChecked()
+    expectState(LOCALIZED)
   })
 
   // The three transitions that can leave values in other languages unreachable warn; the other
@@ -510,7 +549,7 @@ describe('KeyDefinitionModal', () => {
   ])('warns on %s to %s: %s', async (from, to, warns) => {
     renderLocalized(STORED_LOCALIZED[from])
 
-    fireEvent.click(option(to))
+    choose(to)
     save()
 
     if (!warns) {
@@ -539,7 +578,7 @@ describe('KeyDefinitionModal', () => {
 
     renderLocalized(true)
 
-    fireEvent.click(option(NOT_LOCALIZED))
+    choose(NOT_LOCALIZED)
     save()
 
     await waitFor(() => { expect(confirmWarning).toHaveBeenCalledTimes(1) })
@@ -574,7 +613,7 @@ describe('KeyDefinitionModal', () => {
     const answer = saveInFlight()
     const patchCache = renderLocalized(null)
 
-    fireEvent.click(option(LOCALIZED))
+    choose(LOCALIZED)
     save()
 
     expect((await savedPayload()).localized).toBe(true)
@@ -610,7 +649,7 @@ describe('KeyDefinitionModal', () => {
 
     renderLocalized(true)
 
-    fireEvent.click(option(NOT_LOCALIZED))
+    choose(NOT_LOCALIZED)
     save()
 
     await waitFor(() => { expect(confirmWarning).toHaveBeenCalledTimes(1) })
@@ -763,5 +802,23 @@ describe('KeyDefinitionModal', () => {
 
     await waitFor(() => { expect(reloadCount).toBe(1) })
     expect(screen.queryByLabelText('tooltip')).not.toBeInTheDocument()
+  })
+})
+
+describe('identifier in the title row', () => {
+  it('shows the identifier when present', () => {
+    renderModal()
+
+    expect(screen.getByText(KEY_IDENTIFIER)).toBeInTheDocument()
+    expect(screen.getByText('classification-store.columns.matching-id')).toBeInTheDocument()
+  })
+
+  it('omits the identifier when the key has none', () => {
+    const keyWithoutIdentifier = { ...keyDetail, identifier: null } as unknown as ClassificationStoreConfigurationKeyDetail
+
+    renderModal(keyWithoutIdentifier)
+
+    expect(screen.queryByText(KEY_IDENTIFIER)).not.toBeInTheDocument()
+    expect(screen.queryByText('classification-store.columns.matching-id')).not.toBeInTheDocument()
   })
 })

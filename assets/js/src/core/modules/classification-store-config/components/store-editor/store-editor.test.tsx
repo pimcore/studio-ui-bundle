@@ -36,11 +36,11 @@ jest.mock('@Pimcore/components/icon/icon', () => ({
 }))
 
 jest.mock('@Pimcore/modules/classification-store-config/components/store-editor/store-identifier', () => ({
-  StoreIdentifier: () => null
+  StoreIdentifier: () => <span data-testid="store-identifier" />
 }))
 
 jest.mock('@Pimcore/modules/classification-store-config/components/store-editor/store-engine-indicator', () => ({
-  StoreEngineIndicator: () => null
+  StoreEngineIndicator: () => <span data-testid="store-engine" />
 }))
 jest.mock('@Pimcore/modules/classification-store-config/components/store-editor/tabs/keys-tab', () => ({
   KeysTab: () => null
@@ -53,6 +53,9 @@ jest.mock('@Pimcore/modules/classification-store-config/components/store-editor/
 }))
 jest.mock('@Pimcore/modules/classification-store-config/components/store-editor/tabs/sub-groups-tab', () => ({
   SubGroupsTab: () => <div data-testid="sub-groups-tab" />
+}))
+jest.mock('@Pimcore/modules/classification-store-config/components/store-editor/tabs/labels-tab', () => ({
+  LabelsTab: () => null
 }))
 
 // eslint-disable-next-line import/first
@@ -87,7 +90,8 @@ describe('StoreEditor', () => {
       'classification-store.tabs.keys',
       'classification-store.tabs.sub-groups',
       'classification-store.tabs.groups',
-      'classification-store.tabs.collections'
+      'classification-store.tabs.collections',
+      'classification-store.tabs.localization'
     ])
   })
 
@@ -96,9 +100,10 @@ describe('StoreEditor', () => {
 
     expect(screen.getAllByRole('tab').map((tab) => tab.querySelector('[data-icon]')?.getAttribute('data-icon'))).toEqual([
       'group-by-keys',
-      'hierarchy',
+      'subgroups',
       'group',
-      'collection'
+      'collection',
+      'translations'
     ])
   })
 
@@ -130,5 +135,19 @@ describe('StoreEditor', () => {
     )
 
     expect(container.querySelector('.ant-tabs-nav')).not.toContainElement(screen.getByTestId(ACTIONS))
+  })
+
+  it('shows the store identifier in the footer toolbar, not the tab bar', () => {
+    const { container } = render(<StoreEditor storeId={ 1 } />)
+
+    expect(container.querySelector(FOOTER_SELECTOR)).toContainElement(screen.getByTestId('store-identifier'))
+    expect(container.querySelector('.ant-tabs-nav')).not.toContainElement(screen.getByTestId('store-identifier'))
+  })
+
+  it('shows the engine indicator in the footer toolbar, not the tab bar', () => {
+    const { container } = render(<StoreEditor storeId={ 1 } />)
+
+    expect(container.querySelector(FOOTER_SELECTOR)).toContainElement(screen.getByTestId('store-engine'))
+    expect(container.querySelector('.ant-tabs-nav')).not.toContainElement(screen.getByTestId('store-engine'))
   })
 })

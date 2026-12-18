@@ -37,6 +37,7 @@ error.error_login_token_no_user_password: Er kan geen inloglink voor deze gebrui
 error.error_invitation_as_admin_non_admin_user: Alleen administratieve gebruikers kunnen een uitnodiging naar een administratieve gebruiker sturen
 error.error_invitation_no_email: Er kan geen uitnodiging worden verstuurd omdat de gebruiker geen geldig e-mailadres heeft
 error.error_invitation_user_inactive: Er kan geen uitnodiging naar een inactieve gebruiker worden verstuurd
+error.error_invitation_no_main_domain: Een uitnodiging kan niet worden verzonden omdat geen hoofddomein is ingesteld in de systeeminstellingen
 error.syntax_error: Syntaxisfout
 validation.mandatory: "{{field}} is verplicht"
 validation.regex_mismatch: "{{field}} komt niet overeen met het vereiste patroon {{regex}}"
@@ -591,6 +592,7 @@ schedule.all: Alles gepland (aankomend & archief)
 schedule.toolbar.filters.active-switch: Alleen actieve
 schedule.toolbar.new: Nieuw
 schedule.toolbar.save-scheduled-tasks: Geplande taken opslaan
+schedule.missing-date: 'Geplande taken zijn niet opgeslagen: stel een datum en tijd in voor elke nieuwe of actieve taak.'
 schedule.action.delete: Verwijderen
 schedule.action.publish: Publiceren
 schedule.action.unpublish: Publicatie ongedaan maken
@@ -715,6 +717,7 @@ mcp-servers.save-success: MCP-server opgeslagen
 mcp-servers.access.users-count: "Gebruikers: {{number}}"
 mcp-servers.access.roles-count: "Rollen: {{number}}"
 mcp-servers.access.service-users-count: 'Servicegebruikers: {{number}}'
+mcp-servers.access.unclassified-users-count: "Gebruikers en servicegebruikers: {{number}}"
 mcp-servers.access.global-extra: elke geauthenticeerde gebruiker
 mcp-servers.access.nobody: "Nog niemand"
 mcp-servers.badge.read: Lezen
@@ -749,6 +752,7 @@ mcp-servers.sharing.service-users: Servicegebruikers
 mcp-servers.sharing.add-service-user: Servicegebruiker toevoegen…
 mcp-servers.sharing.service-users-hint: Servicegebruikers kunnen alleen verbinding maken; ze kunnen de configuratie niet lezen of bewerken.
 mcp-servers.sharing.service-users-unavailable: Servicegebruikers worden niet weergegeven omdat je het recht voor gebruikersbeheer niet hebt. Hun bestaande toegang blijft behouden.
+mcp-servers.sharing.user-types-unknown: "Gebruikers en servicegebruikers kunnen niet worden onderscheiden omdat je de gebruikersrechten mist. Ze staan allemaal hier en hun toegang blijft behouden. Configuratie lezen en Configuratie bewerken kunnen niet worden gewijzigd."
 mcp-servers.sharing.inactive: inactief
 mcp-servers.sharing.name: Naam
 mcp-servers.sharing.config-read: Configuratie lezen
@@ -2243,13 +2247,13 @@ classification-store.tabs.keys: Sleutels
 classification-store.add-store: Opslag toevoegen
 classification-store.rename-store: Opslag hernoemen
 classification-store.delete-store: 'Opslag "{{storeName}}" verwijderen?'
-classification-store.add-group: Groep toevoegen
+classification-store.add-group: Nieuw
 classification-store.rename-group: Groep hernoemen
 classification-store.delete-group: 'Groep "{{groupName}}" verwijderen?'
-classification-store.add-collection: Collectie toevoegen
+classification-store.add-collection: Nieuw
 classification-store.rename-collection: Collectie hernoemen
 classification-store.delete-collection: 'Collectie "{{collectionName}}" verwijderen?'
-classification-store.add-key: Sleutel toevoegen
+classification-store.add-key: Nieuw
 classification-store.rename-key: Sleutel hernoemen
 classification-store.delete-key: 'Sleutel "{{keyName}}" uit elke groep verwijderen?'
 classification-store.delete-key-relation: 'Sleutel "{{keyName}}" uit deze groep verwijderen?'
@@ -2260,6 +2264,8 @@ classification-store.delete-key-relation-consequence: "De sleutel wordt alleen u
 classification-store.delete-key-consequence: 'De sleutel wordt verwijderd uit elke groep waartoe hij behoort en wordt nergens meer aangeboden. Niets wat een object bewaart, wordt verwijderd, maar die waarden blijven onbereikbaar totdat de sleutel is hersteld en opnieuw aan een groep is toegewezen. Zijn groepstoewijzingen, hun volgorde, hun verplichtvlaggen en hun overschrijvingen per groep komen niet met hem terug.'
 classification-store.keys-view.active: Actief
 classification-store.keys-view.deleted: Verwijderd
+classification-store.id-display.id-only: Alleen ID
+classification-store.id-display.id-and-unique: ID en uniek ID
 classification-store.restore-key: Herstellen
 classification-store.restore-key-question: 'Sleutel "{{keyName}}" herstellen?'
 classification-store.restore-key-consequence: 'De sleutel komt terug zonder tot een groep te behoren. Zijn groepstoewijzingen, hun volgorde, hun verplichtvlaggen en hun overschrijvingen per groep zijn verloren en kunnen niet worden hersteld. Wijs de sleutel opnieuw aan een groep toe om zijn waarden weer bereikbaar te maken.'
@@ -2269,7 +2275,7 @@ classification-store.delete-group-relation-consequence: "De groep wordt alleen u
 classification-store.edit-definition: Definitie bewerken
 classification-store.edit-key-definition: "Sleuteldefinitie bewerken: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "Koppel-ID"
+classification-store.columns.matching-id: "Uniek ID"
 classification-store.columns.name: Naam
 classification-store.columns.title: Titel
 classification-store.columns.type: Type
@@ -2294,7 +2300,7 @@ classification-store.engine.eav: "EAV"
 classification-store.engine.document: "Document"
 classification-store.key-type-needs-document-engine: "De engine van deze store kan dit sleuteltype niet bevatten. Het vereist de documentengine."
 classification-store.keys-without-field-filter: "Voor deze sleutels is geen veldfilter beschikbaar, daarom zijn ze niet toegevoegd: {{keyNames}}"
-classification-store.add-sub-group: Subgroep toevoegen
+classification-store.add-sub-group: Nieuw
 classification-store.delete-sub-group: "Subgroep \"{{subGroupName}}\" verwijderen?"
 classification-store.add-sub-group-store-hint: Een subgroep hoort bij de store, dus een nieuwe komt beschikbaar voor elke groep van deze store.
 classification-store.key-indexed: Opnemen in de zoekindex van de Classification Store
@@ -2303,8 +2309,15 @@ classification-store.delete-sub-group-in-use-hint: Maak eerst de toewijzing van 
 classification-store.no-sub-groups: Deze store heeft nog geen subgroepen
 classification-store.select-sub-group: Subgroep selecteren
 classification-store.search-sub-groups: Subgroepen zoeken…
-classification-store.assign-sub-group: Subgroep toewijzen
+classification-store.assign-sub-group: Toewijzen aan subgroep
 classification-store.unassign-sub-group: Toewijzing opheffen
+classification-store.view-keys: "Sleutels ({{count}})"
+classification-store.view-organised: Ingedeeld in subgroepen
+classification-store.filter-keys: Sleutels filteren
+classification-store.add-keys: Sleutels toevoegen
+classification-store.remove-from-group: Uit groep verwijderen
+classification-store.reassign-sub-group: Opnieuw toewijzen aan subgroep
+classification-store.remove-from-sub-group: Uit subgroep verwijderen
 classification-store.select-keys-hint: Selecteer eerst minstens één sleutel
 classification-store.no-sub-group: Geen subgroep
 classification-store.sub-group-with-count: "{{name}} ({{keyCount}})"
@@ -2362,9 +2375,9 @@ classification-store.pair-key: "Sleutel"
 classification-store.pair-value: "Waarde"
 classification-store.pair-locale: "Taal"
 classification-store.pair-title: "Interne titel"
-classification-store.pair-no-content: "Nog geen paren"
+classification-store.pair-no-content: "Nog geen items. Klik op Nieuw om er een toe te voegen."
 classification-store.pair-key-duplicate: "Deze sleutel wordt al door een ander paar gebruikt"
-classification-store.pair-key-reserved: "Dit voorvoegsel is gereserveerd voor interne titels. Gebruik het dialoogvenster \"Interne titels bewerken\" of een andere sleutel"
+classification-store.pair-key-reserved: "Dit voorvoegsel is gereserveerd voor de interne titels die werden opgeslagen voordat labels bestonden. Dit wordt hier niet meer bewerkt - gebruik een andere sleutel"
 classification-store.pair-locale-duplicate: "Deze taal wordt al door een andere titel gebruikt"
 classification-store.pair-key-list: "Deze sleutels zouden als lijst worden opgeslagen. Gebruik een sleutel die geen getal is"
 classification-store.pair-type.object: "Object"
@@ -2375,6 +2388,57 @@ classification-store.pair-type.null: "Null"
 classification-store.titles-locale-hint: "Talen zijn vrije tekst en worden niet gecontroleerd aan de hand van de in het systeem ingestelde talen."
 classification-store.metadata-saved: "Metadata opgeslagen"
 classification-store.titles-saved: "Titels opgeslagen"
+classification-store.tabs.localization: "Localisatie"
+classification-store.edit-labels: "Labels bewerken: {{name}}"
+classification-store.add-label: "Taal toevoegen"
+classification-store.label-language: "Taal"
+classification-store.label-title: "Titel"
+classification-store.label-description: "Beschrijving"
+classification-store.label-language-duplicate: "Deze taal heeft al een rij"
+classification-store.label-no-content: "Nog geen labels"
+classification-store.label-will-be-removed: "Wordt verwijderd"
+classification-store.label-remove-tooltip: "Deze taal verwijderen"
+classification-store.aria.remove-label: "Labels verwijderen voor \"{{name}}\""
+classification-store.aria.remove-label-at: "Labels verwijderen in rij {{position}}"
+classification-store.labels-hint: "Elke taal die deze entiteit opslaat, wordt vermeld. Een taal die de installatie niet heeft ingeschakeld, kan worden ingevoerd en behouden. Als je zowel de titel als de beschrijving wist, verwijder je die taal, wat hetzelfde is als het verwijderen van die rij."
+classification-store.labels-saved: "Labels opgeslagen"
+classification-store.labels-load-failed: "De labels voor deze entiteit konden niet worden geladen."
+classification-store.labels-reloading: "Opgeslagen labels opnieuw laden…"
+classification-store.labels.entity-type: "Entiteitstype"
+classification-store.labels.entity-type.key: "Sleutels"
+classification-store.labels.entity-type.group: "Groepen"
+classification-store.labels.entity-type.subgroup: "Subgroepen"
+classification-store.labels.entity-type.collection: "Verzamelingen"
+classification-store.labels.no-entities: "Geen entiteiten van dit type in deze store"
+classification-store.labels.columns.entity: "Entiteit"
+classification-store.labels.field: "Veld"
+classification-store.labels.field.title: "Titel"
+classification-store.labels.field.description: "Beschrijving"
+classification-store.labels.add-language: "Voeg een taalkolom toe"
+classification-store.labels.new-language-column: "Nieuwe taalkolom"
+classification-store.labels.language-to-add: "Taal selecteren"
+classification-store.labels.no-language-column: "Geen taalkolom wordt weergegeven. Kies er een of voeg een taal toe om te beginnen."
+classification-store.option-labels.title: "Optielabels: {{name}}"
+classification-store.option-labels.localize-options: "Opties lokaliseren"
+classification-store.option-labels.value: "Waarde"
+classification-store.option-labels.label: "Label"
+classification-store.option-labels.state: "Labelbron"
+classification-store.option-labels.state-localized: "Vertaald"
+classification-store.option-labels.state-fallback: "Terugval"
+classification-store.option-labels.state-unknown: "Niet gerapporteerd"
+classification-store.option-labels.state-not-reported: "Dit antwoord bevat geen labelbron voor de opties, dus het kan niet zeggen welke ervan zijn vertaald."
+classification-store.option-labels.hint: "Schrijf voor elke taal een label per optie. Een lege optie valt terug naar het label dat de sleutel zelf draagt."
+classification-store.option-labels.not-authored-hint: "De opties voor deze sleutel worden ingevuld door een provider of gegenereerd op basis van geconfigureerde locales. De labels ervan behoren tot degene die ze produceert en kunnen hier niet worden geschreven."
+classification-store.option-labels.label-in-language: "Label in {{language}}"
+classification-store.option-labels.add-language: "Taal toevoegen"
+classification-store.option-labels.language-to-add: "Taal om toe te voegen"
+classification-store.option-labels.remove-language-tooltip: "Alle labels voor deze taal verwijderen"
+classification-store.option-labels.aria.remove-language: "Alle labels in {{language}} verwijderen"
+classification-store.option-labels.saved: "Optielabels opgeslagen"
+classification-store.option-labels.load-failed: "De optielabels voor deze sleutel konden niet worden geladen."
+classification-store.option-labels.reloading: "Opgeslagen optielabels opnieuw laden…"
+classification-store.option-labels.none: "Deze sleutel publiceert geen opties."
+classification-store.option-labels.unavailable: "De opties voor deze sleutel konden niet worden opgelost: {{reason}}"
 classification-store.unassign-sub-group-confirm_one: "Toewijzing van de 1 hier weergegeven sleutel aan subgroep \"{{name}}\" opheffen? Sleutels van deze groep op andere pagina's houden die."
 classification-store.unassign-sub-group-confirm_other: "Toewijzing van de {{count}} hier weergegeven sleutels aan subgroep \"{{name}}\" opheffen? Sleutels van deze groep op andere pagina's houden die."
 classification-store.sub-groups-strip-hint: Dit zijn de subgroepen die de sleutels van deze groep gebruiken. Het vocabulaire blijft bij de store.
@@ -2383,10 +2447,13 @@ classification-store.sub-group-unused: "Geen enkele sleutel van deze groep gebru
 classification-store.assign-sub-group-progress: "Subgroep wordt aan {{done}} van {{total}} sleutels toegewezen…"
 classification-store.assign-sub-group-failed: "De subgroep kon niet worden toegewezen aan: {{keyNames}}"
 classification-store.assign-sub-group-running: Wacht tot de toewijzing van de subgroep klaar is
-classification-store.key-localization: "Localisatie"
+classification-store.key-localization: "Gebruik een andere localisatie voor deze sleutel"
 classification-store.key-localization.inherit: "Overerven"
 classification-store.key-localization.localized: "Gelokaliseerd"
 classification-store.key-localization.not-localized: "Niet gelokaliseerd"
+classification-store.key-localization.inherit-description: "Volgt de storeinstelling: waarden zijn per taal gelokaliseerd."
+classification-store.key-localization.values-are: "De waarden van deze sleutel zijn"
+classification-store.key-localization.override-description: "Alleen deze sleutel verandert. De storeinstelling blijft zoals deze is."
 classification-store.key-localization-confirm: "Waarden die deze sleutel in andere talen bevat, worden mogelijk niet meer weergegeven of opgeslagen. Toch opslaan?"
 classification-store.key-localized: "Gelokaliseerde sleutel"
 classification-store.key-localized-tooltip: "Deze sleutel bevat een eigen waarde per taal."
@@ -2584,6 +2651,7 @@ user-profile.two-factor-authentication.disable.confirmation.title: Tweefactoraut
 user-profile.two-factor-authentication.disable.confirmation.text: Je logt dan alleen nog in met je gebruikersnaam en wachtwoord. Je kunt tweefactorauthenticatie op elk moment opnieuw instellen.
 user-profile.two-factor-authentication.disable.success: Tweefactorauthenticatie is uitgeschakeld
 user-profile.two-factor-authentication.disable.error: Tweefactorauthenticatie kon niet worden uitgeschakeld
+user-profile.current-password: Huidig wachtwoord
 creatable-select.add-custom-option: Aangepaste optie toevoegen
 creatable-select.press-enter-to-add: Druk op Enter om toe te voegen
 creatable-select.option-added: '{{label}} toegevoegd'
@@ -3113,7 +3181,9 @@ system-settings.update.success: Systeeminstellingen succesvol bijgewerkt
 rule-condition.operator.and: EN
 rule-condition.operator.or: OF
 rule-condition.operator.and-not: EN NIET
-rule-condition.add-condition: Voorwaarde toevoegen
+rule-condition.add-condition: Nieuwe voorwaarde
+rule-condition.empty-title: Begin met een nieuwe voorwaarde
+rule-condition.empty-description: Voeg een voorwaarde toe om te filteren wanneer deze regel van toepassing is
 rule-condition.move-up: Omhoog verplaatsen
 rule-condition.move-down: Omlaag verplaatsen
 rule-condition.remove: Verwijderen
@@ -3122,11 +3192,16 @@ rule-condition.bracket.toggle-right: Rechter haakje aan/uit
 rule-condition.validation.brackets-closing-without-opening: Sluitend haakje ')' gevonden zonder bijbehorend openend haakje '('
 rule-condition.validation.brackets-missing-closing: Openend haakje '(' gevonden zonder bijbehorend sluitend haakje ')'
 rule-condition.validation.brackets-invalid: Haakjes zijn niet correct gebalanceerd
-rule-builder.add-action: Actie toevoegen
-rule-builder.add-trigger: Trigger toevoegen
+rule-builder.add-action: Nieuwe actie
+rule-builder.add-trigger: Nieuwe trigger
+rule-builder.triggers.empty-title: Begin met een nieuwe trigger
+rule-builder.triggers.empty-description: Voeg een trigger toe om te bepalen wanneer deze regel wordt uitgevoerd
+rule-builder.actions.empty-title: Begin met een nieuwe actie
+rule-builder.actions.empty-description: Voeg een actie toe om te bepalen wat er moet gebeuren wanneer deze regel wordt geactiveerd
 rule-builder.move-up: Omhoog verplaatsen
 rule-builder.move-down: Omlaag verplaatsen
 rule-builder.remove: Verwijderen
+rule-builder.inactive: Inactief
 document-restrictions: Documentbeperkingen
 asset-restrictions: Assetbeperkingen
 object-restrictions: Objectbeperkingen

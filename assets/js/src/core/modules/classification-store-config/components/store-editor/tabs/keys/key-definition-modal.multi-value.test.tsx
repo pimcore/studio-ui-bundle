@@ -29,6 +29,8 @@ import { KeyDefinitionModal } from './key-definition-modal'
 const updateKey = jest.fn()
 const confirmWarning = jest.fn()
 
+// the option labels keep their own dialog; this file is about the definition
+jest.mock('../shared/option-labels-modal', () => ({ OptionLabelsModal: () => null }))
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string, params?: Record<string, string>) => params?.name !== undefined ? `${key}:${params.name}` : key })
 }))
@@ -106,8 +108,11 @@ jest.mock('@Pimcore/modules/app/error-handler', () => ({
   ApiError: class ApiError extends Error {}
 }))
 
+// the option labels are stubbed out above, so the dialog never triggers this; it only has to exist
+const mockOptionLabelUpdate = jest.fn()
 jest.mock('@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced', () => ({
-  useClassificationStoreConfigurationKeyUpdateMutation: () => [updateKey, { isLoading: false }]
+  useClassificationStoreConfigurationKeyUpdateMutation: () => [updateKey, { isLoading: false }],
+  useClassificationStoreOptionLabelUpdateMutation: () => [mockOptionLabelUpdate, { isLoading: false }]
 }))
 
 jest.mock('@Pimcore/components/modal/form-modal/hooks/use-form-modal', () => ({

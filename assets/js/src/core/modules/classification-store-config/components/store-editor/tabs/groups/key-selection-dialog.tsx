@@ -135,12 +135,13 @@ export const KeySelectionDialog = ({
       onCancel={ onCancel }
       onOk={ handleOk }
       open={ open }
-      styles={ { body: { maxHeight: '65vh', overflowY: 'auto' } } }
+      styles={ { body: { display: 'flex', flexDirection: 'column', maxHeight: '65vh' } } }
       title={ t('classification-store.select-key') }
       width={ 700 }
     >
       <Flex
         gap="small"
+        style={ { flex: 1, minHeight: 0, overflow: 'hidden' } }
         vertical
       >
         <Input.Search
@@ -154,7 +155,7 @@ export const KeySelectionDialog = ({
 
         <Content
           overflow={ { x: 'hidden', y: 'auto' } }
-          style={ { maxHeight: 'calc(65vh - 80px)', minHeight: 120 } }
+          style={ { flex: 1, minHeight: 120, overflowY: 'auto' } }
         >
           <Grid
             columns={ columns }

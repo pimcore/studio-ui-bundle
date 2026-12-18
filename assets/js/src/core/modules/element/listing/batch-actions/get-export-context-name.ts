@@ -10,11 +10,20 @@
 
 import { isEmpty, isString, last } from 'lodash'
 
+const CONTEXT_SEPARATOR = ' - '
+
 /**
  * Names the element a grid export was started from, so its job notification can be told apart from other exports.
  * That is the last segment of the element's path (its key); the tree root ('/') is named by the path itself.
+ * A class name is appended, because one folder can hold a grid per class.
  */
-export const getExportContextName = (fullPath: unknown): string | undefined => {
+export const getExportContextName = (fullPath: unknown, className?: string): string | undefined => {
+  const parts = [getElementName(fullPath), className].filter((part) => !isEmpty(part))
+
+  return isEmpty(parts) ? undefined : parts.join(CONTEXT_SEPARATOR)
+}
+
+const getElementName = (fullPath: unknown): string | undefined => {
   if (!isString(fullPath) || isEmpty(fullPath)) {
     return undefined
   }

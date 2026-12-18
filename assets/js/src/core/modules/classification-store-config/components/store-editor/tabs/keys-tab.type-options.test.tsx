@@ -71,7 +71,7 @@ jest.mock('@Pimcore/components/icon-button/icon-button', () => ({ IconButton: st
 jest.mock('@Pimcore/components/icon-text-button/icon-text-button', () => ({ IconTextButton: stub }))
 jest.mock('@Pimcore/components/input/input', () => ({ Input: stub }))
 jest.mock('@Pimcore/components/search-input/search-input', () => ({ SearchInput: stub }))
-jest.mock('@Pimcore/components/segmented/segmented', () => ({ Segmented: stub }))
+jest.mock('@Pimcore/components/select/select', () => ({ Select: stub }))
 jest.mock('@Pimcore/components/text/text', () => ({ Text: stub }))
 jest.mock('@Pimcore/components/content-layout/content-layout', () => ({ ContentLayout: ({ children }: any) => <div>{children}</div> }))
 jest.mock('@Pimcore/components/header/header', () => ({ Header: stub }))
@@ -90,12 +90,14 @@ jest.mock('@Pimcore/modules/app/error-handler', () => ({
 }))
 jest.mock('./keys/key-definition-modal', () => ({ KeyDefinitionModal: stub }))
 jest.mock('./shared/metadata-modal', () => ({ MetadataModal: stub }))
-jest.mock('./shared/titles-modal', () => ({ TitlesModal: stub }))
+jest.mock('./shared/option-labels-modal', () => ({ OptionLabelsModal: stub }))
 jest.mock('./shared/pair-actions', () => ({ PairActions: stub }))
 jest.mock('@Pimcore/modules/classification-store-config/hooks/use-store-engine', () => ({
   useStoreEngine: () => storeEngine
 }))
 jest.mock('@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced', () => ({
+  // The option-label module injects its endpoints into this api when it is imported.
+  api: { injectEndpoints: () => ({}) },
   useClassificationStoreConfigurationKeyCollectionQuery: () => ({ data: { items: [], totalItems: 0 }, isLoading: false, isFetching: false, refetch: jest.fn() }),
   useClassificationStoreConfigurationKeyCreateMutation: () => [jest.fn()],
   useClassificationStoreConfigurationKeyDeleteMutation: () => [jest.fn()],

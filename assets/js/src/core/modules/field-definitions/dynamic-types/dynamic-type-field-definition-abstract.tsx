@@ -31,6 +31,8 @@ export interface FieldDefinitionContext extends Record<string, any> {
   hideNotEditable?: boolean
   hideVisibleGridView?: boolean
   hideVisibleSearch?: boolean
+  /** Optional content rendered between the Tooltip field and the Indexed switch (e.g. localization controls). */
+  renderAfterTooltip?: () => React.ReactNode
 }
 
 export interface FieldDefinitionConvertibleContext extends FieldDefinitionContext {

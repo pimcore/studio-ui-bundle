@@ -8,13 +8,13 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 import { isArray } from 'lodash'
 import { useTranslation } from 'react-i18next'
+import { LocalizedKeyIndicator } from './localized-key-indicator'
 import { useItem } from '@Pimcore/components/form/item/provider/item/use-item'
 import { ObjectComponent } from '@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edit/components/object-component'
 import { useElementContext } from '@Pimcore/modules/element/hooks/use-element-context'
-import { BaseView } from '../../../layout-related/views/base-view'
 import {
   type ClassificationStoreCollection2,
   type ClassificationStoreGroupLayout2
@@ -24,11 +24,8 @@ import { IconButton } from '@Pimcore/components/icon-button/icon-button'
 import { Flex } from '@Pimcore/components/flex/flex'
 import { Form } from '@Pimcore/components/form/form'
 import { Icon } from '@Pimcore/components/icon/icon'
-import { Title } from '@Pimcore/components/title/title'
-import { Tooltip } from '@Pimcore/components/tooltip/tooltip'
 import { useKeyedListContext } from '@Pimcore/components/form/controls/keyed-list/provider/keyed-list/use-keyed-list-value'
 import { useFormModal } from '@Pimcore/components/modal/form-modal/hooks/use-form-modal'
-import { Panel } from '@Pimcore/components/panel/panel'
 import { CombinedFieldNameProvider } from '@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edit/providers/combined-field-name-provider/combined-field-name-provider'
 import {
   RestoreInheritanceLocaleContext
@@ -36,7 +33,8 @@ import {
 import { useClassificationStore } from './provider'
 import { useLanguageEditPermission } from './hooks/use-language-edit-permission'
 import { getHiddenKeyIds } from './utils/hide-empty-data'
-import { getKeyLabel } from './utils/key-label'
+import { getKeyLabel, getLevelHeading, isLevelHeadingTranslated } from './utils/key-label'
+import { isKeyTooltipTranslated } from './utils/key-tooltip'
 import { multiValueMembersOf } from './utils/multi-value-members'
 import { useStyles } from './classification-store-item.styles'
 import { getKeyCombinedFieldNameParent, getKeyFieldPathParent } from './utils/combined-field-name'
@@ -84,6 +82,7 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
   const modal = useFormModal()
   const { styles } = useStyles()
   const { t } = useTranslation()
+  const [collapsed, setCollapsed] = useState(false)
 
   const fieldName: string = isArray(name) ? name[name.length - 1] : name
 
@@ -153,9 +152,15 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
     })
   }, [groupLayout, visibleKeys])
 
-  const subGroupNames = useMemo(
-    () => new Map((groupLayout?.subGroups ?? []).map((subGroup) => [subGroup.identifier, subGroup.name])),
-    [groupLayout]
+  // A heading that did not come from a stored label row is the technical name, which is read
+  // through the translations the way a key label is; one that did is already in the language asked
+  // for and must be left alone.
+  const headingTextOf = (level: { name: string, title?: string | null, titleTranslated?: boolean }): string =>
+    isLevelHeadingTranslated(level) ? getLevelHeading(level) : t(getLevelHeading(level))
+
+  const subGroupHeadings = useMemo(
+    () => new Map((groupLayout?.subGroups ?? []).map((subGroup) => [subGroup.identifier, headingTextOf(subGroup)])),
+    [groupLayout, t]
   )
 
   const headingOf = (identifier: string | null): string => {
@@ -163,38 +168,25 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
       return t('classification-store.no-sub-group')
     }
 
-    return subGroupNames.get(identifier) ?? identifier
+    return subGroupHeadings.get(identifier) ?? identifier
   }
 
-  /**
-   * Read-only marker that this key holds a value per language; it cannot change the flag.
-   * The status is carried by an image role rather than by a bare labelled span, which a screen
-   * reader does not reliably announce.
-   */
-  const localizedIndicator = (
-    <Tooltip title={ t('classification-store.key-localized-tooltip') }>
-      <span
-        aria-label={ t('classification-store.key-localized') }
-        role='img'
-      >
-        <Icon value='translate' />
-      </span>
-    </Tooltip>
-  )
-
   const labelOf = (item: ClassificationStoreCollection2): React.ReactNode => {
+    const label = getKeyLabel(item)
+
     if (!isKeyLocalized(item)) {
-      return getKeyLabel(item)
+      return label
     }
 
     // Translated here: the field label only translates a plain string, so a node would render raw.
+    // A title the backend resolved from a label row already carries the requested language.
     return (
       <Flex
         align='center'
         gap='extra-small'
       >
-        { t(getKeyLabel(item)) }
-        { localizedIndicator }
+        { item.titleTranslated === true ? label : t(label) }
+        <LocalizedKeyIndicator />
       </Flex>
     )
   }
@@ -222,6 +214,8 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
             noteditable={ isReadOnly }
             technicalName={ item.name }
             title={ labelOf(item) }
+            titleTranslated={ item.titleTranslated }
+            tooltipTranslated={ isKeyTooltipTranslated(item) }
           />
         </RestoreInheritanceLocaleContext.Provider>
       </Form.Group>
@@ -251,50 +245,62 @@ export const ClassificationStoreItem = (props: ClassificationStoreItemProps): Re
     })
   }
 
+  // one expression, read by the button's accessible name and by its visible text alike
+  const heading = groupLayout === undefined ? undefined : headingTextOf(groupLayout)
+
   return useMemo(() => {
     return (
-      <BaseView
-        border={ false }
-        collapsed={ false }
-        collapsible
-        extra={ disallowDelete
-          ? undefined
-          : (
-            <Flex className='w-full'>
-              <IconButton
-                aria-label={ t('delete') }
-                className={ styles.deleteButton }
-                icon={ { value: 'trash' } }
-                onClick={ handleClose }
-                tooltip={ { title: t('delete') } }
-                type='action'
-              />
-            </Flex>
-            ) }
-        extraPosition="start"
-        theme='border-highlight'
-        title={ groupLayout?.name }
-      >
+      <div className={ collapsed ? styles.groupPanelCollapsed : styles.groupPanel }>
+        <div className={ [styles.groupHeaderRow, !collapsed && styles.groupHeaderRowExpanded].filter(Boolean).join(' ') }>
+          <button
+            aria-expanded={ !collapsed }
+            aria-label={ `Collapse or expand ${heading ?? ''}` }
+            className={ styles.groupHeading }
+            onClick={ () => { setCollapsed((prev) => !prev) } }
+            type='button'
+          >
+            { heading }
+            <Icon value={ collapsed ? 'chevron-down' : 'chevron-up' } />
+          </button>
+          <span style={ { flex: 1 } } />
+          { !disallowDelete && (
+            <IconButton
+              aria-label={ t('delete') }
+              className={ styles.deleteButton }
+              icon={ { value: 'trash' } }
+              onClick={ handleClose }
+              tooltip={ { title: t('delete') } }
+            />
+          ) }
+        </div>
+        { !collapsed && (
         <CombinedFieldNameProvider
           combinedFieldNameParent={ combinedFieldNameParent }
           fieldPathParent={ fieldPathParent }
         >
-          <Panel>
+          <div className={ styles.fieldGap }>
             { subGroupSections === undefined
               ? visibleKeys.map(renderKey)
               : subGroupSections.map((section) => (
-                <React.Fragment key={ section.identifier ?? '' }>
-                  <Title level={ 5 }>{ headingOf(section.identifier) }</Title>
-                  { section.items.map(renderKey) }
-                </React.Fragment>
+                <section
+                  aria-label={ headingOf(section.identifier) }
+                  className={ styles.subGroupSection }
+                  key={ section.identifier ?? '' }
+                >
+                  <div className={ styles.subGroupHeading }>{ headingOf(section.identifier) }</div>
+                  <div className={ styles.fieldGap }>
+                    { section.items.map(renderKey) }
+                  </div>
+                </section>
                 )) }
-          </Panel>
+          </div>
         </CombinedFieldNameProvider>
-      </BaseView>
+        ) }
+      </div>
     )
     // `t` is a dependency: the memo retains the key titles, the sub-group headings, the indicator
     // tooltip and the accessible labels as already translated nodes, and i18next hands out a new
     // `t` when the interface language changes. Without it the group kept serving the previous
     // language until one of the others happened to move.
-  }, [groupLayout, id, fieldName, currentLayoutData, visibleKeys, subGroupSections, disallowDelete, localizationGroup, fieldLocalized, isLocalizationGroupEditable, t, combinedFieldNameParent, fieldPathParent])
+  }, [groupLayout, id, fieldName, currentLayoutData, visibleKeys, subGroupSections, disallowDelete, localizationGroup, fieldLocalized, isLocalizationGroupEditable, t, combinedFieldNameParent, fieldPathParent, collapsed])
 }

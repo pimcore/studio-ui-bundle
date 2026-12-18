@@ -37,6 +37,7 @@ error.error_login_token_no_user_password: Det kan ikke genereres en påloggingsl
 error.error_invitation_as_admin_non_admin_user: Bare admin-brukere kan sende en invitasjon til en admin-bruker
 error.error_invitation_no_email: Det kan ikke sendes en invitasjon fordi brukeren ikke har en gyldig e-postadresse
 error.error_invitation_user_inactive: Det kan ikke sendes en invitasjon til en inaktiv bruker
+error.error_invitation_no_main_domain: En invitasjon kan ikke sendes fordi ingen hoveddomene er angitt i systeminnstillingene
 error.syntax_error: Syntaksfeil
 validation.mandatory: "{{field}} er obligatorisk"
 validation.regex_mismatch: "{{field}} samsvarer ikke med det påkrevde mønsteret {{regex}}"
@@ -591,6 +592,7 @@ schedule.all: Alle planlagte (kommende og arkiv)
 schedule.toolbar.filters.active-switch: Kun aktive
 schedule.toolbar.new: Ny
 schedule.toolbar.save-scheduled-tasks: Lagre planlagte oppgaver
+schedule.missing-date: 'Planlagte oppgaver ble ikke lagret: angi en dato og et klokkeslett for hver ny eller aktiv oppgift.'
 schedule.action.delete: Slett
 schedule.action.publish: Publiser
 schedule.action.unpublish: Avpubliser
@@ -715,6 +717,7 @@ mcp-servers.save-success: MCP-server lagret
 mcp-servers.access.users-count: "Brukere: {{number}}"
 mcp-servers.access.roles-count: "Roller: {{number}}"
 mcp-servers.access.service-users-count: 'Tjenestebrukere: {{number}}'
+mcp-servers.access.unclassified-users-count: "Brukere og tjenestebrukere: {{number}}"
 mcp-servers.access.global-extra: alle autentiserte brukere
 mcp-servers.access.nobody: "Ingen ennå"
 mcp-servers.badge.read: Les
@@ -749,6 +752,7 @@ mcp-servers.sharing.service-users: Tjenestebrukere
 mcp-servers.sharing.add-service-user: Legg til en tjenestebruker…
 mcp-servers.sharing.service-users-hint: Tjenestebrukere kan bare koble til; de kan ikke lese eller redigere konfigurasjonen.
 mcp-servers.sharing.service-users-unavailable: Tjenestebrukere vises ikke fordi du mangler tillatelsen til brukeradministrasjon. Deres eksisterende tilgang beholdes.
+mcp-servers.sharing.user-types-unknown: "Brukere og tjenestebrukere kan ikke skilles fordi du mangler brukertillatelsene. Alle vises her, og tilgangen deres beholdes. Konfigurasjonslesing og Konfigurasjonsredigering kan ikke endres."
 mcp-servers.sharing.inactive: inaktiv
 mcp-servers.sharing.name: Navn
 mcp-servers.sharing.config-read: Konfigurasjonslesing
@@ -2243,13 +2247,13 @@ classification-store.tabs.keys: Nøkler
 classification-store.add-store: Legg til store
 classification-store.rename-store: Gi nytt navn til store
 classification-store.delete-store: "Slette store \"{{storeName}}\"?"
-classification-store.add-group: Legg til gruppe
+classification-store.add-group: Ny
 classification-store.rename-group: Gi nytt navn til gruppe
 classification-store.delete-group: "Slette gruppe \"{{groupName}}\"?"
-classification-store.add-collection: Legg til samling
+classification-store.add-collection: Ny
 classification-store.rename-collection: Gi nytt navn til samling
 classification-store.delete-collection: "Slette samling \"{{collectionName}}\"?"
-classification-store.add-key: Legg til nøkkel
+classification-store.add-key: Ny
 classification-store.rename-key: Gi nytt navn til nøkkel
 classification-store.delete-key: "Fjerne nøkkel \"{{keyName}}\" fra alle grupper?"
 classification-store.delete-key-relation: "Fjerne nøkkel \"{{keyName}}\" fra denne gruppen?"
@@ -2260,6 +2264,8 @@ classification-store.delete-key-relation-consequence: "Nøkkelen fjernes bare fr
 classification-store.delete-key-consequence: "Nøkkelen fjernes fra alle grupper den tilhører, og tilbys ikke lenger noe sted. Ingenting et objekt har lagret slettes, men disse verdiene forblir utilgjengelige til nøkkelen er gjenopprettet og tildelt en gruppe på nytt. Gruppetilordningene, rekkefølgen deres, de obligatoriske flaggene og overstyringene per gruppe følger ikke med tilbake."
 classification-store.keys-view.active: Aktive
 classification-store.keys-view.deleted: Slettede
+classification-store.id-display.id-only: Kun ID
+classification-store.id-display.id-and-unique: ID og unik ID
 classification-store.restore-key: Gjenopprett
 classification-store.restore-key-question: "Gjenopprette nøkkel \"{{keyName}}\"?"
 classification-store.restore-key-consequence: "Nøkkelen kommer tilbake uten å tilhøre noen gruppe. Gruppetilordningene, rekkefølgen deres, de obligatoriske flaggene og overstyringene per gruppe er borte og kan ikke gjenopprettes. Tildel nøkkelen en gruppe på nytt for at verdiene skal bli tilgjengelige igjen."
@@ -2269,7 +2275,7 @@ classification-store.delete-group-relation-consequence: "Gruppen fjernes bare fr
 classification-store.edit-definition: Rediger definisjon
 classification-store.edit-key-definition: "Rediger nøkkeldefinisjon: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "Samsvars-ID"
+classification-store.columns.matching-id: "Unik ID"
 classification-store.columns.name: Navn
 classification-store.columns.title: Tittel
 classification-store.columns.type: Type
@@ -2294,7 +2300,7 @@ classification-store.engine.eav: "EAV"
 classification-store.engine.document: "Dokument"
 classification-store.key-type-needs-document-engine: "Motoren til denne storen kan ikke lagre denne nøkkeltypen. Den krever dokumentmotoren."
 classification-store.keys-without-field-filter: "Ingen feltfilter er tilgjengelig for disse nøklene, så de ble ikke lagt til: {{keyNames}}"
-classification-store.add-sub-group: Legg til undergruppe
+classification-store.add-sub-group: Ny
 classification-store.delete-sub-group: "Slette undergruppen \"{{subGroupName}}\"?"
 classification-store.add-sub-group-store-hint: En undergruppe hører til butikken, så en ny blir tilgjengelig for alle grupper i denne butikken.
 classification-store.key-indexed: Ta med i søkeindeksen til Classification Store
@@ -2303,8 +2309,15 @@ classification-store.delete-sub-group-in-use-hint: Fjern først tilknytningen av
 classification-store.no-sub-groups: Denne butikken har ingen undergrupper ennå
 classification-store.select-sub-group: Velg undergruppe
 classification-store.search-sub-groups: Søk i undergrupper…
-classification-store.assign-sub-group: Tilknytt undergruppe
+classification-store.assign-sub-group: Tilordne til undergruppe
 classification-store.unassign-sub-group: Fjern tilknytning
+classification-store.view-keys: "Nøkler ({{count}})"
+classification-store.view-organised: Organisert i undergrupper
+classification-store.filter-keys: Filtrer nøkler
+classification-store.add-keys: Legg til nøkler
+classification-store.remove-from-group: Fjern fra gruppe
+classification-store.reassign-sub-group: Omtilordne til undergruppe
+classification-store.remove-from-sub-group: Fjern fra undergruppe
 classification-store.select-keys-hint: Velg minst én nøkkel først
 classification-store.no-sub-group: Ingen undergruppe
 classification-store.sub-group-with-count: "{{name}} ({{keyCount}})"
@@ -2362,9 +2375,9 @@ classification-store.pair-key: "Nøkkel"
 classification-store.pair-value: "Verdi"
 classification-store.pair-locale: "Språk"
 classification-store.pair-title: "Intern tittel"
-classification-store.pair-no-content: "Ingen par ennå"
+classification-store.pair-no-content: "Ingen poster ennå. Klikk på Ny for å legge til en."
 classification-store.pair-key-duplicate: "Denne nøkkelen brukes allerede av et annet par"
-classification-store.pair-key-reserved: "Dette prefikset er reservert for interne titler. Bruk dialogen \"Rediger interne titler\" eller en annen nøkkel"
+classification-store.pair-key-reserved: "Dette prefikset er reservert for interne titler som ble lagret før etiketter eksisterte. Det redigeres ikke lenger her - bruk en annen nøkkel"
 classification-store.pair-locale-duplicate: "Dette språket brukes allerede av en annen tittel"
 classification-store.pair-key-list: "Disse nøklene ville blitt lagret som en liste. Bruk en nøkkel som ikke er et tall"
 classification-store.pair-type.object: "Objekt"
@@ -2375,6 +2388,57 @@ classification-store.pair-type.null: "Null"
 classification-store.titles-locale-hint: "Språk er fritekst og kontrolleres ikke mot språkene som er konfigurert i systemet."
 classification-store.metadata-saved: "Metadata lagret"
 classification-store.titles-saved: "Titler lagret"
+classification-store.tabs.localization: "Lokalisering"
+classification-store.edit-labels: "Rediger etiketter: {{name}}"
+classification-store.add-label: "Legg til språk"
+classification-store.label-language: "Språk"
+classification-store.label-title: "Tittel"
+classification-store.label-description: "Beskrivelse"
+classification-store.label-language-duplicate: "Dette språket har allerede en rad"
+classification-store.label-no-content: "Ingen etiketter ennå"
+classification-store.label-will-be-removed: "Vil bli fjernet"
+classification-store.label-remove-tooltip: "Fjern dette språket"
+classification-store.aria.remove-label: "Fjern etikett for \"{{name}}\""
+classification-store.aria.remove-label-at: "Fjern etiketter i rad {{position}}"
+classification-store.labels-hint: "Alle språk denne enheten lagrer er oppført. Et språk som installasjonen ikke har aktivert kan angis og beholdes. Hvis du sletter både tittel og beskrivelse, fjernes det språket, noe som er det samme som å fjerne raden."
+classification-store.labels-saved: "Etiketter lagret"
+classification-store.labels-load-failed: "Etiketterne for denne enheten kunne ikke lastes inn."
+classification-store.labels-reloading: "Laster inn lagrede etiketter på nytt…"
+classification-store.labels.entity-type: "Enhettypen"
+classification-store.labels.entity-type.key: "Nøkler"
+classification-store.labels.entity-type.group: "Grupper"
+classification-store.labels.entity-type.subgroup: "Undergrupper"
+classification-store.labels.entity-type.collection: "Samlinger"
+classification-store.labels.no-entities: "Ingen enheter av denne typen i denne butikken"
+classification-store.labels.columns.entity: "Enhet"
+classification-store.labels.field: "Felt"
+classification-store.labels.field.title: "Tittel"
+classification-store.labels.field.description: "Beskrivelse"
+classification-store.labels.add-language: "Legg til en språkkolonne"
+classification-store.labels.new-language-column: "Ny språkkolonne"
+classification-store.labels.language-to-add: "Velg språk"
+classification-store.labels.no-language-column: "Ingen språkkolonne vises. Velg en eller legg til et språk for å begynne."
+classification-store.option-labels.title: "Innstillingsetiketter: {{name}}"
+classification-store.option-labels.localize-options: "Lokalisering av alternativer"
+classification-store.option-labels.value: "Verdi"
+classification-store.option-labels.label: "Etikett"
+classification-store.option-labels.state: "Etikettens kilde"
+classification-store.option-labels.state-localized: "Oversatt"
+classification-store.option-labels.state-fallback: "Tilbakefall"
+classification-store.option-labels.state-unknown: "Ikke rapportert"
+classification-store.option-labels.state-not-reported: "Dette svaret inneholder ingen etiketteskilde for alternativene, så det kan ikke si hvilke av dem som er oversatt."
+classification-store.option-labels.hint: "Skriv en etikett per alternativ for hvert språk. Et tomt alternativ faller tilbake til etiketten som nøkkelen selv bærer."
+classification-store.option-labels.not-authored-hint: "Alternativene for denne nøkkelen fylles av en leverandør eller genereres fra de konfigurerte lokalene, etiketterne tilhører den som produserer dem og kan ikke skrives her."
+classification-store.option-labels.label-in-language: "Etikett på {{language}}"
+classification-store.option-labels.add-language: "Legg til språk"
+classification-store.option-labels.language-to-add: "Språk som skal legges til"
+classification-store.option-labels.remove-language-tooltip: "Fjern alle etiketter for dette språket"
+classification-store.option-labels.aria.remove-language: "Fjern alle etiketter på {{language}}"
+classification-store.option-labels.saved: "Innstillingsetiketter lagret"
+classification-store.option-labels.load-failed: "Innstillingsetiketterne for denne nøkkelen kunne ikke lastes inn."
+classification-store.option-labels.reloading: "Laster inn lagrede innstillingsetiketter på nytt…"
+classification-store.option-labels.none: "Denne nøkkelen publiserer ingen alternativer."
+classification-store.option-labels.unavailable: "Alternativene for denne nøkkelen kunne ikke løses: {{reason}}"
 classification-store.unassign-sub-group-confirm_one: "Fjerne tilknytningen av 1 nøkkel som vises her til undergruppen \"{{name}}\"? Nøkler i denne gruppen på andre sider beholder den."
 classification-store.unassign-sub-group-confirm_other: "Fjerne tilknytningen av {{count}} nøkler som vises her til undergruppen \"{{name}}\"? Nøkler i denne gruppen på andre sider beholder den."
 classification-store.sub-groups-strip-hint: Dette er undergruppene nøklene i denne gruppen bruker. Vokabularet tilhører butikken.
@@ -2383,10 +2447,13 @@ classification-store.sub-group-unused: "Ingen nøkkel i denne gruppen bruker und
 classification-store.assign-sub-group-progress: "Tilknytter undergruppen til {{done}} av {{total}} nøkler…"
 classification-store.assign-sub-group-failed: "Undergruppen kunne ikke tilknyttes: {{keyNames}}"
 classification-store.assign-sub-group-running: Vent til tilknytningen av undergruppen er ferdig
-classification-store.key-localization: "Lokalisering"
+classification-store.key-localization: "Bruk en annen lokalisering for denne nøkkelen"
 classification-store.key-localization.inherit: "Arv"
 classification-store.key-localization.localized: "Lokalisert"
 classification-store.key-localization.not-localized: "Ikke lokalisert"
+classification-store.key-localization.inherit-description: "Følger butikkinnstillingen: verdiene er lokalisert per språk."
+classification-store.key-localization.values-are: "Verdiene for denne nøkkelen er"
+classification-store.key-localization.override-description: "Bare denne nøkkelen endrer seg. Butikkinnstillingen forblir som den er."
 classification-store.key-localization-confirm: "Verdier denne nøkkelen har på andre språk kan slutte å vises eller lagres. Lagre likevel?"
 classification-store.key-localized: "Lokalisert nøkkel"
 classification-store.key-localized-tooltip: "Denne nøkkelen har en egen verdi per språk."
@@ -2584,6 +2651,7 @@ user-profile.two-factor-authentication.disable.confirmation.title: Deaktiver tof
 user-profile.two-factor-authentication.disable.confirmation.text: Du logger da bare inn med brukernavn og passord. Du kan sette opp tofaktorautentisering igjen når som helst.
 user-profile.two-factor-authentication.disable.success: Tofaktorautentisering er deaktivert
 user-profile.two-factor-authentication.disable.error: Tofaktorautentisering kunne ikke deaktiveres
+user-profile.current-password: Nåværende passord
 creatable-select.add-custom-option: Legg til egendefinert alternativ
 creatable-select.press-enter-to-add: Trykk Enter for å legge til
 creatable-select.option-added: '{{label}} lagt til'
@@ -3113,7 +3181,9 @@ system-settings.update.success: Systeminnstillinger oppdatert
 rule-condition.operator.and: AND
 rule-condition.operator.or: OR
 rule-condition.operator.and-not: AND NOT
-rule-condition.add-condition: Legg til betingelse
+rule-condition.add-condition: Ny betingelse
+rule-condition.empty-title: Start med en ny betingelse
+rule-condition.empty-description: Legg til en betingelse for å filtrere når denne regelen skal gjelde
 rule-condition.move-up: Flytt opp
 rule-condition.move-down: Flytt ned
 rule-condition.remove: Fjern
@@ -3122,11 +3192,16 @@ rule-condition.bracket.toggle-right: Slå av/på høyre parentes
 rule-condition.validation.brackets-closing-without-opening: "Lukkende parentes ')' funnet uten matchende åpningsparentes '('"
 rule-condition.validation.brackets-missing-closing: "Åpningsparentes '(' funnet uten matchende lukkende parentes ')'"
 rule-condition.validation.brackets-invalid: Parenteser er ikke riktig balansert
-rule-builder.add-action: Legg til handling
-rule-builder.add-trigger: Legg til utløser
+rule-builder.add-action: Ny handling
+rule-builder.add-trigger: Ny utløser
+rule-builder.triggers.empty-title: Start med en ny utløser
+rule-builder.triggers.empty-description: Legg til en utløser for å definere når denne regelen skal kjøres
+rule-builder.actions.empty-title: Start med en ny handling
+rule-builder.actions.empty-description: Legg til en handling for å definere hva som skal skje når denne regelen utløses
 rule-builder.move-up: Flytt opp
 rule-builder.move-down: Flytt ned
 rule-builder.remove: Fjern
+rule-builder.inactive: Inaktiv
 document-restrictions: Dokumentbegrensninger
 asset-restrictions: Ressursbegrensninger
 object-restrictions: Objektbegrensninger

@@ -11,6 +11,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal } from '@Pimcore/components/modal/modal'
+import trackError, { ApiError } from '@Pimcore/modules/app/error-handler'
 import { AddNoteForm } from '@Pimcore/modules/element/editor/shared-tab-manager/tabs/notes-and-events/form/add-note-form'
 import { useNoteElementCreateMutation } from '@Pimcore/modules/element/editor/shared-tab-manager/tabs/notes-and-events/notes-and-events-api-slice-enhanced'
 import { type ElementType } from '@Pimcore/types/enums/element/element-type'
@@ -36,8 +37,8 @@ export const AddNoteModal = ({ ...props }: AddNoteModalProps): React.JSX.Element
 
   const [createNote, { isLoading }] = useNoteElementCreateMutation()
 
-  async function addNote (title: string, type: string = '', description: string = ''): Promise<void> {
-    await createNote({
+  async function onFinish ({ title, type = '', description = '' }: AddNoteFormValues): Promise<void> {
+    const response = await createNote({
       elementType: props.elementType,
       id: props.elementId,
       createNote: {
@@ -46,10 +47,11 @@ export const AddNoteModal = ({ ...props }: AddNoteModalProps): React.JSX.Element
         description
       }
     })
-  }
 
-  async function onFinish (values: AddNoteFormValues): Promise<void> {
-    await addNote(values.title, values.type, values.description)
+    if ('error' in response) {
+      trackError(new ApiError(response.error!))
+      return
+    }
 
     props.refetchNotes()
     props.setOpen(false)

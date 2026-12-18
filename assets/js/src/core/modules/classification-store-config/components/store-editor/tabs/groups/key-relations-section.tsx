@@ -9,10 +9,12 @@
  */
 
 import React from 'react'
+import { useTheme } from 'antd-style'
+import { useTranslation } from 'react-i18next'
 import { type RowSelectionState } from '@tanstack/react-table'
 import { Flex } from '@Pimcore/components/flex/flex'
 import { Grid } from '@Pimcore/components/grid/grid'
-import { Title } from '@Pimcore/components/title/title'
+import { Text } from '@Pimcore/components/text/text'
 import { type GridProps, type OnUpdateCellDataEvent } from '@Pimcore/types/components/types'
 import { type ClassificationStoreConfigurationKeyGroupRelationDetail } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 
@@ -36,13 +38,29 @@ export const KeyRelationsSection = ({
   onSelectedRowsChange,
   onUpdateCellData
 }: IKeyRelationsSectionProps): React.JSX.Element => {
+  const token = useTheme()
+  const { t } = useTranslation()
+
   return (
     <Flex
       gap="mini"
       vertical
     >
       { heading !== undefined && (
-        <Title level={ 5 }>{ heading }</Title>
+        <Flex
+          align="baseline"
+          gap="mini"
+          style={ { paddingTop: token.paddingXS } }
+        >
+          <Text
+            strong
+            style={ { fontSize: token.fontSize, color: token.itemActiveColor } }
+          >{ heading }</Text>
+          <Text
+            style={ { fontSize: token.fontSize } }
+            type="secondary"
+          >{ t('classification-store.key-count', { count: relations.length }) }</Text>
+        </Flex>
       ) }
       <Grid
         autoWidth

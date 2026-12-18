@@ -15,7 +15,6 @@ import { type ClassificationStoreProps } from './classification-store'
 import { useKeyedListSelector } from '@Pimcore/components/form/controls/keyed-list/provider/keyed-list/use-keyed-list-value'
 import { Form } from '@Pimcore/components/form/form'
 import { Input } from '@Pimcore/components/input/input'
-import { BaseView } from '../../../layout-related/views/base-view'
 import { ClassificationStoreItem } from './classification-store-item'
 import { ClassificationStoreContentEmpty } from './classification-store-content-empty'
 import { getClassificationStoreName } from './utils/combined-field-name'
@@ -23,9 +22,9 @@ import { useLanguageSelection } from '@Pimcore/components/language-selection/pro
 import { useLanguageIndependentValuePermission } from './hooks/use-language-independent-value-permission'
 import { useLayoutRefresh } from './hooks/use-layout-refresh'
 import { useElementContext } from '@Pimcore/modules/element/hooks/use-element-context'
+import { useContentStyles } from './classification-store-content.styles'
 import { LocalizationSwitch } from './components/localization-switch/localization-switch'
 import { Flex } from '@Pimcore/components/flex/flex'
-import { Space } from '@Pimcore/components/space/space'
 import { Switch, type SwitchProps } from '@Pimcore/components/switch/switch'
 import { Text } from '@Pimcore/components/text/text'
 import { IconTextButton } from '@Pimcore/components/icon-text-button/icon-text-button'
@@ -63,6 +62,7 @@ export const ClassificationStoreContent = (props: ClassificationStoreProps): Rea
   const [hideEmptyDataRevision, setHideEmptyDataRevision] = useState<number>(0)
 
   const { openModal, currentLayoutData, updateCurrentLayoutData } = useClassificationStore()
+  const { styles: contentStyles } = useContentStyles()
   const classificationStoreName = getClassificationStoreName(props.name)
   const { groupKeys, activeGroups, groupCollectionMapping } = useKeyedListSelector(selectStructure)
   const { currentLanguage, hasLocalizedFields, setHasLocalizedFields } = useLanguageSelection()
@@ -162,70 +162,57 @@ export const ClassificationStoreContent = (props: ClassificationStoreProps): Rea
       </>
       )
     : (
-      <BaseView
-        border
-        collapsed={ false }
-        collapsible
-        extra={
+      <div className={ contentStyles.storeContainer }>
+        <div className={ contentStyles.storeHeadRow }>
+          <span className={ contentStyles.storeHeading }>
+            { props.title }
+          </span>
+
+          {!isAddRemoveDisallowed
+            ? (
+              <IconTextButton
+                icon={ { value: 'folder-search' } }
+                onClick={ (e) => {
+                  e.stopPropagation()
+                  openModal()
+                } }
+                type='default'
+              >
+                {t('add')}
+              </IconTextButton>
+              )
+            : null}
+
+          <span style={ { flex: 1 } } />
+
           <Flex
             align='center'
-            className='w-full'
-            justify='space-between'
+            gap='small'
           >
-            {!isAddRemoveDisallowed
+            {isHideEmptyDataEnabled
               ? (
-                <IconTextButton
-                  icon={ { value: 'folder-search' } }
-                  onClick={ (e) => {
-                    e.stopPropagation()
-
-                    openModal()
-                  } }
-                  type='action'
-                >
-                  {t('add')}
-                </IconTextButton>
+                <Switch
+                  aria-label={ t('hide-empty-data') }
+                  checked={ hideEmptyData }
+                  labelLeft={ <Text>{t('hide-empty-data')}</Text> }
+                  onChange={ handleHideEmptyDataChange }
+                />
                 )
-              : <div />}
+              : null}
 
-            <Flex
-              align='center'
-              gap='small'
-            >
-              {isHideEmptyDataEnabled
-                ? (
-                  <Switch
-                    aria-label={ t('hide-empty-data') }
-                    checked={ hideEmptyData }
-                    labelLeft={ <Text>{t('hide-empty-data')}</Text> }
-                    onChange={ handleHideEmptyDataChange }
-                  />
-                  )
-                : <></>}
-
-              {isLocalizable
-                ? (
-                  <LocalizationSwitch
-                    allowLanguageIndependentValue={ allowLanguageIndependentValue }
-                    initialValue={ localizationMode }
-                    key={ String(allowLanguageIndependentValue) }
-                    onChange={ handleLocalizationChange }
-                  />
-                  )
-                : <></>}
-            </Flex>
+            {isLocalizable
+              ? (
+                <LocalizationSwitch
+                  allowLanguageIndependentValue={ allowLanguageIndependentValue }
+                  initialValue={ localizationMode }
+                  key={ String(allowLanguageIndependentValue) }
+                  onChange={ handleLocalizationChange }
+                />
+                )
+              : null}
           </Flex>
-      }
-        extraPosition='start'
-        theme='default'
-        title={ props.title }
-      >
-        {/* the language node sits per key, not per group: a group can hold keys of both slots */}
-        <Space
-          className='w-full'
-          direction='vertical'
-          size='small'
-        >
+        </div>
+        <div className={ contentStyles.groupsColumn }>
           {groupKeys.map((key) => {
             return (
               <Form.Group
@@ -246,10 +233,10 @@ export const ClassificationStoreContent = (props: ClassificationStoreProps): Rea
               </Form.Group>
             )
           })}
-        </Space>
+        </div>
 
         {hiddenFormItems}
-      </BaseView>
+      </div>
       ), [
     groupKeys,
     activeGroups,

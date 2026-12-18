@@ -69,6 +69,10 @@ const toColumn = (
     groupId,
     // `variant: null` addresses the default slot; a column without the member would be expanded by the backend.
     variant: variant === null ? null : variantNameOf(variant),
+    // The header is built from this configuration, and no payload it is built from names the key - so the label travels with the column.
+    keyTitle: key.title ?? null,
+    // Only a stored label row is already written in the label language; the header translates every other title.
+    keyTitleTranslated: key.titleTranslated === true,
     fieldDefinition: variant === null ? definition : { ...definition, variants: declaredVariantsOf(key.variants) }
   }
 

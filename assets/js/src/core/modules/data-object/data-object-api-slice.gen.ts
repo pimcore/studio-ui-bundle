@@ -705,9 +705,9 @@ export type DataObject = Element & {
     };
     /** Custom attributes for the tree */
     customAttributes: CustomAttributes;
-    /** Search relevance score of the hit in the search engine's own score space; null unless the request ran a scored search */
+    /** Relevance score of the hit in the search engine score space; null unless a scored search ran */
     score?: number | null;
-    /** Workflow states visible in the header; null outside tree listings, for elements the user may not view and for asset folders */
+    /** Workflow states in the header; null outside tree listings, for unviewable elements and asset folders */
     workflowStates?: WorkflowStatus[] | null;
     /** Key */
     key: string;
@@ -796,7 +796,7 @@ export type ValidationFailedError = {
     /** Failure message in English. Untrusted, may contain markup: escape before rendering */
     message: string;
     /** Error key, not present when the request failed before the element was validated */
-    errorKey?: string | null;
+    errorKey?: string;
     /** Individual validation errors, present when the failure came from the element validation */
     validationErrors?: ValidationError[];
 };

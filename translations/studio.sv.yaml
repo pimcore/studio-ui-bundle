@@ -37,6 +37,7 @@ error.error_login_token_no_user_password: En inloggningslänk kan inte genereras
 error.error_invitation_as_admin_non_admin_user: Endast admin-användare kan skicka en inbjudan till en admin-användare
 error.error_invitation_no_email: En inbjudan kan inte skickas eftersom användaren saknar en giltig e-postadress
 error.error_invitation_user_inactive: En inbjudan kan inte skickas till en inaktiv användare
+error.error_invitation_no_main_domain: En inbjudan kan inte skickas eftersom ingen huvuddomän är inställd i systeminställningarna
 error.syntax_error: Syntaxfel
 validation.mandatory: "{{field}} är obligatoriskt"
 validation.regex_mismatch: "{{field}} matchar inte det obligatoriska mönstret {{regex}}"
@@ -591,6 +592,7 @@ schedule.all: Alla schemalagda (kommande & arkiv)
 schedule.toolbar.filters.active-switch: Bara aktiva
 schedule.toolbar.new: Ny
 schedule.toolbar.save-scheduled-tasks: Spara schemalagda uppgifter
+schedule.missing-date: 'Schemalagda uppgifter sparades inte: ange ett datum och en tid för varje ny eller aktiv uppgift.'
 schedule.action.delete: Ta bort
 schedule.action.publish: Publicera
 schedule.action.unpublish: Avpublicera
@@ -715,6 +717,7 @@ mcp-servers.save-success: MCP-server sparad
 mcp-servers.access.users-count: "Användare: {{number}}"
 mcp-servers.access.roles-count: "Roller: {{number}}"
 mcp-servers.access.service-users-count: 'Tjänsteanvändare: {{number}}'
+mcp-servers.access.unclassified-users-count: "Användare och tjänsteanvändare: {{number}}"
 mcp-servers.access.global-extra: alla autentiserade användare
 mcp-servers.access.nobody: "Ingen ännu"
 mcp-servers.badge.read: Läs
@@ -749,6 +752,7 @@ mcp-servers.sharing.service-users: Tjänsteanvändare
 mcp-servers.sharing.add-service-user: Lägg till en tjänsteanvändare…
 mcp-servers.sharing.service-users-hint: Tjänsteanvändare kan bara ansluta; de kan inte läsa eller redigera konfigurationen.
 mcp-servers.sharing.service-users-unavailable: Tjänsteanvändare visas inte eftersom du saknar behörighet för användarhantering. Deras befintliga åtkomst behålls.
+mcp-servers.sharing.user-types-unknown: "Användare och tjänsteanvändare kan inte skiljas åt eftersom du saknar användarbehörigheterna. Alla visas här och deras åtkomst behålls. Konfigurationsläsning och Konfigurationsredigering kan inte ändras."
 mcp-servers.sharing.inactive: inaktiv
 mcp-servers.sharing.name: Namn
 mcp-servers.sharing.config-read: Konfigurationsläsning
@@ -2243,13 +2247,13 @@ classification-store.tabs.keys: Nycklar
 classification-store.add-store: Lägg till store
 classification-store.rename-store: Byt namn på store
 classification-store.delete-store: "Ta bort store \"{{storeName}}\"?"
-classification-store.add-group: Lägg till grupp
+classification-store.add-group: Ny
 classification-store.rename-group: Byt namn på grupp
 classification-store.delete-group: "Ta bort grupp \"{{groupName}}\"?"
-classification-store.add-collection: Lägg till samling
+classification-store.add-collection: Ny
 classification-store.rename-collection: Byt namn på samling
 classification-store.delete-collection: "Ta bort samling \"{{collectionName}}\"?"
-classification-store.add-key: Lägg till nyckel
+classification-store.add-key: Ny
 classification-store.rename-key: Byt namn på nyckel
 classification-store.delete-key: "Ta bort nyckel \"{{keyName}}\" från alla grupper?"
 classification-store.delete-key-relation: "Ta bort nyckel \"{{keyName}}\" från den här gruppen?"
@@ -2260,6 +2264,8 @@ classification-store.delete-key-relation-consequence: "Nyckeln tas bara bort fr�
 classification-store.delete-key-consequence: "Nyckeln tas bort från varje grupp den tillhör och erbjuds inte längre någonstans. Inget som ett objekt har sparat tas bort, men dessa värden förblir onåbara tills nyckeln har återställts och tilldelats en grupp igen. Dess gruppkopplingar, deras ordning, deras obligatoriska flaggor och deras åsidosättanden per grupp kommer inte tillbaka med den."
 classification-store.keys-view.active: Aktiva
 classification-store.keys-view.deleted: Borttagna
+classification-store.id-display.id-only: Endast ID
+classification-store.id-display.id-and-unique: ID och unikt ID
 classification-store.restore-key: Återställ
 classification-store.restore-key-question: "Återställa nyckel \"{{keyName}}\"?"
 classification-store.restore-key-consequence: "Nyckeln kommer tillbaka utan att tillhöra någon grupp. Dess gruppkopplingar, deras ordning, deras obligatoriska flaggor och deras åsidosättanden per grupp är borta och kan inte återställas. Tilldela nyckeln till en grupp igen för att göra dess värden åtkomliga igen."
@@ -2269,7 +2275,7 @@ classification-store.delete-group-relation-consequence: "Gruppen tas bara bort f
 classification-store.edit-definition: Redigera definition
 classification-store.edit-key-definition: "Redigera nyckeldefinition: {{keyName}}"
 classification-store.columns.id: ID
-classification-store.columns.matching-id: "Matchnings-ID"
+classification-store.columns.matching-id: "Unikt ID"
 classification-store.columns.name: Namn
 classification-store.columns.title: Titel
 classification-store.columns.type: Typ
@@ -2294,7 +2300,7 @@ classification-store.engine.eav: "EAV"
 classification-store.engine.document: "Dokument"
 classification-store.key-type-needs-document-engine: "Den här storens motor kan inte lagra den här nyckeltypen. Den kräver dokumentmotorn."
 classification-store.keys-without-field-filter: "Inget fältfilter är tillgängligt för dessa nycklar, så de lades inte till: {{keyNames}}"
-classification-store.add-sub-group: Lägg till undergrupp
+classification-store.add-sub-group: Ny
 classification-store.delete-sub-group: "Ta bort undergruppen \"{{subGroupName}}\"?"
 classification-store.add-sub-group-store-hint: En undergrupp hör till lagret, så en ny blir tillgänglig för alla grupper i detta lager.
 classification-store.key-indexed: Inkludera i Classification Store-sökindexet
@@ -2303,8 +2309,15 @@ classification-store.delete-sub-group-in-use-hint: Ta först bort kopplingen mel
 classification-store.no-sub-groups: Detta lager har inga undergrupper än
 classification-store.select-sub-group: Välj undergrupp
 classification-store.search-sub-groups: Sök undergrupper…
-classification-store.assign-sub-group: Koppla undergrupp
+classification-store.assign-sub-group: Tilldela undergrupp
 classification-store.unassign-sub-group: Ta bort koppling
+classification-store.view-keys: "Nycklar ({{count}})"
+classification-store.view-organised: Organiserade i undergrupper
+classification-store.filter-keys: Filtrera nycklar
+classification-store.add-keys: Lägg till nycklar
+classification-store.remove-from-group: Ta bort från grupp
+classification-store.reassign-sub-group: Omtilldela undergrupp
+classification-store.remove-from-sub-group: Ta bort från undergrupp
 classification-store.select-keys-hint: Välj minst en nyckel först
 classification-store.no-sub-group: Ingen undergrupp
 classification-store.sub-group-with-count: "{{name}} ({{keyCount}})"
@@ -2362,9 +2375,9 @@ classification-store.pair-key: "Nyckel"
 classification-store.pair-value: "Värde"
 classification-store.pair-locale: "Språk"
 classification-store.pair-title: "Intern titel"
-classification-store.pair-no-content: "Inga par ännu"
+classification-store.pair-no-content: "Inga poster ännu. Klicka på Ny för att lägga till en."
 classification-store.pair-key-duplicate: "Den här nyckeln används redan av ett annat par"
-classification-store.pair-key-reserved: "Det här prefixet är reserverat för interna titlar. Använd dialogen \"Redigera interna titlar\" eller en annan nyckel"
+classification-store.pair-key-reserved: "Det här prefixet är reserverat för interna titlar som sparats innan etiketter fanns. Det redigeras inte längre här - använd en annan nyckel"
 classification-store.pair-locale-duplicate: "Det här språket används redan av en annan titel"
 classification-store.pair-key-list: "Dessa nycklar skulle sparas som en lista. Använd en nyckel som inte är ett tal"
 classification-store.pair-type.object: "Objekt"
@@ -2375,6 +2388,57 @@ classification-store.pair-type.null: "Null"
 classification-store.titles-locale-hint: "Språk är fritext och kontrolleras inte mot de språk som är konfigurerade i systemet."
 classification-store.metadata-saved: "Metadata sparade"
 classification-store.titles-saved: "Titlar sparade"
+classification-store.tabs.localization: "Lokalisering"
+classification-store.edit-labels: "Redigera etiketter: {{name}}"
+classification-store.add-label: "Lägg till språk"
+classification-store.label-language: "Language"
+classification-store.label-title: "Titel"
+classification-store.label-description: "Beskrivning"
+classification-store.label-language-duplicate: "Det här språket har redan en rad"
+classification-store.label-no-content: "Inga etiketter ännu"
+classification-store.label-will-be-removed: "Kommer att tas bort"
+classification-store.label-remove-tooltip: "Ta bort det här språket"
+classification-store.aria.remove-label: "Ta bort etiketterna för \"{{name}}\""
+classification-store.aria.remove-label-at: "Ta bort etiketterna i rad {{position}}"
+classification-store.labels-hint: "Alla språk som denna enhet lagrar är listade. Ett språk som installationen inte har aktiverat kan anges och behållas. Om du raderar både titel och beskrivning tas det språket bort, vilket är detsamma som att ta bort dess rad."
+classification-store.labels-saved: "Etiketter sparade"
+classification-store.labels-load-failed: "Etiketterna för denna enhet kunde inte läsas in."
+classification-store.labels-reloading: "Laddar om sparade etiketter…"
+classification-store.labels.entity-type: "Enhetstyp"
+classification-store.labels.entity-type.key: "Nycklar"
+classification-store.labels.entity-type.group: "Grupper"
+classification-store.labels.entity-type.subgroup: "Undergrupper"
+classification-store.labels.entity-type.collection: "Samlingar"
+classification-store.labels.no-entities: "Inga enheter av denna typ i detta lager"
+classification-store.labels.columns.entity: "Enhet"
+classification-store.labels.field: "Fält"
+classification-store.labels.field.title: "Titel"
+classification-store.labels.field.description: "Beskrivning"
+classification-store.labels.add-language: "Lägg till en språkkolumn"
+classification-store.labels.new-language-column: "Ny språkkolumn"
+classification-store.labels.language-to-add: "Välj språk"
+classification-store.labels.no-language-column: "Ingen språkkolumn visas. Välj en eller lägg till ett språk för att börja."
+classification-store.option-labels.title: "Alternativetiketter: {{name}}"
+classification-store.option-labels.localize-options: "Lokalisera Alternativ"
+classification-store.option-labels.value: "Värde"
+classification-store.option-labels.label: "Etikett"
+classification-store.option-labels.state: "Etikettets källa"
+classification-store.option-labels.state-localized: "Översatt"
+classification-store.option-labels.state-fallback: "Fallback"
+classification-store.option-labels.state-unknown: "Inte rapporterat"
+classification-store.option-labels.state-not-reported: "Det här svaret innehåller ingen etiketteskälla för dess alternativ, så det kan inte säga vilka av dem som är översatta."
+classification-store.option-labels.hint: "Skriv en etikett per alternativ för varje språk. Ett alternativ som lämnas tomt faller tillbaka på etiketten som nyckeln själv bär."
+classification-store.option-labels.not-authored-hint: "Alternativen för denna nyckel fylls av en leverantör eller genereras från de konfigurerade lokalerna, deras etiketter tillhör den som producerar dem och kan inte skrivas här."
+classification-store.option-labels.label-in-language: "Etikett på {{language}}"
+classification-store.option-labels.add-language: "Lägg till språk"
+classification-store.option-labels.language-to-add: "Språk att lägga till"
+classification-store.option-labels.remove-language-tooltip: "Ta bort alla etiketter för det här språket"
+classification-store.option-labels.aria.remove-language: "Ta bort alla etiketter på {{language}}"
+classification-store.option-labels.saved: "Alternativetiketter sparade"
+classification-store.option-labels.load-failed: "Alternativetiketterna för denna nyckel kunde inte läsas in."
+classification-store.option-labels.reloading: "Laddar om sparade alternativetiketter…"
+classification-store.option-labels.none: "Denna nyckel publicerar ingen alternativ."
+classification-store.option-labels.unavailable: "Alternativen för denna nyckel kunde inte lösas: {{reason}}"
 classification-store.unassign-sub-group-confirm_one: "Ta bort kopplingen mellan 1 nyckel som visas här och undergruppen \"{{name}}\"? Nycklar i denna grupp på andra sidor behåller den."
 classification-store.unassign-sub-group-confirm_other: "Ta bort kopplingen mellan {{count}} nycklar som visas här och undergruppen \"{{name}}\"? Nycklar i denna grupp på andra sidor behåller den."
 classification-store.sub-groups-strip-hint: Detta är de undergrupper som nycklarna i denna grupp använder. Vokabulären tillhör lagret.
@@ -2383,10 +2447,13 @@ classification-store.sub-group-unused: "Ingen nyckel i denna grupp använder und
 classification-store.assign-sub-group-progress: "Kopplar undergruppen till {{done}} av {{total}} nycklar…"
 classification-store.assign-sub-group-failed: "Undergruppen kunde inte kopplas till: {{keyNames}}"
 classification-store.assign-sub-group-running: Vänta tills undergruppstilldelningen är klar
-classification-store.key-localization: "Lokalisering"
+classification-store.key-localization: "Använd en annan lokalisering för denna nyckel"
 classification-store.key-localization.inherit: "Ärv"
 classification-store.key-localization.localized: "Lokaliserad"
 classification-store.key-localization.not-localized: "Inte lokaliserad"
+classification-store.key-localization.inherit-description: "Följer arkivets inställning: värden är lokaliserade per språk."
+classification-store.key-localization.values-are: "Värdena för denna nyckel är"
+classification-store.key-localization.override-description: "Endast denna nyckel ändras. Arkivets inställning förblir som den är."
 classification-store.key-localization-confirm: "Värden som denna nyckel har på andra språk kan sluta visas eller sparas. Spara ändå?"
 classification-store.key-localized: "Lokaliserad nyckel"
 classification-store.key-localized-tooltip: "Denna nyckel har ett eget värde per språk."
@@ -2584,6 +2651,7 @@ user-profile.two-factor-authentication.disable.confirmation.title: Inaktivera tv
 user-profile.two-factor-authentication.disable.confirmation.text: Du loggar då bara in med ditt användarnamn och lösenord. Du kan konfigurera tvåfaktorsautentisering igen när som helst.
 user-profile.two-factor-authentication.disable.success: Tvåfaktorsautentisering har inaktiverats
 user-profile.two-factor-authentication.disable.error: Tvåfaktorsautentisering kunde inte inaktiveras
+user-profile.current-password: Nuvarande lösenord
 creatable-select.add-custom-option: Lägg till anpassat alternativ
 creatable-select.press-enter-to-add: Tryck Enter för att lägga till
 creatable-select.option-added: '{{label}} tillagt'
@@ -3113,7 +3181,9 @@ system-settings.update.success: Systeminställningarna har uppdaterats
 rule-condition.operator.and: OCH
 rule-condition.operator.or: ELLER
 rule-condition.operator.and-not: OCH INTE
-rule-condition.add-condition: Lägg till villkor
+rule-condition.add-condition: Nytt villkor
+rule-condition.empty-title: Kom igång med ett nytt villkor
+rule-condition.empty-description: Lägg till ett villkor för att filtrera när den här regeln ska gälla
 rule-condition.move-up: Flytta upp
 rule-condition.move-down: Flytta ner
 rule-condition.remove: Ta bort
@@ -3122,11 +3192,16 @@ rule-condition.bracket.toggle-right: Växla höger parentes
 rule-condition.validation.brackets-closing-without-opening: "Avslutande parentes ')' hittades utan matchande öppnande parentes '('"
 rule-condition.validation.brackets-missing-closing: "Öppnande parentes '(' hittades utan matchande avslutande parentes ')'"
 rule-condition.validation.brackets-invalid: Parenteser är inte korrekt balanserade
-rule-builder.add-action: Lägg till åtgärd
-rule-builder.add-trigger: Lägg till utlösare
+rule-builder.add-action: Ny åtgärd
+rule-builder.add-trigger: Ny utlösare
+rule-builder.triggers.empty-title: Kom igång med en ny utlösare
+rule-builder.triggers.empty-description: Lägg till en utlösare för att definiera när den här regeln ska köras
+rule-builder.actions.empty-title: Kom igång med en ny åtgärd
+rule-builder.actions.empty-description: Lägg till en åtgärd för att definiera vad som ska hända när den här regeln aktiveras
 rule-builder.move-up: Flytta upp
 rule-builder.move-down: Flytta ner
 rule-builder.remove: Ta bort
+rule-builder.inactive: Inaktiv
 document-restrictions: Dokumentrestriktioner
 asset-restrictions: Assetrestriktioner
 object-restrictions: Objektrestriktioner

@@ -242,7 +242,8 @@ export const studioDefaultLightThemeConfig = {
       colorBorderSecondary: '#D9D9D9AA',
       controlItemBgActive: '#f8eeff',
       footerBg: '#fafafa',
-      headerBg: '#fafafa'
+      headerBg: '#fafafa',
+      headerColor: '#404655'
     },
     Tabs: {
       colorBgSelectedTab: '#ffffff',

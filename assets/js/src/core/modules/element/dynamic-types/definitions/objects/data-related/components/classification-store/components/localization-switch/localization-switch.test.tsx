@@ -25,16 +25,33 @@ jest.mock('@Pimcore/components/language-selection/provider/use-language-selectio
 // eslint-disable-next-line import/first
 import React from 'react'
 // eslint-disable-next-line import/first
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 // eslint-disable-next-line import/first
 import { LocalizationSwitch } from './localization-switch'
 
 describe('LocalizationSwitch', () => {
   it('offers the default column when the language independent value is allowed', () => {
-    render(<LocalizationSwitch allowLanguageIndependentValue />)
+    const onChange = jest.fn()
+    render(
+      <LocalizationSwitch
+        allowLanguageIndependentValue
+        onChange={ onChange }
+      />
+    )
 
+    // the control is a single toggle showing the current choice; clicking it flips to the other column
     expect(screen.queryByText('Default')).not.toBeNull()
+    expect(screen.queryByText('Current language (DE)')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Default' }))
+
+    expect(onChange).toHaveBeenLastCalledWith('current-language')
     expect(screen.queryByText('Current language (DE)')).not.toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Current language (DE)' }))
+
+    expect(onChange).toHaveBeenLastCalledWith('default')
+    expect(screen.queryByText('Default')).not.toBeNull()
   })
 
   it('does not offer the default column when the language independent value is not allowed', () => {
