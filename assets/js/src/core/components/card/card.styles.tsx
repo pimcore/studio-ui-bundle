@@ -100,13 +100,14 @@ export const useStyles = createStyles(({ token, css }) => {
         &, &.ant-card:not(.ant-card-bordered) {
           border-left: 3px solid ${token.colorBorderFieldset};
         }
- 
+
         .ant-card-head {
           border-bottom: transparent;
+          padding: ${token.paddingXS}px ${token.paddingSM}px 0;
         }
 
         .ant-card-body {
-          padding-top: ${token.paddingXXS}px;
+          padding: 0;
         }
       }
     `

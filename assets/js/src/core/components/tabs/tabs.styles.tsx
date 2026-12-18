@@ -22,6 +22,10 @@ export const useStyles = createStyles(({ token, css }) => {
         }
       }
 
+      .ant-tabs-nav .ant-tabs-tab-active .ant-tabs-tab-btn {
+        font-weight: ${token.fontWeightStrong};
+      }
+
       .ant-tabs-nav .ant-tabs-tab .ant-tabs-tab-btn {
         display: flex;
         align-items: center;

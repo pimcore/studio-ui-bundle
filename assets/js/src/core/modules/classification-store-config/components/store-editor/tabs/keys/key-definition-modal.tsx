@@ -10,7 +10,7 @@
 
 /* eslint-disable max-lines */
 
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { OptionLabelsModal } from '../shared/option-labels-modal'
 import { holdsOptions } from '../shared/option-key-types'
@@ -35,8 +35,10 @@ import {
   type ClassificationStoreConfigurationKeyDetail,
   type ClassificationStoreConfigurationKeyUpdate,
   type ClassificationStoreKeyDefinition,
+  type ClassificationStoreOptionLabelWrite,
   type ClassificationStoreVariantLayout,
-  useClassificationStoreConfigurationKeyUpdateMutation
+  useClassificationStoreConfigurationKeyUpdateMutation,
+  useClassificationStoreOptionLabelUpdateMutation
 } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 import { type Layout } from '@Pimcore/modules/field-definitions/utils/layout-provider-factory'
 import { Form, type formInstanceType } from '@sdk/components'
@@ -93,6 +95,55 @@ const withDelegateMember = (definition: ClassificationStoreKeyDefinition): Class
 
   return packed
 }
+
+/**
+ * The option values a definition declares, or null where it declares no option list at all.
+ *
+ * Null is not "declares none": a blob without an `options` array says nothing about which values
+ * exist — a key whose list comes from a provider is the case the server itself answers null for —
+ * and reading that silence as an empty vocabulary would throw the user's labels away.
+ */
+const declaredOptionValues = (definition: ClassificationStoreKeyDefinition | null): Set<string> | null => {
+  const options: unknown = definition?.options
+
+  if (!Array.isArray(options)) return null
+
+  const entries = options as Array<DraftSelectOption | null | undefined>
+  const declared = new Set<string>()
+
+  entries.forEach((option) => {
+    const value = option?.value
+    // The same address the editor writes to: an option with no value carries no label at all.
+    if (value === null || value === undefined || String(value) === '') return
+
+    declared.add(String(value))
+  })
+
+  return declared
+}
+
+/**
+ * The pending writes the definition being saved can carry.
+ *
+ * A label applied for an option that is then removed or renamed in the form before the outer save
+ * names a value the saved key no longer declares, and the endpoint refuses it. A refused write is
+ * kept pending for the next save — and the editor no longer renders that value, so nothing could
+ * ever clear it again. It is dropped here instead, which loses nothing: writing the key prunes the
+ * stored rows of every value it no longer declares, in the same transaction.
+ *
+ * An empty label is the removal of a stored row, so it is kept wherever its option still exists.
+ */
+const sendableOptionLabels = (
+  pending: ClassificationStoreOptionLabelWrite[],
+  definition: ClassificationStoreKeyDefinition | null
+): ClassificationStoreOptionLabelWrite[] => {
+  const declared = declaredOptionValues(definition)
+
+  if (declared === null) return pending
+
+  return pending.filter((write) => declared.has(write.optionValue))
+}
+
 const LOCALIZED = 'localized'
 const NOT_LOCALIZED = 'not-localized'
 
@@ -117,6 +168,57 @@ const localizedValueOf = (localization: KeyLocalization): boolean | null => {
 /** Whether a transition can leave values in other languages unreachable. */
 const putsOtherLanguagesAtRisk = (from: KeyLocalization, to: KeyLocalization): boolean =>
   to !== from && to !== LOCALIZED && from !== NOT_LOCALIZED
+
+/** Context so the localization section re-renders independently of the memoized form tree. */
+interface KeyLocalizationContextValue {
+  localization: KeyLocalization
+  setLocalization: (value: KeyLocalization) => void
+}
+const KeyLocalizationContext = createContext<KeyLocalizationContextValue | null>(null)
+
+/** Standalone component that reads localization state from context — not from a captured closure. */
+const KeyLocalizationSection = (): React.JSX.Element => {
+  const { t } = useTranslation()
+  const ctx = useContext(KeyLocalizationContext)!
+  const { localization, setLocalization } = ctx
+
+  return (
+    <Flex
+      gap='extra-small'
+      vertical
+    >
+      <Switch
+        checked={ localization !== INHERIT }
+        labelRight={ t('classification-store.key-localization') }
+        onChange={ (checked) => { setLocalization(checked ? NOT_LOCALIZED : INHERIT) } }
+      />
+      {localization === INHERIT
+        ? (
+          <Text type="secondary">{t('classification-store.key-localization.inherit-description')}</Text>
+          )
+        : (
+          <>
+            <Flex
+              align='center'
+              gap='small'
+              wrap
+            >
+              <Text>{t('classification-store.key-localization.values-are')}</Text>
+              <Segmented
+                onChange={ (value: string) => { setLocalization(value as KeyLocalization) } }
+                options={ [
+                  { value: LOCALIZED, label: t('classification-store.key-localization.localized') },
+                  { value: NOT_LOCALIZED, label: t('classification-store.key-localization.not-localized') }
+                ] }
+                value={ localization }
+              />
+            </Flex>
+            <Text type="secondary">{t('classification-store.key-localization.override-description')}</Text>
+          </>
+          )}
+    </Flex>
+  )
+}
 
 /**
  * Inner component that sets currentFieldDefinitionId once structure is ready
@@ -194,6 +296,10 @@ export const KeyDefinitionModal = ({
 }: IKeyDefinitionModalProps): React.JSX.Element => {
   const { t } = useTranslation()
   const [updateKey, { isLoading: isSaving }] = useClassificationStoreConfigurationKeyUpdateMutation()
+  // The label write outlives the key update it follows, and it is the last thing the round does:
+  // its in-flight state is read alongside the key update's, or the dialog reads as idle while it
+  // is still writing.
+  const [updateOptionLabels, { isLoading: isSavingLabels }] = useClassificationStoreOptionLabelUpdateMutation()
   const modal = useFormModal()
   const fieldDefinitionRegistry = useInjection<DynamicTypeFieldDefinitionRegistry>(
     serviceIds['DynamicTypes/FieldDefinitionRegistry']
@@ -245,9 +351,14 @@ export const KeyDefinitionModal = ({
     () => keyDetail?.definition ?? null
   )
 
-  // the option labels keep their own dialog and their own save; this is only a way in. Declared
-  // above the seeding effect, which closes it when the dialog is handed a different key.
+  // the option labels keep their own dialog; this is only a way in. Declared above the seeding
+  // effect, which closes it when the dialog is handed a different key.
   const [optionLabelsOpen, setOptionLabelsOpen] = useState<boolean>(false)
+
+  // What the label editor last applied, held until the key itself is saved. The endpoint refuses
+  // a label for an option value the STORED key does not declare, and the editor is opened over
+  // the draft option list - so these can only be sent once the key save has published the values.
+  const [pendingOptionLabels, setPendingOptionLabels] = useState<ClassificationStoreOptionLabelWrite[]>([])
 
   // Seeded per key, not per mount: the dialog stays mounted between keys, so a key opened after
   // another one would otherwise show the state of the previous one. The baseline is seeded with
@@ -264,6 +375,7 @@ export const KeyDefinitionModal = ({
     setRefusals([])
     // the option labels belong to the key that was open; a new one does not inherit its dialog
     setOptionLabelsOpen(false)
+    setPendingOptionLabels([])
   }, [seededKeyId])
 
   // Refs to the getLayout function and the form — updated by KeyDefinitionFormBridge
@@ -340,6 +452,35 @@ export const KeyDefinitionModal = ({
       return
     }
 
+    // Only now, and only in this order: the server checks every submitted option value against
+    // the key's stored option list, so a label for a value this very save introduced is refused
+    // until that save has landed.
+    if (pendingOptionLabels.length > 0) {
+      // Reconciled against the definition this save just published, not against the one the editor
+      // was opened over: a label for an option removed or renamed since is not the server's to
+      // refuse, it is this dialog's to drop.
+      const sendable = sendableOptionLabels(pendingOptionLabels, definition)
+
+      if (sendable.length > 0) {
+        const labels = await updateOptionLabels({
+          keyId: keyDetail.id,
+          classificationStoreOptionLabelsUpdate: { optionLabels: sendable }
+        })
+
+        if ('error' in labels) {
+          trackError(new ApiError(labels.error!))
+          // The key is saved, the labels are not: they stay pending so the next save sends them
+          // again, and the dialog stays open rather than reporting a round that half failed.
+          return
+        }
+      }
+
+      // Only the set this round answered for. The editor replaces the whole set on each apply, so
+      // a state that no longer holds the very array sent is a newer round's work, and clearing it
+      // would drop labels that were never written.
+      setPendingOptionLabels((current) => (current === pendingOptionLabels ? [] : current))
+    }
+
     onSaved()
   }
 
@@ -349,7 +490,9 @@ export const KeyDefinitionModal = ({
     // being re-read would otherwise send the layout of the row the dialog opened on before it.
     if (isReloading) return
     // One save at a time: a second one recomputes the stored state from the patch the first wrote.
-    if (isSaving) return
+    // The label write is part of the round, so a save pressed while it is still on its way is one
+    // too: it would send the key again and race the pending set the first round is clearing.
+    if (isSaving || isSavingLabels) return
 
     // A multiValue key without its delegate, or with a variant list core would misread, is not sent at all.
     const definition = keyDetail.type === MULTI_VALUE ? readDefinition() : null
@@ -386,11 +529,10 @@ export const KeyDefinitionModal = ({
     })
   }
 
-  const localizationOptions = [
-    { value: INHERIT, label: t('classification-store.key-localization.inherit') },
-    { value: LOCALIZED, label: t('classification-store.key-localization.localized') },
-    { value: NOT_LOCALIZED, label: t('classification-store.key-localization.not-localized') }
-  ]
+  /** Stable callback — renders the context-aware component, no captured state. */
+  const renderLocalizationSection = useCallback((): React.ReactNode => (
+    <KeyLocalizationSection />
+  ), [])
 
   /**
    * Build a Layout-compatible object from the key's stored definition.
@@ -450,84 +592,60 @@ export const KeyDefinitionModal = ({
 
   const layout = buildLayout()
 
+  const areaExtraContext = useMemo(() => ({
+    renderAfterTooltip: renderLocalizationSection
+  }), [renderLocalizationSection])
+
+  const localizationContextValue = useMemo(() => ({
+    localization,
+    setLocalization
+  }), [localization])
+
   return (
     <Modal
-      confirmLoading={ isSaving || isReloading }
+      confirmLoading={ isSaving || isSavingLabels || isReloading }
       destroyOnClose
       okText={ t('save') }
       onCancel={ onClose }
       onOk={ handleSave }
       open={ open }
-      styles={ { body: { maxHeight: '65vh', overflowY: 'auto' } } }
+      styles={ {
+        body: { maxHeight: '65vh', overflowY: 'auto' },
+        content: { position: 'relative' }
+      } }
       title={ keyDetail !== undefined ? t('classification-store.edit-key-definition', { keyName: keyDetail.name }) : '' }
       width={ 900 }
     >
-      {/* The body mounts on the re-read answer alone: the layout provider seeds once and ignores
-          every later refresh, so a body built on the cached row would keep it for this opening. */}
+      {/* Unique ID positioned in the header row, left of the close button */}
+      {keyDetail?.identifier != null && (
+        <Flex
+          align="center"
+          gap="mini"
+          style={ {
+            position: 'absolute',
+            top: 0,
+            right: 56,
+            height: 56,
+            fontWeight: 400,
+            zIndex: 1
+          } }
+        >
+          <Text
+            strong
+            style={ { fontSize: 12 } }
+            type="secondary"
+          >{t('classification-store.columns.matching-id')}</Text>
+          <Text
+            style={ { fontSize: 12 } }
+            type="secondary"
+          >{keyDetail.identifier}</Text>
+        </Flex>
+      )}
+
       {isReloading && <Spin />}
 
       {keyDetail !== undefined && !isReloading && (
-        <>
-          {/* outside the definition form on purpose: it is a column of the key, not part of the blob */}
-          <Flex
-            gap='small'
-            vertical
-          >
-            <Flex
-              align='center'
-              gap='small'
-            >
-              <Switch
-                checked={ localization !== INHERIT }
-                onChange={ (checked) => { setLocalization(checked ? NOT_LOCALIZED : INHERIT) } }
-              />
-              <Text>{t('classification-store.key-localization')}</Text>
-              {keyDetail.identifier != null && (
-                <Flex
-                  align="center"
-                  gap="mini"
-                  style={ { marginLeft: 'auto' } }
-                >
-                  <Text
-                    strong
-                    type="secondary"
-                  >{t('classification-store.columns.matching-id')}</Text>
-                  <Text type="secondary">{keyDetail.identifier}</Text>
-                </Flex>
-              )}
-            </Flex>
-            {localization === INHERIT
-              ? (
-                <Text
-                  style={ { fontSize: 13 } }
-                  type="secondary"
-                >{t('classification-store.key-localization.inherit-description')}</Text>
-                )
-              : (
-                <>
-                  <Flex
-                    align='center'
-                    gap='small'
-                    wrap
-                  >
-                    <Text>{t('classification-store.key-localization.values-are')}</Text>
-                    <Segmented
-                      onChange={ (value: string) => { setLocalization(value as KeyLocalization) } }
-                      options={ [
-                        { value: LOCALIZED, label: t('classification-store.key-localization.localized') },
-                        { value: NOT_LOCALIZED, label: t('classification-store.key-localization.not-localized') }
-                      ] }
-                      value={ localization }
-                    />
-                  </Flex>
-                  <Text
-                    style={ { fontSize: 13 } }
-                    type="secondary"
-                  >{t('classification-store.key-localization.override-description')}</Text>
-                </>
-                )}
-          </Flex>
-
+        <KeyLocalizationContext.Provider value={ localizationContextValue }>
           {refusals.length > 0 && (
             <Alert
               message={ refusals.map((refusal) => <div key={ refusal.id + (refusal.params?.name ?? '') }>{t(refusal.id, refusal.params)}</div>) }
@@ -536,7 +654,10 @@ export const KeyDefinitionModal = ({
           )}
 
           <MultiValueEngineContext.Provider value={ engineCapabilities }>
-            <AreaProvider area={ AREA }>
+            <AreaProvider
+              area={ AREA }
+              extraContext={ areaExtraContext }
+            >
               <SettingsProvider
                 GeneralSettingsFormFields={ NoFormFields }
                 useDetailGeneralSettingsQuery={ useStubQuery }
@@ -558,18 +679,24 @@ export const KeyDefinitionModal = ({
               </SettingsProvider>
             </AreaProvider>
           </MultiValueEngineContext.Provider>
-        </>
+        </KeyLocalizationContext.Provider>
       )}
       {keyDetail !== undefined && holdsOptions(keyDetail.type) && (
         <OptionLabelsModal
           keyId={ keyDetail.id }
           keyName={ keyDetail.name }
+          // One editing round edits the whole label set of the key, so the latest one replaces
+          // whatever an earlier one left pending rather than adding to it.
+          onApply={ setPendingOptionLabels }
           onCancel={ () => { setOptionLabelsOpen(false) } }
           open={ optionLabelsOpen }
           // The form's vocabulary, carrying each value's reported label state across from the
           // server where that value still exists. An unresolved server list says nothing about a
           // list the form is holding, so no reason is passed on.
           options={ draftVocabulary(optionLabelsVocabulary, keyDetail.options) }
+          // Handed back so a reopening shows what this round already applied, rather than the
+          // stored labels the server still answers with.
+          pending={ pendingOptionLabels }
           unavailableReason={ undefined }
         />
       )}

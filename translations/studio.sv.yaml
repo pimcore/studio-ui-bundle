@@ -37,6 +37,7 @@ error.error_login_token_no_user_password: En inloggningslänk kan inte genereras
 error.error_invitation_as_admin_non_admin_user: Endast admin-användare kan skicka en inbjudan till en admin-användare
 error.error_invitation_no_email: En inbjudan kan inte skickas eftersom användaren saknar en giltig e-postadress
 error.error_invitation_user_inactive: En inbjudan kan inte skickas till en inaktiv användare
+error.error_invitation_no_main_domain: En inbjudan kan inte skickas eftersom ingen huvuddomän är inställd i systeminställningarna
 error.syntax_error: Syntaxfel
 validation.mandatory: "{{field}} är obligatoriskt"
 validation.regex_mismatch: "{{field}} matchar inte det obligatoriska mönstret {{regex}}"
@@ -2414,7 +2415,8 @@ classification-store.labels.field: "Fält"
 classification-store.labels.field.title: "Titel"
 classification-store.labels.field.description: "Beskrivning"
 classification-store.labels.add-language: "Lägg till en språkkolumn"
-classification-store.labels.language-to-add: "Lägg till språk"
+classification-store.labels.new-language-column: "Ny språkkolumn"
+classification-store.labels.language-to-add: "Välj språk"
 classification-store.labels.no-language-column: "Ingen språkkolumn visas. Välj en eller lägg till ett språk för att börja."
 classification-store.option-labels.title: "Alternativetiketter: {{name}}"
 classification-store.option-labels.localize-options: "Lokalisera Alternativ"
@@ -2445,10 +2447,13 @@ classification-store.sub-group-unused: "Ingen nyckel i denna grupp använder und
 classification-store.assign-sub-group-progress: "Kopplar undergruppen till {{done}} av {{total}} nycklar…"
 classification-store.assign-sub-group-failed: "Undergruppen kunde inte kopplas till: {{keyNames}}"
 classification-store.assign-sub-group-running: Vänta tills undergruppstilldelningen är klar
-classification-store.key-localization: "Lokalisering"
+classification-store.key-localization: "Använd en annan lokalisering för denna nyckel"
 classification-store.key-localization.inherit: "Ärv"
 classification-store.key-localization.localized: "Lokaliserad"
 classification-store.key-localization.not-localized: "Inte lokaliserad"
+classification-store.key-localization.inherit-description: "Följer arkivets inställning: värden är lokaliserade per språk."
+classification-store.key-localization.values-are: "Värdena för denna nyckel är"
+classification-store.key-localization.override-description: "Endast denna nyckel ändras. Arkivets inställning förblir som den är."
 classification-store.key-localization-confirm: "Värden som denna nyckel har på andra språk kan sluta visas eller sparas. Spara ändå?"
 classification-store.key-localized: "Lokaliserad nyckel"
 classification-store.key-localized-tooltip: "Denna nyckel har ett eget värde per språk."

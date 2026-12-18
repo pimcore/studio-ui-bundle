@@ -54,7 +54,7 @@ export const KeyRelationsSection = ({
         >
           <Text
             strong
-            style={ { fontSize: 13, color: token.colorTextSidebarTitle } }
+            style={ { fontSize: token.fontSize, color: token.itemActiveColor } }
           >{ heading }</Text>
           <Text
             style={ { fontSize: token.fontSize } }

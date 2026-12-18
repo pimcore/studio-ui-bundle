@@ -45,8 +45,8 @@ export const McpServersContainer = (): React.JSX.Element => {
     error: serversError,
     refetch: refetchServers
   } = useMcpGetServersQuery()
-  // The catalogue is only served with the mcp_servers permission; a user with a per-server
-  // grant may open the page without it.
+  // The catalogue is only served with the mcp_servers permission; the menu entry needs it too,
+  // so this guard only matters if the screen is opened some other way.
   const { data: toolsData, error: toolsError } = useMcpGetToolsQuery(undefined, {
     skip: !isAllowed(UserPermission.McpServers)
   })
