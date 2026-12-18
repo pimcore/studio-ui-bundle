@@ -32,6 +32,7 @@ import { useSettings } from '@Pimcore/modules/element/listing/abstract/settings/
 import { useDynamicTypeResolver } from '@Pimcore/modules/element/dynamic-types/resolver/hooks/use-dynamic-type-resolver'
 import { useRefreshGrid } from '@Pimcore/modules/element/actions/refresh-grid/use-refresh-grid'
 import { shouldIncludeColumnItem } from './utils/dropdown-filter'
+import { type BatchEditFormValues, buildMetadataPatches } from './utils/build-metadata-patches'
 import { AssetBatchEditJob } from '@Pimcore/modules/execution-engine/jobs/batch-edit/asset-batch-edit-job'
 import { AssetFolderBatchEditJob } from '@Pimcore/modules/execution-engine/jobs/batch-edit/asset-folder-batch-edit-job'
 import { container } from '@Pimcore/app/depency-injection'
@@ -99,17 +100,8 @@ export const BatchEditModal = ({ batchEditModalOpen, setBatchEditModalOpen }: Ba
     setBatchEditModalOpen(false)
   }
 
-  const onFormFinish = async (values: any): Promise<void> => {
-    const patches = batchEdits.map((batchEdit) => {
-      const data = values[batchEdit.rowId]?.[batchEdit.key]
-
-      return {
-        name: batchEdit.key,
-        language: batchEdit.locale ?? null,
-        data,
-        type: batchEdit.type
-      }
-    })
+  const onFormFinish = async (values: BatchEditFormValues): Promise<void> => {
+    const patches = buildMetadataPatches(batchEdits, values)
 
     const filters = getArgs()?.body?.filters ?? {}
     delete filters.page
