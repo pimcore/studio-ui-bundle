@@ -50,8 +50,13 @@ export const useDebouncedFormChange = (
   const onFormChangeRef = useRef(onFormChange)
   useLayoutEffect(() => { onFormChangeRef.current = onFormChange }, [onFormChange])
 
+  // Changes of all calls within one debounce window, so no field edit is dropped
+  const pendingChangesRef = useRef<Record<string, any>>({})
+
   const debouncedChangeRef = useRef(
-    debounce((changedValues: Record<string, any>, allValues: Record<string, any>) => {
+    debounce((allValues: Record<string, any>) => {
+      const changedValues = pendingChangesRef.current
+      pendingChangesRef.current = {}
       onFormChangeRef.current(changedValues, allValues)
     }, delay)
   )
@@ -78,7 +83,8 @@ export const useDebouncedFormChange = (
     }
 
     if (Object.keys(debouncedChanges).length > 0) {
-      debouncedChangeRef.current(debouncedChanges, allValues)
+      Object.assign(pendingChangesRef.current, debouncedChanges)
+      debouncedChangeRef.current(allValues)
     }
   }, [onFormChange, immediateFields])
 
