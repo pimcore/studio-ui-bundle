@@ -141,7 +141,8 @@ export const GDPRDataExtractorContainer = (): React.JSX.Element => {
         gap={ 'extra-small' }
         padded
         padding={ {
-          x: 'extra-small',
+          left: 'small',
+          right: 'extra-small',
           y: 'extra-small'
         } }
       >

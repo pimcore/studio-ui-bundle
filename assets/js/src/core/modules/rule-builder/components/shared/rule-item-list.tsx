@@ -13,6 +13,7 @@ import { DndContext, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext } from '@dnd-kit/sortable'
 import { Flex } from '@Pimcore/components/flex/flex'
 import { Box } from '@Pimcore/components/box/box'
+import { Text } from '@Pimcore/components/text/text'
 import ErrorBoundary from '@Pimcore/modules/app/error-boundary/error-boundary'
 import { useRuleItemDragDrop } from './hooks/use-rule-item-drag-drop'
 import type { RuleItem } from '@Pimcore/modules/rule-builder/types/rule-item.types'
@@ -25,10 +26,12 @@ export interface RuleItemListProps<T extends RuleItem, P = any> {
   renderAddButton: (disabled: boolean) => React.ReactNode
   Provider: React.ComponentType<P>
   providerProps: P
+  emptyStateTitle?: string
+  emptyStateDescription?: string
 }
 
 export function RuleItemList<T extends RuleItem, P = any> (props: RuleItemListProps<T, P>): React.JSX.Element {
-  const { value = [], disabled = false, onChange, renderItem, renderAddButton, Provider, providerProps } = props
+  const { value = [], disabled = false, onChange, renderItem, renderAddButton, Provider, providerProps, emptyStateTitle, emptyStateDescription } = props
   const { strategy, ...dndConfig } = useRuleItemDragDrop()
 
   const handleDragEnd = (event: DragEndEvent): void => {
@@ -53,14 +56,21 @@ export function RuleItemList<T extends RuleItem, P = any> (props: RuleItemListPr
     return (
       <ErrorBoundary>
         <Provider { ...providerProps }>
-          <Box padding={ { y: 'extra-small' } }>
-            <Flex
-              align="center"
-              justify="flex-start"
-            >
-              {renderAddButton(disabled)}
-            </Flex>
-          </Box>
+          <Flex
+            align="center"
+            gap="small"
+            justify="center"
+            style={ { padding: '32px 16px' } }
+            vertical
+          >
+            {emptyStateTitle !== undefined && (
+              <Text strong>{ emptyStateTitle }</Text>
+            )}
+            {renderAddButton(disabled)}
+            {emptyStateDescription !== undefined && (
+              <Text type="secondary">{ emptyStateDescription }</Text>
+            )}
+          </Flex>
         </Provider>
       </ErrorBoundary>
     )

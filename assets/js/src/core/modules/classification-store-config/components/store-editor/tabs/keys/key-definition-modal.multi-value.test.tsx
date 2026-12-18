@@ -108,8 +108,11 @@ jest.mock('@Pimcore/modules/app/error-handler', () => ({
   ApiError: class ApiError extends Error {}
 }))
 
+// the option labels are stubbed out above, so the dialog never triggers this; it only has to exist
+const mockOptionLabelUpdate = jest.fn()
 jest.mock('@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced', () => ({
-  useClassificationStoreConfigurationKeyUpdateMutation: () => [updateKey, { isLoading: false }]
+  useClassificationStoreConfigurationKeyUpdateMutation: () => [updateKey, { isLoading: false }],
+  useClassificationStoreOptionLabelUpdateMutation: () => [mockOptionLabelUpdate, { isLoading: false }]
 }))
 
 jest.mock('@Pimcore/components/modal/form-modal/hooks/use-form-modal', () => ({

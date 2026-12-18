@@ -3181,7 +3181,9 @@ system-settings.update.success: Impostazioni di sistema aggiornate con successo
 rule-condition.operator.and: AND
 rule-condition.operator.or: OR
 rule-condition.operator.and-not: AND NOT
-rule-condition.add-condition: Aggiungi condizione
+rule-condition.add-condition: Nuova condizione
+rule-condition.empty-title: Inizia con una nuova condizione
+rule-condition.empty-description: Aggiungi una condizione per filtrare quando deve applicarsi questa regola
 rule-condition.move-up: Sposta su
 rule-condition.move-down: Sposta giù
 rule-condition.remove: Rimuovi
@@ -3190,11 +3192,16 @@ rule-condition.bracket.toggle-right: Attiva/disattiva parentesi destra
 rule-condition.validation.brackets-closing-without-opening: "Parentesi chiusa ')' trovata senza una corrispondente parentesi aperta '('"
 rule-condition.validation.brackets-missing-closing: "Parentesi aperta '(' trovata senza una corrispondente parentesi chiusa ')'"
 rule-condition.validation.brackets-invalid: Le parentesi non sono bilanciate correttamente
-rule-builder.add-action: Aggiungi azione
-rule-builder.add-trigger: Aggiungi trigger
+rule-builder.add-action: Nuova azione
+rule-builder.add-trigger: Nuovo trigger
+rule-builder.triggers.empty-title: Inizia con un nuovo trigger
+rule-builder.triggers.empty-description: Aggiungi un trigger per definire quando questa regola deve essere eseguita
+rule-builder.actions.empty-title: Inizia con una nuova azione
+rule-builder.actions.empty-description: Aggiungi un'azione per definire cosa deve accadere quando questa regola viene attivata
 rule-builder.move-up: Sposta su
 rule-builder.move-down: Sposta giù
 rule-builder.remove: Rimuovi
+rule-builder.inactive: Inattivo
 document-restrictions: Restrizioni documento
 asset-restrictions: Restrizioni asset
 object-restrictions: Restrizioni oggetto

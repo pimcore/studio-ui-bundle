@@ -186,6 +186,15 @@ export const LabelsGrid = ({
 
       setEdits((previous) => withLabel(previous, entityId, language, field, text))
       messageApi.success(t('classification-store.labels-saved'))
+
+      // Only once nothing is queued behind this write: a later one has already been built from
+      // this pair, and dropping it now would send that field back as it was. With nothing behind
+      // it the server holds the pair, so the next write must read it again rather than carry this
+      // one forward past a refresh.
+      if (queue.current.get(slot) === send) {
+        pending.current.delete(slot)
+        queue.current.delete(slot)
+      }
     })
 
     queue.current.set(slot, send)
