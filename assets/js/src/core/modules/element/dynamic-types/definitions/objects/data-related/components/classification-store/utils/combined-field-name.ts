@@ -30,3 +30,9 @@ export const getKeyCombinedFieldNameParent = (classificationStoreName: string, g
 export const getKeyFieldPathParent = (classificationStoreName: string, groupId: number | string): Array<string | number> => {
   return [classificationStoreName, groupId]
 }
+
+/** Both parents of the keys of a group, named as the CombinedFieldNameProvider takes them. */
+export const getKeyNameParents = (classificationStoreName: string, groupId: number | string): { combinedFieldNameParent: string[], fieldPathParent: Array<string | number> } => ({
+  combinedFieldNameParent: getKeyCombinedFieldNameParent(classificationStoreName, groupId),
+  fieldPathParent: getKeyFieldPathParent(classificationStoreName, groupId)
+})
