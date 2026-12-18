@@ -44,7 +44,10 @@ const TabTitleOuterContainerInner = ({ node }: TabTitleOuterContainerProps): Rea
     const unsubscribe = store.subscribe(checkModified)
     // Periodic fallback for isModified implementations that read from
     // non-Redux state (e.g. module-level variables in external bundles).
-    const intervalId = setInterval(checkModified, 2000)
+    // Kept short so the close confirmation cannot be bypassed by clicking
+    // close right after a change — the Popconfirm vs plain close button
+    // decision is made at render time based on the modified prop.
+    const intervalId = setInterval(checkModified, 300)
 
     return () => {
       unsubscribe()
