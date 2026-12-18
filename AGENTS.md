@@ -9,6 +9,9 @@ Verify behaviour against the target branch, callers, tests and configuration.
 
 ### Findings
 
+- When the PR description explicitly closes an issue, compare the issue’s
+  requested outcome with the diff. Report a verified mismatch once in the
+  review summary. Leave ordinary mentions and inaccessible issues unscored.
 - Lead with regressions introduced by the change. Anchor each finding to
   the smallest relevant changed range. Give the actor, input or sequence,
   expected and actual result, impact and a concrete correction. Check the
@@ -46,6 +49,16 @@ Verify behaviour against the target branch, callers, tests and configuration.
 
 ### Behaviour and compatibility
 
+- When a write restriction changes, trace update and patch through each
+  affected nested adapter. For replacement objects, check what happens to
+  existing protected values when submitted unchanged, changed or omitted.
+  Verify that editable siblings still save. Require preservation only where
+  the operation retains the same item and the contract requires it.
+- When public documentation names a key supplied through a constant, resolve
+  its value in the supported dependency versions and check when it is
+  populated. If multiple sources write the same key, trace which value reaches
+  the consumer when both are set and when one is absent. Report a mismatch
+  only for a verified execution path.
 - Trace the user action through the owning component, hook, service or
   registry to the request, stored value and next read. Check alternate entry
   points such as tree, grid, context menu, keyboard, drop zone and deep link.
@@ -106,6 +119,10 @@ Verify behaviour against the target branch, callers, tests and configuration.
 
 ### React, TypeScript and Studio state
 
+- When cached state controls a destructive action, check whether the
+  underlying value can change before the next refresh. Exercise the action
+  immediately after such a change. Flag stale decisions only when a supported
+  state source can bypass the refresh and the action lacks a final check.
 - Preserve hook order and effect dependencies. Trace subscriptions, timers,
   object URLs and pending requests across remount, tab reuse, cancellation
   and unmount. Test an older response arriving after a selection change.
