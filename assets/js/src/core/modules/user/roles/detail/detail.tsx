@@ -75,7 +75,10 @@ const Detail = ({ onCloneRole, onRemoveRole, ...props }: IDetailProps): React.JS
       label: t('roles.clone-item.label'),
       onOk: async (value: string) => {
         const data = await cloneRole({ id: activeId, name: value })
-        onCloneRole(data, role?.parentId ?? 0)
+
+        if (data !== undefined) {
+          onCloneRole(data, role?.parentId ?? 0)
+        }
       }
     })
   }

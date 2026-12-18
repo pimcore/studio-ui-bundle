@@ -162,6 +162,34 @@ export const optionLabelWrites = (
   return writes
 }
 
+/**
+ * The stored rows with the writes applied earlier in the same editing round laid over them: what
+ * the key will hold once those writes are saved.
+ *
+ * The editor is reopened on this rather than on the stored rows alone. Its writes are held by the
+ * key definition dialog until the key itself is saved, so the server still answers without them -
+ * and seeding from that answer would show the round's own work as lost and drop it on the next
+ * apply. An empty label is the removal, so it takes the row out rather than storing a blank.
+ */
+export const withPendingWrites = (
+  loaded: ClassificationStoreOptionLabelDetail[],
+  pending: ClassificationStoreOptionLabelWrite[]
+): ClassificationStoreOptionLabelDetail[] => {
+  const rows = new Map<string, ClassificationStoreOptionLabelDetail>()
+
+  loaded.forEach((detail) => { rows.set(address(detail.optionValue, detail.language), detail) })
+
+  pending.forEach((write) => {
+    const key = address(write.optionValue, write.language)
+    const label = (write.label ?? '').trim()
+
+    if (label === '') rows.delete(key)
+    else rows.set(key, { optionValue: write.optionValue, language: write.language, label })
+  })
+
+  return [...rows.values()]
+}
+
 /** Whether the draft still says what the key stores. */
 export const hasOptionLabelChanges = (
   draft: OptionLabelDraft,

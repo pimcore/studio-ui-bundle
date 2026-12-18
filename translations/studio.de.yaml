@@ -37,6 +37,7 @@ error.error_login_token_no_user_password: Für diesen Benutzer kann kein Anmelde
 error.error_invitation_as_admin_non_admin_user: Nur Admin-Benutzer können eine Einladung an einen Admin-Benutzer senden
 error.error_invitation_no_email: Eine Einladung kann nicht gesendet werden, da der Benutzer keine gültige E-Mail-Adresse hat
 error.error_invitation_user_inactive: An einen inaktiven Benutzer kann keine Einladung gesendet werden
+error.error_invitation_no_main_domain: Eine Einladung kann nicht versendet werden, da keine Hauptdomain in den Systemeinstellungen festgelegt ist
 error.syntax_error: Syntaxfehler
 validation.mandatory: "{{field}} ist ein Pflichtfeld"
 validation.regex_mismatch: "{{field}} entspricht nicht dem erforderlichen Muster {{regex}}"
@@ -3182,7 +3183,9 @@ system-settings.update.success: Systemeinstellungen erfolgreich aktualisiert
 rule-condition.operator.and: UND
 rule-condition.operator.or: ODER
 rule-condition.operator.and-not: UND NICHT
-rule-condition.add-condition: Bedingung hinzufügen
+rule-condition.add-condition: Neue Bedingung
+rule-condition.empty-title: Beginne mit einer neuen Bedingung
+rule-condition.empty-description: Füge eine Bedingung hinzu, um zu filtern, wann diese Regel gelten soll
 rule-condition.move-up: Nach oben
 rule-condition.move-down: Nach unten
 rule-condition.remove: Entfernen
@@ -3191,11 +3194,16 @@ rule-condition.bracket.toggle-right: Rechte Klammer umschalten
 rule-condition.validation.brackets-closing-without-opening: "Schließende Klammer ')' ohne passende öffnende Klammer '(' gefunden"
 rule-condition.validation.brackets-missing-closing: "Öffnende Klammer '(' ohne passende schließende Klammer ')' gefunden"
 rule-condition.validation.brackets-invalid: Klammern sind nicht korrekt ausbalanciert
-rule-builder.add-action: Aktion hinzufügen
-rule-builder.add-trigger: Trigger hinzufügen
+rule-builder.add-action: Neue Aktion
+rule-builder.add-trigger: Neuer Trigger
+rule-builder.triggers.empty-title: Beginne mit einem neuen Trigger
+rule-builder.triggers.empty-description: Füge einen Trigger hinzu, der definiert, wann diese Regel ausgeführt werden soll
+rule-builder.actions.empty-title: Beginne mit einer neuen Aktion
+rule-builder.actions.empty-description: Füge eine Aktion hinzu, die definiert, was passieren soll, wenn diese Regel ausgelöst wird
 rule-builder.move-up: Nach oben
 rule-builder.move-down: Nach unten
 rule-builder.remove: Entfernen
+rule-builder.inactive: Inaktiv
 document-restrictions: Dokumentbeschränkungen
 asset-restrictions: Asset-Beschränkungen
 object-restrictions: Objektbeschränkungen

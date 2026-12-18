@@ -37,6 +37,7 @@ error.error_login_token_no_user_password: No se puede generar un enlace de inici
 error.error_invitation_as_admin_non_admin_user: Solo los usuarios administradores pueden enviar una invitación a un usuario administrador
 error.error_invitation_no_email: No se puede enviar una invitación porque el usuario no tiene una dirección de correo electrónico válida
 error.error_invitation_user_inactive: No se puede enviar una invitación a un usuario inactivo
+error.error_invitation_no_main_domain: No se puede enviar una invitación porque no hay un dominio principal configurado en los ajustes del sistema
 error.syntax_error: Error de sintaxis
 validation.mandatory: "{{field}} es obligatorio"
 validation.regex_mismatch: "{{field}} no coincide con el patrón requerido {{regex}}"
@@ -3182,7 +3183,9 @@ system-settings.update.success: Configuración del sistema actualizada con éxit
 rule-condition.operator.and: AND
 rule-condition.operator.or: OR
 rule-condition.operator.and-not: AND NOT
-rule-condition.add-condition: Añadir condición
+rule-condition.add-condition: Nueva condición
+rule-condition.empty-title: Empieza con una nueva condición
+rule-condition.empty-description: Añade una condición para filtrar cuándo debe aplicarse esta regla
 rule-condition.move-up: Mover arriba
 rule-condition.move-down: Mover abajo
 rule-condition.remove: Eliminar
@@ -3191,11 +3194,16 @@ rule-condition.bracket.toggle-right: Alternar paréntesis derecho
 rule-condition.validation.brackets-closing-without-opening: "Se encontró un paréntesis de cierre ')' sin un paréntesis de apertura '(' correspondiente"
 rule-condition.validation.brackets-missing-closing: "Se encontró un paréntesis de apertura '(' sin un paréntesis de cierre ')' correspondiente"
 rule-condition.validation.brackets-invalid: Los paréntesis no están correctamente equilibrados
-rule-builder.add-action: Añadir acción
-rule-builder.add-trigger: Añadir disparador
+rule-builder.add-action: Nueva acción
+rule-builder.add-trigger: Nuevo disparador
+rule-builder.triggers.empty-title: Empieza con un nuevo disparador
+rule-builder.triggers.empty-description: Añade un disparador para definir cuándo debe ejecutarse esta regla
+rule-builder.actions.empty-title: Empieza con una nueva acción
+rule-builder.actions.empty-description: Añade una acción para definir qué debe ocurrir cuando se active esta regla
 rule-builder.move-up: Mover arriba
 rule-builder.move-down: Mover abajo
 rule-builder.remove: Eliminar
+rule-builder.inactive: Inactivo
 document-restrictions: Restricciones de documento
 asset-restrictions: Restricciones de asset
 object-restrictions: Restricciones de objeto

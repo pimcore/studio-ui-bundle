@@ -37,6 +37,7 @@ error.error_login_token_no_user_password: Det kan ikke genereres en påloggingsl
 error.error_invitation_as_admin_non_admin_user: Bare admin-brukere kan sende en invitasjon til en admin-bruker
 error.error_invitation_no_email: Det kan ikke sendes en invitasjon fordi brukeren ikke har en gyldig e-postadresse
 error.error_invitation_user_inactive: Det kan ikke sendes en invitasjon til en inaktiv bruker
+error.error_invitation_no_main_domain: En invitasjon kan ikke sendes fordi ingen hoveddomene er angitt i systeminnstillingene
 error.syntax_error: Syntaksfeil
 validation.mandatory: "{{field}} er obligatorisk"
 validation.regex_mismatch: "{{field}} samsvarer ikke med det påkrevde mønsteret {{regex}}"
@@ -3182,7 +3183,9 @@ system-settings.update.success: Systeminnstillinger oppdatert
 rule-condition.operator.and: AND
 rule-condition.operator.or: OR
 rule-condition.operator.and-not: AND NOT
-rule-condition.add-condition: Legg til betingelse
+rule-condition.add-condition: Ny betingelse
+rule-condition.empty-title: Start med en ny betingelse
+rule-condition.empty-description: Legg til en betingelse for å filtrere når denne regelen skal gjelde
 rule-condition.move-up: Flytt opp
 rule-condition.move-down: Flytt ned
 rule-condition.remove: Fjern
@@ -3191,11 +3194,16 @@ rule-condition.bracket.toggle-right: Slå av/på høyre parentes
 rule-condition.validation.brackets-closing-without-opening: "Lukkende parentes ')' funnet uten matchende åpningsparentes '('"
 rule-condition.validation.brackets-missing-closing: "Åpningsparentes '(' funnet uten matchende lukkende parentes ')'"
 rule-condition.validation.brackets-invalid: Parenteser er ikke riktig balansert
-rule-builder.add-action: Legg til handling
-rule-builder.add-trigger: Legg til utløser
+rule-builder.add-action: Ny handling
+rule-builder.add-trigger: Ny utløser
+rule-builder.triggers.empty-title: Start med en ny utløser
+rule-builder.triggers.empty-description: Legg til en utløser for å definere når denne regelen skal kjøres
+rule-builder.actions.empty-title: Start med en ny handling
+rule-builder.actions.empty-description: Legg til en handling for å definere hva som skal skje når denne regelen utløses
 rule-builder.move-up: Flytt opp
 rule-builder.move-down: Flytt ned
 rule-builder.remove: Fjern
+rule-builder.inactive: Inaktiv
 document-restrictions: Dokumentbegrensninger
 asset-restrictions: Ressursbegrensninger
 object-restrictions: Objektbegrensninger

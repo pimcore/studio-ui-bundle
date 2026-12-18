@@ -459,7 +459,7 @@ export const KeysTab = ({ storeId }: IKeysTabProps): React.JSX.Element => {
           size: 220,
           meta: {
             autoWidth: true,
-            tooltip: (row: KeyRow) => row.identifier ?? undefined
+            tooltip: (row: KeyRow) => row.identifier ?? null
           }
         })]
       : []),
