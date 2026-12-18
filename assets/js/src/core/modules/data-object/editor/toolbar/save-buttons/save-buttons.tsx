@@ -21,6 +21,8 @@ import trackError, { ApiError } from '@Pimcore/modules/app/error-handler'
 import { useDeleteDraft } from '@Pimcore/modules/element/actions/delete-draft/use-delete-draft'
 import { SaveTaskType, useSave } from '@Pimcore/modules/data-object/actions/save/use-save'
 import { DataObjectContext } from '@Pimcore/modules/data-object/data-object-provider'
+import { useDataObjectGetLayoutByIdQuery } from '@Pimcore/modules/data-object/data-object-api-slice-enhanced'
+import { withTranslatedValidationMessage } from '@Pimcore/modules/data-object/utils/validation-error-message'
 import {
   useEditFormContext
 } from '@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edit/providers/edit-form-provider/edit-form-provider'
@@ -45,6 +47,7 @@ export const EditorToolbarSaveButtons = (): React.JSX.Element => {
   const { id } = useContext(DataObjectContext)
   const { dataObject, removeTrackedChanges, publishDraft } = useDataObjectDraft(id)
   const { save: saveDataObject, isLoading, isSuccess, isError, error } = useSave()
+  const { data: layoutData } = useDataObjectGetLayoutByIdQuery({ id })
   const { isAutoSaveLoading, runningTask, runningTaskRef } = useSaveContext()
   const {
     saveSchedules,
@@ -75,7 +78,9 @@ export const EditorToolbarSaveButtons = (): React.JSX.Element => {
 
   useEffect(() => {
     if (isError && !isNil(error)) {
-      trackError(new ApiError(error))
+      // a field validation message is composed on the server from the technical field names —
+      // rephrase the known patterns with the display titles in the language of the user
+      trackError(new ApiError(withTranslatedValidationMessage(error, layoutData, t)))
     } else if (isSchedulesError && !isNil(schedulesError)) {
       trackError(new ApiError(schedulesError))
     }
