@@ -9,7 +9,7 @@
  */
 
 import { Box, IconButton, OperationalGrid, Space } from '@sdk/components'
-import { type ColumnDef, createColumnHelper } from '@tanstack/react-table'
+import { type ColumnDef, createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import React, { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { message } from 'antd'

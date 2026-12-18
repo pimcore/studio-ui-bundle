@@ -29,7 +29,7 @@ export interface CreateHostOptions {
    * side-effect-free installer, so the graph is bound exactly once. Do NOT reach for
    * `@Pimcore/app/config/services`: that is the admin bootstrap entry and installs the
    * graph on import, which would double-bind every identifier when the installer runs
-   * again, leaving container.get() throwing "Ambiguous match found".
+   * again, leaving container.get() throwing an "Ambiguous bindings" error.
    */
   installServices?: (container: Container) => void
 }

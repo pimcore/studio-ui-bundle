@@ -11,7 +11,7 @@
 import React, { useState } from 'react'
 import { type Meta } from '@storybook/react'
 import { OperationalGrid, type OperationalGridProps } from './operational-grid'
-import { createColumnHelper, type RowSelectionState, type ColumnDef } from '@tanstack/react-table'
+import { type ColumnDef, createColumnHelper, type RowSelectionState } from '@Pimcore/components/grid/grid-table'
 import { DefaultCell } from '../grid/columns/default-cell'
 import { Space } from 'antd'
 import { IconButton } from '../icon-button/icon-button'

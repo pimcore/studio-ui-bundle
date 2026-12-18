@@ -10,7 +10,7 @@
 
 import React, { useState } from 'react'
 import { type Meta } from '@storybook/react'
-import { createColumnHelper } from '@tanstack/react-table'
+import { type ColumnDef, createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import { type GridProps } from '@Pimcore/types/components/types'
 import { GridContentRenderer } from './grid-content-renderer'
 import { Grid } from '../grid/grid'
@@ -61,7 +61,7 @@ const data: User[] = [
 
 const columnHelper = createColumnHelper<User>()
 
-const columns = [
+const columns: Array<ColumnDef<User, any>> = [
   columnHelper.accessor('firstname', {}),
   columnHelper.accessor('lastname', {
     cell: info => <b><DefaultCell { ...info } /></b>

@@ -11,7 +11,7 @@
 import { ImageView } from '@Pimcore/components/grid/columns/views/image/image-view'
 import { type Asset } from '@Pimcore/modules/asset/asset-api-slice-enhanced'
 import { useAssetHelper } from '@Pimcore/modules/asset/hooks/use-asset-helper'
-import { type CellContext } from '@tanstack/react-table'
+import type { CellContext } from '@Pimcore/components/grid/grid-table'
 import React from 'react'
 import { Icon } from '@Pimcore/components/icon/icon'
 import {

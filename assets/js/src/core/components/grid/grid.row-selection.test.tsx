@@ -10,7 +10,8 @@
 
 import React, { useState } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { type ColumnDef, type RowSelectionState, type SortingState } from '@tanstack/react-table'
+import { type SortingState } from '@tanstack/react-table'
+import type { RowSelectionState, ColumnDef } from '@Pimcore/components/grid/grid-table'
 import { Grid } from './grid'
 
 // antd-style is untranspiled ESM — every `.styles.ts` in the render tree goes through this

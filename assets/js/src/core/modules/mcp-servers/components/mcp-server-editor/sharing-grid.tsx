@@ -11,7 +11,7 @@
 import React, { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isNil } from 'lodash'
-import { createColumnHelper } from '@tanstack/react-table'
+import { createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import { Flex } from '@Pimcore/components/flex/flex'
 import { Text } from '@Pimcore/components/text/text'
 import { Select } from '@Pimcore/components/select/select'

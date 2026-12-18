@@ -10,7 +10,7 @@
 
 import type { Meta, StoryObj } from '@storybook/react'
 import React, { useState } from 'react'
-import { type RowSelectionState } from '@tanstack/react-table'
+import type { RowSelectionState } from '@Pimcore/components/grid/grid-table'
 import { Button } from '@Pimcore/components/button/button'
 import { ManyToManyRelation } from './many-to-many-relation'
 

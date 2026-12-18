@@ -11,7 +11,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { isEmpty } from 'lodash'
-import { type ColumnMeta, type IdentifiedColumnDef } from '@tanstack/react-table'
+import type { ColumnMeta, IdentifiedColumnDef } from '@Pimcore/components/grid/grid-table'
 import { Alert } from '@Pimcore/components/alert/alert'
 import { DefaultCell } from '@Pimcore/components/grid/columns/default-cell'
 import { useDynamicTypeResolver } from '@Pimcore/modules/element/dynamic-types/resolver/hooks/use-dynamic-type-resolver'

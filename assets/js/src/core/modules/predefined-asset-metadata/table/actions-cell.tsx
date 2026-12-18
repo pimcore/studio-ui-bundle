@@ -9,7 +9,7 @@
  */
 
 import React from 'react'
-import { type CellContext } from '@tanstack/react-table'
+import type { CellContext } from '@Pimcore/components/grid/grid-table'
 import { type PredefinedMetadata } from '@Pimcore/modules/asset/editor/shared-tab-manager/tabs/custom-metadata/metadata-api-slice-enhanced'
 import { Flex, IconButton } from '@sdk/components'
 import { type PredefinedAssetMetadataRow, usePredefinedAssetMetadata } from '../hooks/use-predefined-asset-metadata'

@@ -10,7 +10,7 @@
 
 import { useEffect, useMemo } from 'react'
 import { find, get, isEmpty, isEqual, isNil, isNull, isObject, uniq } from 'lodash'
-import { type RowSelectionState } from '@tanstack/react-table'
+import type { RowSelectionState } from '@Pimcore/components/grid/grid-table'
 import { type ElementType, elementTypes } from '@Pimcore/types/enums/element/element-type'
 import { isEmptyValue } from '@Pimcore/utils/type-utils'
 import { useGlobalDataObjectContext } from '@Pimcore/modules/data-object/hooks/use-global-data-object-context'

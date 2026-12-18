@@ -10,7 +10,7 @@
 
 import { Grid } from '@Pimcore/components/grid/grid'
 import { useClassFieldCollectionGetUsagesQuery } from '@Pimcore/modules/class-definition/class-definition-slice-enhanced'
-import { type ColumnDef, createColumnHelper } from '@tanstack/react-table'
+import { type ColumnDef, createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import React, { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FieldCollectionUsageData } from '@Pimcore/modules/class-definition/class-definition-slice.gen'

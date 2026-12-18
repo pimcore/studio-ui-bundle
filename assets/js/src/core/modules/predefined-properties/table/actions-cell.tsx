@@ -9,7 +9,7 @@
  */
 
 import React from 'react'
-import { type CellContext } from '@tanstack/react-table'
+import type { CellContext } from '@Pimcore/components/grid/grid-table'
 import { type PredefinedProperty } from '@Pimcore/modules/element/editor/shared-tab-manager/tabs/properties/properties-api-slice-enhanced'
 import { IconButton } from '@sdk/components'
 import { type PredefinedPropertyRow, usePredefinedProperty } from '../hooks/use-predefined-property'

@@ -10,7 +10,8 @@
 
 import React from 'react'
 import { render } from '@testing-library/react'
-import { type ColumnDef, getCoreRowModel, useReactTable } from '@tanstack/react-table'
+import { useTable } from '@tanstack/react-table'
+import { type ColumnDef, gridFeatures } from '@Pimcore/components/grid/grid-table'
 import { GridRow } from './grid-row'
 
 jest.mock('@dnd-kit/sortable', () => ({
@@ -51,10 +52,10 @@ interface RowHarnessProps {
 
 // Mirrors what Grid does: the table state changes on a resize while the row object stays the same.
 const RowHarness = ({ columnSizing, enableRowVirtualizer }: RowHarnessProps): React.JSX.Element => {
-  const table = useReactTable({
+  const table = useTable({
+    features: gridFeatures,
     data,
     columns,
-    getCoreRowModel: getCoreRowModel(),
     state: { columnSizing }
   })
 

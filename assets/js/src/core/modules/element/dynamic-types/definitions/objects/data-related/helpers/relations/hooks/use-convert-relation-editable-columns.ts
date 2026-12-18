@@ -10,7 +10,7 @@
 
 import { useMemo } from 'react'
 import { type RelationColumnDefinition } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/advanced-many-to-many-object-relation/advanced-many-to-many-object-relation'
-import { type ColumnDef, type ColumnMeta, createColumnHelper } from '@tanstack/react-table'
+import { type ColumnDef, type ColumnMeta, createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import _ from 'lodash'
 import { useTranslation } from 'react-i18next'
 import { type OnUpdateCellDataEvent } from '@Pimcore/types/components/types'

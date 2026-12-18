@@ -11,7 +11,7 @@
 import React, { useEffect, useState } from 'react'
 import { isUndefined } from 'lodash'
 import { Grid } from '@Pimcore/components/grid/grid'
-import { createColumnHelper } from '@tanstack/react-table'
+import { createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import { useTranslation } from 'react-i18next'
 import { useStyles } from './table.styles'
 import { useElementDraft } from '@Pimcore/modules/element/hooks/use-element-draft'

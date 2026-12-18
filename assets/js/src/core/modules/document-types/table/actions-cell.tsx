@@ -9,7 +9,7 @@
  */
 
 import React from 'react'
-import { type CellContext } from '@tanstack/react-table'
+import type { CellContext } from '@Pimcore/components/grid/grid-table'
 import { IconButton } from '@sdk/components'
 import { type DocumentTypeRow, useDocumentType } from '../hooks/use-document-type'
 import { type DocumentTypeWithActions } from './table'

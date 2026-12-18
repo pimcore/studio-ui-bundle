@@ -9,7 +9,7 @@
  */
 
 import { getDefaultGridColumnWidthFromDynamicObjectType } from '@Pimcore/modules/element/dynamic-types/utils/column-helper'
-import { type ColumnMeta } from '@tanstack/react-table'
+import type { ColumnMeta } from '@Pimcore/components/grid/grid-table'
 import { injectable } from 'inversify'
 import React, { type ReactElement } from 'react'
 import { DataObjectAdapterCell } from '../../components/data-object-adapter/data-object-adapter-cell'

@@ -9,7 +9,7 @@
  */
 
 import React from 'react'
-import { type AccessorKeyColumnDef, type CellContext, createColumnHelper } from '@tanstack/react-table'
+import { type AccessorKeyColumnDef, type CellContext, createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import { useTranslation } from 'react-i18next'
 import { COLUMN_KEYS } from '@Pimcore/modules/reports/reports-editor/components/report-configuration/components/column-configuration/constants'
 import { DefaultCell, type DefaultCellProps } from '@Pimcore/components/grid/columns/default-cell'

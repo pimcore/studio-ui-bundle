@@ -10,7 +10,8 @@
 
 import React, { useMemo, useState } from 'react'
 import { Grid } from '@Pimcore/components/grid/grid'
-import { createColumnHelper, type SortingState } from '@tanstack/react-table'
+import { type SortingState } from '@tanstack/react-table'
+import { createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import { useTranslation } from 'react-i18next'
 import { type QuantityValueUnit } from '@Pimcore/modules/data-object/unit-slice-enhanced'
 import { type QuantityValueUnitRow, useQuantityValueUnit } from '../hooks/use-quantity-value-unit'

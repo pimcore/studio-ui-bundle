@@ -8,7 +8,8 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import type { AccessorFnColumnDef, ColumnDef, RowSelectionState, SortingState, TableOptions } from '@tanstack/react-table'
+import type { SortingState } from '@tanstack/react-table'
+import type { RowSelectionState, AccessorFnColumnDef, ColumnDef, TableOptions } from '@Pimcore/components/grid/grid-table'
 import { type GridCellReference, type GridContextMenuProps } from '@Pimcore/components/grid/grid'
 import { type ElementType } from 'react'
 import type React from 'react'

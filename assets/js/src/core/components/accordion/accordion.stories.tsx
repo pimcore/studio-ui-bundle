@@ -14,7 +14,7 @@ import { type CollapseProps } from 'antd'
 import React from 'react'
 import { Button } from '@Pimcore/components/button/button'
 import { Grid } from '@Pimcore/components/grid/grid'
-import { createColumnHelper } from '@tanstack/react-table'
+import { createColumnHelper } from '@Pimcore/components/grid/grid-table'
 
 const config: Meta = {
   title: 'Components/Layout/[Deprecated] Accordion',

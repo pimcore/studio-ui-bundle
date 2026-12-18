@@ -10,7 +10,7 @@
 
 import { isUndefined } from 'lodash'
 import React, { createContext, type ReactNode, useContext, useMemo, useState } from 'react'
-import { type RowSelectionState } from '@tanstack/react-table'
+import type { RowSelectionState } from '@Pimcore/components/grid/grid-table'
 
 export interface SelectedItemsContext {
   selectedRows: RowSelectionState

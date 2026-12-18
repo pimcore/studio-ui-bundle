@@ -20,7 +20,7 @@ import type {
   ManyToManyRelationValue,
   ManyToManyRelationValueItem
 } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/many-to-many-relation/hooks/use-value'
-import type { ColumnDef } from '@tanstack/react-table'
+import type { ColumnDef } from '@Pimcore/components/grid/grid-table'
 import _ from 'lodash'
 import { Alert } from '@Pimcore/components/alert/alert'
 import { useTranslation } from 'react-i18next'
