@@ -15,8 +15,11 @@ import { EditorToolbarWorkflowMenu } from './workflow-menu'
 
 // Factories, so the real components — and the antd ESM they pull in — are never loaded.
 jest.mock('@Pimcore/components/dropdown/dropdown', () => ({
-  Dropdown: ({ menu }: { menu: { items: Array<{ key: string, type: string, label?: React.ReactNode }> } }) => (
-    <div data-testid="dropdown">
+  Dropdown: ({ menu, disabled }: { menu: { items: Array<{ key: string, type: string, label?: React.ReactNode }> }, disabled?: boolean }) => (
+    <div
+      data-disabled={ disabled === true }
+      data-testid="dropdown"
+    >
       {menu.items.map((item) => (
         <div
           data-type={ item.type }
@@ -84,5 +87,16 @@ describe('EditorToolbarWorkflowMenu', () => {
     const types = Array.from(screen.getByTestId('dropdown').children).map((item) => item.getAttribute('data-type'))
 
     expect(types).toEqual(['group', 'divider', 'group'])
+  })
+
+  it('keeps the dropdown enabled while the workflow details are refetched', () => {
+    (useWorkflow as jest.Mock).mockReturnValue({
+      ...(useWorkflow as jest.Mock)(),
+      isFetchingWorkflowDetails: true
+    })
+
+    render(<EditorToolbarWorkflowMenu />)
+
+    expect(screen.getByTestId('dropdown')).toHaveAttribute('data-disabled', 'false')
   })
 })
