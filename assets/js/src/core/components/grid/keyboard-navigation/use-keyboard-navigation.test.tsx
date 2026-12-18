@@ -113,6 +113,40 @@ describe('handleEditModeTabNavigation', () => {
     expect(event.preventDefault).not.toHaveBeenCalled()
   })
 
+  it('ignores Tab from an editor rendered outside the cell (e.g. an edit modal portal)', () => {
+    // React bubbles the keydown of a portaled modal input through the cell, but the
+    // DOM target is outside it: native Tab must move between the modal's fields
+    const portal = document.createElement('div')
+    const modalInput = document.createElement('input')
+    portal.appendChild(modalInput)
+    document.body.appendChild(portal)
+    modalInput.focus()
+
+    const enterEditMode = jest.fn()
+    cell(2).addEventListener(GRID_CELL_ENTER_EDIT_MODE_EVENT, enterEditMode)
+
+    const event = { ...tabEvent(false), target: modalInput }
+    const handled = renderNavigation(table, 0).handleEditModeTabNavigation(asKeyboardEvent(event))
+
+    expect(handled).toBe(false)
+    expect(event.preventDefault).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(modalInput)
+    expect(enterEditMode).not.toHaveBeenCalled()
+
+    portal.remove()
+  })
+
+  it('handles Tab from an editor inside the cell', () => {
+    const editorInput = cell(0).querySelector('input')!
+    editorInput.focus()
+
+    const event = { ...tabEvent(false), target: editorInput }
+    const handled = renderNavigation(table, 0).handleEditModeTabNavigation(asKeyboardEvent(event))
+
+    expect(handled).toBe(true)
+    expect(document.activeElement).toBe(cell(2))
+  })
+
   it('keeps the default Tab behavior when the target cell is not in the DOM (virtualized out)', () => {
     cell(2).remove()
 

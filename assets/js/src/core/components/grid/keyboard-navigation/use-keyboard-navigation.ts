@@ -30,6 +30,14 @@ export const useKeyboardNavigation = (props: DefaultCellProps): KeyboardNavigati
    * and put the next / previous editable cell of the row straight into edit mode.
    */
   function handleEditModeTabNavigation (event: KeyboardEvent): boolean {
+    const sourceCell = findCellElement(props.row.index, props.column.getIndex())
+
+    if (event.target instanceof Node && sourceCell !== null && !sourceCell.contains(event.target)) {
+      // the keydown bubbled through React from an editor rendered outside the cell
+      // (e.g. the edit modal portal): keep the native Tab between its fields
+      return false
+    }
+
     const targetColumn = findEditableColumnIndex(
       props.table.getAllColumns(),
       props.row.original,
