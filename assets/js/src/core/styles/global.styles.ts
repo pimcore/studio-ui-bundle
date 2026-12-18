@@ -23,9 +23,10 @@ export const GlobalStyles = createGlobalStyle`
   }
 
   /** MESSAGE **/
+  /* Keeps messages above the 48px bottom toolbar of the editors */
   .ant-message {
     position: absolute;
-    bottom: 20px !important;
+    bottom: 68px !important;
     top: unset !important;
   }
 
