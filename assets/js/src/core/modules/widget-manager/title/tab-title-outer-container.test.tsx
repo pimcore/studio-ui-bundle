@@ -112,7 +112,7 @@ describe('TabTitleOuterContainer', () => {
 
   it('skips isModified when widget has a custom titleComponent', () => {
     const isModified = jest.fn(() => true)
-    const titleComponent = () => <span data-testid="custom-title">custom</span>
+    const titleComponent = (): React.JSX.Element => <span data-testid="custom-title">custom</span>
     mockGetWidget.mockReturnValue({ name: 'test-widget', isModified, titleComponent })
 
     render(<TabTitleOuterContainer node={ fakeNode } />)
