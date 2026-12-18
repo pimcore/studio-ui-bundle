@@ -19,8 +19,10 @@ jest.mock('@sdk/app', () => ({
   store: { getState: () => ({}) }
 }))
 
+let memorizeTabs = true
+
 jest.mock('@Pimcore/modules/auth/user/user-slice', () => ({
-  selectCurrentUser: () => ({ id: 2 })
+  selectCurrentUser: () => ({ id: 2, memorizeTabs })
 }))
 
 jest.mock('@Pimcore/app/depency-injection', () => ({
@@ -64,18 +66,19 @@ describe('widget manager persistence', () => {
   beforeEach(() => {
     jest.useFakeTimers()
     jest.mocked(setLocalStorageItem).mockClear()
+    memorizeTabs = true
   })
 
   afterEach(() => {
     jest.useRealTimers()
   })
 
-  const openTab = (focus: boolean): void => {
+  const openTab = (focus: boolean, restored: boolean = true): void => {
     jest.mocked(isFocusMode).mockReturnValue(focus)
     const reducer = createWidgetManagerPersistedReducer(sliceReducer)
     const state = reducer(undefined, { type: 'init' })
 
-    reducer(state, { type: 'open', payload: layoutWith('change-request') })
+    reducer({ ...state, restored }, { type: 'open', payload: layoutWith('change-request') })
     jest.runAllTimers()
   }
 
@@ -85,6 +88,20 @@ describe('widget manager persistence', () => {
     expect(setLocalStorageItem).toHaveBeenCalledTimes(1)
     expect(jest.mocked(setLocalStorageItem).mock.calls[0][0]).toBe('widget_manager_inner_model_2')
     expect(jest.mocked(setLocalStorageItem).mock.calls[0][1]).toContain('change-request')
+  })
+
+  it('keeps the layout of the last memorized session when the user does not memorize the open tabs', () => {
+    memorizeTabs = false
+
+    openTab(false)
+
+    expect(setLocalStorageItem).not.toHaveBeenCalled()
+  })
+
+  it('does not save the layout before the workspace is restored', () => {
+    openTab(false, false)
+
+    expect(setLocalStorageItem).not.toHaveBeenCalled()
   })
 
   it('leaves the saved layout alone in the focus view', () => {

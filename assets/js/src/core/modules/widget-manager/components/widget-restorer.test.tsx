@@ -17,13 +17,14 @@ import { setWidgetManagerRestored, updateInnerModel } from '../widget-manager-sl
 import { WidgetRestorer } from './widget-restorer'
 
 const dispatch = jest.fn()
+let memorizeTabs = true
 
 jest.mock('@sdk/app', () => ({
   useAppDispatch: () => dispatch
 }))
 
 jest.mock('@Pimcore/modules/auth/hooks/use-user', () => ({
-  useUser: () => ({ id: 2 })
+  useUser: () => ({ id: 2, memorizeTabs })
 }))
 
 jest.mock('@Pimcore/app/depency-injection', () => ({
@@ -67,6 +68,7 @@ const savedLayout: IJsonModel = {
 describe('WidgetRestorer', () => {
   beforeEach(() => {
     dispatch.mockClear()
+    memorizeTabs = true
     jest.mocked(loadReduxState).mockReset().mockReturnValue(savedLayout)
   })
 
@@ -78,6 +80,17 @@ describe('WidgetRestorer', () => {
     await waitFor(() => { expect(dispatch).toHaveBeenCalledWith(setWidgetManagerRestored(true)) })
     expect(loadReduxState).toHaveBeenCalledWith('widget_manager_inner_model_2')
     expect(dispatch).toHaveBeenCalledWith(updateInnerModel(savedLayout))
+  })
+
+  it('starts with the default layout when the user does not memorize the open tabs', async () => {
+    jest.mocked(isFocusMode).mockReturnValue(false)
+    memorizeTabs = false
+
+    render(<WidgetRestorer />)
+
+    await waitFor(() => { expect(dispatch).toHaveBeenCalledWith(setWidgetManagerRestored(true)) })
+    expect(loadReduxState).not.toHaveBeenCalled()
+    expect(dispatch).toHaveBeenCalledTimes(1)
   })
 
   it('starts the focus view empty without reading the saved layout', async () => {
