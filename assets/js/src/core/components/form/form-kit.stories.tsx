@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import { type Meta, type StoryObj } from '@storybook/react/*'
+import { type Meta, type StoryObj } from '@storybook/react'
 import { FormKit } from './form-kit'
 import { ConfigLayout } from '../predefined-layouts/config/config-layout'
 import React, { useState } from 'react'

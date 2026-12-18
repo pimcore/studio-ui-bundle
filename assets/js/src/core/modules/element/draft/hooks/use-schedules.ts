@@ -8,8 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import type { ActionCreatorWithPayload, PayloadAction } from '@reduxjs/toolkit'
-import type { EntityAdapter, EntityState } from '@reduxjs/toolkit/src/entities/models'
+import type { ActionCreatorWithPayload, PayloadAction, EntityAdapter, EntityState } from '@reduxjs/toolkit'
 import { type Schedule as ApiSchedule } from '@Pimcore/modules/element/editor/shared-tab-manager/tabs/schedule/schedule-api-slice-enhanced'
 
 import { useAppDispatch } from '@sdk/app'

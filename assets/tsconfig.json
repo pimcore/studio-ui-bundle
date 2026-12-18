@@ -3,7 +3,7 @@
     "rootDir": "./js/",
     "module": "ESNext",
     "target": "ES2023",
-    "moduleResolution": "Node",
+    "moduleResolution": "Bundler",
     "types": ["reflect-metadata", "@types/webpack-env", "jest", "react", "react-dom", "node"],
     "baseUrl": "./js/",
     "paths": {
@@ -23,6 +23,12 @@
     "outDir": "./dist/build/types",
     "declarationDir": "./dist/build/types",
     "skipLibCheck": true,
+  },
+  "ts-node": {
+    "compilerOptions": {
+      "module": "CommonJS",
+      "moduleResolution": "Node"
+    }
   },
   "include": [
     "./js/**/*"

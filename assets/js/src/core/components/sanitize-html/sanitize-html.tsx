@@ -9,11 +9,11 @@
  */
 
 import React from 'react'
-import DOMPurify from 'dompurify'
+import DOMPurify, { type Config } from 'dompurify'
 
 export interface SanitizeHtmlProps {
   html: string
-  options?: DOMPurify.Config
+  options?: Config
   tag?: keyof HTMLElementTagNameMap
 }
 
@@ -21,7 +21,8 @@ export const SanitizeHtml = ({ html, options, tag: Tag = 'div' }: SanitizeHtmlPr
   let cleanHtml: string
 
   if (options !== undefined) {
-    cleanHtml = DOMPurify.sanitize(html, options)
+    // sanitize() returns TrustedHTML when the options ask for RETURN_TRUSTED_TYPE
+    cleanHtml = String(DOMPurify.sanitize(html, options))
   } else {
     cleanHtml = DOMPurify.sanitize(html)
   }

@@ -10,7 +10,7 @@
 
 import { type BaseQuery } from '@Pimcore/app/api/pimcore'
 import { type ClassDefinitionCollectionApiArg, type ClassDefinitionCollectionApiResponse, api } from '@Pimcore/modules/class-definition/class-definition-slice-enhanced'
-import { type TypedUseQueryHookResult } from '@reduxjs/toolkit/dist/query/react'
+import { type TypedUseQueryHookResult } from '@reduxjs/toolkit/query/react'
 import React, { createContext, useEffect, useMemo, useState } from 'react'
 import { type ClassDefinitionFolderCollectionApiResponse, useClassDefinitionCollectionQuery } from '@Pimcore/modules/class-definition/class-definition-slice.gen'
 import { useAppDispatch } from '@sdk/app'

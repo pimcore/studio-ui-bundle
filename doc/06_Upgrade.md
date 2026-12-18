@@ -6,6 +6,38 @@ title: Upgrade Information
 
 The following steps are necessary when updating to newer versions.
 
+## Upgrade to 2027.1.0
+
+- [Dependencies] BC-BREAK: `inversify` is now `8.3.x` (was `6.1.x`). `container` (`Pimcore.container`, the `container` of
+  `onInit`) is an Inversify 8 `Container`; `container.get`, `getAll`, `isBound`, and the synchronous
+  `container.rebind(...).to(...).inSingletonScope()` used to override a service keep working. A plugin has to move to
+  the same major: a plugin that bundles its own Inversify 6 (a `dependencies` entry, or a pinned `requiredVersion` such
+  as `6.1.x` in its Module Federation `shared` config) decorates its classes with the old metadata, and the new
+  container cannot resolve them. Changes that touch plugin code:
+  - The `interfaces` namespace is gone: import types directly (`Newable`, `ServiceIdentifier`, ...) from `inversify`.
+  - `ctx.container` is gone in `toDynamicValue((ctx) => ...)`; use `ctx.get(...)`, `ctx.getAll(...)`.
+  - `getNamed`, `tryGet`, `createChild`, `merge`, `applyMiddleware` and `skipBaseClassChecks` are removed, and a
+    subclass no longer inherits the injection metadata of its base class (the property or constructor value is
+    `undefined`, without an error): add `@injectFromBase()` or `@injectFromHierarchy()` to the subclass.
+  - A service id bound twice now fails with `Ambiguous bindings found for service: "<id>"`.
+  - The package is ESM only. TypeScript needs `"moduleResolution": "Bundler"` (or `node16`/`nodenext`) to resolve it,
+    and Jest needs `transformIgnorePatterns: ['/node_modules/(?!(inversify|@inversifyjs)/)']`.
+  - `@inject` on a class property throws `Found an @inject decorator in a non setter property method` when the
+    module loads, if the build compiles the class with Babel's legacy decorator transform (it hands the decorator a
+    property descriptor; Inversify 6 ignored it). That is the case for every `.tsx` file that goes through
+    `@rsbuild/plugin-babel` (the React Compiler loader of the Studio build config). Exclude such files from the
+    Babel loader so SWC compiles them like the `.ts` files, or inject through the constructor:
+    ```typescript
+    pluginBabel({
+      include: /\.(?:jsx|tsx)$/,
+      exclude: (file) => /^[ \t]*@(?:inject|multiInject)\(/m.test(fs.readFileSync(file, 'utf8')),
+      // ...
+    })
+    ```
+  - The SDK itself needs the same `moduleResolution`; its sources no longer import
+    `@reduxjs/toolkit/src/...`, `@reduxjs/toolkit/dist/...` or `@storybook/react/*`, and the published type
+    declarations now reference `@reduxjs/toolkit/query/react` instead of `@reduxjs/toolkit/dist/query/react`.
+
 ## Upgrade to 2026.4.0
 
 - [Reports] Added: a report tab can carry parameter values and a language. `buildReportWidgetConfig(report, { parameters, language })`

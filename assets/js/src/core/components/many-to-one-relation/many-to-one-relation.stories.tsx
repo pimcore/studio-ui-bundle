@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import { type Meta, type StoryObj } from '@storybook/react/*'
+import { type Meta, type StoryObj } from '@storybook/react'
 import React, { useState } from 'react'
 import { ManyToOneRelation, type ManyToOneRelationValueType } from './many-to-one-relation'
 import { FieldWidthProvider } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/providers/field-width/field-width-provider'

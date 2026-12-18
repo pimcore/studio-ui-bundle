@@ -9,6 +9,7 @@ import path from 'path'
 import fs from 'fs';
 import { getBuildGroupId } from './bundler/build-id';
 import packages from './package.json'
+import { usesPropertyInjection } from './bundler/uses-property-injection.cjs'
 
 const buildGroupId = getBuildGroupId();
 const buildId = `${buildGroupId}-app`;
@@ -81,6 +82,7 @@ export default defineConfig({
     pluginReact(),
     pluginBabel({
       include: /\.(?:jsx|tsx)$/,
+      exclude: usesPropertyInjection,
       babelLoaderOptions(opts) {
         opts.plugins?.unshift([
           'babel-plugin-react-compiler',
