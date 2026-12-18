@@ -14,12 +14,14 @@ import { type DefaultCellProps } from '../columns/default-cell'
 
 export interface EditModeHookReturnType {
   isInEditMode: boolean
+  /** Character that started edit mode by typing on the focused cell — use it as the new value. */
+  editModeInitialValue: string | null
   disableEditMode: () => void
   fireOnUpdateCellDataEvent: (value: any, meta?: Record<string, any>) => void
 }
 
 export const useEditMode = (props: DefaultCellProps): EditModeHookReturnType => {
-  const { isInEditMode, setIsInEditMode } = useContext(EditableCellContext)
+  const { isInEditMode, setIsInEditMode, editModeInitialValue } = useContext(EditableCellContext)
 
   function disableEditMode (): void {
     setIsInEditMode(false)
@@ -35,5 +37,5 @@ export const useEditMode = (props: DefaultCellProps): EditModeHookReturnType => 
     })
   }
 
-  return { isInEditMode, disableEditMode, fireOnUpdateCellDataEvent }
+  return { isInEditMode, editModeInitialValue: editModeInitialValue ?? null, disableEditMode, fireOnUpdateCellDataEvent }
 }
