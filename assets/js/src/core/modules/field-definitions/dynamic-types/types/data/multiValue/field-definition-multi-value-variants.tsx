@@ -109,7 +109,7 @@ export const FieldDefinitionMultiValueVariants = ({ value: valueProp, onChange }
           key={ refusal.id + (refusal.params?.name ?? '') }
           role='alert'
         >
-          {t(refusal.id, refusal.params)}
+          {t(refusal.id, refusal.params ?? {})}
         </div>
       ))}
 

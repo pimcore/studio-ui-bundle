@@ -6,6 +6,28 @@ title: Upgrade Information
 
 The following steps are necessary when updating to newer versions.
 
+## Upgrade to 2027.1.0
+
+- [Dependencies] BC-BREAK: `i18next` is now `^27` (was `^23`) and `react-i18next` is now `^18` (was `^14`). The SDK keeps
+  re-exporting `useTranslation`, `Trans` and the `TFunction` type, but they now come from the new majors. A plugin
+  that ships its own `i18next` or `react-i18next` (a `dependencies` entry, or a pinned `requiredVersion` in its Module
+  Federation `shared` config) must move to the same majors: with a version range the host does not satisfy, the plugin
+  loads a second copy that is never initialized, and its texts show the raw keys. Plugins that only import from the SDK
+  need no change. Building requires Node.js 22 or later. What changes for the Studio:
+  - An empty translation still shows the translation key. The Studio sets `returnEmptyString: true` so that its
+    `returnKeyIfEmpty` post-processor keeps working; i18next 27 alone would fall back to the English text instead.
+  - `/` is no longer HTML-escaped in interpolated values, so a date such as `2025/12/17` renders as written instead of
+    `2025&#x2F;12&#x2F;17`.
+  - `Trans` always decodes HTML entities (independent of `interpolation.escapeValue`), re-renders on a language change
+    by itself, and ignores the `shouldUnescape` prop. In tests that use `Trans` or `useSSR`, an `i18n` mock needs
+    `on`/`off` (`hydrate` for `useSSR`).
+  - The `i18n` object returned by `useTranslation()` forwards to the live instance. Compare `i18n` objects, not
+    `i18n.language` of an earlier render, to detect a language change.
+  - `t()` of a key that resolves to an object (without `returnObjects: true`) returns the key, no longer the sentence
+    `key '…' returned an object instead of string.`.
+  - A language code without a region is lower-cased (`EN` becomes `en`); codes such as `en_US` are unchanged.
+  - Types: `t(key, options)` no longer accepts `undefined` as `options`; pass `options ?? {}`.
+
 ## Upgrade to 2026.4.0
 
 - [Reports] Added: a report tab can carry parameter values and a language. `buildReportWidgetConfig(report, { parameters, language })`
