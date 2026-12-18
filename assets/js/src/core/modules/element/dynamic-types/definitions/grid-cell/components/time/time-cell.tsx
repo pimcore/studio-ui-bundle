@@ -17,6 +17,7 @@ import type { PickerRef } from 'rc-picker'
 import { FormattedTime } from '@Pimcore/components/formatted-time/formatted-time'
 import { useClickOutside } from '@Pimcore/utils/hooks/use-click-outside'
 import { type DefaultCellProps } from '@Pimcore/components/grid/columns/default-cell'
+import { pickerValueToUnix } from '@Pimcore/utils/date-time'
 
 export const TimeCell = (props: DefaultCellProps): React.JSX.Element => {
   const { isInEditMode, disableEditMode, fireOnUpdateCellDataEvent } = useEditMode(props)
@@ -39,10 +40,15 @@ export const TimeCell = (props: DefaultCellProps): React.JSX.Element => {
     disableEditMode()
   }
 
+  const value = Number(props.getValue()) !== 0 ? dayjs.unix(Number(props.getValue())) : null
+
   function getCellContent (): React.JSX.Element {
     if (!isInEditMode) {
+      if (value === null || isNaN(Number(props.getValue()))) {
+        return <></>
+      }
       return (
-        <FormattedTime timestamp={ Number(props.getValue()) } />
+        <FormattedTime timestamp={ value.unix() } />
       )
     }
 
@@ -57,13 +63,13 @@ export const TimeCell = (props: DefaultCellProps): React.JSX.Element => {
         <TimePicker
           format="HH:mm"
           needConfirm
-          onChange={ (time: Dayjs) => {
-            saveValue(time.unix())
+          onChange={ (time: Dayjs | null) => {
+            saveValue(pickerValueToUnix(time))
           } }
           onKeyDown={ onKeyDown }
           open={ open }
           ref={ timePickerRef }
-          value={ dayjs.unix(Number(props.getValue())) }
+          value={ value }
         />
       </>
     )
