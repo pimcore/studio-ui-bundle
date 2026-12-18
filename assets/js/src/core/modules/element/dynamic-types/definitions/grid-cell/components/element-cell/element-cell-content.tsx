@@ -132,7 +132,9 @@ export const ElementCellContent = forwardRef(function ElementCellContent (props:
               closeIcon={ showClearIcon }
               disabled={ elementInfo.disabled }
               elementType={ elementInfo.elementType }
-              id={ allowTextInput ? undefined : elementInfo.id }
+              // Inside the element selector the tag must not open the element: navigating away
+              // switches the global element context and discards the pending selection.
+              id={ allowTextInput || isElementSelector ? undefined : elementInfo.id }
               onClose={ () => { fireOnUpdateCellDataEvent(expectsStringValue ? '' : null) } }
               path={ elementInfo.fullPath }
               published={ elementInfo.published }
