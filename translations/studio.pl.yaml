@@ -3181,7 +3181,9 @@ system-settings.update.success: Ustawienia systemowe zaktualizowane pomyślnie
 rule-condition.operator.and: I
 rule-condition.operator.or: LUB
 rule-condition.operator.and-not: I NIE
-rule-condition.add-condition: Dodaj warunek
+rule-condition.add-condition: Nowy warunek
+rule-condition.empty-title: Zacznij od nowego warunku
+rule-condition.empty-description: Dodaj warunek, aby określić, kiedy ta reguła ma obowiązywać
 rule-condition.move-up: Przenieś w górę
 rule-condition.move-down: Przenieś w dół
 rule-condition.remove: Usuń
@@ -3190,11 +3192,16 @@ rule-condition.bracket.toggle-right: Przełącz prawy nawias
 rule-condition.validation.brackets-closing-without-opening: Znaleziono nawias zamykający ')' bez odpowiadającego nawiasu otwierającego '('
 rule-condition.validation.brackets-missing-closing: Znaleziono nawias otwierający '(' bez odpowiadającego nawiasu zamykającego ')'
 rule-condition.validation.brackets-invalid: Nawiasy nie są poprawnie zbalansowane
-rule-builder.add-action: Dodaj akcję
-rule-builder.add-trigger: Dodaj wyzwalacz
+rule-builder.add-action: Nowa akcja
+rule-builder.add-trigger: Nowy wyzwalacz
+rule-builder.triggers.empty-title: Zacznij od nowego wyzwalacza
+rule-builder.triggers.empty-description: Dodaj wyzwalacz, aby określić, kiedy ta reguła ma być wykonana
+rule-builder.actions.empty-title: Zacznij od nowej akcji
+rule-builder.actions.empty-description: Dodaj akcję, aby określić, co ma się stać po wyzwoleniu tej reguły
 rule-builder.move-up: Przenieś w górę
 rule-builder.move-down: Przenieś w dół
 rule-builder.remove: Usuń
+rule-builder.inactive: Nieaktywny
 document-restrictions: Ograniczenia dokumentów
 asset-restrictions: Ograniczenia assetów
 object-restrictions: Ograniczenia obiektów

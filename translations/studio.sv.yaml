@@ -3181,7 +3181,9 @@ system-settings.update.success: Systeminställningarna har uppdaterats
 rule-condition.operator.and: OCH
 rule-condition.operator.or: ELLER
 rule-condition.operator.and-not: OCH INTE
-rule-condition.add-condition: Lägg till villkor
+rule-condition.add-condition: Nytt villkor
+rule-condition.empty-title: Kom igång med ett nytt villkor
+rule-condition.empty-description: Lägg till ett villkor för att filtrera när den här regeln ska gälla
 rule-condition.move-up: Flytta upp
 rule-condition.move-down: Flytta ner
 rule-condition.remove: Ta bort
@@ -3190,11 +3192,16 @@ rule-condition.bracket.toggle-right: Växla höger parentes
 rule-condition.validation.brackets-closing-without-opening: "Avslutande parentes ')' hittades utan matchande öppnande parentes '('"
 rule-condition.validation.brackets-missing-closing: "Öppnande parentes '(' hittades utan matchande avslutande parentes ')'"
 rule-condition.validation.brackets-invalid: Parenteser är inte korrekt balanserade
-rule-builder.add-action: Lägg till åtgärd
-rule-builder.add-trigger: Lägg till utlösare
+rule-builder.add-action: Ny åtgärd
+rule-builder.add-trigger: Ny utlösare
+rule-builder.triggers.empty-title: Kom igång med en ny utlösare
+rule-builder.triggers.empty-description: Lägg till en utlösare för att definiera när den här regeln ska köras
+rule-builder.actions.empty-title: Kom igång med en ny åtgärd
+rule-builder.actions.empty-description: Lägg till en åtgärd för att definiera vad som ska hända när den här regeln aktiveras
 rule-builder.move-up: Flytta upp
 rule-builder.move-down: Flytta ner
 rule-builder.remove: Ta bort
+rule-builder.inactive: Inaktiv
 document-restrictions: Dokumentrestriktioner
 asset-restrictions: Assetrestriktioner
 object-restrictions: Objektrestriktioner

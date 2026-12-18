@@ -84,18 +84,18 @@ const showErrorMock = ErrorModalService.showError as unknown as jest.Mock
 const STORE_ID = 1
 const COLLECTION_URL = `/pimcore-studio/api/classification-store/configuration/stores/${STORE_ID}/sub-groups`
 
-const subGroup = (id: number, name: string): Record<string, unknown> => ({
+const subGroup = (id: number, name: string, description: string | null = null): Record<string, unknown> => ({
   id,
   identifier: `sg00000${id}`,
   name,
   storeId: STORE_ID,
-  description: null,
+  description,
   creationDate: null,
   modificationDate: null
 })
 
 // The whole vocabulary of the store; the group's own keys carry only the first of them.
-const vocabulary = [subGroup(7, 'Dimensions'), subGroup(8, 'Weights'), subGroup(9, 'Colours')]
+const vocabulary = [subGroup(7, 'Dimensions', 'Size related'), subGroup(8, 'Weights'), subGroup(9, 'Colours')]
 
 const createStore = (): ReturnType<typeof configureStore> => configureStore({
   reducer: { [api.reducerPath]: api.reducer },
