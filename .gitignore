@@ -33,6 +33,7 @@ Thumbs.db
 
 # Frontend related files
 assets/node_modules
+assets/coverage
 assets/dist/*
 assets/CLAUDE.md
 !assets/dist/.gitkeep
