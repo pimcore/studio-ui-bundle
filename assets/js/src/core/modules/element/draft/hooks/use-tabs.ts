@@ -9,8 +9,7 @@
  */
 
 import { useAppDispatch } from '@sdk/app'
-import { type PayloadAction, type ActionCreatorWithPayload } from '@reduxjs/toolkit'
-import type { EntityAdapter, EntityState } from '@reduxjs/toolkit/src/entities/models'
+import { type PayloadAction, type ActionCreatorWithPayload, type EntityAdapter, type EntityState } from '@reduxjs/toolkit'
 
 export interface TabsDraft {
   activeTab: string | null

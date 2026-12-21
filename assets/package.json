@@ -154,7 +154,7 @@
     "framer-motion": "^12.43.0",
     "i18next": "^23.16.8",
     "immer": "^10.1.1",
-    "inversify": "6.1.x",
+    "inversify": "8.3.x",
     "js-yaml": "^4.3.2",
     "leaflet": "^1.9.4",
     "leaflet-draw": "^1.0.4",
