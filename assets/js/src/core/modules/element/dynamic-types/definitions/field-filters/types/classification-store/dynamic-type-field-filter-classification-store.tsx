@@ -21,6 +21,7 @@ import { keyFilterTypeOf } from '@Pimcore/modules/element/dynamic-types/definiti
 import { container, serviceIds } from '@sdk/app'
 import { type DynamicTypeObjectDataRegistry } from '@sdk/modules/element'
 import { isNonEmptyString } from '@Pimcore/utils/type-utils'
+import { groupScopeOf } from '@Pimcore/modules/data-object/classification-store/utils/group-scope'
 
 @injectable()
 export class DynamicTypeFieldFilterClassificationStore extends DynamicTypeFieldFilterAbstract {
@@ -75,6 +76,7 @@ export class DynamicTypeFieldFilterClassificationStore extends DynamicTypeFieldF
     splittedType[0] = 'classificationstore'
 
     const variant = filter.meta.variant
+    const scope = groupScopeOf(filter.meta)
 
     return {
       ...filter,
@@ -82,7 +84,11 @@ export class DynamicTypeFieldFilterClassificationStore extends DynamicTypeFieldF
       filterValue: {
         value: subTypeFilter.filterValue,
         keyId: filter.meta.keyId,
+        // for a scoped filter this is the anchor group, and `groupScope` is what tells the backend
+        // to read the key across the groups it is assigned to rather than in that one: `any` matches
+        // on one group, `all` on every group that holds a value. Absent is that group alone.
         groupId: filter.meta.groupId,
+        ...(scope !== null ? { groupScope: scope } : {}),
         // the default slot carries no variant, and the backend refuses an empty one
         ...(isNonEmptyString(variant) ? { variant } : {})
       }

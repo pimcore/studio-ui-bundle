@@ -11,5 +11,10 @@
 export enum TabId {
   Collection = 'collection',
   Group = 'group',
-  GroupByKey = 'group-by-key'
+  GroupByKey = 'group-by-key',
+  /**
+   * Every key of the store once, whatever group it sits in. What it adds reads the key across its
+   * groups; which of them have to match is the row's own setting, not the tab's.
+   */
+  KeysAcrossGroups = 'keys-across-groups'
 }

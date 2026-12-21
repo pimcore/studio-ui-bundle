@@ -2241,10 +2241,15 @@ hotspots.has-hotspots-or-marker: Hotspots or markers have been added to this ite
 classification-store.collection: Collection
 classification-store.group: Group
 classification-store.group-by-key: Group by key
+classification-store.keys-across-groups: "Keys across groups"
 classification-store.column.id: ID
 classification-store.column.group: Group
 classification-store.column.name: Name
 classification-store.column.description: Description
+classification-store.filter.group-scope.label: "Groups"
+classification-store.filter.group-scope.any: "any group"
+classification-store.filter.group-scope.all: "all groups"
+classification-store.filter.group-scope.already-added: "already added"
 navigation.classification-store: Classification Store
 widget.classification-store-config: Classification Store
 classification-store.tabs.collections: Collections

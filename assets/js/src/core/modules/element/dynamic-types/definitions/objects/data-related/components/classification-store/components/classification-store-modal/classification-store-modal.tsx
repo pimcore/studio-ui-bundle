@@ -18,6 +18,7 @@ import { useStyles } from './classification-store-modal.styles'
 import { CollectionTab } from './tabs/collection/collection-tab'
 import { GroupTab } from './tabs/group/group-tab'
 import { GroupByKeyTab } from './tabs/group-by-key/group-by-key-tab'
+import { KeysAcrossGroupsTab } from './tabs/keys-across-groups/keys-across-groups-tab'
 import { useClassificationStore } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/classification-store/provider'
 import { TabId } from '../../types'
 
@@ -98,6 +99,19 @@ export const ClassificationStoreModal = (props: ClassificationStoreModalProps): 
           key: 'group-by-key',
           children: (
             <GroupByKeyTab
+              { ...tabProps }
+              singleSelection={ singleSelection }
+            />
+          )
+        }]
+      : [],
+
+    ...allowedTabs.includes(TabId.KeysAcrossGroups)
+      ? [{
+          label: renderTabLabel({ iconValue: 'key', titleKeyValue: 'keys-across-groups' }),
+          key: 'keys-across-groups',
+          children: (
+            <KeysAcrossGroupsTab
               { ...tabProps }
               singleSelection={ singleSelection }
             />

@@ -23,6 +23,9 @@ import { type FilterOperator } from '../dynamic-filter/filter-operator'
 import { useEmptyFilterSupport } from '@Pimcore/modules/element/dynamic-types/definitions/field-filters/utils/empty-filter-support'
 import { useDynamicTypeResolver } from '@Pimcore/modules/element/dynamic-types/resolver/hooks/use-dynamic-type-resolver'
 import { toFieldFilterType } from '@Pimcore/modules/element/dynamic-types/definitions/field-filters/utils/to-field-filter-type'
+import { GROUP_SCOPES, groupScopeOf } from '@Pimcore/modules/data-object/classification-store/utils/group-scope'
+import { filterRowIdOf } from '@Pimcore/modules/data-object/classification-store/utils/filter-row-id'
+import { classificationStoreFilterLabel } from '@Pimcore/modules/data-object/classification-store/utils/classification-store-filter-label'
 
 export interface FieldFiltersProps {
   data: IDynamicFilter[]
@@ -52,14 +55,19 @@ export const FieldFilters = ({ data, onChange, onCommit }: FieldFiltersProps): R
 
   /**
    * Classification store filters share one id across groups, keys and the variants of a key, so they
-   * are only identified together with their config; every other type is unique by id alone.
+   * are only identified together with their config; every other type is unique by id alone. A scoped
+   * row stores the anchor group the picker listed it under, so the scope is part of the identity too -
+   * otherwise all three of "this group", "any group" and "all groups" are one row.
    */
+  const isSameKeySlot = (candidate: IDynamicFilter, filter: IDynamicFilter): boolean =>
+    candidate.id === filter.id &&
+    candidate.config?.keyId === filter.config?.keyId &&
+    candidate.config?.groupId === filter.config?.groupId &&
+    (candidate.config?.variant ?? null) === (filter.config?.variant ?? null)
+
   const isSameFilter = (candidate: IDynamicFilter, filter: IDynamicFilter): boolean => {
     if (filter.type === 'dataobject.classificationstore') {
-      return candidate.id === filter.id &&
-        candidate.config?.keyId === filter.config?.keyId &&
-        candidate.config?.groupId === filter.config?.groupId &&
-        (candidate.config?.variant ?? null) === (filter.config?.variant ?? null)
+      return isSameKeySlot(candidate, filter) && groupScopeOf(candidate.config) === groupScopeOf(filter.config)
     }
 
     return candidate.id === filter.id
@@ -111,6 +119,18 @@ export const FieldFilters = ({ data, onChange, onCommit }: FieldFiltersProps): R
     setData(withUpdatedFilter(filter, { operator: mode === VALUE_MODE ? undefined : mode as FilterOperator }))
   }
 
+  /**
+   * Switching the scope rewrites the row rather than replacing it, so what was already entered stays.
+   * The name is rebuilt from the new configuration and stored with it, because the stored one is what
+   * a reloaded filter is restored from.
+   */
+  const onGroupScopeChange = (filter: IDynamicFilter, scope: string): void => {
+    const config = { ...filter.config, groupScope: scope }
+    const translationKey = classificationStoreFilterLabel(config, t)
+
+    setData(withUpdatedFilter(filter, { translationKey, config: { ...config, translationKey } }))
+  }
+
   const renderBody = (filter: IDynamicFilter): React.JSX.Element => {
     const dynamicFilter = (
       <DynamicFilter
@@ -120,10 +140,56 @@ export const FieldFilters = ({ data, onChange, onCommit }: FieldFiltersProps): R
       />
     )
 
+    // Only a row that reads its key across groups has a scope to choose; a row on one group has not.
+    const groupScope = groupScopeOf(filter.config)
+    // Switching onto a scope a sibling row already holds would make the two one row, which is the
+    // collision the scope is in the identity to prevent - so that scope cannot be switched onto.
+    const scopesTaken = new Set(
+      _data
+        .filter((candidate) => candidate !== filter && candidate.type === filter.type && isSameKeySlot(candidate, filter))
+        .map((candidate) => groupScopeOf(candidate.config))
+    )
+    const groupScopeOptions = GROUP_SCOPES.map((scope) => {
+      const label = t(`classification-store.filter.group-scope.${scope}`)
+      // The row's own scope is never taken from it, so a selector always has its current value to
+      // show - even in a filter set that somehow arrived holding two rows of the same scope.
+      const taken = scope !== groupScope && scopesTaken.has(scope)
+
+      // A greyed-out option that says nothing is a dead end: the reason rides in the label, as it
+      // does for a key type the engine cannot hold (field-definition-multi-value-form-fields).
+      return {
+        value: scope,
+        label: taken ? `${label} – ${t('classification-store.filter.group-scope.already-added')}` : label,
+        disabled: taken
+      }
+    })
+
+    const groupScopeSelect = groupScope === null
+      ? null
+      : (
+        <Select
+          aria-label={ t('classification-store.filter.group-scope.label') }
+          onChange={ (scope: string) => { onGroupScopeChange(filter, scope) } }
+          options={ groupScopeOptions }
+          style={ { width: '100%' } }
+          value={ groupScope }
+        />
+        )
+
     const operatorSupport = getOperatorSupport(filter)
 
     if (!operatorSupport.empty) {
-      return dynamicFilter
+      return groupScopeSelect === null
+        ? dynamicFilter
+        : (
+          <Flex
+            gap="extra-small"
+            vertical
+          >
+            {groupScopeSelect}
+            {dynamicFilter}
+          </Flex>
+          )
     }
 
     const options = [
@@ -137,6 +203,8 @@ export const FieldFilters = ({ data, onChange, onCommit }: FieldFiltersProps): R
         gap="extra-small"
         vertical
       >
+        {groupScopeSelect}
+
         <Select
           aria-label={ t('grid.filter.operator.label') }
           onChange={ (mode: string) => { onOperatorChange(filter, mode) } }
@@ -170,7 +238,15 @@ export const FieldFilters = ({ data, onChange, onCommit }: FieldFiltersProps): R
     const isClassificationStore = filter.type === 'dataobject.classificationstore'
 
     if (isClassificationStore) {
-      key = `${filter.id}-${JSON.stringify({ keyId: filter.config.keyId, groupId: filter.config?.groupId, variant: filter.config?.variant ?? null })}`
+      /**
+       * The row's own identity where it has one, so changing a setting of the row - its scope -
+       * leaves it the same row to React and its editor stays mounted with what was entered in it.
+       * A row stored before rows carried one falls back to its configuration, which still tells
+       * two rows of one key apart; the scope has to be in there, or they would share a key.
+       */
+      const rowId = filterRowIdOf(filter.config)
+
+      key = rowId ?? `${filter.id}-${JSON.stringify({ keyId: filter.config.keyId, groupId: filter.config?.groupId, variant: filter.config?.variant ?? null, groupScope: groupScopeOf(filter.config) })}`
     }
 
     return {
