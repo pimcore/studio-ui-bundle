@@ -16,6 +16,7 @@ import { ButtonGroup } from '@Pimcore/components/button-group/button-group'
 import { useTranslation } from 'react-i18next'
 import { toCssDimension } from '@Pimcore/utils/css'
 import { isEmpty } from 'lodash'
+import { isSafeUrl } from '@Pimcore/utils/safe-url'
 import { useFieldWidth } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/providers/field-width/use-field-width'
 import { actionTooltipDelay } from '@Pimcore/components/tooltip/tooltip'
 
@@ -39,10 +40,12 @@ export const ExternalImageFooter = (props: ExternalImageFooterProps): React.JSX.
     props.onChange(undefined)
   }
 
-  const openUrlDisabled = props.value === '' || props.value === undefined
+  const openUrlDisabled = isEmpty(props.value) || !isSafeUrl(props.value)
 
   const openUrl = (): void => {
-    window.open(props.value, '_blank')
+    if (!openUrlDisabled) {
+      window.open(props.value, '_blank')
+    }
   }
 
   const inputWidth = toCssDimension(props.inputWidth)

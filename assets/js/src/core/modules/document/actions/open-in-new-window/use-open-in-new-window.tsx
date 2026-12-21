@@ -22,6 +22,7 @@ import { has, isNil, isString, isUndefined } from 'lodash'
 import { TreePermission } from '@Pimcore/modules/perspectives/enums/tree-permission'
 import { useTreePermission } from '@Pimcore/components/element-tree/provider/tree-permission-provider/use-tree-permission'
 import trackError, { ApiError } from '@Pimcore/modules/app/error-handler'
+import { isSafeUrl } from '@Pimcore/utils/safe-url'
 
 export interface UseOpenInNewWindowHookReturn {
   openInNewWindow: (documentId: number, onFinish?: () => void) => Promise<void>
@@ -55,11 +56,16 @@ export const useOpenInNewWindow = (): UseOpenInNewWindowHookReturn => {
     // Use settingsData.url if available, otherwise use fullPath
     if (!isNil(data?.settingsData) && has(data?.settingsData, 'url') && isString(data?.settingsData.url)) {
       const url: string = data.settingsData.url
-      window.open(url)
+      // the URL of a link document is user input: never open a script or data URL
+      if (isSafeUrl(url)) {
+        window.open(url)
+      }
       onFinish?.()
     } else if (!isNil(data?.fullPath)) {
       // Open document without preview parameters (just the plain URL)
-      window.open(data.fullPath)
+      if (isSafeUrl(data.fullPath)) {
+        window.open(data.fullPath)
+      }
       onFinish?.()
     } else {
       console.error('Failed to fetch document data', data)
