@@ -10,6 +10,7 @@
 
 import { Box } from '@sdk/components'
 import React from 'react'
+import { isSafeUrl } from '@Pimcore/utils/safe-url'
 
 interface UrlLinkProps {
   value?: string
@@ -24,7 +25,7 @@ export const UrlLink = ({ value, text }: UrlLinkProps): React.JSX.Element | null
   return (
     <Box padding={ { x: 'mini' } }>
       <a
-        href={ value }
+        href={ isSafeUrl(value) ? value : undefined }
         rel="noopener noreferrer"
         target="_blank"
       >
