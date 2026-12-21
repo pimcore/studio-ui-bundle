@@ -59,6 +59,22 @@ describe('useOpenInNewWindow', () => {
     expect(openSpy).not.toHaveBeenCalled()
   })
 
+  it('does not open an unsafe path when there is no link URL', async () => {
+    mockDocument.current = { fullPath: 'javascript:alert(1)', settingsData: {} }
+
+    await open()
+
+    expect(openSpy).not.toHaveBeenCalled()
+  })
+
+  it('opens the document path when there is no link URL', async () => {
+    mockDocument.current = { fullPath: '/en/about', settingsData: {} }
+
+    await open()
+
+    expect(openSpy).toHaveBeenCalledWith('/en/about')
+  })
+
   it('opens a safe link document URL', async () => {
     mockDocument.current = { fullPath: '/link', settingsData: { url: 'https://www.example.com' } }
 
