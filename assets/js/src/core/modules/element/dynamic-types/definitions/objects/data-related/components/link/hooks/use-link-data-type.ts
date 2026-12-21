@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { IconButton } from '@Pimcore/components/icon-button/icon-button'
 import { Tooltip } from '@Pimcore/components/tooltip/tooltip'
 import { isEmpty, isNil } from 'lodash'
+import { isSafeUrl } from '@Pimcore/utils/safe-url'
 import { useElementHelper } from '@Pimcore/modules/element/hooks/use-element-helper'
 import { convertType } from '../utils/link-value-converter'
 import { useLinkModal } from './use-link-modal'
@@ -47,7 +48,7 @@ export const useLinkDataType = (props: LinkProps): UseLinkDataTypeReturn => {
     if (value === null) {
       return
     }
-    if (value.linktype === 'direct' && value.direct !== null && !isEmpty(value.direct)) {
+    if (value.linktype === 'direct' && value.direct !== null && !isEmpty(value.direct) && isSafeUrl(value.direct)) {
       window.open(value.direct, '_blank')
     }
 

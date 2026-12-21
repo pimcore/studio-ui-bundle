@@ -12,6 +12,7 @@ import React from 'react'
 import cn from 'classnames'
 import { isEmpty, isNull } from 'lodash'
 import type { LinkValue } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/link/link'
+import { isSafeUrl } from '@Pimcore/utils/safe-url'
 import { LinkPreview } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/link/components/link-preview/link-preview'
 
 interface DocumentLinkPreviewProps {
@@ -40,7 +41,7 @@ export const DocumentLinkPreview = ({ value, className, textPrefix, textSuffix, 
   return (
     <a
       className={ cn(className, value.class) }
-      href={ value.fullPath }
+      href={ isSafeUrl(value.fullPath) ? value.fullPath : undefined }
     >
       {textPrefix}{linkText}{textSuffix}
     </a>

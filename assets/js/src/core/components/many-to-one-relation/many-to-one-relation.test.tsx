@@ -163,3 +163,46 @@ describe('ManyToOneRelation upload button', () => {
     expect(alertModalWarn).toHaveBeenCalled()
   })
 })
+
+describe('ManyToOneRelation open action for a path text input', () => {
+  let openSpy: jest.SpyInstance
+
+  beforeEach(() => {
+    openSpy = jest.spyOn(window, 'open').mockImplementation(() => null)
+  })
+
+  afterEach(() => {
+    openSpy.mockRestore()
+  })
+
+  const clickOpen = (fullPath: string): void => {
+    render(
+      <ManyToOneRelation
+        allowPathTextInput
+        onChange={ jest.fn() }
+        showOpenForTextInput
+        value={ { textInput: true, fullPath } }
+      />
+    )
+
+    act(() => {
+      screen.getAllByText('icon-button')[0].click()
+    })
+  }
+
+  it.each([
+    'javascript:alert(document.domain)',
+    'java\tscript:alert(1)',
+    'data:text/html,<script>alert(1)</script>'
+  ])('does not open the unsafe path %j', (fullPath) => {
+    clickOpen(fullPath)
+
+    expect(openSpy).not.toHaveBeenCalled()
+  })
+
+  it('opens a safe path in a new tab', () => {
+    clickOpen('https://www.example.com/page')
+
+    expect(openSpy).toHaveBeenCalledWith('https://www.example.com/page', '_blank', 'noopener,noreferrer')
+  })
+})
