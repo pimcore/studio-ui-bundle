@@ -63,7 +63,9 @@ export const useOpenInNewWindow = (): UseOpenInNewWindowHookReturn => {
       onFinish?.()
     } else if (!isNil(data?.fullPath)) {
       // Open document without preview parameters (just the plain URL)
-      window.open(data.fullPath)
+      if (isSafeUrl(data.fullPath)) {
+        window.open(data.fullPath)
+      }
       onFinish?.()
     } else {
       console.error('Failed to fetch document data', data)
