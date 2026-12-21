@@ -10,9 +10,16 @@
 
 import { isObject } from 'lodash'
 import { isNonEmptyString } from '@Pimcore/utils/type-utils'
+import { type ClassificationStoreGroupScope, groupScopeOf } from './group-scope'
 
 /** Separates the group half of a classification store label from the key half, at every site that shows both. */
 export const GROUP_SEPARATOR = ' - '
+
+/** What a scoped filter row is named after, instead of after the one group it was picked under. */
+const GROUP_SCOPE_LABELS: Record<ClassificationStoreGroupScope, string> = {
+  any: 'classification-store.filter.group-scope.any',
+  all: 'classification-store.filter.group-scope.all'
+}
 
 /** What a classification store column's or filter row's configuration says about the group of the key it addresses. */
 export interface ClassificationStoreGroupLabelConfig {
@@ -20,6 +27,8 @@ export interface ClassificationStoreGroupLabelConfig {
   groupTitle?: string | null
   /** Whether `groupTitle` came from a stored label row, the only rung already written in that language. */
   groupTitleTranslated?: boolean
+  /** Which groups the key is read in; absent reads the one group `groupTitle` names. */
+  groupScope?: ClassificationStoreGroupScope
 }
 
 // The backend may serialize an unresolved config as `false` or as an array, so the members are read off an object only.
@@ -37,6 +46,15 @@ const groupLabelConfigOf = (config: unknown): ClassificationStoreGroupLabelConfi
  */
 export const groupPrefixedLabel = (config: unknown, keyLabel: string, t: (key: string) => string): string => {
   const { groupTitle, groupTitleTranslated } = groupLabelConfigOf(config)
+
+  // A row that reads the key across its groups has no one group to name - the stored `groupTitle` is
+  // the anchor the picker listed it under - and the two scopes ask different questions, so which one
+  // it is belongs in the name rather than only in the selector.
+  const scope = groupScopeOf(config)
+
+  if (scope !== null) {
+    return `${keyLabel} (${t(GROUP_SCOPE_LABELS[scope])})`
+  }
 
   if (!isNonEmptyString(groupTitle)) {
     return keyLabel

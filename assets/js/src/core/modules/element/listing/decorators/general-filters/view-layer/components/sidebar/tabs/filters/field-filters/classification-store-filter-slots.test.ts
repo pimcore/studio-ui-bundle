@@ -11,6 +11,7 @@
 import { type AvailableColumn } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/context-layer/provider/available-columns/available-columns-provider'
 import { type IDynamicFilter } from '@Pimcore/components/dynamic-filter/provider/dynamic-filter-provider'
 import { type ClassificationStoreKeySelection } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
+import { type ClassificationStoreGroupScope } from '@Pimcore/modules/data-object/classification-store/utils/group-scope'
 import { classificationStoreFilterSlots, filterSlotId } from './classification-store-filter-slots'
 
 const STORE_COLUMN_KEY = 'cs'
@@ -162,5 +163,46 @@ describe('classificationStoreFilterSlots', () => {
     const [other] = slotsOf(column, variantKey({ id: 101 }))
 
     expect(new Set([metric, imperial, bare, other].map(filterSlotId)).size).toBe(4)
+  })
+
+  // what the Keys across groups tab picks: the key read in the groups it is assigned to
+  describe('a row that reads its key across its groups', () => {
+    const scopedSlots = (scope: ClassificationStoreGroupScope, item: ClassificationStoreKeySelection = variantKey()): IDynamicFilter[] =>
+      classificationStoreFilterSlots(column, item, t, scope)
+
+    const scopeLabel = (scope: string): string => `t(classification-store.filter.group-scope.${scope})`
+
+    it('carries the scope the backend reads, in the configuration the row is restored from', () => {
+      const slots = scopedSlots('any')
+
+      expect(slots.every((filter) => filter.config?.groupScope === 'any')).toBe(true)
+      expect(scopedSlots('all').every((filter) => filter.config?.groupScope === 'all')).toBe(true)
+      // the anchor group the picker listed the key under is still stored, as the backend expects
+      expect(slots[0].config?.groupId).toBe(3)
+    })
+
+    // the picker offers one tab, so the row it creates starts on the wider scope and narrows itself
+    it('starts on no scope at all for a key picked for one group', () => {
+      expect(slotsOf(column, variantKey()).every((filter) => !('groupScope' in filter.config))).toBe(true)
+    })
+
+    // the user asked for the row to say so; the anchor group would read as a narrowing it does not make
+    it('says which scope it reads in its name, instead of naming the anchor group', () => {
+      const titled = variantKey({ groupTitle: 'Dimensions', groupTitleTranslated: true })
+      const [metric, , bare] = scopedSlots('any', titled)
+
+      expect(bare.translationKey).toBe(`Test Variants (${scopeLabel('any')})`)
+      expect(metric.translationKey).toBe(`Test Variants (${scopeLabel('any')}) (Metric)`)
+      expect(scopedSlots('all', titled)[2].translationKey).toBe(`Test Variants (${scopeLabel('all')})`)
+      // stored with the row, so a reloaded filter reads identically
+      expect(bare.config?.translationKey).toBe(bare.translationKey)
+    })
+
+    // the three ask three different questions, so the panel must be able to hold all of them at once
+    it('is a row of its own per scope, beside the per-group row on its anchor group', () => {
+      const rows = [...slotsOf(column, variantKey()), ...scopedSlots('any'), ...scopedSlots('all')]
+
+      expect(new Set(rows.map(filterSlotId)).size).toBe(9)
+    })
   })
 })

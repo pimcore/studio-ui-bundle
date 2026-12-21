@@ -73,4 +73,33 @@ describe('groupPrefixedLabel', () => {
     expect(groupPrefixedLabel({ fieldDefinition: { name: 'technicalAttributes' } }, 't(technicalAttributes)', t))
       .toBe('t(technicalAttributes)')
   })
+
+  describe('a key read across its groups', () => {
+    const scoped = (scope: string): string => `${KEY_LABEL} (t(classification-store.filter.group-scope.${scope}))`
+
+    // the two scopes ask different questions, so the name has to say which one the row asks
+    it('names the scope it reads rather than a group', () => {
+      expect(groupPrefixedLabel({ groupScope: 'any' }, KEY_LABEL, t)).toBe(scoped('any'))
+      expect(groupPrefixedLabel({ groupScope: 'all' }, KEY_LABEL, t)).toBe(scoped('all'))
+    })
+
+    // the stored group title is the group the picker anchored the key to, not the only one it reads
+    it('names no group, even though the configuration carries the anchor group title', () => {
+      expect(groupPrefixedLabel({ groupScope: 'all', groupTitle: 'Dimensions', groupTitleTranslated: true }, KEY_LABEL, t))
+        .toBe(scoped('all'))
+      expect(groupPrefixedLabel({ groupScope: 'any', groupTitle: 'dimensions' }, KEY_LABEL, t))
+        .not.toContain(GROUP_SEPARATOR)
+    })
+
+    // only a scope the type names switches the label; everything else is group-prefixed as before
+    it('leaves a configuration without a scope, or with one it does not know, prefixed as before', () => {
+      const prefixed = `Dimensions${GROUP_SEPARATOR}${KEY_LABEL}`
+      const group = { groupTitle: 'Dimensions', groupTitleTranslated: true }
+
+      expect(groupPrefixedLabel(group, KEY_LABEL, t)).toBe(prefixed)
+      expect(groupPrefixedLabel({ ...group, groupScope: undefined }, KEY_LABEL, t)).toBe(prefixed)
+      expect(groupPrefixedLabel({ ...group, groupScope: 'every' }, KEY_LABEL, t)).toBe(prefixed)
+      expect(groupPrefixedLabel({ ...group, groupScope: true }, KEY_LABEL, t)).toBe(prefixed)
+    })
+  })
 })

@@ -54,6 +54,7 @@ jest.mock('./tabs/collection/collection-tab', () => ({ CollectionTab: () => null
 
 const groupTabProps = jest.fn()
 const groupByKeyTabProps = jest.fn()
+const keysAcrossGroupsTabProps = jest.fn()
 
 jest.mock('./tabs/group/group-tab', () => ({
   GroupTab: (props: Record<string, unknown>) => {
@@ -66,6 +67,14 @@ jest.mock('./tabs/group/group-tab', () => ({
 jest.mock('./tabs/group-by-key/group-by-key-tab', () => ({
   GroupByKeyTab: (props: Record<string, unknown>) => {
     groupByKeyTabProps(props)
+
+    return null
+  }
+}))
+
+jest.mock('./tabs/keys-across-groups/keys-across-groups-tab', () => ({
+  KeysAcrossGroupsTab: (props: Record<string, unknown>) => {
+    keysAcrossGroupsTabProps(props)
 
     return null
   }
@@ -91,6 +100,7 @@ describe('ClassificationStoreModal', () => {
   beforeEach(() => {
     groupTabProps.mockClear()
     groupByKeyTabProps.mockClear()
+    keysAcrossGroupsTabProps.mockClear()
   })
 
   it('offers the Group and the Group by Key tab, and passes the single selection to Group by Key only', () => {
@@ -106,5 +116,32 @@ describe('ClassificationStoreModal', () => {
     expect(screen.getByText('classification-store.group-by-key')).toBeInTheDocument()
     expect(groupTabProps.mock.calls[0][0]).not.toHaveProperty('singleSelection')
     expect(groupByKeyTabProps).toHaveBeenCalledWith(expect.objectContaining({ singleSelection: true }))
+    expect(keysAcrossGroupsTabProps).not.toHaveBeenCalled()
+  })
+
+  it('offers the Keys across groups tab where it is allowed, with the field the other tabs get', () => {
+    render(
+      <ClassificationStoreModal
+        { ...modalProps }
+        allowedTabs={ [TabId.Group, TabId.GroupByKey, TabId.KeysAcrossGroups] }
+        singleSelection
+      />
+    )
+
+    expect(screen.getByText('classification-store.keys-across-groups')).toBeInTheDocument()
+    expect(keysAcrossGroupsTabProps).toHaveBeenCalledWith(expect.objectContaining({
+      storeId: 1,
+      classId: 'CAR',
+      fieldName: 'technicalAttributes',
+      singleSelection: true
+    }))
+  })
+
+  // every surface that opens the modal without naming its tabs is a per-group one
+  it('leaves the Keys across groups tab out of the default set of tabs', () => {
+    render(<ClassificationStoreModal { ...modalProps } />)
+
+    expect(screen.queryByText('classification-store.keys-across-groups')).not.toBeInTheDocument()
+    expect(keysAcrossGroupsTabProps).not.toHaveBeenCalled()
   })
 })

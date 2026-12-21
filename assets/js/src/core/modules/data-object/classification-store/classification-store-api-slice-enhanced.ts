@@ -24,6 +24,8 @@ import {
   type ClassificationStoreConfigurationCollectionRelationCollectionApiResponse,
   type ClassificationStoreConfigurationCollectionRelationCollectionApiArg,
   type ClassificationStoreGetLayoutByKeyApiArg,
+  type ClassificationStoreGetKeyGroupRelationsApiResponse,
+  type ClassificationStoreGetKeyGroupRelationsApiArg as GeneratedKeyGroupRelationsApiArg,
   type ClassificationStoreCollection2 as GeneratedKeyLayout,
   type ClassificationStoreGroupLayout2 as GeneratedGroupLayout,
   type ClassificationStoreConfigurationKeyGroupRelationCreate as GeneratedKeyGroupRelationCreate,
@@ -190,6 +192,17 @@ export interface ClassificationStoreConfigurationKeyUpdate extends Omit<Generate
  */
 export const asKeyDetail = (key: GeneratedKeyDetail): ClassificationStoreConfigurationKeyDetail =>
   key as ClassificationStoreConfigurationKeyDetail
+
+/**
+ * The key-group relation listing argument, with the `distinctKeys` the shipped endpoint takes: the
+ * page then carries each key once, under the lowest group it is assigned to, and `totalItems` counts
+ * keys rather than assignments. Optional, so every other reader sends what it always sent. Shadowed
+ * because the generated argument predates the parameter, and gone with the next regeneration.
+ */
+export type ClassificationStoreGetKeyGroupRelationsApiArg = GeneratedKeyGroupRelationsApiArg & {
+  /** One row per key instead of one per key-group assignment */
+  distinctKeys?: boolean
+}
 
 /** A key-group relation, which now also stores the identifier of its sub group. */
 export interface ClassificationStoreConfigurationKeyGroupRelationDetail extends GeneratedKeyGroupRelationDetail {
@@ -1369,6 +1382,27 @@ const api = baseApi.enhanceEndpoints({
       }
     },
 
+    /**
+     * The whole `query` is replaced rather than extended: the generated one enumerates the
+     * parameters it forwards, so `distinctKeys` would never reach the wire. Gone with the rest of
+     * the hand-written block once the slice is regenerated with the parameter.
+     */
+    classificationStoreGetKeyGroupRelations: {
+      query: (queryArg: ClassificationStoreGetKeyGroupRelationsApiArg) => ({
+        url: '/pimcore-studio/api/classification-store/key-group-relations',
+        params: {
+          storeId: queryArg.storeId,
+          classId: queryArg.classId,
+          searchTerm: queryArg.searchTerm,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+          fieldName: queryArg.fieldName,
+          // left out unless asked for, so every other caller sends the request it always sent
+          ...(queryArg.distinctKeys === true ? { distinctKeys: true } : {})
+        }
+      })
+    },
+
     // ─── Sub groups ───────────────────────────────────────────────────────────
     // Defined by the generated slice since the 2026-11-05 snapshot refresh; only the
     // cache rules are ours. They are invalidations rather than hand patches: which page a
@@ -1688,7 +1722,6 @@ export const {
   useClassificationStoreConfigurationStoreUpdateMutation,
   useClassificationStoreGetCollectionsQuery,
   useClassificationStoreGetGroupsQuery,
-  useClassificationStoreGetKeyGroupRelationsQuery,
   useClassificationStoreGetLayoutByCollectionQuery,
   useLazyClassificationStoreGetLayoutByCollectionQuery,
   useClassificationStoreGetLayoutByGroupQuery,
@@ -1750,6 +1783,18 @@ export const useClassificationStoreGetLayoutByKeyQuery =
   api.useClassificationStoreGetLayoutByKeyQuery as unknown as TypedUseQuery<
     ClassificationStoreCollection2,
     ClassificationStoreGetLayoutByKeyApiArg,
+    BaseQuery
+  >
+
+/**
+ * The key-group relation listing hook, re-typed to take the `distinctKeys` the shipped endpoint
+ * declares. Re-typed rather than wrapped, as the hooks around it are: a wrapper drops the hook's
+ * own options. Removed with the rest of the hand-written block on the next regeneration.
+ */
+export const useClassificationStoreGetKeyGroupRelationsQuery =
+  api.useClassificationStoreGetKeyGroupRelationsQuery as unknown as TypedUseQuery<
+    ClassificationStoreGetKeyGroupRelationsApiResponse,
+    ClassificationStoreGetKeyGroupRelationsApiArg,
     BaseQuery
   >
 

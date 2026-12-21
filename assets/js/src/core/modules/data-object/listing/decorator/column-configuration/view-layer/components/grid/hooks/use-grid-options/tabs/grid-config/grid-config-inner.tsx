@@ -191,6 +191,8 @@ export const GridConfigInner = (): React.JSX.Element => {
       openModal({
         ...fieldDefinition,
         fieldName: fieldDefinition.name,
+        // No Keys across groups here: a column shows one value, and a key read across its groups is
+        // a search, not a column. Showing every group's Length is picking each of them as a column.
         allowedTabs: [TabId.Group, TabId.GroupByKey]
       })
     } else {

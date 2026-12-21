@@ -2235,10 +2235,15 @@ hotspots.has-hotspots-or-marker: Hotspots of markeringen zijn toegevoegd aan dit
 classification-store.collection: Collectie
 classification-store.group: Groep
 classification-store.group-by-key: Groeperen op sleutel
+classification-store.keys-across-groups: "Sleutels over groepen heen"
 classification-store.column.id: ID
 classification-store.column.group: Groep
 classification-store.column.name: Naam
 classification-store.column.description: Beschrijving
+classification-store.filter.group-scope.label: "Groepen"
+classification-store.filter.group-scope.any: "een willekeurige groep"
+classification-store.filter.group-scope.all: "alle groepen"
+classification-store.filter.group-scope.already-added: "al toegevoegd"
 navigation.classification-store: Classification Store
 widget.classification-store-config: Classification Store
 classification-store.tabs.collections: Collecties
