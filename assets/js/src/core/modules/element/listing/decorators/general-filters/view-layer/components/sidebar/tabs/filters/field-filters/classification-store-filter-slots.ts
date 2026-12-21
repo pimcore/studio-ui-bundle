@@ -17,6 +17,7 @@ import { variantNameOf } from '@Pimcore/modules/data-object/classification-store
 import { variantSlotsOf } from '@Pimcore/modules/data-object/classification-store/utils/variant-column'
 import { classificationStoreFilterLabel } from '@Pimcore/modules/data-object/classification-store/utils/classification-store-filter-label'
 import { type ClassificationStoreGroupScope, groupScopeOf } from '@Pimcore/modules/data-object/classification-store/utils/group-scope'
+import { newFilterRowId } from '@Pimcore/modules/data-object/classification-store/utils/filter-row-id'
 import { type AvailableColumn } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/context-layer/provider/available-columns/available-columns-provider'
 import { type IDynamicFilter } from '@Pimcore/components/dynamic-filter/provider/dynamic-filter-provider'
 
@@ -61,6 +62,8 @@ export const classificationStoreFilterSlots = (
 
   return variantSlotsOf(item.variants, declaration).map((variant) => {
     const config = {
+      // The row's own identity, which outlives every setting of the row; see `newFilterRowId`.
+      rowId: newFilterRowId(),
       fieldDefinition,
       groupId: item.groupId,
       keyId: item.id,

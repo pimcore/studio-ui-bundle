@@ -205,4 +205,36 @@ describe('classificationStoreFilterSlots', () => {
       expect(new Set(rows.map(filterSlotId)).size).toBe(9)
     })
   })
+
+  /**
+   * The identity the panel reconciles a row by. The rows of one column share an id and are keyed by
+   * their configuration otherwise, so changing a setting of a row - its scope - would make it a
+   * different row to React, which rebuilds the editor and empties an editor that holds what it
+   * shows itself. The identity is created with the row and stored with it, and no setting touches
+   * it; which rows are the same filter stays the configuration's answer.
+   */
+  describe('the identity a row is reconciled by', () => {
+    const rowIds = (slots: IDynamicFilter[]): unknown[] => slots.map((filter) => filter.config?.rowId)
+
+    it('is given to every row, and is a different one per row', () => {
+      const ids = rowIds(slotsOf(column, variantKey()))
+
+      expect(ids.every((id) => typeof id === 'string' && id !== '')).toBe(true)
+      expect(new Set(ids).size).toBe(3)
+    })
+
+    // picking the same key again is another row, and it must not share the first row's identity
+    it('is a new one each time the key is picked', () => {
+      expect(rowIds(slotsOf(column, variantKey()))).not.toEqual(rowIds(slotsOf(column, variantKey())))
+    })
+
+    // it is React's business only: two rows of one slot are still one filter, which is what dedups
+    it('is no part of what tells two rows apart', () => {
+      const [first] = slotsOf(column, variantKey())
+      const [second] = slotsOf(column, variantKey())
+
+      expect(first.config?.rowId).not.toBe(second.config?.rowId)
+      expect(filterSlotId(first)).toBe(filterSlotId(second))
+    })
+  })
 })

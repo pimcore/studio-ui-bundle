@@ -24,6 +24,7 @@ import { useEmptyFilterSupport } from '@Pimcore/modules/element/dynamic-types/de
 import { useDynamicTypeResolver } from '@Pimcore/modules/element/dynamic-types/resolver/hooks/use-dynamic-type-resolver'
 import { toFieldFilterType } from '@Pimcore/modules/element/dynamic-types/definitions/field-filters/utils/to-field-filter-type'
 import { GROUP_SCOPES, groupScopeOf } from '@Pimcore/modules/data-object/classification-store/utils/group-scope'
+import { filterRowIdOf } from '@Pimcore/modules/data-object/classification-store/utils/filter-row-id'
 import { classificationStoreFilterLabel } from '@Pimcore/modules/data-object/classification-store/utils/classification-store-filter-label'
 
 export interface FieldFiltersProps {
@@ -237,7 +238,15 @@ export const FieldFilters = ({ data, onChange, onCommit }: FieldFiltersProps): R
     const isClassificationStore = filter.type === 'dataobject.classificationstore'
 
     if (isClassificationStore) {
-      key = `${filter.id}-${JSON.stringify({ keyId: filter.config.keyId, groupId: filter.config?.groupId, variant: filter.config?.variant ?? null, groupScope: groupScopeOf(filter.config) })}`
+      /**
+       * The row's own identity where it has one, so changing a setting of the row - its scope -
+       * leaves it the same row to React and its editor stays mounted with what was entered in it.
+       * A row stored before rows carried one falls back to its configuration, which still tells
+       * two rows of one key apart; the scope has to be in there, or they would share a key.
+       */
+      const rowId = filterRowIdOf(filter.config)
+
+      key = rowId ?? `${filter.id}-${JSON.stringify({ keyId: filter.config.keyId, groupId: filter.config?.groupId, variant: filter.config?.variant ?? null, groupScope: groupScopeOf(filter.config) })}`
     }
 
     return {
