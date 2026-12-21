@@ -12,23 +12,8 @@ import React from 'react'
 import cn from 'classnames'
 import { isEmpty, isNull } from 'lodash'
 import type { LinkValue } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/link/link'
+import { isSafeUrl } from '@Pimcore/utils/safe-url'
 import { LinkPreview } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/link/components/link-preview/link-preview'
-
-// Browsers drop ASCII control characters and spaces around and inside the scheme ("java\tscript:"), so they are removed before the check.
-// eslint-disable-next-line no-control-regex
-const IGNORED_URL_CHARACTERS = /[\u0000-\u0020]/g
-const UNSAFE_SCHEME = /^(javascript|vbscript|data):/i
-
-/**
- * The stored link path is user input: a script URL must not become a clickable href in the editor.
- */
-const getSafeHref = (fullPath: string | undefined): string | undefined => {
-  if (fullPath === undefined) {
-    return undefined
-  }
-
-  return UNSAFE_SCHEME.test(fullPath.replace(IGNORED_URL_CHARACTERS, '')) ? undefined : fullPath
-}
 
 interface DocumentLinkPreviewProps {
   className?: string
@@ -56,7 +41,7 @@ export const DocumentLinkPreview = ({ value, className, textPrefix, textSuffix, 
   return (
     <a
       className={ cn(className, value.class) }
-      href={ getSafeHref(value.fullPath) }
+      href={ isSafeUrl(value.fullPath) ? value.fullPath : undefined }
     >
       {textPrefix}{linkText}{textSuffix}
     </a>
