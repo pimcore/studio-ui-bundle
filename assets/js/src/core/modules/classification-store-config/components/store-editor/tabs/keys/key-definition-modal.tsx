@@ -648,7 +648,7 @@ export const KeyDefinitionModal = ({
         <KeyLocalizationContext.Provider value={ localizationContextValue }>
           {refusals.length > 0 && (
             <Alert
-              message={ refusals.map((refusal) => <div key={ refusal.id + (refusal.params?.name ?? '') }>{t(refusal.id, refusal.params)}</div>) }
+              message={ refusals.map((refusal) => <div key={ refusal.id + (refusal.params?.name ?? '') }>{t(refusal.id, refusal.params ?? {})}</div>) }
               type='error'
             />
           )}
