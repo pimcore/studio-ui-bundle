@@ -8,6 +8,8 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
+import { isNil } from 'lodash'
+
 // Browsers drop ASCII control characters and spaces around and inside a URL scheme ("java\tscript:"),
 // so they are removed before the scheme is checked.
 // eslint-disable-next-line no-control-regex
@@ -19,7 +21,7 @@ const UNSAFE_SCHEME = /^(javascript|vbscript|data):/i
  * and for a missing URL.
  */
 export const isSafeUrl = (url: string | null | undefined): url is string => {
-  if (url === null || url === undefined) {
+  if (isNil(url)) {
     return false
   }
 
