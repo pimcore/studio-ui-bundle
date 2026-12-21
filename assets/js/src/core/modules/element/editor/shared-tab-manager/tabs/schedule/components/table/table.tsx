@@ -10,7 +10,7 @@
 
 import { useTranslation } from 'react-i18next'
 import React, { useEffect } from 'react'
-import { createColumnHelper } from '@tanstack/react-table'
+import { createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import { Grid } from '@Pimcore/components/grid/grid'
 import { useStyles } from './table.styles'
 import { IconButton } from '@Pimcore/components/icon-button/icon-button'

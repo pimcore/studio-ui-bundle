@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import { type ColumnDef } from '@tanstack/react-table'
+import type { ColumnDef } from '@Pimcore/components/grid/grid-table'
 import type { TFunction } from 'i18next'
 import type { SelectedColumn } from '@Pimcore/modules/element/listing/abstract/configuration-layer/provider/selected-columns/selected-columns-provider'
 import type { DisplayManyToManyRelationValueItem } from '../../hooks/use-value'

@@ -8,8 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import type { ActionCreatorWithPayload, PayloadAction } from '@reduxjs/toolkit'
-import type { EntityAdapter, EntityState } from '@reduxjs/toolkit/src/entities/models'
+import type { ActionCreatorWithPayload, PayloadAction, EntityAdapter, EntityState } from '@reduxjs/toolkit'
 import { useAppDispatch } from '@sdk/app'
 import type { TrackableChangesDraft } from '@Pimcore/modules/element/draft/hooks/use-trackable-changes'
 import type { AssetGetTextDataByIdApiResponse } from '@Pimcore/modules/asset/asset-api-slice.gen'

@@ -8,8 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import type { ActionCreatorWithPayload, PayloadAction } from '@reduxjs/toolkit'
-import type { EntityAdapter, EntityState } from '@reduxjs/toolkit/src/entities/models'
+import type { ActionCreatorWithPayload, PayloadAction, EntityAdapter, EntityState } from '@reduxjs/toolkit'
 import type {
   DataProperty as DataPropertyApi
 } from '@Pimcore/modules/element/editor/shared-tab-manager/tabs/properties/properties-api-slice.gen'

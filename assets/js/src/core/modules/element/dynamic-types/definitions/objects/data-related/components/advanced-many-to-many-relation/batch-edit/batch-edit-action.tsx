@@ -19,7 +19,7 @@ import { useFormModal } from '@Pimcore/components/modal/form-modal/hooks/use-for
 import { type RelationColumnDefinition } from '../advanced-many-to-many-relation'
 import { BatchEditModal } from './batch-edit-modal'
 import { type BatchEditApplyEntry } from './use-batch-edit-actions'
-import { type RowSelectionState } from '@tanstack/react-table'
+import type { RowSelectionState } from '@Pimcore/components/grid/grid-table'
 
 export interface BatchEditActionProps {
   columns: RelationColumnDefinition[]

@@ -843,7 +843,7 @@ export function installCoreServices (container: Container): void {
   // Image Thumbnails Transformation Registry
   container.bind(serviceIds['DynamicTypes/TransformationDynamicTypeRegistry']).to(TransformationDynamicTypeRegistry).inSingletonScope()
   container.bind(serviceIds['DynamicTypes/TransformationFieldCollectionRegistry']).toDynamicValue((ctx) => {
-    const transformationRegistry = ctx.container.get<TransformationDynamicTypeRegistry>(serviceIds['DynamicTypes/TransformationDynamicTypeRegistry'])
+    const transformationRegistry = ctx.get<TransformationDynamicTypeRegistry>(serviceIds['DynamicTypes/TransformationDynamicTypeRegistry'])
     return new TransformationFieldCollectionRegistry(transformationRegistry)
   }).inSingletonScope()
   container.bind(serviceIds['DynamicTypes/Transformation/Cover']).to(CoverTransformationType).inSingletonScope()
@@ -873,7 +873,7 @@ export function installCoreServices (container: Container): void {
   // Video Thumbnails Transformation Registry
   container.bind(serviceIds['DynamicTypes/VideoTransformationDynamicTypeRegistry']).to(VideoTransformationDynamicTypeRegistry).inSingletonScope()
   container.bind(serviceIds['DynamicTypes/VideoTransformationFieldCollectionRegistry']).toDynamicValue((ctx) => {
-    const videoTransformationRegistry = ctx.container.get<VideoTransformationDynamicTypeRegistry>(serviceIds['DynamicTypes/VideoTransformationDynamicTypeRegistry'])
+    const videoTransformationRegistry = ctx.get<VideoTransformationDynamicTypeRegistry>(serviceIds['DynamicTypes/VideoTransformationDynamicTypeRegistry'])
     return new VideoTransformationFieldCollectionRegistry(videoTransformationRegistry)
   }).inSingletonScope()
   container.bind(serviceIds['DynamicTypes/VideoTransformation/Resize']).to(ResizeVideoTransformationType).inSingletonScope()

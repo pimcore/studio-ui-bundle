@@ -11,7 +11,7 @@
 import { Grid } from '@Pimcore/components/grid/grid'
 import { useClassSelectOptionGetUsagesQuery } from '@Pimcore/modules/class-definition/class-definition-slice-enhanced'
 import type { SelectOptionUsageItem } from '@Pimcore/modules/class-definition/class-definition-slice.gen'
-import { createColumnHelper } from '@tanstack/react-table'
+import { createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import { Skeleton } from 'antd'
 import React from 'react'
 import { useTranslation } from 'react-i18next'

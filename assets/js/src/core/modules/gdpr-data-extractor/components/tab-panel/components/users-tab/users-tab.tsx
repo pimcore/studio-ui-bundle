@@ -10,7 +10,7 @@
 
 import { Flex } from '@Pimcore/components/flex/flex'
 import { Grid } from '@Pimcore/components/grid/grid'
-import { createColumnHelper } from '@tanstack/react-table'
+import { createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ExportButton } from '../../../export-button/export-button'

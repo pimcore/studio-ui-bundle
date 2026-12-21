@@ -10,7 +10,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type AccessorFnColumnDef } from '@tanstack/react-table'
+import type { AccessorFnColumnDef } from '@Pimcore/components/grid/grid-table'
 import { Empty } from 'antd'
 import { isEmpty } from 'lodash'
 import { useColumnsContext } from '@Pimcore/components/grid/contexts/columns-context'

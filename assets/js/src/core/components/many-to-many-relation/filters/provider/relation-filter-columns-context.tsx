@@ -9,7 +9,7 @@
  */
 
 import React, { createContext, useContext, useMemo } from 'react'
-import { type ColumnDef } from '@tanstack/react-table'
+import type { ColumnDef } from '@Pimcore/components/grid/grid-table'
 import type { RelationFilterColumn, VisibleFieldsMap } from '../types'
 import { buildVisibleFieldsMap } from '../utils/filter-columns'
 import { useFilterableColumns } from '../hooks/use-filterable-columns'

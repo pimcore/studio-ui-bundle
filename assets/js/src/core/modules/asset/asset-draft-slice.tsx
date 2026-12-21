@@ -8,11 +8,10 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import { type PayloadAction, createEntityAdapter, createSlice } from '@reduxjs/toolkit'
+import { type PayloadAction, createEntityAdapter, createSlice, type EntityAdapter } from '@reduxjs/toolkit'
 import { type Asset, type ImageData } from './asset-api-slice-enhanced'
 import { type RootState, injectSliceWithState } from '@sdk/app'
 import { type PropertiesDraft, usePropertiesReducers } from '@Pimcore/modules/element/draft/hooks/use-properties'
-import { type EntityAdapter } from '@reduxjs/toolkit/src/entities/models'
 import { type CustomMetadataDraft, useCustomMetadataReducers } from '@Pimcore/modules/asset/draft/hooks/use-custom-metadata'
 import { type CustomSettingsDraft, useCustomSettingsReducers } from '@Pimcore/modules/asset/draft/hooks/use-custom-settings'
 import { type TrackableChangesDraft, useTrackableChangesReducers } from '@Pimcore/modules/element/draft/hooks/use-trackable-changes'

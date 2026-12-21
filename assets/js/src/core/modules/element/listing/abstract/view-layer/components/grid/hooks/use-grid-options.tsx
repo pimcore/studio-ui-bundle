@@ -14,7 +14,7 @@ import { useDynamicTypeResolver } from '@Pimcore/modules/element/dynamic-types/r
 import { DEFAULT_COLUMN_WIDTH } from '@Pimcore/modules/element/dynamic-types/utils/column-helper'
 import { type SelectedColumn } from '@Pimcore/modules/element/listing/abstract/configuration-layer/provider/selected-columns/selected-columns-provider'
 import { type GridProps as BaseGridProps } from '@Pimcore/types/components/types'
-import { type AccessorColumnDef, type IdentifiedColumnDef } from '@tanstack/react-table'
+import type { AccessorColumnDef, IdentifiedColumnDef } from '@Pimcore/components/grid/grid-table'
 import { isNumber } from 'lodash'
 import React from 'react'
 import { useTranslation } from 'react-i18next'

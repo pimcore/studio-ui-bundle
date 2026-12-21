@@ -9,7 +9,7 @@
  */
 
 import { type DefaultCellProps } from '@Pimcore/components/grid/columns/default-cell'
-import { type ColumnMeta } from '@tanstack/react-table'
+import type { ColumnMeta } from '@Pimcore/components/grid/grid-table'
 import { injectable } from 'inversify'
 import { type ReactElement } from 'react'
 import { DynamicTypeAbstract } from '../../registry/dynamic-type-registry-abstract'

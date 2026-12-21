@@ -10,7 +10,7 @@
 
 import React from 'react'
 import { Flex, IconButton } from '@sdk/components'
-import { type CellContext } from '@tanstack/react-table'
+import type { CellContext } from '@Pimcore/components/grid/grid-table'
 import { type RedirectRow, useRedirects } from '../hooks/use-redirects'
 import { useTranslation } from 'react-i18next'
 

@@ -11,7 +11,7 @@
 import React, { createContext, useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Spin } from 'antd'
-import { createColumnHelper } from '@tanstack/react-table'
+import { createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import { Text } from '@Pimcore/components/text/text'
 import { Grid } from '@Pimcore/components/grid/grid'
 import { GridContentRenderer } from '@Pimcore/components/grid-content-renderer/grid-content-renderer'

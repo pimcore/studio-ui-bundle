@@ -11,7 +11,7 @@
 import React, { useState, useEffect } from 'react'
 import { Modal } from '@Pimcore/components/modal/modal'
 import { Input } from 'antd'
-import { type ColumnDef } from '@tanstack/react-table'
+import type { ColumnDef } from '@Pimcore/components/grid/grid-table'
 import { useTranslation } from 'react-i18next'
 
 export interface CsvImportModalProps {

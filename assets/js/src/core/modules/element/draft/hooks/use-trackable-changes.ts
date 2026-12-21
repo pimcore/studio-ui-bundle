@@ -8,8 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import { isDraft, original, type ActionCreatorWithPayload, type PayloadAction } from '@reduxjs/toolkit'
-import type { EntityAdapter, EntityState } from '@reduxjs/toolkit/src/entities/models'
+import { isDraft, original, type ActionCreatorWithPayload, type PayloadAction, type EntityAdapter, type EntityState } from '@reduxjs/toolkit'
 
 import { useAppDispatch } from '@sdk/app'
 import trackError, { GeneralError } from '@Pimcore/modules/app/error-handler'

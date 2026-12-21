@@ -8,7 +8,8 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import { type Cell, type CellContext, flexRender } from '@tanstack/react-table'
+import { flexRender } from '@tanstack/react-table'
+import type { Cell, CellContext } from '@Pimcore/components/grid/grid-table'
 import React from 'react'
 import { type GridCellReference, type ExtendedCellContext } from '../grid'
 import { type GridContextProviderProps, GridContextProvider } from '../grid-context'

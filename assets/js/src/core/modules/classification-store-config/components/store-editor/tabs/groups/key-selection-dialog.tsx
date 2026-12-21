@@ -16,7 +16,9 @@ import { Modal } from '@Pimcore/components/modal/modal'
 import { Grid } from '@Pimcore/components/grid/grid'
 import { Content } from '@Pimcore/components/content/content'
 import { Pagination } from '@Pimcore/components/pagination/pagination'
-import { createColumnHelper, type RowSelectionState, type SortingState } from '@tanstack/react-table'
+import { type SortingState } from '@tanstack/react-table'
+import type { RowSelectionState } from '@Pimcore/components/grid/grid-table'
+import { createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import {
   asKeyDetail,
   type ClassificationStoreConfigurationKeyDetail,

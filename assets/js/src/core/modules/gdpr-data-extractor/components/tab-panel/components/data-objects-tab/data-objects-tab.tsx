@@ -11,7 +11,7 @@
 import { Flex } from '@Pimcore/components/flex/flex'
 import { Grid } from '@Pimcore/components/grid/grid'
 import { elementTypes } from '@sdk/modules/data-object'
-import { createColumnHelper } from '@tanstack/react-table'
+import { createColumnHelper } from '@Pimcore/components/grid/grid-table'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DeleteButton } from '../../../delete-button/delete-button'
