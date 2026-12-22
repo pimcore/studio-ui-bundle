@@ -24,6 +24,9 @@ const selectFocus = jest.fn()
 let isInEditMode = false
 let isFetching = false
 let queryError: unknown
+// The clock the hook reads the suppression window from, so a test can reach the far side of it
+// without waiting for it.
+let now = Date.parse('2026-01-01T00:00:00Z')
 
 jest.mock('@Pimcore/components/grid/edit-mode/use-edit-mode', () => ({
   useEditMode: () => ({ isInEditMode, disableEditMode: jest.fn(), fireOnUpdateCellDataEvent: jest.fn() })
@@ -134,7 +137,16 @@ const renderCell = (
   render(<SelectCell { ...(cellProps(rowIndex, storedValue, options, pageRows) as any) } />)
 
 describe('SelectCell for a user column with dynamic options', () => {
+  beforeAll(() => {
+    jest.spyOn(Date, 'now').mockImplementation(() => now)
+  })
+
+  afterAll(() => {
+    jest.restoreAllMocks()
+  })
+
   beforeEach(() => {
+    now = Date.parse('2026-01-01T00:00:00Z')
     triggerCalls.length = 0
     requests.length = 0
     fulfilledEntries.clear()
@@ -235,5 +247,29 @@ describe('SelectCell for a user column with dynamic options', () => {
 
     expect(requests).toHaveLength(1)
     expect(triggerCalls).toHaveLength(1)
+  })
+
+  // The column under test is `noteditable`, so entering edit mode is not a retry path at all: without
+  // the window a transient failure leaves it showing raw ids until the application reloads.
+  it('retries a failed page request once the suppression window has elapsed, and only once', () => {
+    const failedPage = [21, 22, 23, 24].map(id => ({ original: { id } }))
+    queryError = { status: 503 }
+    renderCell(0, 2, [], failedPage)
+    renderCell(1, 2, [], failedPage)
+
+    expect(requests).toHaveLength(1)
+
+    now += 60_000
+    queryError = undefined
+    renderCell(2, 2, [], failedPage)
+
+    expect(requests).toHaveLength(2)
+
+    // The retry stamps the key forward before asking, so the cells mounting behind it in the same
+    // window ask nothing of their own — they do not reach the trigger at all, let alone the network.
+    renderCell(3, 2, [], failedPage)
+
+    expect(requests).toHaveLength(2)
+    expect(triggerCalls).toHaveLength(2)
   })
 })

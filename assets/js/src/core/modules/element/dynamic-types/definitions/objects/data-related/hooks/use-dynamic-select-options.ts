@@ -101,7 +101,17 @@ export const useGridDynamicSelectOptions = (
 }
 
 /**
- * The page requests that came back as a failure, by the request the cells of a column send.
+ * How long a failed page request suppresses the display-mode cells of its column, in milliseconds.
+ *
+ * Long enough that scrolling through a page cannot spend more than one retry — the cells of a column
+ * mount over seconds — and short enough that coming back to the listing recovers from a transient
+ * failure without reloading the application.
+ */
+const PAGE_REQUEST_RETRY_AFTER_MS = 30_000
+
+/**
+ * The page requests that came back as a failure, by the request the cells of a column send, against
+ * the time of that failure.
  *
  * `preferCacheValue` keeps a page to one request only while that request succeeds: it maps to the
  * query thunk's `forceRefetch: false`, and the thunk skips a dispatch for an entry that is pending or
@@ -110,10 +120,35 @@ export const useGridDynamicSelectOptions = (
  * outside React, because the cells of a virtualized column share no provider through which one could
  * read another's error: a cell that has not triggered yet has no error of its own to gate on.
  *
- * Keyed by object id and field name, so another page or another column still asks, and cleared as
- * soon as the request is answered.
+ * Keyed by object id and field name, so another page or another column still asks. An entry is
+ * dropped as soon as the request is answered and otherwise EXPIRES, because only an answer clears it
+ * and the suppression is what stops the request that would bring one: held for the lifetime of the
+ * application, a single transient failure would leave the column showing raw ids until the browser
+ * reloaded, with no retry path at all for a `noteditable` column, which never enters edit mode.
  */
-const failedPageRequests = new Set<string>()
+const failedPageRequests = new Map<string, number>()
+
+/**
+ * Whether a display-mode cell must leave this page request alone — and, when the failure has expired,
+ * claims the retry for the asking cell by stamping the key forward. The stamp is written BEFORE the
+ * request goes out, so the other cells mounting in the same commit read the new one and stay
+ * suppressed: recovering costs one request per window, never one per row.
+ */
+const suppressesPageRequest = (requestKey: string): boolean => {
+  const failedAt = failedPageRequests.get(requestKey)
+
+  if (isUndefined(failedAt)) {
+    return false
+  }
+
+  if (Date.now() - failedAt < PAGE_REQUEST_RETRY_AFTER_MS) {
+    return true
+  }
+
+  failedPageRequests.set(requestKey, Date.now())
+
+  return false
+}
 
 /**
  * Grid-cell adapter that also fetches in display mode, for a provider whose list does not vary per
@@ -144,7 +179,7 @@ export const usePageDynamicSelectOptions = (
     }
 
     if (!isNil(error)) {
-      failedPageRequests.add(requestKey)
+      failedPageRequests.set(requestKey, Date.now())
     } else if (!isUndefined(options)) {
       // Answered — by this cell's own retry or by any other subscriber of the entry. A cell mounting
       // from here reads the fulfilled entry, which costs no request.
@@ -159,10 +194,11 @@ export const usePageDynamicSelectOptions = (
       return
     }
 
-    // A display-mode cell mounting after the page request failed asks nothing and falls back to the
-    // raw stored id, which is what it would show anyway — the request is retried by the cell the user
-    // puts into edit mode, which is also the only one that reports the failure.
-    if (!enabled && failedPageRequests.has(requestKey)) {
+    // A display-mode cell mounting inside the window after the page request failed asks nothing and
+    // falls back to the raw stored id, which is what it would show anyway — the request is retried by
+    // the cell the user puts into edit mode, which is also the only one that reports the failure, and
+    // otherwise by the first cell to mount once the window has elapsed.
+    if (!enabled && suppressesPageRequest(requestKey)) {
       return
     }
 
