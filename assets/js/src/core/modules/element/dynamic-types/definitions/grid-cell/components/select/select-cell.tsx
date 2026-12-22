@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import { type RefSelectProps } from 'antd/es/select'
 import { useEditMode } from '@Pimcore/components/grid/edit-mode/use-edit-mode'
 import { Select } from '@Pimcore/components/select/select'
@@ -33,14 +33,23 @@ export const SelectCell = (props: DefaultCellProps): React.JSX.Element => {
   const { isInEditMode, disableEditMode, fireOnUpdateCellDataEvent } = useEditMode(props)
   const [open, setOpen] = useState<boolean>(false)
   const config = column.columnDef.meta?.config as SelectCellConfig | undefined
-  const element = useRef<RefSelectProps>(null)
 
-  useEffect(() => {
-    if (isInEditMode) {
-      element.current?.focus()
-      setOpen(true)
+  /**
+   * Focus and open on attach rather than on the edit-mode transition: a column whose options are
+   * fetched renders the spinner instead of the select while the request is in flight, so a cell put
+   * into edit mode mid-request has no select to focus yet. The select is only rendered in edit mode,
+   * so being attached is itself the condition. The callback identity is stable, so React calls it on
+   * the select's mount and unmount and not on every render — an unstable one would re-focus and
+   * re-open on each pass.
+   */
+  const attachSelect = useCallback((instance: RefSelectProps | null): void => {
+    if (instance === null) {
+      return
     }
-  }, [isInEditMode])
+
+    instance.focus()
+    setOpen(true)
+  }, [])
 
   if (config === undefined) {
     return getValue()
@@ -49,7 +58,8 @@ export const SelectCell = (props: DefaultCellProps): React.JSX.Element => {
   const optionsResult = resolveOptions(
     config,
     config.fieldName ?? String(props.column.columnDef.meta?.columnKey),
-    { objectId: props.row.original?.id, enabled: isInEditMode }
+    // The first row's id is the same for every cell of the page, so one request serves the column.
+    { objectId: props.row.original?.id, enabled: isInEditMode, pageObjectId: props.table?.getRowModel()?.rows[0]?.original?.id }
   )
   if (optionsResult.isLoading) {
     return (
@@ -81,7 +91,7 @@ export const SelectCell = (props: DefaultCellProps): React.JSX.Element => {
         open={ open }
         options={ options }
         popupMatchSelectWidth={ false }
-        ref={ element }
+        ref={ attachSelect }
         value={ currentValue }
       />
     </div>

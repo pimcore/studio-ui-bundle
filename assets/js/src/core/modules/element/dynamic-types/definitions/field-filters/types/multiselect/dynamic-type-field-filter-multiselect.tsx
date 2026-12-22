@@ -24,12 +24,17 @@ export class DynamicTypeFieldFilterMultiselect extends DynamicTypeFieldFilterAbs
   }
 
   transformFilterToApiRequest (filter: FieldFilter): FieldFilter {
-    // Dynamic options differ per object, so filter by free text (string filter) instead of the list.
-    if (filter.meta?.fieldDefinition?.dynamicOptions === true) {
+    const fieldDefinition = filter.meta?.fieldDefinition
+    const offersUserList = fieldDefinition?.fieldtype === 'user' && Array.isArray(fieldDefinition?.options) && fieldDefinition.options.length > 0
+
+    // Dynamic options usually differ per object, so filter by free text (string filter); a user list is the same for every object.
+    if (fieldDefinition?.dynamicOptions === true && !offersUserList) {
       return {
         ...filter,
         key: filter.meta?.filters?.key ?? filter.key,
-        type: FieldFilterFrontendType.String
+        type: FieldFilterFrontendType.String,
+        // A user column's list becomes the comma-separated text the free-text control shows.
+        ...(fieldDefinition?.fieldtype === 'user' && Array.isArray(filter.filterValue) ? { filterValue: filter.filterValue.join(',') } : {})
       }
     }
 
