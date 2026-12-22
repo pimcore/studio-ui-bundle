@@ -1599,6 +1599,9 @@ tag-configuration.delete-tag: Slett
 tag-configuration.delete-all: Slett alle
 tag-configuration.delete-parent-tag: Slett overordnet tagg og alle underordnede tagger
 tag-configuration.cancel: Avbryt
+tag-configuration.import.title: Importer tagger
+tag-configuration.import.description: Tagger fra filen som mangler her legges til. Eksisterende tagger forblir det samme, og ingenting slettes.
+tag-configuration.import.success: Tagger importert
 user-management.admin: Administrator
 user-management.search: Søk
 user-management.doc-types: Dokumenttyper
