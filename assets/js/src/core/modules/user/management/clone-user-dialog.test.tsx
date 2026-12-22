@@ -98,6 +98,8 @@ const expectTranslatedCloneDialog = (): void => {
 
   const { title, label } = mockModalInput.mock.calls[0][0]
 
+  expect(title).toBe('user-management.clone-user')
+  expect(label).toBe('user-management.clone-user.text')
   expect(translationKeys).toContain(title)
   expect(translationKeys).toContain(label)
 }
