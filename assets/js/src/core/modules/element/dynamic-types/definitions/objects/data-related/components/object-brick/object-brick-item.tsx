@@ -18,6 +18,7 @@ import {
 } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/dynamic-type-object-data-abstract'
 import { type FormItemProps } from '@sdk/components'
 import { CombinedFieldNameProvider } from '@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edit/providers/combined-field-name-provider/combined-field-name-provider'
+import { combineNoteditable } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/helpers/noteditable'
 
 export interface ObjectBrickItemProps {
   type: string
@@ -56,7 +57,7 @@ export const ObjectBrickItem = (props: ObjectBrickItemProps): React.JSX.Element 
           >
             <ObjectComponent
               { ...child }
-              noteditable={ props.noteditable }
+              noteditable={ combineNoteditable(props.noteditable, child.noteditable) }
             />
           </CombinedFieldNameProvider>
         )

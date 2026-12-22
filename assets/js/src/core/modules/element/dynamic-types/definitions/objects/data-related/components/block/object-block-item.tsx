@@ -17,6 +17,7 @@ import { type AbstractObjectDataDefinition } from '../../dynamic-type-object-dat
 import { Form, type FormItemProps } from '@Pimcore/components/form/form'
 import { BlockToolStrip } from '@Pimcore/components/block/block-tool-strip'
 import { CombinedFieldNameProvider } from '@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edit/providers/combined-field-name-provider/combined-field-name-provider'
+import { combineNoteditable } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/helpers/noteditable'
 import { Flex } from '@sdk/components'
 
 export interface ObjectBlockItemProps {
@@ -66,7 +67,7 @@ export const ObjectBlockItem = (props: ObjectBlockItemProps): React.JSX.Element 
                         <ObjectComponent
                           key={ field }
                           { ...child }
-                          noteditable={ noteditable === true }
+                          noteditable={ combineNoteditable(noteditable, child.noteditable) }
                         />
                       </Form.Group>
                     </CombinedFieldNameProvider>
