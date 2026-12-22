@@ -148,6 +148,7 @@ const TagConfigurationContainer = (): React.JSX.Element => {
     <ContentLayout
       renderToolbar={
         <Toolbar theme="secondary">
+          <TagImportExportActions />
           <IconButton
             aria-label={ t('toolbar.reload') }
             icon={ { value: 'refresh' } }
@@ -174,7 +175,6 @@ const TagConfigurationContainer = (): React.JSX.Element => {
                 onActionsClick(rootTagFolder.id.toString(), 'add-tag')
               } }
             >{t('tag-configuration.new')}</IconTextButton>
-            <TagImportExportActions />
           </Flex>
           <SearchInput
             loading={ tagsFetching }
