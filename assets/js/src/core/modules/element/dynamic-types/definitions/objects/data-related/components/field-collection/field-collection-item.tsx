@@ -21,6 +21,7 @@ import { ObjectComponent } from '@Pimcore/modules/data-object/editor/types/objec
 import { FieldCollectionToolStrip } from './field-collection-tool-strip'
 import { type FormItemProps, Input } from 'antd'
 import { CombinedFieldNameProvider } from '@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edit/providers/combined-field-name-provider/combined-field-name-provider'
+import { combineNoteditable } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/helpers/noteditable'
 
 export interface FieldCollectionItemProps {
   field: number
@@ -91,7 +92,7 @@ export const FieldCollectionItem = (props: FieldCollectionItemProps): React.JSX.
               >
                 <ObjectComponent
                   { ...child }
-                  noteditable={ noteditable }
+                  noteditable={ combineNoteditable(noteditable, child.noteditable) }
                 />
               </CombinedFieldNameProvider>
             )
