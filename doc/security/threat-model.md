@@ -105,8 +105,14 @@ save notification to its parent, where a preview listener refreshes the image.
 messages, filenames and plugin output to the final context. Prefer React
 text rendering. Inspect sanitiser settings and subsequent DOM changes when
 markup is required. Check URL schemes, origins and destinations separately
-from HTML escaping. Preserve Twig encoding for the actual attribute or
-script context. Keep credentials and sensitive content out of links and logs.
+from HTML escaping. When a change sanitises a user-controlled URL
+before it becomes a link target, enumerate every sink that renders or
+opens the same value — href assignments and each window.open across
+previews, open and link actions, external images, relation inputs and
+document fallbacks — and confirm the shared sanitiser gates all of
+them, not only the one in the diff. Preserve Twig encoding for the
+actual attribute or script context. Keep credentials and sensitive
+content out of links and logs.
 
 For frame messages, verify the expected origin, sending window, message
 shape and active editor before granting an effect. Use a specific destination
