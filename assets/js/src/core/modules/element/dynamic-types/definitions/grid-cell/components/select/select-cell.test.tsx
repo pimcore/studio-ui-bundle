@@ -17,14 +17,31 @@ const triggerCalls: Array<{ args: unknown, preferCacheValue: boolean }> = []
 const requests: unknown[] = []
 const fulfilledEntries = new Set<string>()
 const trackErrorMock = jest.fn()
+// The props every render gave the select, and the focus() its imperative handle exposes: a cell in
+// edit mode has to end up with the select focused and its list open, whichever render mounted it.
+const selectProps: Array<{ open?: boolean }> = []
+const selectFocus = jest.fn()
 let isInEditMode = false
+let isFetching = false
 let queryError: unknown
 
 jest.mock('@Pimcore/components/grid/edit-mode/use-edit-mode', () => ({
   useEditMode: () => ({ isInEditMode, disableEditMode: jest.fn(), fireOnUpdateCellDataEvent: jest.fn() })
 }))
 
-jest.mock('@Pimcore/components/select/select', () => ({ Select: () => null }))
+jest.mock('@Pimcore/components/select/select', () => {
+  // Forwards a ref as the real select does, so a test can see whether the cell focused the instance
+  // it actually mounted rather than only whether it tried.
+  const Select = React.forwardRef((props: { open?: boolean }, ref: React.Ref<{ focus: () => void }>) => {
+    selectProps.push({ open: props.open })
+    React.useImperativeHandle(ref, () => ({ focus: selectFocus }), [])
+
+    return <span data-testid="select" />
+  })
+  Select.displayName = 'Select'
+
+  return { Select }
+})
 
 jest.mock('@Pimcore/components/spin/spin', () => ({ Spin: () => <span data-testid="spin" /> }))
 
@@ -63,7 +80,7 @@ jest.mock('@Pimcore/modules/data-object/data-object-api-slice-enhanced', () => (
       }
     }, [])
 
-    return [trigger, { data: undefined, isFetching: false, error: hasTriggered ? queryError : undefined }]
+    return [trigger, { data: undefined, isFetching, error: hasTriggered ? queryError : undefined }]
   }
 }))
 
@@ -113,9 +130,8 @@ const renderCell = (
   storedValue: unknown,
   options: Array<{ key: string, value: number }>,
   pageRows: Array<{ original: { id: number } }> = rows
-): void => {
+): ReturnType<typeof render> =>
   render(<SelectCell { ...(cellProps(rowIndex, storedValue, options, pageRows) as any) } />)
-}
 
 describe('SelectCell for a user column with dynamic options', () => {
   beforeEach(() => {
@@ -123,7 +139,10 @@ describe('SelectCell for a user column with dynamic options', () => {
     requests.length = 0
     fulfilledEntries.clear()
     trackErrorMock.mockClear()
+    selectProps.length = 0
+    selectFocus.mockClear()
     isInEditMode = false
+    isFetching = false
     queryError = undefined
   })
 
@@ -177,6 +196,34 @@ describe('SelectCell for a user column with dynamic options', () => {
     renderCell(2, 2, [])
 
     expect(trackErrorMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('focuses and opens the select of a cell put into edit mode with its list already there', () => {
+    isInEditMode = true
+    renderCell(0, 2, [{ key: 'admin (Ada Admin)', value: 2 }])
+
+    expect(selectFocus).toHaveBeenCalledTimes(1)
+    expect(selectProps.at(-1)?.open).toBe(true)
+  })
+
+  // Entering edit mode is what starts the request, so the spinner stands in for the select until it
+  // is answered: focusing on the edit-mode transition alone leaves the select that mounts after the
+  // spinner unfocused, and the edit action looks inert.
+  it('focuses and opens the select that mounts once the request is answered', () => {
+    isInEditMode = true
+    isFetching = true
+    const { rerender } = renderCell(0, 2, [])
+
+    expect(screen.getByTestId('spin')).toBeInTheDocument()
+    expect(screen.queryByTestId('select')).toBeNull()
+    expect(selectFocus).not.toHaveBeenCalled()
+
+    isFetching = false
+    rerender(<SelectCell { ...(cellProps(0, 2, []) as any) } />)
+
+    expect(screen.getByTestId('select')).toBeInTheDocument()
+    expect(selectFocus).toHaveBeenCalledTimes(1)
+    expect(selectProps.at(-1)?.open).toBe(true)
   })
 
   // A page of its own: the failure is remembered per page request, so reusing the page of the tests

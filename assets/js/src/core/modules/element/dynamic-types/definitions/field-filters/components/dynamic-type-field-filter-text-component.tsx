@@ -21,7 +21,7 @@ export interface DynamicTypeFieldFilterTextProps extends AbstractFieldFilterDefi
 export const DynamicTypeFieldFilterTextComponent = ({ joinList = false }: DynamicTypeFieldFilterTextProps): React.JSX.Element => {
   const { data, setData, commit } = useDynamicFilter()
   const toText = (raw: unknown): any => joinList && Array.isArray(raw) ? raw.join(',') : raw
-  const [_value, setValue] = useState(toText(data))
+  const [value, setValue] = useState(toText(data))
 
   useEffect(() => {
     setValue(toText(data))
@@ -33,12 +33,12 @@ export const DynamicTypeFieldFilterTextComponent = ({ joinList = false }: Dynami
       onChange={ (event) => { setValue(event.target.value) } }
       onPressEnter={ onPressEnter }
       type='text'
-      value={ _value }
+      value={ value }
     />
   )
 
   function onBlur (): void {
-    setData(_value)
+    setData(value)
   }
 
   /**
@@ -48,10 +48,10 @@ export const DynamicTypeFieldFilterTextComponent = ({ joinList = false }: Dynami
    */
   function onPressEnter (): void {
     if (commit !== undefined) {
-      commit(_value)
+      commit(value)
       return
     }
 
-    setData(_value)
+    setData(value)
   }
 }
