@@ -21,11 +21,14 @@ export const useStyles = createStyles(({ token, css }) => {
       position: relative;
 
       /* keep the grid's layout (full height, own scrolling) through antd's upload wrappers: a flex column
-         chain, since percent heights fail under auto-height parents and antd sets display: table on the button */
+         chain, since percent heights fail under auto-height parents and antd sets display: table on the button.
+         Every wrapper has to be part of the chain (the second div belongs to ModalUploadDragger). If one is left
+         out, it grows to the full height of the content, and the content is clipped instead of scrolled */
       display: flex;
       flex-direction: column;
 
       && > div,
+      && > div > div,
       && .ant-upload-wrapper,
       && .ant-upload,
       && .ant-upload-btn,
@@ -61,9 +64,11 @@ export const useStyles = createStyles(({ token, css }) => {
         width: 100%;
       }
 
+      /* the content scrolls, not the zone around it, so the overlay keeps covering the visible area */
       && .listing-drop-inner > :not(.listing-drop-overlay) {
         flex: 1 1 auto;
         min-height: 0;
+        overflow: auto;
       }
 
       && .listing-drop-overlay {
