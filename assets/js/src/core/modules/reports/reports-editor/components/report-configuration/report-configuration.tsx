@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React, { useContext, useEffect, useRef, useState } from 'react'
+import React, { memo, useContext, useEffect, useRef, useState } from 'react'
 import { isNull, isUndefined } from 'lodash'
 import { useTranslation } from 'react-i18next'
 import {
@@ -39,8 +39,52 @@ import { loadReportsMenuItems } from '@Pimcore/modules/reports/utils/reports-loa
 
 interface IReportConfigurationProps {
   report: BundleCustomReportsConfigurationTreeNode
-  modifiedReports: string[]
-  setModifiedReports: (modifiedReports: string[]) => void
+  /** Must be stable: a new function on each render re-renders every open report tab. */
+  onModifiedChange: (reportId: string, isModified: boolean) => void
+}
+
+interface IReportToolbarButtonsProps {
+  reportId: string
+  isDirty: boolean
+  isFetching: boolean
+  isUpdatingReport: boolean
+  refetch: () => void
+  onSave: () => void
+}
+
+/**
+ * Renders the refetch and save buttons into the editor toolbar while the report's tab is active. Only this component
+ * reads the active tab, so switching tabs does not re-render the report forms.
+ */
+const ReportToolbarButtons = ({ reportId, isDirty, isFetching, isUpdatingReport, refetch, onSave }: IReportToolbarButtonsProps): React.JSX.Element | null => {
+  const activeTabKey = useContext(ActiveReportTabContext)
+  const { t } = useTranslation()
+
+  if (activeTabKey !== reportId) {
+    return null
+  }
+
+  return (
+    <>
+      <Portal targetId={ REFETCH_BTN_PORTAL_ID }>
+        <Refetch
+          isFetching={ isFetching }
+          refetch={ refetch }
+        />
+      </Portal>
+      <Portal targetId={ SAVE_BTN_PORTAL_ID }>
+        <Button
+          data-testid="reports-editor-save-button"
+          disabled={ !isDirty }
+          loading={ isUpdatingReport }
+          onClick={ onSave }
+          type="primary"
+        >
+          {t('save')}
+        </Button>
+      </Portal>
+    </>
+  )
 }
 
 const mergeDataSourceConfig = (current: ReportFormData['dataSourceConfig'], changed: ReportFormData['dataSourceConfig']): ReportFormData['dataSourceConfig'] =>
@@ -51,10 +95,7 @@ interface IDataSourceConfig {
   [key: string]: any
 }
 
-export const ReportConfiguration = ({ report, modifiedReports, setModifiedReports }: IReportConfigurationProps): React.JSX.Element => {
-  const activeTabKey = useContext(ActiveReportTabContext)
-  const isActive = activeTabKey === report.id
-
+const ReportConfigurationComponent = ({ report, onModifiedChange }: IReportConfigurationProps): React.JSX.Element => {
   const { isLoading, data, isFetching, refetch } = useCustomReportsReportQuery({ name: report.id })
 
   const { initializeForm, currentData, isDirty, updateFormData, markFormSaved } = useReportFormState()
@@ -64,8 +105,6 @@ export const ReportConfiguration = ({ report, modifiedReports, setModifiedReport
 
   const [isUpdatingReport, setIsUpdatingReport] = useState(false)
   const dataSourceConfig: IDataSourceConfig | null | undefined = currentData?.dataSourceConfig
-
-  const { t } = useTranslation()
 
   const prevDataSourceTypeRef = useRef<string | undefined>(undefined)
 
@@ -88,11 +127,7 @@ export const ReportConfiguration = ({ report, modifiedReports, setModifiedReport
   }, [dataSourceConfig?.type])
 
   useEffect(() => {
-    if (isDirty) {
-      setModifiedReports([...modifiedReports, report.id])
-    } else {
-      setModifiedReports(modifiedReports.filter((item) => item !== report.id))
-    }
+    onModifiedChange(report.id, isDirty)
   }, [isDirty])
 
   const onValuesChange = (changedValues: Partial<ReportFormData>, allValues: ReportFormData): void => {
@@ -131,29 +166,6 @@ export const ReportConfiguration = ({ report, modifiedReports, setModifiedReport
     })
   }
 
-  const renderRefetchButton = (): React.JSX.Element => (
-    <Portal targetId={ REFETCH_BTN_PORTAL_ID }>
-      <Refetch
-        isFetching={ isFetching }
-        refetch={ refetch }
-      />
-    </Portal>
-  )
-
-  const renderSaveButton = (): React.JSX.Element => (
-    <Portal targetId={ SAVE_BTN_PORTAL_ID }>
-      <Button
-        data-testid="reports-editor-save-button"
-        disabled={ !isDirty }
-        loading={ isUpdatingReport }
-        onClick={ handleSave }
-        type="primary"
-      >
-        {t('save')}
-      </Button>
-    </Portal>
-  )
-
   return (
     <Content
       loading={ isLoading }
@@ -184,10 +196,22 @@ export const ReportConfiguration = ({ report, modifiedReports, setModifiedReport
           currentData={ currentData }
           updateFormData={ updateFormData }
         />
-        {isActive && renderRefetchButton()}
-        {isActive && renderSaveButton()}
+        <ReportToolbarButtons
+          isDirty={ isDirty }
+          isFetching={ isFetching }
+          isUpdatingReport={ isUpdatingReport }
+          onSave={ handleSave }
+          refetch={ refetch }
+          reportId={ report.id }
+        />
       </FormKit>
       )}
     </Content>
   )
 }
+
+/**
+ * Memoized: the editor re-renders every open tab item whenever one report's modified state changes, only the tab
+ * whose props changed should render again (pimcore/platform-version#884).
+ */
+export const ReportConfiguration = memo(ReportConfigurationComponent)

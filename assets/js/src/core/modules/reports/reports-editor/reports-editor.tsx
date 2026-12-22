@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React, { createContext, useMemo, useState } from 'react'
+import React, { createContext, useMemo } from 'react'
 import { isUndefined } from 'lodash'
 import { ConfigLayout } from '@Pimcore/components/predefined-layouts/config/config-layout'
 import { ContentLayout } from '@Pimcore/components/content-layout/content-layout'
@@ -23,6 +23,7 @@ import { isAllowed } from '@Pimcore/modules/auth/permission-helper'
 import { UserPermission } from '@Pimcore/modules/auth/enums/user-permission'
 import { isFolder } from '@Pimcore/modules/reports/reports-editor/components/helpers'
 import { useReportTabs } from '@Pimcore/modules/reports/reports-editor/hooks/use-report-tabs'
+import { useModifiedReports } from '@Pimcore/modules/reports/reports-editor/hooks/use-modified-reports'
 import { useStyles } from './reports-editor.styles'
 
 export const REFETCH_BTN_PORTAL_ID = 'reports-editor-toolbar-refetch-btn'
@@ -38,7 +39,7 @@ export const ReportsEditor = (): React.JSX.Element => {
   )
 
   const { openedReports, activeTabKey, openReport, closeReport, setActiveTab } = useReportTabs()
-  const [modifiedReports, setModifiedReports] = useState<string[]>([])
+  const { modifiedReports, setReportModified } = useModifiedReports()
 
   const { styles } = useStyles()
 
@@ -56,13 +57,12 @@ export const ReportsEditor = (): React.JSX.Element => {
         label: `${report.text} ${modifiedReports.includes(report.id) ? '*' : ''}`,
         children: (
           <ReportConfiguration
-            modifiedReports={ modifiedReports }
+            onModifiedChange={ setReportModified }
             report={ report }
-            setModifiedReports={ setModifiedReports }
           />
         )
       }))
-  }, [reportsConfigTreeData, openedReports, modifiedReports])
+  }, [reportsConfigTreeData, openedReports, modifiedReports, setReportModified])
 
   const mainContent = (): React.JSX.Element => {
     if (isUndefined(activeTabKey)) {

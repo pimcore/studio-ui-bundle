@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React, { useEffect, useState } from 'react'
+import React, { memo, useEffect, useState } from 'react'
 import { isNil, isUndefined } from 'lodash'
 import { useTranslation } from 'react-i18next'
 import { ContentLayout } from '@Pimcore/components/content-layout/content-layout'
@@ -41,7 +41,7 @@ interface IReportsSidebarProps {
   handleCloseReport: (id: BundleCustomReportsConfigurationTreeNode['id']) => void
 }
 
-export const ReportsSidebar = ({ isLoading, refetch, isFetching, reportsList, handleOpenReport, handleCloseReport }: IReportsSidebarProps): React.JSX.Element => {
+const ReportsSidebarComponent = ({ isLoading, refetch, isFetching, reportsList, handleOpenReport, handleCloseReport }: IReportsSidebarProps): React.JSX.Element => {
   const [reportsListData, setReportsListData] = useState<CustomReportsConfigGetTreeApiResponse['items']>([])
   const dispatch = useAppDispatch()
 
@@ -238,3 +238,9 @@ export const ReportsSidebar = ({ isLoading, refetch, isFetching, reportsList, ha
     </ContentLayout>
   )
 }
+
+/**
+ * Memoized: the editor re-renders on every tab switch and on every change of a report's modified state, the report
+ * tree must not render again for those (pimcore/platform-version#884).
+ */
+export const ReportsSidebar = memo(ReportsSidebarComponent)
