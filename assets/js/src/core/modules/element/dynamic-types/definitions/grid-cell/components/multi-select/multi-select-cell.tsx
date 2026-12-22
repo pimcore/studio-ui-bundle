@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import { type RefSelectProps } from 'antd/es/select'
 import cn from 'classnames'
 import { useEditMode } from '@Pimcore/components/grid/edit-mode/use-edit-mode'
@@ -38,14 +38,21 @@ export const MultiSelectCell = (props: DefaultCellProps): React.JSX.Element => {
   const { isInEditMode, disableEditMode, fireOnUpdateCellDataEvent } = useEditMode(props)
   const [open, setOpen] = useState<boolean>(false)
   const config = column.columnDef.meta?.config as MultiSelectCellConfig | undefined
-  const element = useRef<RefSelectProps>(null)
 
-  useEffect(() => {
-    if (isInEditMode) {
-      element.current?.focus()
-      setOpen(true)
+  /**
+   * Focus and open on attach rather than on the edit-mode transition: entering edit mode is what
+   * starts the options request for a dynamic column, and the spinner below stands in for the select
+   * until it is answered, so there is no select to focus at the moment the transition happens. The
+   * select is only rendered in edit mode, so being attached is itself the condition.
+   */
+  const attachSelect = useCallback((instance: RefSelectProps | null): void => {
+    if (instance === null) {
+      return
     }
-  }, [isInEditMode])
+
+    instance.focus()
+    setOpen(true)
+  }, [])
 
   const fieldName = config?.fieldName ?? String(props.column.columnDef.meta?.columnKey)
   const optionsResult = !isNil(config)
@@ -95,7 +102,7 @@ export const MultiSelectCell = (props: DefaultCellProps): React.JSX.Element => {
         open={ open }
         options={ options }
         popupMatchSelectWidth={ false }
-        ref={ element }
+        ref={ attachSelect }
         value={ value }
       />
     </div>

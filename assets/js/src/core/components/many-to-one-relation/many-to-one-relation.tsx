@@ -9,6 +9,7 @@
  */
 
 import React, { useCallback } from 'react'
+import { isSafeUrl } from '@Pimcore/utils/safe-url'
 import { useTranslation } from 'react-i18next'
 import { Tooltip } from 'antd'
 import { isEmpty, isNull, isUndefined } from 'lodash'
@@ -118,7 +119,9 @@ export const ManyToOneRelation = (props: ManyToOneRelationProps): React.JSX.Elem
   const clickOpenElement = (): void => {
     if (value !== null) {
       if (value.textInput === true) {
-        window.open(value.fullPath, '_blank', 'noopener,noreferrer')
+        if (isSafeUrl(value.fullPath)) {
+          window.open(value.fullPath, '_blank', 'noopener,noreferrer')
+        }
       } else {
         const elementType = mapToElementType(value.type, true)
         if (!isUndefined(elementType)) {

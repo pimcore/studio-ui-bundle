@@ -15,6 +15,7 @@ import { Flex } from 'antd'
 
 export interface IconTextButtonProps extends Omit<ButtonProps, 'icon'> {
   icon: IconProps
+  // Unused – kept for SDK backward compatibility; will be removed in a future major version.
   iconOptions?: IconProps['options']
   iconPlacement?: 'left' | 'right'
 }
@@ -28,6 +29,7 @@ export const IconTextButton = ({ icon, children, iconOptions, iconPlacement = 'l
         align='center'
         gap={ 6 }
         justify='center'
+        style={ { display: 'inline-flex' } }
       >
         { iconPlacement === 'left' && (
           <Icon { ...icon } />

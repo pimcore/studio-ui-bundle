@@ -3196,7 +3196,9 @@ system-settings.update.success: System settings updated successfully
 rule-condition.operator.and: AND
 rule-condition.operator.or: OR
 rule-condition.operator.and-not: AND NOT
-rule-condition.add-condition: Add condition
+rule-condition.add-condition: New Condition
+rule-condition.empty-title: Get started with a new condition
+rule-condition.empty-description: Add a condition to filter when this rule should apply
 rule-condition.move-up: Move up
 rule-condition.move-down: Move down
 rule-condition.remove: Remove
@@ -3205,11 +3207,16 @@ rule-condition.bracket.toggle-right: Toggle right bracket
 rule-condition.validation.brackets-closing-without-opening: "Closing bracket ')' found without a matching opening bracket '('"
 rule-condition.validation.brackets-missing-closing: "Opening bracket '(' found without a matching closing bracket ')'"
 rule-condition.validation.brackets-invalid: Brackets are not properly balanced
-rule-builder.add-action: Add action
-rule-builder.add-trigger: Add trigger
+rule-builder.add-action: New Action
+rule-builder.add-trigger: New Trigger
+rule-builder.triggers.empty-title: Get started with a new trigger
+rule-builder.triggers.empty-description: Add a trigger to define when this rule should be executed
+rule-builder.actions.empty-title: Get started with a new action
+rule-builder.actions.empty-description: Add an action to define what should happen when this rule fires
 rule-builder.move-up: Move up
 rule-builder.move-down: Move down
 rule-builder.remove: Remove
+rule-builder.inactive: Inactive
 document-restrictions: Document restrictions
 asset-restrictions: Asset restrictions
 object-restrictions: Object restrictions

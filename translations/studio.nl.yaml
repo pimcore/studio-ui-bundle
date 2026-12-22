@@ -3186,7 +3186,9 @@ system-settings.update.success: Systeeminstellingen succesvol bijgewerkt
 rule-condition.operator.and: EN
 rule-condition.operator.or: OF
 rule-condition.operator.and-not: EN NIET
-rule-condition.add-condition: Voorwaarde toevoegen
+rule-condition.add-condition: Nieuwe voorwaarde
+rule-condition.empty-title: Begin met een nieuwe voorwaarde
+rule-condition.empty-description: Voeg een voorwaarde toe om te filteren wanneer deze regel van toepassing is
 rule-condition.move-up: Omhoog verplaatsen
 rule-condition.move-down: Omlaag verplaatsen
 rule-condition.remove: Verwijderen
@@ -3195,11 +3197,16 @@ rule-condition.bracket.toggle-right: Rechter haakje aan/uit
 rule-condition.validation.brackets-closing-without-opening: Sluitend haakje ')' gevonden zonder bijbehorend openend haakje '('
 rule-condition.validation.brackets-missing-closing: Openend haakje '(' gevonden zonder bijbehorend sluitend haakje ')'
 rule-condition.validation.brackets-invalid: Haakjes zijn niet correct gebalanceerd
-rule-builder.add-action: Actie toevoegen
-rule-builder.add-trigger: Trigger toevoegen
+rule-builder.add-action: Nieuwe actie
+rule-builder.add-trigger: Nieuwe trigger
+rule-builder.triggers.empty-title: Begin met een nieuwe trigger
+rule-builder.triggers.empty-description: Voeg een trigger toe om te bepalen wanneer deze regel wordt uitgevoerd
+rule-builder.actions.empty-title: Begin met een nieuwe actie
+rule-builder.actions.empty-description: Voeg een actie toe om te bepalen wat er moet gebeuren wanneer deze regel wordt geactiveerd
 rule-builder.move-up: Omhoog verplaatsen
 rule-builder.move-down: Omlaag verplaatsen
 rule-builder.remove: Verwijderen
+rule-builder.inactive: Inactief
 document-restrictions: Documentbeperkingen
 asset-restrictions: Assetbeperkingen
 object-restrictions: Objectbeperkingen

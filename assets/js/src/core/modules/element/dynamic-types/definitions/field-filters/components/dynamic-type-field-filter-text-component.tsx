@@ -13,14 +13,18 @@ import { Input } from 'antd'
 import { type AbstractFieldFilterDefinition } from '../dynamic-type-field-filter-abstract'
 import { useDynamicFilter } from '@Pimcore/components/dynamic-filter/provider/use-dynamic-filter'
 
-export interface DynamicTypeFieldFilterTextProps extends AbstractFieldFilterDefinition {}
+export interface DynamicTypeFieldFilterTextProps extends AbstractFieldFilterDefinition {
+  // Shows a stored list as one comma-separated string.
+  joinList?: boolean
+}
 
-export const DynamicTypeFieldFilterTextComponent = (): React.JSX.Element => {
+export const DynamicTypeFieldFilterTextComponent = ({ joinList = false }: DynamicTypeFieldFilterTextProps): React.JSX.Element => {
   const { data, setData, commit } = useDynamicFilter()
-  const [_value, setValue] = useState(data)
+  const toText = (raw: unknown): any => joinList && Array.isArray(raw) ? raw.join(',') : raw
+  const [value, setValue] = useState(toText(data))
 
   useEffect(() => {
-    setValue(data)
+    setValue(toText(data))
   }, [data])
 
   return (
@@ -29,12 +33,12 @@ export const DynamicTypeFieldFilterTextComponent = (): React.JSX.Element => {
       onChange={ (event) => { setValue(event.target.value) } }
       onPressEnter={ onPressEnter }
       type='text'
-      value={ _value }
+      value={ value }
     />
   )
 
   function onBlur (): void {
-    setData(_value)
+    setData(value)
   }
 
   /**
@@ -44,10 +48,10 @@ export const DynamicTypeFieldFilterTextComponent = (): React.JSX.Element => {
    */
   function onPressEnter (): void {
     if (commit !== undefined) {
-      commit(_value)
+      commit(value)
       return
     }
 
-    setData(_value)
+    setData(value)
   }
 }

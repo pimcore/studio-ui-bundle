@@ -11,6 +11,7 @@ The following steps are necessary when updating to newer versions.
 - [Data Objects] Changed: `buildColumnPickerGroups` (SDK `@pimcore/studio-ui-bundle/modules/element`) now labels a column
   that addresses a single Classification Store key as `<group title> - <key label>`, so a bundle matching on its label
   text has to adjust. Columns addressing the Classification Store field itself, and every other column, keep their label.
+- [Studio UI] A user field with dynamic options now fetches its list when the dropdown opens and is no longer offered in batch edit.
 
 ## Upgrade to 2026.4.0
 
