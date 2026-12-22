@@ -88,8 +88,9 @@ jest.mock('@Pimcore/modules/app/error-handler', () => {
 // The real modal pulls antd's untranspiled ESM and an axios upload; only the success callback,
 // whether the modal is open and whether it reports success itself matter here.
 jest.mock('@Pimcore/components/import-modal/import-modal', () => ({
-  ImportModal: ({ onUploadSuccess, open, showSuccessMessage, title }: any) => (
+  ImportModal: ({ description, onUploadSuccess, open, showSuccessMessage, title }: any) => (
     <button
+      data-description={ description }
       data-open={ String(open) }
       data-show-success-message={ String(showSuccessMessage) }
       data-testid={ IMPORT_MODAL }
@@ -420,6 +421,12 @@ describe('import export actions view', () => {
     Object.values(report)
       .filter((count) => typeof count === 'number')
       .forEach((count) => { expect(screen.queryByText(String(count))).not.toBeInTheDocument() })
+  })
+
+  it('gives the modal no description when the config names none', () => {
+    renderActions()
+
+    expect(screen.getByTestId(IMPORT_MODAL)).not.toHaveAttribute('data-description')
   })
 
   it('leaves the modal no second success message to report', () => {

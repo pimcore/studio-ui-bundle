@@ -57,9 +57,10 @@ jest.mock('@Pimcore/modules/app/utils/download', () => ({
 
 // The real modal pulls antd's untranspiled ESM and an axios upload.
 jest.mock('@Pimcore/components/import-modal/import-modal', () => ({
-  ImportModal: ({ action, onUploadSuccess, title }: any) => (
+  ImportModal: ({ action, description, onUploadSuccess, title }: any) => (
     <button
       data-action={ action }
+      data-description={ description }
       data-testid="import-modal"
       data-title={ title }
       onClick={ () => { onUploadSuccess({ created: 2, existing: 5 }) } }
@@ -116,6 +117,12 @@ describe('TagImportExportActions', () => {
 
     expect(screen.getByTestId(IMPORT_MODAL)).toHaveAttribute('data-action', `${TAGS_PATH}/import`)
     expect(screen.getByTestId(IMPORT_MODAL)).toHaveAttribute('data-title', 'tag-configuration.import.title')
+  })
+
+  it('says in the import dialog what happens to the existing tags', () => {
+    render(<TagImportExportActions />)
+
+    expect(screen.getByTestId(IMPORT_MODAL)).toHaveAttribute('data-description', 'tag-configuration.import.description')
   })
 
   it('reports the import and reloads the tag tree after it', () => {

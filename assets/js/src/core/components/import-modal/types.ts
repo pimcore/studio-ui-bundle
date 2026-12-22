@@ -20,6 +20,8 @@ export interface ImportModalProps {
   open?: boolean
   onOpenChange?: (open: boolean) => void
   title?: string
+  /** Shown above the file selection, before and after a file is chosen. */
+  description?: React.ReactNode
   uploadButtonLabel?: string
   browseButtonLabel?: string
   dragDropLabel?: string

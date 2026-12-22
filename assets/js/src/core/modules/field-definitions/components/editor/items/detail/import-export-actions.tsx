@@ -108,6 +108,7 @@ export const ImportExportActionsView = ({
     acceptMimeTypes = ['application/json'],
     successMessageKey = 'class-definition.import-success',
     importModalTitleKey = 'class-definition.import',
+    importModalDescriptionKey,
     getImportInvalidation
   } = config
 
@@ -214,6 +215,7 @@ export const ImportExportActionsView = ({
         acceptMimeTypes={ acceptMimeTypes }
         action={ uploadUrl }
         confirmUpload={ confirmImport }
+        description={ !isNil(importModalDescriptionKey) ? t(importModalDescriptionKey) : undefined }
         onOpenChange={ setIsImportModalOpen }
         onUploadSuccess={ handleImportSuccess }
         open={ isImportModalOpen }

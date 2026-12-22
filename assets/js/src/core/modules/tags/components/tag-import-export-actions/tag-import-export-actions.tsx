@@ -22,6 +22,7 @@ const tagImportExportConfig: ImportExportConfig = {
   getExportUrl: () => `${getPrefix()}/tags/export`,
   getImportUrl: () => `${getPrefix()}/tags/import`,
   importModalTitleKey: 'tag-configuration.import.title',
+  importModalDescriptionKey: 'tag-configuration.import.description',
   successMessageKey: 'tag-configuration.import.success',
   getImportInvalidation: () => api.util.invalidateTags(invalidatingTags.AVAILABLE_TAGS())
 }
