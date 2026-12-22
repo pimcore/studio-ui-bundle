@@ -26,16 +26,22 @@ describe('resolveComponentLocale', () => {
     const componentLocale = resolveComponentLocale(language)
 
     expect(componentLocale.antd.locale).toBe(antdLocale)
-    expect(componentLocale.dayjs).toBe(dayjsLocale)
+    expect(componentLocale.dayjs.name).toBe(dayjsLocale)
   })
 
-  it('has every resolved dayjs locale loaded', () => {
+  it('resolves dayjs locale objects that can be registered on any dayjs instance', () => {
     ['de', 'en', 'es', 'fr', 'it', 'nl', 'no', 'pl', 'sv'].forEach((language) => {
       const { dayjs: dayjsLocale } = resolveComponentLocale(language)
 
-      // dayjs silently keeps the previous locale when the requested one is not loaded
-      expect(dayjs().locale(dayjsLocale).locale()).toBe(dayjsLocale)
+      expect(dayjs('2026-12-22').locale(dayjsLocale).locale()).toBe(dayjsLocale.name)
     })
+  })
+
+  it('resolves the texts of the language', () => {
+    const { antd, dayjs: dayjsLocale } = resolveComponentLocale('fr')
+
+    expect(antd.Empty?.description).toBe('Aucune donnée')
+    expect(dayjs('2026-12-22').locale(dayjsLocale).format('MMMM')).toBe('décembre')
   })
 
   it.each([
@@ -51,6 +57,6 @@ describe('resolveComponentLocale', () => {
     const componentLocale = resolveComponentLocale(language)
 
     expect(componentLocale.antd.locale).toBe('en')
-    expect(componentLocale.dayjs).toBe('en')
+    expect(componentLocale.dayjs.name).toBe('en')
   })
 })

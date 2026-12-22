@@ -17,7 +17,8 @@ const syncedInstances = new WeakSet<I18n>()
 const setDayjsLocale = (language?: string | null): void => {
   const { dayjs: dayjsLocale } = resolveComponentLocale(language)
 
-  if (dayjs.locale() !== dayjsLocale) {
+  if (dayjs.locale() !== dayjsLocale.name) {
+    // Passing the locale object registers it on this dayjs instance and selects it
     dayjs.locale(dayjsLocale)
   }
 }
