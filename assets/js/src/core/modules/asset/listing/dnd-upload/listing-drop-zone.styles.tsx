@@ -22,8 +22,8 @@ export const useStyles = createStyles(({ token, css }) => {
 
       /* keep the grid's layout (full height, own scrolling) through antd's upload wrappers: a flex column
          chain, since percent heights fail under auto-height parents and antd sets display: table on the button.
-         Every wrapper has to be in the chain (the second div is the one of ModalUploadDragger): one that is not
-         grows with the content, which is then clipped instead of scrolled */
+         Every wrapper has to be part of the chain (the second div belongs to ModalUploadDragger). If one is left
+         out, it grows to the full height of the content, and the content is clipped instead of scrolled */
       display: flex;
       flex-direction: column;
 
