@@ -657,6 +657,8 @@ reports.csv-export-modal.title: Opzioni esportazione CSV
 reports.csv-export-modal.include-headers: Includi intestazioni colonne
 reports.csv-export-modal.delimiter-label: Delimitatore
 reports.csv-export-modal.delimiter-placeholder: Inserire delimitatore
+reports.xlsx-export-modal.title: Opzioni esportazione Excel
+reports.xlsx-export-modal.include-headers: Includi intestazioni colonne
 listing.actions.csv-export: Esportazione CSV
 listing.actions.xlsx-export: Esportazione Excel
 listing.actions.batch-edit: Modifica in blocco
@@ -2519,6 +2521,7 @@ reports.report-load-failed: Impossibile caricare il report.
 reports.select-report: Seleziona report
 reports.export: Esporta
 reports.csv-export: Esportazione CSV
+reports.xlsx-export: Esportazione Excel
 reports.csv-export-with-headers: Esportazione CSV con intestazioni
 reports.show-all-labels: Mostra tutte le etichette
 reports.show-fewer-labels: Mostra meno etichette
