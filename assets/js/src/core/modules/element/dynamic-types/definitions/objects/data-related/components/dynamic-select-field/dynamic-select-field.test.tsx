@@ -25,11 +25,13 @@ jest.mock('@Pimcore/components/select/select', () => ({
 jest.mock('@Pimcore/app/i18n', () => ({ __esModule: true, default: { t: (key: string) => translate(key) } }))
 
 jest.mock('@Pimcore/modules/element/hooks/use-element-context', () => ({
-  useElementContext: () => ({ id: 7 })
+  useElementContext: () => ({ id: 7 }),
+  useOptionalElementContext: () => ({ id: 7, elementType: 'data-object' })
 }))
 
 jest.mock('@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edit/providers/edit-form-provider/edit-form-provider', () => ({
-  useEditFormContext: () => ({ getModifiedDataObjectAttributes: () => ({}) })
+  useEditFormContext: () => ({ getModifiedDataObjectAttributes: () => ({}) }),
+  useEditFormContextOptional: () => ({ getModifiedDataObjectAttributes: () => ({}) })
 }))
 
 jest.mock('../../hooks/use-dynamic-select-options', () => ({

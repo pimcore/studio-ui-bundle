@@ -49,7 +49,8 @@ export const SelectCell = (props: DefaultCellProps): React.JSX.Element => {
   const optionsResult = resolveOptions(
     config,
     config.fieldName ?? String(props.column.columnDef.meta?.columnKey),
-    { objectId: props.row.original?.id, enabled: isInEditMode }
+    // The first row's id is the same for every cell of the page, so one request serves the column.
+    { objectId: props.row.original?.id, enabled: isInEditMode, pageObjectId: props.table?.getRowModel()?.rows[0]?.original?.id }
   )
   if (optionsResult.isLoading) {
     return (

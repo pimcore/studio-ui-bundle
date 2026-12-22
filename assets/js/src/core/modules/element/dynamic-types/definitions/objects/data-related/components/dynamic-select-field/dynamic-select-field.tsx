@@ -11,9 +11,9 @@
 import React, { useMemo } from 'react'
 import { Select } from '@Pimcore/components/select/select'
 import { toCssDimension } from '@Pimcore/utils/css'
-import { useElementContext } from '@Pimcore/modules/element/hooks/use-element-context'
+import { useOptionalElementContext } from '@Pimcore/modules/element/hooks/use-element-context'
 import {
-  useEditFormContext
+  useEditFormContextOptional
 } from '@Pimcore/modules/data-object/editor/types/object/tab-manager/tabs/edit/providers/edit-form-provider/edit-form-provider'
 import { type SelectProps } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/types/abstract/dynamic-type-object-data-abstract-select'
 import { convertSelectedOptions, normalizeSelectValue } from '@Pimcore/modules/element/dynamic-types/definitions/grid-cell/utils/select-options'
@@ -25,15 +25,18 @@ import { useDynamicSelectOptions } from '../../hooks/use-dynamic-select-options'
  * and loads the full list from the backend on dropdown open (sending unsaved changes).
  * Contexts are read optionally so it also works read-only / outside the edit form.
  */
-export const DynamicSelectField = (props: SelectProps): React.JSX.Element => {
-  const { id: objectId } = useElementContext()
-  const editForm = useEditFormContext()
+export const DynamicSelectField = (props: SelectProps & { keepSeedOnEmptyList?: boolean }): React.JSX.Element => {
+  const elementContext = useOptionalElementContext()
+  const objectId = elementContext?.elementType === 'data-object' ? elementContext.id : undefined
+  const editForm = useEditFormContextOptional()
   const fieldName = props.combinedFieldName
 
   const { options: fetchedOptions, isLoading, fetchOptions } = useDynamicSelectOptions(objectId, fieldName)
 
   const seededOptions = useMemo(() => convertSelectedOptions(props.options, props.value), [props.options, props.value])
-  const options = fetchedOptions ?? seededOptions
+  // A user field keeps its seeded name when the provider answers with no entries; select fields take the answer as is.
+  const hasFetchedOptions = props.keepSeedOnEmptyList === true ? (fetchedOptions?.length ?? 0) > 0 : fetchedOptions !== undefined
+  const options = hasFetchedOptions ? fetchedOptions : seededOptions
   const hasHtmlLabels = options?.some(option => option.title !== undefined) ?? false
 
   const handleDropdownVisibleChange = (open: boolean): void => {
@@ -41,7 +44,7 @@ export const DynamicSelectField = (props: SelectProps): React.JSX.Element => {
       return
     }
 
-    fetchOptions(editForm.getModifiedDataObjectAttributes(), { containerType: 'object', fieldname: fieldName })
+    fetchOptions(editForm?.getModifiedDataObjectAttributes() ?? {}, { containerType: 'object', fieldname: fieldName })
   }
 
   return (

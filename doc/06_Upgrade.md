@@ -6,6 +6,10 @@ title: Upgrade Information
 
 The following steps are necessary when updating to newer versions.
 
+## Upgrade to 2027.1.0
+
+- [Studio UI] A user field with dynamic options now fetches its list when the dropdown opens and is no longer offered in batch edit.
+
 ## Upgrade to 2026.4.0
 
 - [Reports] Added: a report tab can carry parameter values and a language. `buildReportWidgetConfig(report, { parameters, language })`

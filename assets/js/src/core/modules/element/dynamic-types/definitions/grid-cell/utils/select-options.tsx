@@ -38,6 +38,7 @@ export const stringifyOptionValue = (value: unknown): string | undefined =>
 export interface SelectOptionsHookContext {
   objectId?: number
   enabled?: boolean
+  pageObjectId?: number
 }
 
 export interface SelectOptionsConfig {

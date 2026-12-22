@@ -12,28 +12,49 @@ import React, { useEffect, useState } from 'react'
 import { Select } from '@Pimcore/components/select/select'
 import { useDynamicFilter } from '@Pimcore/components/dynamic-filter/provider/use-dynamic-filter'
 import { type DefaultOptionType } from 'antd/es/select'
+import { isNil } from 'lodash'
 import { renderSelectOptionLabel } from '@Pimcore/modules/element/dynamic-types/definitions/grid-cell/utils/select-options'
 import { DynamicTypeFieldFilterTextComponent } from './dynamic-type-field-filter-text-component'
 import { useTranslation } from 'react-i18next'
 
 export type MultiselectValue = string[]
 
+// A user column's control can change between a select and free text, so a saved string value is split.
+const toMultiselectValue = (data: unknown): MultiselectValue => {
+  if (Array.isArray(data)) {
+    return data as MultiselectValue
+  }
+
+  if (isNil(data) || data === '') {
+    return []
+  }
+
+  return String(data).split(',')
+}
+
 export const DynamicTypeFieldFilterMultiselectComponent = (): React.JSX.Element => {
   const { setData, data, config } = useDynamicFilter()
   const { t } = useTranslation()
-  const [value, setValue] = useState<string[]>(data as MultiselectValue)
+  const isDynamicUser = config?.fieldDefinition?.fieldtype === 'user' && config?.fieldDefinition?.dynamicOptions === true
+  const readValue = (raw: unknown): MultiselectValue => isDynamicUser ? toMultiselectValue(raw) : raw as MultiselectValue
+  const [value, setValue] = useState<string[]>(readValue(data))
 
   useEffect(() => {
-    setValue(data as MultiselectValue)
+    setValue(readValue(data))
   }, [data])
 
-  // Dynamic options differ per object, so there's no fixed list to offer: use a free-text filter.
-  if (config?.fieldDefinition?.dynamicOptions === true) {
-    return <DynamicTypeFieldFilterTextComponent />
+  const options = config?.fieldDefinition?.options ?? config?.definition?.options
+  // Column options only, as the request transform does, so a list offered here is never rewritten to free text.
+  const userListOptions = config?.fieldDefinition?.options
+  const offersUserList = config?.fieldDefinition?.fieldtype === 'user' &&
+    Array.isArray(userListOptions) && userListOptions.length > 0
+
+  // Dynamic options usually differ per object, so use a free-text filter; a user list is the same for every object.
+  if (config?.fieldDefinition?.dynamicOptions === true && !offersUserList) {
+    return <DynamicTypeFieldFilterTextComponent joinList={ isDynamicUser } />
   }
 
   let formattedOptions: DefaultOptionType[] = []
-  const options = config?.fieldDefinition?.options ?? config?.definition?.options
 
   if (Array.isArray(options)) {
     formattedOptions = options.map((opt) => ({
