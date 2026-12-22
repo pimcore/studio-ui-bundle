@@ -45,7 +45,12 @@ export class DynamicTypeObjectDataUser extends DynamicTypeObjectDataAbstractSele
 
   getObjectDataComponent (props: SelectProps): React.ReactElement<AbstractObjectDataDefinition> {
     if (props.dynamicOptions === true) {
-      return <DynamicSelectField { ...props } keepSeedOnEmptyList />
+      return (
+        <DynamicSelectField
+          { ...props }
+          keepSeedOnEmptyList
+        />
+      )
     }
 
     return super.getObjectDataComponent(props)

@@ -25,7 +25,12 @@ jest.mock('@Pimcore/modules/element/dynamic-types/definitions/grid-cell/utils/se
 }))
 
 jest.mock('./dynamic-type-field-filter-text-component', () => ({
-  DynamicTypeFieldFilterTextComponent: ({ joinList }: { joinList?: boolean }) => <span data-join={ String(joinList ?? false) } data-testid="filter-text" />
+  DynamicTypeFieldFilterTextComponent: ({ joinList }: { joinList?: boolean }) => (
+    <span
+      data-join={ String(joinList ?? false) }
+      data-testid="filter-text"
+    />
+  )
 }))
 
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
