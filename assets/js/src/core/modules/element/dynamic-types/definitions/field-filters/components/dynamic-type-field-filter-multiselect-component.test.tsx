@@ -14,6 +14,8 @@ jest.mock('@Pimcore/components/select/select', () => ({
   Select: ({ options, value }: { options?: Array<{ value: string, label: string, title?: string }>, value?: unknown }) => (
     <>
       <span data-testid="filter-select">{(options ?? []).map((o) => `[${o.value}=${o.label}${o.title === undefined ? '' : `|${o.title}`}]`).join('')}</span>
+      {/* The option values as JSON, so a test can tell 2 from '2' - mode="multiple" matches strictly. */}
+      <span data-testid="filter-select-option-values">{JSON.stringify((options ?? []).map((o) => o.value))}</span>
       <span data-testid="filter-select-value">{JSON.stringify(value)}</span>
     </>
   )
@@ -21,7 +23,8 @@ jest.mock('@Pimcore/components/select/select', () => ({
 
 jest.mock('@Pimcore/modules/element/dynamic-types/definitions/grid-cell/utils/select-options', () => ({
   // HTML labels come with a plain-text title used for searching, plain labels without one
-  renderSelectOptionLabel: (key: string) => (key.includes('<') ? { label: key, title: key.replace(/<[^>]*>/g, '') } : { label: key })
+  renderSelectOptionLabel: (key: string) => (key.includes('<') ? { label: key, title: key.replace(/<[^>]*>/g, '') } : { label: key }),
+  stringifyOptionValue: (value: unknown) => (value === null || value === undefined ? undefined : String(value))
 }))
 
 jest.mock('./dynamic-type-field-filter-text-component', () => ({
@@ -151,5 +154,31 @@ describe('multiselect field filter', () => {
     renderFilterConfig({ fieldDefinition: { fieldtype: 'multiselect', options: [{ key: 'Red', value: 2 }] } }, [2])
 
     expect(screen.getByTestId('filter-select-value')).toHaveTextContent('[2]')
+    expect(screen.getByTestId('filter-select-option-values')).toHaveTextContent('[2]')
+  })
+
+  // transformFilterToApiRequest sends the ids as strings, so that is how a saved filter comes back,
+  // while the column options carry the numeric user id. The select matches strictly, so a selection
+  // only survives the round trip if both sides are read the same way.
+  it.each([
+    ['dynamic options', true],
+    ['the flag false', false],
+    ['no flag', undefined]
+  ])('matches a saved user filter against its numeric options under %s', (_, dynamicOptions) => {
+    renderFilterConfig(
+      { fieldDefinition: { fieldtype: 'user', dynamicOptions, options: [{ key: 'admin', value: 2 }, { key: 'editor', value: 5 }] } },
+      ['2']
+    )
+
+    expect(screen.getByTestId('filter-select-option-values')).toHaveTextContent('["2","5"]')
+    expect(screen.getByTestId('filter-select-value')).toHaveTextContent('["2"]')
+  })
+
+  // The same column read back before anything was saved: the selection the user just made.
+  it('keeps a numeric user selection matched against the options', () => {
+    renderFilterConfig({ fieldDefinition: { fieldtype: 'user', dynamicOptions: true, options: [{ key: 'admin', value: 2 }] } }, [2])
+
+    expect(screen.getByTestId('filter-select-option-values')).toHaveTextContent('["2"]')
+    expect(screen.getByTestId('filter-select-value')).toHaveTextContent('["2"]')
   })
 })

@@ -13,7 +13,7 @@ import { Select } from '@Pimcore/components/select/select'
 import { useDynamicFilter } from '@Pimcore/components/dynamic-filter/provider/use-dynamic-filter'
 import { type DefaultOptionType } from 'antd/es/select'
 import { isNil } from 'lodash'
-import { renderSelectOptionLabel } from '@Pimcore/modules/element/dynamic-types/definitions/grid-cell/utils/select-options'
+import { renderSelectOptionLabel, stringifyOptionValue } from '@Pimcore/modules/element/dynamic-types/definitions/grid-cell/utils/select-options'
 import { DynamicTypeFieldFilterTextComponent } from './dynamic-type-field-filter-text-component'
 import { useTranslation } from 'react-i18next'
 
@@ -22,7 +22,10 @@ export type MultiselectValue = string[]
 // A user column's control can change between a select and free text, so a saved string value is split.
 const toMultiselectValue = (data: unknown): MultiselectValue => {
   if (Array.isArray(data)) {
-    return data as MultiselectValue
+    // transformFilterToApiRequest stringifies the ids it sends, so a saved list comes back as
+    // strings against options whose value is the numeric user id. Both sides are read as strings
+    // here (as the editor and the grid cell already do) or mode="multiple" matches neither.
+    return data.map(String)
   }
 
   if (isNil(data) || data === '') {
@@ -35,8 +38,12 @@ const toMultiselectValue = (data: unknown): MultiselectValue => {
 export const DynamicTypeFieldFilterMultiselectComponent = (): React.JSX.Element => {
   const { setData, data, config } = useDynamicFilter()
   const { t } = useTranslation()
-  const isDynamicUser = config?.fieldDefinition?.fieldtype === 'user' && config?.fieldDefinition?.dynamicOptions === true
-  const readValue = (raw: unknown): MultiselectValue => isDynamicUser ? toMultiselectValue(raw) : raw as MultiselectValue
+  // Only a user column's value is normalized: its ids are the one list the request transform
+  // stringifies against numeric options. Every other select/multiselect column keeps its stored
+  // representation, so no shipped column and no saved filter of one changes.
+  const isUserColumn = config?.fieldDefinition?.fieldtype === 'user'
+  const isDynamicUser = isUserColumn && config?.fieldDefinition?.dynamicOptions === true
+  const readValue = (raw: unknown): MultiselectValue => isUserColumn ? toMultiselectValue(raw) : raw as MultiselectValue
   const [value, setValue] = useState<string[]>(readValue(data))
 
   useEffect(() => {
@@ -59,7 +66,8 @@ export const DynamicTypeFieldFilterMultiselectComponent = (): React.JSX.Element 
   if (Array.isArray(options)) {
     formattedOptions = options.map((opt) => ({
       ...renderSelectOptionLabel(String(opt?.key)),
-      value: opt?.value
+      // The counterpart of the value normalization above, for the same reason.
+      value: isUserColumn ? stringifyOptionValue(opt?.value) : opt?.value
     }))
   }
 
