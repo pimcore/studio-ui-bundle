@@ -15,6 +15,7 @@ import dayjs from 'dayjs'
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { LocaleProvider } from './locale-provider'
+import { registerDayjsLocaleSync } from './sync-dayjs-locale'
 
 // A component of its own, so the date is formatted while the provider's children render
 const Month = (): React.JSX.Element => <span data-testid="month">{dayjs('2026-12-22').format('MMMM')}</span>
@@ -33,6 +34,7 @@ const getEmptyText = (): string | null | undefined => document.querySelector('.a
 
 describe('LocaleProvider', () => {
   beforeAll(async () => {
+    registerDayjsLocaleSync(i18n)
     await i18n.use(initReactI18next).init({ lng: 'en', fallbackLng: 'en', resources: {} })
   })
 
@@ -40,7 +42,6 @@ describe('LocaleProvider', () => {
     await act(async () => {
       await i18n.changeLanguage('en')
     })
-    dayjs.locale('en')
   })
 
   it('keeps the English built-in texts for an English user', () => {

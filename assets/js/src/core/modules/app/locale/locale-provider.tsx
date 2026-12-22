@@ -10,7 +10,6 @@
 
 import React, { useMemo } from 'react'
 import { ConfigProvider } from 'antd'
-import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 import { resolveComponentLocale } from './resolve-component-locale'
 
@@ -19,25 +18,21 @@ export interface LocaleProviderProps {
 }
 
 /**
- * Passes the current Studio language on to antd and dayjs, so their built-in
- * texts ("No data", "Select date", month and day names, …) follow the user
- * language instead of staying English.
+ * Passes the current Studio language on to antd, so its built-in texts
+ * ("No data", "Select date", month and day names, …) follow the user language
+ * instead of staying English.
  *
  * The language is read from i18next, which the app loader switches to the user
  * language: the built-in texts therefore always match the Studio translations.
+ * The matching dayjs locale is switched by registerDayjsLocaleSync, in the
+ * i18next language-change handler.
  */
 export const LocaleProvider = ({ children }: LocaleProviderProps): React.JSX.Element => {
   const { i18n } = useTranslation()
-  const componentLocale = useMemo(() => resolveComponentLocale(i18n.language), [i18n.language])
-
-  // Set during render (not in an effect) so that the children already format
-  // their dates in the new language in this very render.
-  if (dayjs.locale() !== componentLocale.dayjs) {
-    dayjs.locale(componentLocale.dayjs)
-  }
+  const antdLocale = useMemo(() => resolveComponentLocale(i18n.language).antd, [i18n.language])
 
   return (
-    <ConfigProvider locale={ componentLocale.antd }>
+    <ConfigProvider locale={ antdLocale }>
       {children}
     </ConfigProvider>
   )

@@ -14,9 +14,13 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { store } from '../store'
 import { addMissingTranslation } from './store/missingTranslations.slice'
+import { registerDayjsLocaleSync } from '@Pimcore/modules/app/locale/sync-dayjs-locale'
 import { createDebugTranslationsProcessor, returnKeyIfEmptyProcessor } from './utils/post-processors'
 
 export const FALLBACK_LANGUAGE = 'en'
+
+// dayjs follows every language change, starting with the one of the init below
+registerDayjsLocaleSync(i18n)
 
 i18n
   .use(initReactI18next)
