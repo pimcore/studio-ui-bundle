@@ -657,6 +657,8 @@ reports.csv-export-modal.title: CSV-eksportalternativer
 reports.csv-export-modal.include-headers: Inkluder kolonneoverskrifter
 reports.csv-export-modal.delimiter-label: Skilletegn
 reports.csv-export-modal.delimiter-placeholder: Oppgi skilletegn
+reports.xlsx-export-modal.title: Excel-eksportalternativer
+reports.xlsx-export-modal.include-headers: Inkluder kolonneoverskrifter
 listing.actions.csv-export: CSV-eksport
 listing.actions.xlsx-export: Excel-eksport
 listing.actions.batch-edit: Masseredigering
@@ -2519,6 +2521,7 @@ reports.report-load-failed: Rapporten kunne ikke lastes.
 reports.select-report: Velg rapport
 reports.export: Eksporter
 reports.csv-export: CSV-eksport
+reports.xlsx-export: Excel-eksport
 reports.csv-export-with-headers: CSV-eksport med overskrifter
 reports.show-all-labels: Vis alle etiketter
 reports.show-fewer-labels: Vis færre etiketter

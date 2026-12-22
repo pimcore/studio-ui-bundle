@@ -657,6 +657,8 @@ reports.csv-export-modal.title: CSV-exportalternativ
 reports.csv-export-modal.include-headers: Inkludera kolumnrubriker
 reports.csv-export-modal.delimiter-label: Avgränsare
 reports.csv-export-modal.delimiter-placeholder: Ange avgränsare
+reports.xlsx-export-modal.title: Excel-exportalternativ
+reports.xlsx-export-modal.include-headers: Inkludera kolumnrubriker
 listing.actions.csv-export: CSV-export
 listing.actions.xlsx-export: Excel-export
 listing.actions.batch-edit: Massredigering
@@ -2519,6 +2521,7 @@ reports.report-load-failed: Rapporten kunde inte laddas.
 reports.select-report: Välj rapport
 reports.export: Exportera
 reports.csv-export: CSV-export
+reports.xlsx-export: Excel-export
 reports.csv-export-with-headers: CSV-export med rubriker
 reports.show-all-labels: Visa alla etiketter
 reports.show-fewer-labels: Visa färre etiketter

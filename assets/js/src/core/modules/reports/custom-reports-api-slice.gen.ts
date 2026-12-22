@@ -120,6 +120,14 @@ const injectedRtkApi = api
                 }),
                 invalidatesTags: ["Bundle Custom Reports"],
             }),
+            customReportExportXlsx: build.mutation<CustomReportExportXlsxApiResponse, CustomReportExportXlsxApiArg>({
+                query: (queryArg) => ({
+                    url: `/pimcore-studio/api/bundle/custom-reports/export/xlsx`,
+                    method: "POST",
+                    body: queryArg.body,
+                }),
+                invalidatesTags: ["Bundle Custom Reports"],
+            }),
             customReportsGetTree: build.query<CustomReportsGetTreeApiResponse, CustomReportsGetTreeApiArg>({
                 query: () => ({ url: `/pimcore-studio/api/bundle/custom-reports/tree` }),
                 providesTags: ["Bundle Custom Reports"],
@@ -248,6 +256,29 @@ export type CustomReportExportCsvApiArg = {
         pageSize?: number;
         includeHeaders?: boolean;
         delimiter?: string;
+    };
+};
+export type CustomReportExportXlsxApiResponse =
+    /** status 201 Successfully created <strong>jobRun</strong> for xlsx export */ {
+        /** ID of created jobRun */
+        jobRunId: number;
+    };
+export type CustomReportExportXlsxApiArg = {
+    body: {
+        name: string | null;
+        filters?: {
+            columnFilters?: object;
+            drillDownFilters?: object;
+        };
+        /** Sort by field. */
+        sortBy?: string;
+        /** Sort order (ASC or DESC). */
+        sortOrder?: string;
+        /** Page of the report data */
+        page?: number;
+        /** Page size of the report data */
+        pageSize?: number;
+        includeHeaders?: boolean;
     };
 };
 export type CustomReportsGetTreeApiResponse =
@@ -514,5 +545,6 @@ export const {
     useCustomReportsConfigImportMutation,
     useCustomReportsConfigGetTreeQuery,
     useCustomReportExportCsvMutation,
+    useCustomReportExportXlsxMutation,
     useCustomReportsGetTreeQuery,
 } = injectedRtkApi;

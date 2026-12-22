@@ -19,9 +19,13 @@ import { Flex } from '@Pimcore/components/flex/flex'
 import { Modal } from '@Pimcore/components/modal/modal'
 import { Checkbox } from '@Pimcore/components/checkbox/checkbox'
 import { Input } from '@Pimcore/components/input/input'
-import { useCustomReportExportCsvMutation } from '@Pimcore/modules/reports/custom-reports-api-slice-enhanced'
+import {
+  useCustomReportExportCsvMutation,
+  useCustomReportExportXlsxMutation
+} from '@Pimcore/modules/reports/custom-reports-api-slice-enhanced'
 import { useGridFilterContext } from '@Pimcore/modules/reports/reports-view/context/grid-filter-context'
 import { CsvDownloadJob } from '@Pimcore/modules/execution-engine/jobs/download/csv-download-job'
+import { XlsxDownloadJob } from '@Pimcore/modules/execution-engine/jobs/download/xlsx-download-job'
 import trackError, { ApiError } from '@Pimcore/modules/app/error-handler'
 import { useStyles } from '@Pimcore/modules/reports/reports-view/reports-view.styles'
 import { useExecutionEngine } from '@Pimcore/modules/execution-engine/hooks/use-execution-engine'
@@ -42,6 +46,9 @@ export const ReportToolbar = ({ currentReport, showPagination, page, setPage, pa
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [includeHeaders, setIncludeHeaders] = useState(true)
   const [delimiter, setDelimiter] = useState(';')
+  const [fetchExportXlsx, { isError: isXlsxError, error: xlsxError }] = useCustomReportExportXlsxMutation()
+  const [isXlsxModalOpen, setIsXlsxModalOpen] = useState(false)
+  const [xlsxIncludeHeaders, setXlsxIncludeHeaders] = useState(true)
 
   const executionEngine = useExecutionEngine()
   const { filters } = useGridFilterContext()
@@ -69,11 +76,35 @@ export const ReportToolbar = ({ currentReport, showPagination, page, setPage, pa
     setIsModalOpen(false)
   }
 
+  const handleExportXlsx = (): void => {
+    const job = new XlsxDownloadJob({
+      action: async (): Promise<number> => {
+        const response = await fetchExportXlsx({
+          body: {
+            name: currentReport,
+            filters,
+            includeHeaders: xlsxIncludeHeaders
+          }
+        }).unwrap()
+
+        return response.jobRunId
+      }
+    })
+    void executionEngine.runJob(job)
+    setIsXlsxModalOpen(false)
+  }
+
   useEffect(() => {
     if (isError) {
       trackError(new ApiError(error))
     }
   }, [isError])
+
+  useEffect(() => {
+    if (isXlsxError) {
+      trackError(new ApiError(xlsxError))
+    }
+  }, [isXlsxError])
 
   const renderDropdownLabel = (translationKey: string, isShowIcon = true): React.JSX.Element => (
     <Flex
@@ -91,6 +122,11 @@ export const ReportToolbar = ({ currentReport, showPagination, page, setPage, pa
       key: 'csv-export',
       label: renderDropdownLabel('reports.csv-export'),
       onClick: () => { setIsModalOpen(true) }
+    },
+    {
+      key: 'xlsx-export',
+      label: renderDropdownLabel('reports.xlsx-export'),
+      onClick: () => { setIsXlsxModalOpen(true) }
     }
   ]
 
@@ -159,6 +195,20 @@ export const ReportToolbar = ({ currentReport, showPagination, page, setPage, pa
             />
           </div>
         </Flex>
+      </Modal>
+
+      <Modal
+        onCancel={ () => { setIsXlsxModalOpen(false) } }
+        onOk={ handleExportXlsx }
+        open={ isXlsxModalOpen }
+        title={ t('reports.xlsx-export-modal.title') }
+      >
+        <Checkbox
+          checked={ xlsxIncludeHeaders }
+          onChange={ (e) => { setXlsxIncludeHeaders(e.target.checked) } }
+        >
+          {t('reports.xlsx-export-modal.include-headers')}
+        </Checkbox>
       </Modal>
     </>
   )

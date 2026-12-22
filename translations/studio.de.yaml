@@ -657,6 +657,8 @@ reports.csv-export-modal.title: CSV-Exportoptionen
 reports.csv-export-modal.include-headers: Spaltenüberschriften einbeziehen
 reports.csv-export-modal.delimiter-label: Trennzeichen
 reports.csv-export-modal.delimiter-placeholder: Trennzeichen eingeben
+reports.xlsx-export-modal.title: Excel-Exportoptionen
+reports.xlsx-export-modal.include-headers: Spaltenüberschriften einbeziehen
 listing.actions.csv-export: CSV-Export
 listing.actions.xlsx-export: Excel-Export
 listing.actions.batch-edit: Stapelbearbeitung
@@ -2519,6 +2521,7 @@ reports.report-load-failed: Der Report konnte nicht geladen werden.
 reports.select-report: Bericht auswählen
 reports.export: Export
 reports.csv-export: CSV-Export
+reports.xlsx-export: Excel-Export
 reports.csv-export-with-headers: CSV-Export mit Kopfzeilen
 reports.show-all-labels: Alle Bezeichnungen anzeigen
 reports.show-fewer-labels: Weniger Bezeichnungen anzeigen

@@ -657,6 +657,8 @@ reports.csv-export-modal.title: CSV-exportopties
 reports.csv-export-modal.include-headers: Kolomkoppen opnemen
 reports.csv-export-modal.delimiter-label: Scheidingsteken
 reports.csv-export-modal.delimiter-placeholder: Scheidingsteken invoeren
+reports.xlsx-export-modal.title: Excel-exportopties
+reports.xlsx-export-modal.include-headers: Kolomkoppen opnemen
 listing.actions.csv-export: CSV exporteren
 listing.actions.xlsx-export: Excel exporteren
 listing.actions.batch-edit: Batchbewerking
@@ -2519,6 +2521,7 @@ reports.report-load-failed: Het rapport kon niet worden geladen.
 reports.select-report: Rapport selecteren
 reports.export: Exporteren
 reports.csv-export: CSV exporteren
+reports.xlsx-export: Excel exporteren
 reports.csv-export-with-headers: CSV exporteren met kopteksten
 reports.show-all-labels: Alle labels weergeven
 reports.show-fewer-labels: Minder labels weergeven

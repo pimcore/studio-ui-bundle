@@ -16,6 +16,9 @@ const api = baseApi.enhanceEndpoints({
     customReportExportCsv: {
       invalidatesTags: () => []
     },
+    customReportExportXlsx: {
+      invalidatesTags: () => []
+    },
     customReportsConfigExport: {
       query: (args) => ({
         url: `/pimcore-studio/api/bundle/custom-reports/config/${encodeURIComponent(args.name)}/export`,
@@ -41,5 +44,6 @@ export const {
   useCustomReportsReportQuery,
   useCustomReportsConfigGetTreeQuery,
   useCustomReportExportCsvMutation,
+  useCustomReportExportXlsxMutation,
   useCustomReportsGetTreeQuery
 } = api
