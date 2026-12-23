@@ -83,4 +83,30 @@ describe('report detail', () => {
 
     expect(openSpy).toHaveBeenCalledWith('https://example.com/my-studio/5', '_blank')
   })
+
+  it('sizes action columns for their header, independently of the column width', () => {
+    const chartDetailData = { items: [] }
+    const reportDetailData = {
+      name: 'report',
+      columnConfigurations: [
+        { name: 'id', display: true, width: 120, action: ReportActionType.OPEN_URL },
+        { name: 'path', display: true, width: null, action: ReportActionType.OPEN_URL }
+      ]
+    }
+
+    render(
+      <ReportDetail
+        chartDetailData={ chartDetailData as never }
+        currentReport="report"
+        isLoading={ false }
+        reportDetailData={ reportDetailData as never }
+      />
+    )
+
+    const columns = mockSetColumns.mock.calls.at(-1)?.[0] as Array<{ id: string, size?: number }>
+
+    expect(columns.find((column) => column.id === 'id')?.size).toBe(120)
+    expect(columns.find((column) => column.id === 'id-action')?.size).toBe(65)
+    expect(columns.find((column) => column.id === 'path-action')?.size).toBe(65)
+  })
 })

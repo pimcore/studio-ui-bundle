@@ -150,7 +150,7 @@ export const ReportDetail = ({ isLoading, currentReport, reportDetailData, chart
                 id: `${columnId}-action`,
                 header: t('actions.open'),
                 enableSorting: false,
-                size: 40,
+                size: 65,
                 cell: (info) => {
                   const rowData = info.row.original as object
                   const id = rowData[columnId]
