@@ -2235,10 +2235,15 @@ hotspots.has-hotspots-or-marker: Se han añadido hotspots o marcadores a este el
 classification-store.collection: Colección
 classification-store.group: Grupo
 classification-store.group-by-key: Agrupar por clave
+classification-store.keys-across-groups: "Claves entre grupos"
 classification-store.column.id: ID
 classification-store.column.group: Grupo
 classification-store.column.name: Nombre
 classification-store.column.description: Descripción
+classification-store.filter.group-scope.label: "Grupos"
+classification-store.filter.group-scope.any: "cualquier grupo"
+classification-store.filter.group-scope.all: "todos los grupos"
+classification-store.filter.group-scope.already-added: "ya añadido"
 navigation.classification-store: Classification Store
 widget.classification-store-config: Classification Store
 classification-store.tabs.collections: Colecciones

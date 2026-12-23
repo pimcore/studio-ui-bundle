@@ -18,12 +18,16 @@ import { DynamicTypeFieldFilterAbstract } from '@sdk/modules/element'
 // that mock is not an instance of this one, so a filter type built for the resolver must use this
 import { DynamicTypeFieldFilterAbstract as ResolvedFieldFilterAbstract } from '@Pimcore/modules/element/dynamic-types/definitions/field-filters/dynamic-type-field-filter-abstract'
 import { type FieldFilter } from '../../../../../../context-layer/provider/field-filters/field-filters-provider'
+import { TabId } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/classification-store/types'
 import { useFieldFilterEditor } from './use-field-filter-editor'
 
 let filterableColumns: AvailableColumn[] = []
 const filterableSources: string[] = []
 let draftFieldFilters: FieldFilter[] = []
 let onUpdateClassificationStoreColumn: (data: unknown) => void = () => {}
+const openClassificationStoreModal = jest.fn()
+// undefined unless a case needs the picker: the hook only opens it with a class definition in context
+let classDefinitionSelection: object | undefined
 const messageInfo = jest.fn()
 // every id list the hook asks the resolver to resolve, so the resolution path itself can be asserted
 const resolvedIdLists: string[][] = []
@@ -83,11 +87,11 @@ jest.mock('@Pimcore/modules/element/dynamic-types/resolver/hooks/use-dynamic-typ
 jest.mock('@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/classification-store/provider/classifcation-store-modal-provider', () => ({
   useClassificationStoreModal: ({ onUpdate }: { onUpdate: (data: unknown) => void }) => {
     onUpdateClassificationStoreColumn = onUpdate
-    return { openModal: jest.fn() }
+    return { openModal: openClassificationStoreModal }
   }
 }))
 jest.mock('@Pimcore/modules/data-object/listing/decorator/class-definition-selection/context-layer/provider/use-class-definition-selection', () => ({
-  useClassDefinitionSelectionOptional: () => undefined
+  useClassDefinitionSelectionOptional: () => classDefinitionSelection
 }))
 jest.mock('../../../../../../element-filters', () => ({
   useDraftFilterValues: () => ({ fieldFilters: draftFieldFilters, setFieldFilters: mockSetFieldFilters })
@@ -125,6 +129,8 @@ describe('useFieldFilterEditor', () => {
     filterableSources.length = 0
     resolvedIdLists.length = 0
     messageInfo.mockClear()
+    openClassificationStoreModal.mockClear()
+    classDefinitionSelection = undefined
     draftFieldFilters = [{ key: 'score', type: 'test.score', filterValue: 0.8, locale: undefined, meta: { translationKey: 'score' } }]
   })
 
@@ -269,6 +275,42 @@ describe('useFieldFilterEditor', () => {
       expect(messageInfo).toHaveBeenCalledWith('classification-store.keys-without-field-filter:Colour')
     })
 
+    // AC7: the message names each skipped key with its group in front, on every rung that can name it
+    describe('the group half of a skipped key', () => {
+      const inGroup = (item: object): object => ({ ...item, groupTitle: 'Dimensions', groupTitleTranslated: true })
+
+      const skipAndRead = (items: object[]): unknown => {
+        draftFieldFilters = []
+        filterableColumns = [storeColumn]
+        renderHook(() => useFieldFilterEditor({ onCommit: jest.fn() }))
+        applyKeys(items)
+
+        return messageInfo.mock.calls[0][0]
+      }
+
+      it('names a skipped key by its group title and its own title', () => {
+        expect(skipAndRead([inGroup({ ...appliedItem('image', 1), title: 'Colour' })]))
+          .toBe('classification-store.keys-without-field-filter:Dimensions - Colour')
+      })
+
+      it('names a skipped key by its group title and its name where it carries no title', () => {
+        expect(skipAndRead([inGroup(appliedItem('image', 1))]))
+          .toBe('classification-store.keys-without-field-filter:Dimensions - key 1')
+      })
+
+      // the id is the last rung, and it carries the group half like every other
+      it('names a skipped key by its group title and its id where title and name are both empty', () => {
+        expect(skipAndRead([inGroup({ id: 7, name: '', title: '', groupId: 1, definition: { fieldtype: 'image', title: '' } })]))
+          .toBe('classification-store.keys-without-field-filter:Dimensions - 7')
+      })
+
+      // AC10: a group that resolved no title leaves the message exactly as it reads today
+      it('names a skipped key as before where the group resolved no title', () => {
+        expect(skipAndRead([{ ...appliedItem('image', 1), groupTitle: null }]))
+          .toBe('classification-store.keys-without-field-filter:key 1')
+      })
+    })
+
     it('reports nothing when every selected key has a filter', () => {
       draftFieldFilters = []
       filterableColumns = [storeColumn]
@@ -297,6 +339,113 @@ describe('useFieldFilterEditor', () => {
       act(() => { result.current.onFilterCommit(result.current.filters) })
 
       expect(onCommit).toHaveBeenCalledWith([savedFilter])
+    })
+  })
+
+  // The user searches a key, not a key in one group: the picker offers both, and what it reports back
+  // decides which question the row asks of the backend.
+  // The user searches a key, not a key in one group: the picker offers both, and what it reports back
+  // decides which question the row starts out asking of the backend.
+  describe('applying keys from the Keys across groups picker', () => {
+    const storeColumn: AvailableColumn = {
+      ...column(STORE_COLUMN_KEY),
+      type: 'dataobject.classificationstore',
+      frontendType: 'classificationstore',
+      config: { fieldDefinition: { name: STORE_COLUMN_KEY, storeId: 1, classId: 'CAR' } }
+    }
+
+    const ANY_GROUP = 'classification-store.filter.group-scope.any'
+    const key = { id: 100, name: 'Length', groupId: 3, groupTitle: 'Dimensions', groupTitleTranslated: true, definition: { fieldtype: FILTERABLE_TYPE, title: 'Length' } }
+
+    const renderEditor = (onCommit = jest.fn()): ReturnType<typeof renderHook<ReturnType<typeof useFieldFilterEditor>, unknown>> => {
+      draftFieldFilters = []
+      filterableColumns = [storeColumn]
+
+      return renderHook(() => useFieldFilterEditor({ onCommit }))
+    }
+
+    const apply = (tabId: TabId): void => {
+      act(() => {
+        onUpdateClassificationStoreColumn({ type: tabId, modalContext: { fieldName: STORE_COLUMN_KEY }, data: [key] })
+      })
+    }
+
+    it('offers the Keys across groups tab beside Group by Key, and no other', () => {
+      classDefinitionSelection = { id: 'CAR' }
+      const { result } = renderEditor()
+
+      act(() => { result.current.handleColumnClick(storeColumn) })
+
+      expect(openClassificationStoreModal).toHaveBeenCalledWith(expect.objectContaining({
+        fieldName: STORE_COLUMN_KEY,
+        allowedTabs: [TabId.GroupByKey, TabId.KeysAcrossGroups]
+      }))
+    })
+
+    // the chain the backend reads: row config -> filter meta -> filterValue (see the field filter type)
+    it('starts the row on the any scope and carries it into the filter meta', () => {
+      const onCommit = jest.fn()
+      const { result } = renderEditor(onCommit)
+
+      apply(TabId.KeysAcrossGroups)
+
+      expect(result.current.filters[0].config.groupScope).toBe('any')
+
+      act(() => { result.current.onFilterCommit(result.current.filters) })
+
+      expect(onCommit).toHaveBeenCalledWith([expect.objectContaining({
+        key: STORE_COLUMN_KEY,
+        meta: expect.objectContaining({ keyId: 100, groupId: 3, groupScope: 'any' })
+      })])
+    })
+
+    it('leaves the scope off a row picked on Group by Key', () => {
+      const onCommit = jest.fn()
+      const { result } = renderEditor(onCommit)
+
+      apply(TabId.GroupByKey)
+      act(() => { result.current.onFilterCommit(result.current.filters) })
+
+      expect(onCommit.mock.calls[0][0][0].meta).not.toHaveProperty('groupScope')
+    })
+
+    // the anchor group is the group the listing named, not the group being searched
+    it('names the row after its scope instead of after the anchor group', () => {
+      const { result } = renderEditor()
+
+      apply(TabId.KeysAcrossGroups)
+
+      expect(result.current.filters[0].translationKey).toBe(`Length (${ANY_GROUP})`)
+    })
+
+    it('holds the scoped row beside the per-group row of the same key and group', () => {
+      const { result } = renderEditor()
+
+      apply(TabId.GroupByKey)
+      apply(TabId.KeysAcrossGroups)
+      // picking either again adds nothing, so the two rows are told apart and each is still unique
+      apply(TabId.GroupByKey)
+      apply(TabId.KeysAcrossGroups)
+
+      expect(result.current.filters.map((filter) => filter.config.groupScope)).toEqual([undefined, 'any'])
+      expect(result.current.filters.map((filter) => filter.translationKey)).toEqual([
+        'Dimensions - Length',
+        `Length (${ANY_GROUP})`
+      ])
+    })
+
+    it('names a skipped key the way the row it did not get would have been named', () => {
+      renderEditor()
+
+      act(() => {
+        onUpdateClassificationStoreColumn({
+          type: TabId.KeysAcrossGroups,
+          modalContext: { fieldName: STORE_COLUMN_KEY },
+          data: [{ ...key, definition: { fieldtype: 'image', title: 'Length' } }]
+        })
+      })
+
+      expect(messageInfo).toHaveBeenCalledWith(`classification-store.keys-without-field-filter:Length (${ANY_GROUP})`)
     })
   })
 

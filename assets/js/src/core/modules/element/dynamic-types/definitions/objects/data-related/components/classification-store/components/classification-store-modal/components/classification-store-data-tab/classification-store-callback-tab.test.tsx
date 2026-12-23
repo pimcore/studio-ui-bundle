@@ -197,4 +197,41 @@ describe('ClassificationStoreCallbackTab', () => {
     expect(fireUpdateEvent).not.toHaveBeenCalled()
     expect(closeModal).not.toHaveBeenCalled()
   })
+
+  // the across-groups rows are key-group relations like the Group by Key ones, read the same way
+  describe('the Keys across groups tab', () => {
+    const keyLayout = { id: 2, name: 'height', definition: { fieldtype: 'input' } }
+
+    beforeEach(() => {
+      fetchLayoutByKey.mockReset()
+      fetchLayoutByKey.mockImplementation(() => ({ unwrap: async () => keyLayout }))
+    })
+
+    it('addresses a row by its group and key, as the Group by Key tab does', () => {
+      renderTab(TabId.KeysAcrossGroups)
+
+      const setRowId = gridProps.mock.calls[0][0].setRowId
+
+      expect(setRowId({ groupId: 3, keyId: 2, id: 2 })).toBe('3-2')
+    })
+
+    it('resolves the picked key through layout-by-key and reports it under its own tab id', async () => {
+      renderTab(TabId.KeysAcrossGroups)
+
+      act(() => { gridProps.mock.calls[0][0].onSelectedRowsChange({ '3-2': true }) })
+
+      await userEvent.click(screen.getByRole('button'))
+
+      await waitFor(() => {
+        expect(fireUpdateEvent).toHaveBeenCalledWith({
+          type: TabId.KeysAcrossGroups,
+          // the anchor group the listing named, which the column records as one of many
+          data: [{ ...keyLayout, groupId: 3 }]
+        })
+      })
+
+      expect(fetchLayoutByKey).toHaveBeenCalledWith({ fieldName: FIELD_NAME, keyId: 2, groupId: 3 })
+      expect(closeModal).toHaveBeenCalled()
+    })
+  })
 })

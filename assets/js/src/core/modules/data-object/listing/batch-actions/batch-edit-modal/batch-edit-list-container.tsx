@@ -23,6 +23,7 @@ import { type BatchEdit } from './batch-edit-provider'
 import { areGroupsEqual } from './utils/dropdown-filter'
 import { DefaultBatchEdit } from './default-batch-edit'
 import { keyAddressOf, variantColumnSuffix, variantOfColumn } from '@Pimcore/modules/data-object/classification-store/utils/variant-column'
+import { groupPrefixedLabel } from '@Pimcore/modules/data-object/classification-store/utils/group-prefixed-label'
 import { hasFieldDefinition } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/has-field-definition'
 
 // The form path a row's value is stored under, matching each renderer's Form.Item name.
@@ -97,7 +98,7 @@ export const BatchEditListContainer = ({ onRowMount }: BatchEditListContainerPro
     return ({
       id: key,
       key,
-      children: <Tag>{t(`${batchEditTitle}`) + variantColumnSuffix(batchEdit)}</Tag>,
+      children: <Tag>{groupPrefixedLabel(batchEdit.config, t(`${batchEditTitle}`), t) + variantColumnSuffix(batchEdit)}</Tag>,
       renderRightToolbar: <ButtonGroup items={
         [...(batchEdit.localizable
           ? [

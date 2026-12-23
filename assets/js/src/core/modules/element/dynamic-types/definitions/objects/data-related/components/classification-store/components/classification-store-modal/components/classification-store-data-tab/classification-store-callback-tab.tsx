@@ -28,7 +28,11 @@ import {
   useLazyClassificationStoreGetLayoutByGroupQuery,
   useLazyClassificationStoreGetLayoutByKeyQuery
 } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
-import type { ClassificationStoreCollection2, ClassificationStoreGroupLayout2 } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice.gen'
+import type {
+  ClassificationStoreCollection2,
+  ClassificationStoreGroupLayout2,
+  ClassificationStoreKeySelection
+} from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 import trackError, { ApiError, GeneralError, isApiErrorData } from '@Pimcore/modules/app/error-handler'
 import { useClassificationStoreModal } from '../../../../provider/classifcation-store-modal-provider'
 
@@ -58,7 +62,9 @@ export const ClassificationStoreCallbackTab = <T,>({ tabId, queryHook, queryArgs
   const [selectedItems, setSelectedItems] = useState<RowSelectionState | undefined>(undefined)
   const [isApplyingSelection, setIsApplyingSelection] = useState(false)
 
-  const isGroupByKey = tabId === TabId.GroupByKey
+  // Both key tabs list key-group relations, so their rows are addressed the same way; only what the
+  // picked key becomes differs, and that is decided from the tab id by the consumer of the update.
+  const isKeyRow = tabId === TabId.GroupByKey || tabId === TabId.KeysAcrossGroups
 
   const { isLoading, data, isFetching, refetch } = queryHook(
     { ...queryArgs, page, pageSize, searchTerm },
@@ -91,7 +97,9 @@ export const ClassificationStoreCallbackTab = <T,>({ tabId, queryHook, queryArgs
 
   const handleApplySelectionClick = async (): Promise<void> => {
     const selectedKeys = Object.keys(selectedItems ?? {})
-    const promisesList: Array<Promise<any>> = []
+    // The update carries the layouts themselves, so every consumer of it reads the fields the
+    // endpoint answers with - the group title among them - off a checked type.
+    const promisesList: Array<Promise<ClassificationStoreKeySelection | ClassificationStoreGroupLayout2>> = []
 
     for (const key of selectedKeys) {
       if (tabId === TabId.Collection) {
@@ -102,11 +110,13 @@ export const ClassificationStoreCallbackTab = <T,>({ tabId, queryHook, queryArgs
         promisesList.push(fetchLayoutDataByGroup(key))
       }
 
-      if (tabId === TabId.GroupByKey) {
+      if (isKeyRow) {
         const itemId = key.split('-')[1]
+        // On the across-groups tab this is the anchor group the endpoint listed the key under; the
+        // layout of a key is the same in every group, and the row records that it spans them.
         const groupId = Number.parseInt(key.split('-')[0])
 
-        const promise = fetchLayoutDataByKey(itemId, groupId).then((itemData) => {
+        const promise = fetchLayoutDataByKey(itemId, groupId).then((itemData): ClassificationStoreKeySelection => {
           return {
             ...itemData,
             groupId
@@ -117,7 +127,7 @@ export const ClassificationStoreCallbackTab = <T,>({ tabId, queryHook, queryArgs
       }
     }
 
-    let data: Array<Record<string, any>>
+    let data: Array<ClassificationStoreKeySelection | ClassificationStoreGroupLayout2>
 
     try {
       data = await Promise.all(promisesList)
@@ -200,7 +210,7 @@ export const ClassificationStoreCallbackTab = <T,>({ tabId, queryHook, queryArgs
             onSelectedRowsChange={ (row: RowSelectionState) => { setSelectedItems(row) } }
             resizable
             selectedRows={ selectedItems }
-            setRowId={ (row) => isGroupByKey && !isUndefined(row.groupId) ? `${row.groupId}-${row.keyId}` : row.id }
+            setRowId={ (row) => isKeyRow && !isUndefined(row.groupId) ? `${row.groupId}-${row.keyId}` : row.id }
           />
         </Box>
       </ContentLayout>

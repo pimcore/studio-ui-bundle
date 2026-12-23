@@ -8,11 +8,12 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
+import { type ClassificationStoreVariantLayout } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice.gen'
 import {
   type ClassificationStoreCollection2,
   type ClassificationStoreGroupLayout2,
-  type ClassificationStoreVariantLayout
-} from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice.gen'
+  type ClassificationStoreKeySelection
+} from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 import { declaredVariantsOf } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/multi-value/multi-value-slots'
 import {
   defaultVariantDeclarationOf,
@@ -20,13 +21,16 @@ import {
 } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/classification-store/utils/multi-value-members'
 import { variantNameOf } from '@Pimcore/modules/data-object/classification-store/utils/variant-name'
 import { variantSlotsOf } from '@Pimcore/modules/data-object/classification-store/utils/variant-column'
+import { type ClassificationStoreGroupLabelConfig } from '@Pimcore/modules/data-object/classification-store/utils/group-prefixed-label'
 import { TabId } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/classification-store/types'
 import { type AvailableColumn } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/context-layer/provider/available-columns/available-columns-provider'
 
-/** A key picked on the Group by Key tab: the layout of the key, plus the group it was picked in. */
-export interface ClassificationStoreKeySelection extends ClassificationStoreCollection2 {
-  groupId: number
-}
+/**
+ * A key picked on the Group by Key tab: the layout of the key, plus the group it was picked in. Declared
+ * with the response it is made of, so the `groupTitle` read below is the field the endpoint answers with
+ * rather than an extra property on a narrower type.
+ */
+export type { ClassificationStoreKeySelection }
 
 /** What the Group tab reports back: the layout of every group that was picked. */
 export interface ClassificationStoreGroupUpdate {
@@ -59,6 +63,7 @@ interface ClassificationStoreKeyDefinition {
 const toColumn = (
   baseColumn: AvailableColumn,
   groupId: number,
+  group: ClassificationStoreGroupLabelConfig,
   key: ClassificationStoreCollection2,
   variant: ClassificationStoreVariantLayout | null
 ): AvailableColumn => {
@@ -73,6 +78,9 @@ const toColumn = (
     keyTitle: key.title ?? null,
     // Only a stored label row is already written in the label language; the header translates every other title.
     keyTitleTranslated: key.titleTranslated === true,
+    // The group half of the label travels with the column for the same reason, and by the same rule.
+    groupTitle: group.groupTitle ?? null,
+    groupTitleTranslated: group.groupTitleTranslated === true,
     fieldDefinition: variant === null ? definition : { ...definition, variants: declaredVariantsOf(key.variants) }
   }
 
@@ -96,12 +104,13 @@ const hasColumnForKey = (columns: AvailableColumn[], baseColumn: AvailableColumn
 const columnsOfKey = (
   baseColumn: AvailableColumn,
   groupId: number,
+  group: ClassificationStoreGroupLabelConfig,
   key: ClassificationStoreCollection2,
   columns: AvailableColumn[]
 ): AvailableColumn[] => {
   return variantSlotsOf(key.variants, defaultVariantDeclarationOf(key))
     .filter((variant) => !hasColumnForKey(columns, baseColumn, groupId, key.id, variant === null ? null : variantNameOf(variant)))
-    .map((variant) => toColumn(baseColumn, groupId, key, variant))
+    .map((variant) => toColumn(baseColumn, groupId, group, key, variant))
 }
 
 /** Columns a selection adds to the draft: one per slot of each key picked on Group by Key or of each picked group, in layout order and without the slots the draft already shows. */
@@ -111,8 +120,15 @@ export const classificationStoreColumnsToAdd = (
   columns: AvailableColumn[]
 ): AvailableColumn[] => {
   if (update.type === TabId.GroupByKey) {
-    return update.data.flatMap((key) => columnsOfKey(baseColumn, key.groupId, key, columns))
+    // the key payload names its group; the group layout the other tab receives names it as `title`
+    return update.data.flatMap((key) => columnsOfKey(baseColumn, key.groupId, key, key, columns))
   }
 
-  return update.data.flatMap((group) => group.keys.flatMap((key) => columnsOfKey(baseColumn, group.id, key, columns)))
+  return update.data.flatMap((group) => group.keys.flatMap((key) => columnsOfKey(
+    baseColumn,
+    group.id,
+    { groupTitle: group.title, groupTitleTranslated: group.titleTranslated },
+    key,
+    columns
+  )))
 }

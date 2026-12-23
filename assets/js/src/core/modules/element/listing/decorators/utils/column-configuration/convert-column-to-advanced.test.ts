@@ -223,6 +223,34 @@ describe('convertColumnToAdvanced', () => {
     expect(convert({}, [sibling])?.__meta?.advancedColumnConfig?.title).toBe('name')
   })
 
+  // AC8: the generated default title is the prefixed label, so the new advanced column opens titled with it
+  describe('a converted classification store key column', () => {
+    const storeColumn = (config: Record<string, unknown>): Partial<AvailableColumn> => ({
+      key: 'store',
+      type: 'dataobject.classificationstore',
+      config: { groupId: 3, keyId: 7, fieldDefinition: { name: 'colorKey', title: 'Color' }, ...config }
+    })
+
+    it('titles the advanced column with the group title in front of the key title', () => {
+      expect(convert(storeColumn({ groupTitle: 'Dimensions', groupTitleTranslated: true }))?.__meta?.advancedColumnConfig?.title)
+        .toBe('Dimensions - Color')
+    })
+
+    // AC10: a group that resolved no title generates exactly the title it generates today
+    it('titles the advanced column by the key title alone where the group resolved no title', () => {
+      expect(convert(storeColumn({ groupTitle: null, groupTitleTranslated: false }))?.__meta?.advancedColumnConfig?.title).toBe('Color')
+      expect(convert(storeColumn({}))?.__meta?.advancedColumnConfig?.title).toBe('Color')
+    })
+
+    // an advanced column is never converted again, so a stored one keeps the title it carries
+    it('leaves an advanced column that is already stored alone', () => {
+      const stored = { ...advancedColumnTemplate, __meta: { advancedColumnConfig: { title: 'Mine' } } } as unknown as AvailableColumn
+
+      expect(convertColumnToAdvanced({ column: stored, advancedColumnTemplate, sourceFieldTypes, siblingColumns: [], translate })).toBeUndefined()
+      expect(stored.__meta?.advancedColumnConfig?.title).toBe('Mine')
+    })
+  })
+
   it('seeds a relation column with its relation pipeline item', () => {
     expect(convert({ key: 'manufacturer' })?.__meta?.advancedColumnConfig?.advancedColumns).toEqual([
       { key: 'relationField', config: { relation: 'manufacturer', field: 'name' } }

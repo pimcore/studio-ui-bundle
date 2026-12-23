@@ -99,6 +99,64 @@ describe('DynamicTypeFieldFilterClassificationStore', () => {
       .toEqual({ value: 'foo', keyId: 7, groupId: 4 })
   })
 
+  // The anchor group alone would narrow the search to it; the scope is what widens it, and says how.
+  it('sends the group scope beside the anchor group, and nothing for a per-group filter', () => {
+    const dynamicTypeFieldFilterType = {
+      transformFilterToApiRequest: jest.fn().mockReturnValue({ filterValue: 'foo' }),
+      getFieldFilterType: jest.fn().mockReturnValue('dataobject.input')
+    }
+
+    ;(container.get as jest.Mock).mockReturnValue({
+      hasDynamicType: () => true,
+      getDynamicType: () => ({ dynamicTypeFieldFilterType })
+    })
+
+    const meta = { fieldDefinition: { fieldtype: 'input' }, keyId: 7, groupId: 4, translationKey: 'Type' }
+    const filter: FieldFilter = {
+      key: 'TestClassificationStoreFilter',
+      type: 'dataobject.classificationstore',
+      filterValue: 'foo',
+      locale: null,
+      meta
+    }
+    const subject = new DynamicTypeFieldFilterClassificationStore()
+
+    expect(subject.transformFilterToApiRequest({ ...filter, meta: { ...meta, groupScope: 'any' } }).filterValue)
+      .toEqual({ value: 'foo', keyId: 7, groupId: 4, groupScope: 'any' })
+    expect(subject.transformFilterToApiRequest({ ...filter, meta: { ...meta, groupScope: 'all' } }).filterValue)
+      .toEqual({ value: 'foo', keyId: 7, groupId: 4, groupScope: 'all' })
+    // absent means the one group the filter names, which is what every filter sent before the scope existed
+    expect(subject.transformFilterToApiRequest(filter).filterValue)
+      .toEqual({ value: 'foo', keyId: 7, groupId: 4 })
+  })
+
+  // a stored scope the client does not know is not a scope: sending it on would be an unreadable request
+  it('sends no scope for a value that is not one', () => {
+    const dynamicTypeFieldFilterType = {
+      transformFilterToApiRequest: jest.fn().mockReturnValue({ filterValue: 'foo' }),
+      getFieldFilterType: jest.fn().mockReturnValue('dataobject.input')
+    }
+
+    ;(container.get as jest.Mock).mockReturnValue({
+      hasDynamicType: () => true,
+      getDynamicType: () => ({ dynamicTypeFieldFilterType })
+    })
+
+    const meta = { fieldDefinition: { fieldtype: 'input' }, keyId: 7, groupId: 4, translationKey: 'Type' }
+    const subject = new DynamicTypeFieldFilterClassificationStore()
+    const sent = (groupScope: unknown): unknown => subject.transformFilterToApiRequest({
+      key: 'TestClassificationStoreFilter',
+      type: 'dataobject.classificationstore',
+      filterValue: 'foo',
+      locale: null,
+      meta: { ...meta, groupScope }
+    }).filterValue
+
+    expect(sent('every')).toEqual({ value: 'foo', keyId: 7, groupId: 4 })
+    expect(sent(true)).toEqual({ value: 'foo', keyId: 7, groupId: 4 })
+    expect(sent(null)).toEqual({ value: 'foo', keyId: 7, groupId: 4 })
+  })
+
   it('drops a filter whose delegate type the registry no longer holds instead of throwing', () => {
     ;(container.get as jest.Mock).mockReturnValue({
       hasDynamicType: () => false,

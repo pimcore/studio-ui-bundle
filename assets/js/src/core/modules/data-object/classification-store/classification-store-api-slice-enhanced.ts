@@ -11,7 +11,7 @@
 /* eslint-disable max-lines */
 
 import { type SerializedError } from '@reduxjs/toolkit'
-import { type FetchBaseQueryError, type TypedUseMutation, type TypedUseQuery } from '@reduxjs/toolkit/query/react'
+import { type FetchBaseQueryError, type TypedUseLazyQuery, type TypedUseMutation, type TypedUseQuery } from '@reduxjs/toolkit/query/react'
 import { type BaseQuery } from '@Pimcore/app/api/pimcore'
 import {
   api as baseApi,
@@ -23,6 +23,9 @@ import {
   type ClassificationStoreConfigurationKeyCollectionApiArg as GeneratedKeyCollectionApiArg,
   type ClassificationStoreConfigurationCollectionRelationCollectionApiResponse,
   type ClassificationStoreConfigurationCollectionRelationCollectionApiArg,
+  type ClassificationStoreGetLayoutByKeyApiArg,
+  type ClassificationStoreGetKeyGroupRelationsApiResponse,
+  type ClassificationStoreGetKeyGroupRelationsApiArg as GeneratedKeyGroupRelationsApiArg,
   type ClassificationStoreCollection2 as GeneratedKeyLayout,
   type ClassificationStoreGroupLayout2 as GeneratedGroupLayout,
   type ClassificationStoreConfigurationKeyGroupRelationCreate as GeneratedKeyGroupRelationCreate,
@@ -190,6 +193,17 @@ export interface ClassificationStoreConfigurationKeyUpdate extends Omit<Generate
 export const asKeyDetail = (key: GeneratedKeyDetail): ClassificationStoreConfigurationKeyDetail =>
   key as ClassificationStoreConfigurationKeyDetail
 
+/**
+ * The key-group relation listing argument, with the `distinctKeys` the shipped endpoint takes: the
+ * page then carries each key once, under the lowest group it is assigned to, and `totalItems` counts
+ * keys rather than assignments. Optional, so every other reader sends what it always sent. Shadowed
+ * because the generated argument predates the parameter, and gone with the next regeneration.
+ */
+export type ClassificationStoreGetKeyGroupRelationsApiArg = GeneratedKeyGroupRelationsApiArg & {
+  /** One row per key instead of one per key-group assignment */
+  distinctKeys?: boolean
+}
+
 /** A key-group relation, which now also stores the identifier of its sub group. */
 export interface ClassificationStoreConfigurationKeyGroupRelationDetail extends GeneratedKeyGroupRelationDetail {
   /** Identifier of the sub group this key is assigned to in this group */
@@ -234,6 +248,24 @@ export interface ClassificationStoreCollection2 extends GeneratedKeyLayout {
   subGroup?: string | null
   /** Whether this key is localized; null inherits the class field's flag */
   localized?: boolean | null
+  /**
+   * Resolved title of the group the key was laid out in; null where the group cannot be loaded.
+   * Shipped by studio-backend-bundle#2407 (`KeyLayout::$groupTitle`, on layout-by-key and on every
+   * key of a group layout) after this client was last generated, so it is declared here with the
+   * rest of the hand-written contract until the next regeneration carries it.
+   */
+  groupTitle?: string | null
+  /** Whether `groupTitle` came from a stored label row, so it is already in the requested language */
+  groupTitleTranslated?: boolean
+}
+
+/**
+ * A key picked on the Group by Key tab: the layout that endpoint answers with, plus the group it was
+ * picked in. That tab fetches one key at a time, so the group's own title arrives on the key payload
+ * as `groupTitle` rather than on a group layout, and `groupId` is the row the picker selected it from.
+ */
+export interface ClassificationStoreKeySelection extends ClassificationStoreCollection2 {
+  groupId: number
 }
 
 /**
@@ -1350,6 +1382,27 @@ const api = baseApi.enhanceEndpoints({
       }
     },
 
+    /**
+     * The whole `query` is replaced rather than extended: the generated one enumerates the
+     * parameters it forwards, so `distinctKeys` would never reach the wire. Gone with the rest of
+     * the hand-written block once the slice is regenerated with the parameter.
+     */
+    classificationStoreGetKeyGroupRelations: {
+      query: (queryArg: ClassificationStoreGetKeyGroupRelationsApiArg) => ({
+        url: '/pimcore-studio/api/classification-store/key-group-relations',
+        params: {
+          storeId: queryArg.storeId,
+          classId: queryArg.classId,
+          searchTerm: queryArg.searchTerm,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+          fieldName: queryArg.fieldName,
+          // left out unless asked for, so every other caller sends the request it always sent
+          ...(queryArg.distinctKeys === true ? { distinctKeys: true } : {})
+        }
+      })
+    },
+
     // ─── Sub groups ───────────────────────────────────────────────────────────
     // Defined by the generated slice since the 2026-11-05 snapshot refresh; only the
     // cache rules are ours. They are invalidations rather than hand patches: which page a
@@ -1669,13 +1722,10 @@ export const {
   useClassificationStoreConfigurationStoreUpdateMutation,
   useClassificationStoreGetCollectionsQuery,
   useClassificationStoreGetGroupsQuery,
-  useClassificationStoreGetKeyGroupRelationsQuery,
   useClassificationStoreGetLayoutByCollectionQuery,
   useLazyClassificationStoreGetLayoutByCollectionQuery,
   useClassificationStoreGetLayoutByGroupQuery,
-  useLazyClassificationStoreGetLayoutByGroupQuery,
-  useClassificationStoreGetLayoutByKeyQuery,
-  useLazyClassificationStoreGetLayoutByKeyQuery
+  useLazyClassificationStoreGetLayoutByGroupQuery
 } = api
 
 /**
@@ -1719,6 +1769,39 @@ export const useClassificationStoreConfigurationKeyUpdateMutation =
   api.useClassificationStoreConfigurationKeyUpdateMutation as unknown as TypedUseMutation<
     ClassificationStoreConfigurationKeyDetail,
     ClassificationStoreConfigurationKeyUpdateApiArg,
+    BaseQuery
+  >
+
+/**
+ * The layout-by-key hooks, re-typed to the key layout as the shipped endpoint answers it: the
+ * generated response is the key layout as it stood before `groupTitle` and `groupTitleTranslated`
+ * were added to it, so a caller reading either field off the generated type reads a property the
+ * type does not declare. Re-typed rather than wrapped, as the hooks above are, and removed with the
+ * rest of the hand-written block on the next regeneration.
+ */
+export const useClassificationStoreGetLayoutByKeyQuery =
+  api.useClassificationStoreGetLayoutByKeyQuery as unknown as TypedUseQuery<
+    ClassificationStoreCollection2,
+    ClassificationStoreGetLayoutByKeyApiArg,
+    BaseQuery
+  >
+
+/**
+ * The key-group relation listing hook, re-typed to take the `distinctKeys` the shipped endpoint
+ * declares. Re-typed rather than wrapped, as the hooks around it are: a wrapper drops the hook's
+ * own options. Removed with the rest of the hand-written block on the next regeneration.
+ */
+export const useClassificationStoreGetKeyGroupRelationsQuery =
+  api.useClassificationStoreGetKeyGroupRelationsQuery as unknown as TypedUseQuery<
+    ClassificationStoreGetKeyGroupRelationsApiResponse,
+    ClassificationStoreGetKeyGroupRelationsApiArg,
+    BaseQuery
+  >
+
+export const useLazyClassificationStoreGetLayoutByKeyQuery =
+  api.useLazyClassificationStoreGetLayoutByKeyQuery as unknown as TypedUseLazyQuery<
+    ClassificationStoreCollection2,
+    ClassificationStoreGetLayoutByKeyApiArg,
     BaseQuery
   >
 

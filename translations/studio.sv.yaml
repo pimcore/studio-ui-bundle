@@ -2235,10 +2235,15 @@ hotspots.has-hotspots-or-marker: Hotspots eller markörer har lagts till för de
 classification-store.collection: Samling
 classification-store.group: Grupp
 classification-store.group-by-key: Gruppera efter nyckel
+classification-store.keys-across-groups: "Nycklar över grupper"
 classification-store.column.id: ID
 classification-store.column.group: Grupp
 classification-store.column.name: Namn
 classification-store.column.description: Beskrivning
+classification-store.filter.group-scope.label: "Grupper"
+classification-store.filter.group-scope.any: "valfri grupp"
+classification-store.filter.group-scope.all: "alla grupper"
+classification-store.filter.group-scope.already-added: "redan tillagd"
 navigation.classification-store: Classification Store
 widget.classification-store-config: Classification Store
 classification-store.tabs.collections: Samlingar

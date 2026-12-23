@@ -25,6 +25,9 @@ import { type ClassificationStoreModalProps } from '@Pimcore/modules/element/dyn
 import { hasFieldDefinition } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/has-field-definition'
 import { useFilterableColumns } from '../../../../../../search-modes/use-filterable-columns'
 import { getKeyLabel } from '@Pimcore/modules/element/dynamic-types/definitions/objects/data-related/components/classification-store/utils/key-label'
+import { groupPrefixedLabel } from '@Pimcore/modules/data-object/classification-store/utils/group-prefixed-label'
+import { type ClassificationStoreGroupScope } from '@Pimcore/modules/data-object/classification-store/utils/group-scope'
+import { type ClassificationStoreKeySelection } from '@Pimcore/modules/data-object/classification-store/classification-store-api-slice-enhanced'
 import { keyFilterTypeOf } from '@Pimcore/modules/element/dynamic-types/definitions/field-filters/utils/key-filter-type'
 import { isNonEmptyString } from '@Pimcore/utils/type-utils'
 import { type FilterOperator } from '@Pimcore/components/dynamic-filter/filter-operator'
@@ -117,16 +120,19 @@ export const useFieldFilterEditor = ({ onCommit }: UseFieldFilterEditorProps): U
   /**
    * A configured empty title is a valid key state, so every level is tested for a non-empty string
    * rather than for null - the same rule as the shared `getKeyLabel`, which this delegates to for
-   * the title/name pair. The id is the last resort, so the message always names the skipped key.
+   * the title/name pair. The id is the last resort, so the message always names the skipped key,
+   * and the group half goes in front of whichever rung named it.
    */
-  const keyLabel = (item: Record<string, any>): string => {
-    const label = getKeyLabel({ name: item.name as string, title: item.title as string | null })
+  const keyLabel = (item: ClassificationStoreKeySelection, groupScope?: ClassificationStoreGroupScope): string => {
+    const label = getKeyLabel({ name: item.name, title: item.title ?? null })
+    // the schema publishes a key's layout definition as free-form JSON; only its title is read here
+    const definitionTitle = (item.definition as { title?: unknown }).title
+    const keyHalf = isNonEmptyString(label)
+      ? label
+      : (isNonEmptyString(definitionTitle) ? definitionTitle : String(item.id))
 
-    if (isNonEmptyString(label)) {
-      return label
-    }
-
-    return isNonEmptyString(item.definition?.title) ? item.definition.title : String(item.id)
+    // named the way the row it did not get would have been, so the message matches the rows beside it
+    return groupPrefixedLabel(groupScope === undefined ? item : { ...item, groupScope }, keyHalf, t)
   }
 
   const toFieldFilters = (data: FieldFiltersProps['data']): FieldFilter[] => data.map((filter) => ({
@@ -164,15 +170,20 @@ export const useFieldFilterEditor = ({ onCommit }: UseFieldFilterEditorProps): U
       throw new Error(`Could not find column configuration for field filter with key ${data.modalContext.fieldName}`)
     }
 
+    // Which tab the selection came from is the only thing that says whether the key is to be read in
+    // one group or across them: both tabs report the same key payload, under an anchor group. The
+    // row starts on the wider of the two scopes and its own selector narrows it.
+    const groupScope: ClassificationStoreGroupScope | undefined = data.type === TabId.KeysAcrossGroups ? 'any' : undefined
+
     // A key whose type reports no grid filter is not offered one; filters already saved are untouched.
-    const filterableItems: Array<Record<string, any>> = []
+    const filterableItems: ClassificationStoreKeySelection[] = []
     const skippedKeyNames: string[] = []
 
-    for (const item of data.data as Array<Record<string, any>>) {
+    for (const item of data.data as ClassificationStoreKeySelection[]) {
       if (keyReportsFilter(keyFilterTypeOf(item.definition))) {
         filterableItems.push(item)
       } else {
-        skippedKeyNames.push(keyLabel(item))
+        skippedKeyNames.push(keyLabel(item, groupScope))
       }
     }
 
@@ -181,7 +192,7 @@ export const useFieldFilterEditor = ({ onCommit }: UseFieldFilterEditorProps): U
       void messageApi.info(t('classification-store.keys-without-field-filter', { keyNames: skippedKeyNames.join(', ') }))
     }
 
-    const newFilters = filterableItems.flatMap((item) => classificationStoreFilterSlots(column, item))
+    const newFilters = filterableItems.flatMap((item) => classificationStoreFilterSlots(column, item, t, groupScope))
 
     setFilters((prevFilters) => {
       // Prevent duplicates in case the user added the same classification store column twice
@@ -202,7 +213,9 @@ export const useFieldFilterEditor = ({ onCommit }: UseFieldFilterEditorProps): U
     openModal({
       ...column.config.fieldDefinition as ClassificationStoreModalProps,
       fieldName: column.key,
-      allowedTabs: [TabId.GroupByKey]
+      // Keys across groups lists each key once and filters it in the groups it is assigned to, which
+      // is what a search over a key wants; Group by Key stays for a search narrowed to one group.
+      allowedTabs: [TabId.GroupByKey, TabId.KeysAcrossGroups]
     })
   }
 
