@@ -32,7 +32,8 @@ export const loadReduxState = <T>(key: string): T | undefined => {
  * @param reducer The original slice reducer
  * @param key The local storage key
  * @param selector Optional selector to persist only part of the state
- * @param condition Optional condition function to determine if state should be saved
+ * @param condition Optional condition function to determine if state should be saved. It runs when the debounced
+ *                  save fires, outside the reducer, so it may read the store.
  */
 export const createPersistedReduxReducer = <S, A extends UnknownAction>(
   reducer: Reducer<S, A>,
@@ -44,6 +45,10 @@ export const createPersistedReduxReducer = <S, A extends UnknownAction>(
 
   const save = debounce((state: S) => {
     try {
+      if (!condition(state)) {
+        return
+      }
+
       const data = selector(state)
       const storageKey = isFunction(key) ? key(state) : key
 
@@ -61,9 +66,7 @@ export const createPersistedReduxReducer = <S, A extends UnknownAction>(
     const newState = reducer(state, action)
 
     if (state !== newState && !isUndefined(newState)) {
-      if (condition(newState)) {
-        save(newState)
-      }
+      save(newState)
     }
 
     return newState

@@ -35,6 +35,13 @@ export const WidgetRestorer = ({ children }: PropsWithChildren): React.JSX.Eleme
         return
       }
 
+      // the user chose not to memorize the open tabs — every session starts with the default layout
+      if (!user.memorizeTabs) {
+        dispatch(setWidgetManagerRestored(true))
+
+        return
+      }
+
       const widgetRestorerRegistry = container.get<WidgetRestorerRegistry>(serviceIds.widgetRestorerRegistry)
       const userId = user.id
 
