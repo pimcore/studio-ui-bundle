@@ -6,6 +6,14 @@ title: Upgrade Information
 
 The following steps are necessary when updating to newer versions.
 
+## Upgrade to 2026.4.1
+
+- [i18n] Changed: the shared i18next instance (SDK `useTranslation`, `i18n`) no longer HTML-escapes interpolated
+  values (`interpolation: { escapeValue: false }`), as React already escapes text it renders. Plugins that put the
+  result of an interpolated `t()` into HTML themselves (`dangerouslySetInnerHTML`, `innerHTML`, HTML strings) must now
+  pass `interpolation: { escapeValue: true }` in that call or sanitize the result, otherwise user values reach the HTML
+  unescaped. Text rendered as React children needs no change and no longer shows `&#x2F;`, `&#39;`, ...
+
 ## Upgrade to 2026.4.0
 
 - [Reports] Added: a report tab can carry parameter values and a language. `buildReportWidgetConfig(report, { parameters, language })`

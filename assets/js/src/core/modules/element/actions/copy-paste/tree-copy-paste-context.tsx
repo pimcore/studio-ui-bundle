@@ -94,8 +94,7 @@ export const TreeCopyPasteProvider = ({ children }: TreeCopyPasteProviderProps):
     nodeTaskRef.current = 'copy'
     void messageApi.success(t('element.tree.copy-success-description', {
       elementType: t(elementType),
-      name: getNodeName(node),
-      interpolation: { escapeValue: false }
+      name: getNodeName(node)
     }))
   }, [messageApi, t])
 
