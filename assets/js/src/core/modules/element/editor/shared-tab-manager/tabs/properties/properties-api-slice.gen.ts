@@ -139,7 +139,7 @@ export type DataProperty = {
     };
     /** key */
     key: string;
-    /** data */
+    /** data; for element types: id, key, path, fullPath, type, hasViewAccess (only id if no view) */
     data: any | null;
     /** type */
     type: string;
