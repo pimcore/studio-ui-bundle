@@ -24,21 +24,48 @@ export const useStyles = createStyles(({ token, css }) => {
     opacity: 1;
   `
 
+  // A data object field with addons wraps its control (see the field addons of DataComponentFormItem).
+  // The mask is for the control only, so with addons it goes on the control inside the wrapper,
+  // which becomes the containing block of the mask, and leaves the addons as they are.
+  const content = '.ant-form-item-control-input-content'
+  const plainControl = `${content} > :not(.pimcore-field-addon)`
+  const addonControl = `:is(${content} > .pimcore-field-addon > :not(.pimcore-field-addon__row, .pimcore-field-addon__below), ${content} > .pimcore-field-addon > .pimcore-field-addon__row > :not(.pimcore-field-addon__after))`
+
   return {
     inheritedFormItemContainer: css`
-      .ant-form-item-control-input-content > * {
+      ${plainControl} {
         filter: opacity(0.5);
       }
-      .ant-form-item-control-input-content:after {
+      ${content}:not(:has(> .pimcore-field-addon)):after {
+        ${overlay};
+      }
+
+      & ${addonControl} {
+        position: relative;
+      }
+      & ${addonControl} > * {
+        filter: opacity(0.5);
+      }
+      & ${addonControl}:after {
         ${overlay};
       }
     `,
     inheritedFormElement: css`
-      .ant-form-item-control-input-content > * > * {
+      ${plainControl} > * {
         opacity: 0.7;
       }
-        
-      .ant-form-item-control-input-content > *:after {
+
+      ${plainControl}:after {
+        ${overlay};
+      }
+
+      & ${addonControl} {
+        position: relative;
+      }
+      & ${addonControl} > * {
+        opacity: 0.7;
+      }
+      & ${addonControl}:after {
         ${overlay};
       }
     `,

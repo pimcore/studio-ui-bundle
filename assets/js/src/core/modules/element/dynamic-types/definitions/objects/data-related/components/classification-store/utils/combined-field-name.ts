@@ -22,3 +22,17 @@ export const getClassificationStoreName = (name: NamePath): string => {
 export const getKeyCombinedFieldNameParent = (classificationStoreName: string, groupId: number | string): string[] => {
   return [classificationStoreName, String(groupId)]
 }
+
+/**
+ * Parent for the field paths of the keys of a group, which the field addons get: the ids a key
+ * value is addressed by as they are, numbers, so a key is `[<store>, <groupId>, <keyId>]`.
+ */
+export const getKeyFieldPathParent = (classificationStoreName: string, groupId: number | string): Array<string | number> => {
+  return [classificationStoreName, groupId]
+}
+
+/** Both parents of the keys of a group, named as the CombinedFieldNameProvider takes them. */
+export const getKeyNameParents = (classificationStoreName: string, groupId: number | string): { combinedFieldNameParent: string[], fieldPathParent: Array<string | number> } => ({
+  combinedFieldNameParent: getKeyCombinedFieldNameParent(classificationStoreName, groupId),
+  fieldPathParent: getKeyFieldPathParent(classificationStoreName, groupId)
+})
