@@ -36,5 +36,6 @@ jobs:
       build-output-path: ./build-dist/
       api-client: true
       test: true
+      test-script: test-coverage
     secrets:
       SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
