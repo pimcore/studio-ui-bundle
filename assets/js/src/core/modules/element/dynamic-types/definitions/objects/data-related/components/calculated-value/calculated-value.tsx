@@ -35,6 +35,7 @@ export const CalculatedValue = (props: CalculatedValueProps): React.JSX.Element 
         <TextArea
           autoSize
           className={ props.className }
+          disabled
           readOnly
           value={ props.value ?? '' }
         />
@@ -43,6 +44,7 @@ export const CalculatedValue = (props: CalculatedValueProps): React.JSX.Element 
       return (
         <InputNumber
           className={ cn('w-full', props.className) }
+          disabled
           readOnly
           value={ props.value ?? undefined }
         />
