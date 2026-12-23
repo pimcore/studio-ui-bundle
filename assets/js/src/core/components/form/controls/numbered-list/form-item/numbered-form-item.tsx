@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import React from 'react'
+import React, { isValidElement } from 'react'
 import { type Form, type FormItemProps } from 'antd'
 import { NumberedFormItemControl } from './numbered-form-item-control'
 import { VirtualItem } from '../../../item/virtual-item'
@@ -21,9 +21,13 @@ export interface NumberedFormItemProps {
 const NumberedFormItem = ({ Component, componentProps }: NumberedFormItemProps): React.JSX.Element => {
   const { children, ...baseProps } = componentProps
   const currentChildren = children as unknown as React.ReactNode
+  const childId = isValidElement<{ id?: string }>(currentChildren) ? currentChildren.props.id : undefined
 
   return (
-    <VirtualItem { ...baseProps }>
+    <VirtualItem
+      { ...baseProps }
+      id={ childId ?? baseProps.id }
+    >
       <NumberedFormItemControl getValueFromEvent={ baseProps.getValueFromEvent }>
         { currentChildren }
       </NumberedFormItemControl>

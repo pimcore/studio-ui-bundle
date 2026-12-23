@@ -27,7 +27,7 @@ export const NumberedFormItemControl = ({ children, onChange: baseOnChange, valu
   const { getValueFromEvent } = props
 
   const { operations, getAdditionalComponentProps } = useNumberedListContext()
-  const { name, initialValue, validationState, onValidate, onUpdateCurrentValue } = useItem()
+  const { id, name, initialValue, validationState, onValidate, onUpdateCurrentValue } = useItem()
 
   const Child = useMemo(() => Children.only(children), [children])
   const value = useNumberedListValue(name)
@@ -70,14 +70,17 @@ export const NumberedFormItemControl = ({ children, onChange: baseOnChange, valu
   const Component = Child.type
   const validateStatus = validationState?.validateStatus
 
-  return useMemo(() => (
-    <Component
-      { ...Child.props }
-      { ...props }
-      { ...getAdditionalComponentProps?.(name) }
-      onChange={ onChange }
-      status={ validateStatus === 'error' || validateStatus === 'warning' ? validateStatus : undefined }
-      value={ cachedValue }
-    />
-  ), [Child, props, cachedValue, onChange, getAdditionalComponentProps, name, validateStatus])
+  return useMemo(() => {
+    const controlProps = { ...Child.props, ...props, ...getAdditionalComponentProps?.(name) }
+
+    return (
+      <Component
+        { ...controlProps }
+        id={ controlProps.id ?? id }
+        onChange={ onChange }
+        status={ validateStatus === 'error' || validateStatus === 'warning' ? validateStatus : undefined }
+        value={ cachedValue }
+      />
+    )
+  }, [Child, props, id, cachedValue, onChange, getAdditionalComponentProps, name, validateStatus])
 }

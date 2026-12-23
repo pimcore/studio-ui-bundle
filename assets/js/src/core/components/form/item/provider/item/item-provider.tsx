@@ -13,6 +13,7 @@ import React, { createContext, useMemo } from 'react'
 import { type VirtualValidationState } from '../../hooks/use-virtual-validation'
 
 export interface ItemData extends FormItemProps {
+  isVirtual?: true
   validationState?: VirtualValidationState
   onValidate?: (value: unknown) => Promise<VirtualValidationState>
   /** Called by child controls so VirtualItem can keep track of the current value for submit-time validation. */

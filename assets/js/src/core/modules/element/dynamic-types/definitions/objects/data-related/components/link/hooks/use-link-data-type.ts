@@ -13,6 +13,7 @@ import { createElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconButton } from '@Pimcore/components/icon-button/icon-button'
 import { actionTooltipDelay, Tooltip } from '@Pimcore/components/tooltip/tooltip'
+import { useItemOptional } from '@Pimcore/components/form/item/provider/item/use-item'
 import { isEmpty, isNil } from 'lodash'
 import { isSafeUrl } from '@Pimcore/utils/safe-url'
 import { useElementHelper } from '@Pimcore/modules/element/hooks/use-element-helper'
@@ -33,6 +34,7 @@ export const useLinkDataType = (props: LinkProps): UseLinkDataTypeReturn => {
   const { t } = useTranslation()
   const { openElement } = useElementHelper()
   const { PreviewComponent } = props
+  const buttonId = useItemOptional()?.isVirtual === true ? props.id : undefined
 
   const value = props.value ?? null
 
@@ -109,6 +111,7 @@ export const useLinkDataType = (props: LinkProps): UseLinkDataTypeReturn => {
           key: 'edit',
           title: t('edit')
         }, createElement(IconButton, {
+          id: buttonId,
           icon: { value: 'edit' },
           onClick: showModal,
           type: 'default'
@@ -121,6 +124,7 @@ export const useLinkDataType = (props: LinkProps): UseLinkDataTypeReturn => {
           key: 'details',
           title: t('details')
         }, createElement(IconButton, {
+          id: buttonId,
           icon: { value: 'info-outline' },
           onClick: showModal,
           type: 'default'
