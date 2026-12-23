@@ -107,7 +107,7 @@ const TreeContainer = ({ expandedKeys, treeData, onLoadTreeData, onReloadTree, o
               case 'clone-user':
                 modal.input({
                   title: t('user-management.clone-user'),
-                  label: t('user-management.clone-user.label'),
+                  label: t('user-management.clone-user.text'),
                   onOk: async (value: string) => {
                     const parentId = findParentByKey(treeData, key)?.key
                     const data = await cloneUser({ id: key, name: value })

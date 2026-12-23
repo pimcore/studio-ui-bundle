@@ -72,7 +72,7 @@ const ManagementDetail = ({ onCloneUser, onRemoveItem, ...props }: IManagementDe
   const handleCloneUser = (): void => {
     modal.input({
       title: t('user-management.clone-user'),
-      label: t('user-management.clone-user.label'),
+      label: t('user-management.clone-user.text'),
       onOk: async (value: string) => {
         const data = await cloneUser({ id: activeId, name: value })
 
