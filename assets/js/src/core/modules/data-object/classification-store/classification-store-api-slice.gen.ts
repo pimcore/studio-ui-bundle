@@ -368,6 +368,7 @@ const injectedRtkApi = api
                         page: queryArg.page,
                         pageSize: queryArg.pageSize,
                         fieldName: queryArg.fieldName,
+                        distinctKeys: queryArg.distinctKeys,
                     },
                 }),
                 providesTags: ["Classification Store"],
@@ -785,6 +786,8 @@ export type ClassificationStoreGetKeyGroupRelationsApiArg = {
     pageSize: number;
     /** Field Name */
     fieldName: string;
+    /** Return each key once instead of once per group it is assigned to. The deduplication and the paging happen together, so totalItems is the number of distinct keys. The row stands for the key, and its groupId and groupName are those of the lowest-numbered group the key is assigned to within the requested scope. */
+    distinctKeys?: boolean;
 };
 export type ClassificationStoreGetLayoutByCollectionApiResponse =
     /** status 200 Layout definition */ ClassificationStoreGroupLayout;
@@ -1289,11 +1292,11 @@ export type ClassificationStoreKeyGroupRelation = {
     };
     /** Key ID */
     keyId: number;
-    /** Group ID */
+    /** Group ID; with distinctKeys the lowest-numbered group of the key in the scope */
     groupId: number;
     /** Key Name */
     keyName: string;
-    /** Group Name */
+    /** Group Name; with distinctKeys the name of the group groupId names */
     groupName: string;
     /** Key Description */
     keyDescription: string | null;
@@ -1343,6 +1346,10 @@ export type ClassificationStoreCollection2 = {
     descriptionTranslated?: boolean;
     /** Whether the composed tooltip is in the requested language; true only if both halves are */
     tooltipTranslated?: boolean;
+    /** Resolved title of the group the key is laid out in; null where the group cannot be loaded */
+    groupTitle?: string | null;
+    /** Whether `groupTitle` came from a stored label row, so it is in the requested language */
+    groupTitleTranslated?: boolean;
 };
 export type ClassificationStoreSubGroupLayout = {
     /** Identifier the key assignments name this sub group by */
