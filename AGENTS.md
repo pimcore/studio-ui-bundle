@@ -211,6 +211,7 @@ committed npm lockfile. Use `npm ci` for a clean dependency install.
 | --- | --- |
 | Focused Jest test | `npx jest --runInBand --runTestsByPath <path-from-assets>` |
 | Application and SDK tests | `npm test` (check the count, the script permits zero tests) |
+| Same suite with whole-codebase coverage, as CI runs it | `npm run test-coverage` (fails below the `coverageThreshold` in `jest.config.ts`) |
 | Static checks | `npm run check-types` and `npm run lint` |
 | API client from the prepared schema | `npm run build-api-client` |
 | SDK and application build | `npm run build-app` |
