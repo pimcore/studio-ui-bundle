@@ -9,7 +9,7 @@
  */
 
 import React, { useState, useRef, useEffect } from 'react'
-import { Modal, IconTextButton, ModalFooter, Button, Flex, useMessage } from '@sdk/components'
+import { Box, Modal, IconTextButton, ModalFooter, Button, Flex, Text, useMessage } from '@sdk/components'
 import type { UploadProps } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { isNil, isEmpty } from 'lodash'
@@ -24,6 +24,7 @@ export const ImportModal = ({
   open: controlledOpen,
   onOpenChange,
   title,
+  description,
   uploadButtonLabel,
   browseButtonLabel,
   dragDropLabel,
@@ -249,6 +250,12 @@ export const ImportModal = ({
           style={ { display: 'none' } }
           type="file"
         />
+
+        {!isNil(description) && (
+          <Box padding={ { bottom: 'small' } }>
+            <Text>{description}</Text>
+          </Box>
+        )}
 
         <Flex
           gap="mini"

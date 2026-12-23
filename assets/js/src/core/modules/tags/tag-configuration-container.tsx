@@ -33,6 +33,7 @@ import { useFormModal } from '@Pimcore/components/modal/form-modal/hooks/use-for
 import { SearchInput } from '@Pimcore/components/search-input/search-input'
 import { Content } from '@Pimcore/components/content/content'
 import { EditTagModal, type EditTagFormValues } from '@Pimcore/modules/tags/components/edit-tag-modal/edit-tag-modal'
+import { TagImportExportActions } from '@Pimcore/modules/tags/components/tag-import-export-actions/tag-import-export-actions'
 
 export type Mode = 'create' | 'update'
 
@@ -147,6 +148,7 @@ const TagConfigurationContainer = (): React.JSX.Element => {
     <ContentLayout
       renderToolbar={
         <Toolbar theme="secondary">
+          <TagImportExportActions />
           <IconButton
             aria-label={ t('toolbar.reload') }
             icon={ { value: 'refresh' } }

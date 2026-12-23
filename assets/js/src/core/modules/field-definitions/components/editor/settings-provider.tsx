@@ -30,6 +30,7 @@ export interface ImportExportConfig {
   acceptMimeTypes?: string[]
   successMessageKey?: string
   importModalTitleKey?: string
+  importModalDescriptionKey?: string
   // The upload posts straight to getImportUrl and never passes through an RTK Query
   // mutation, so nothing invalidates the cache for it. The whole action rather than a
   // tag list: only the module that owns the endpoints knows which api has those tag

@@ -1599,6 +1599,9 @@ tag-configuration.delete-tag: Supprimer
 tag-configuration.delete-all: Tout supprimer
 tag-configuration.delete-parent-tag: Supprimer le tag parent et tous les tags enfants
 tag-configuration.cancel: Annuler
+tag-configuration.import.title: Importer des tags
+tag-configuration.import.description: Les tags du fichier qui manquent ici sont ajoutés. Les tags existants restent les mêmes et rien n'est supprimé.
+tag-configuration.import.success: Tags importés avec succès
 user-management.admin: Admin
 user-management.search: Rechercher
 user-management.doc-types: Types de documents
