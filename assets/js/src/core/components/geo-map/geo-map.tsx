@@ -116,7 +116,9 @@ const GeoMap = forwardRef<GeoMapAPI, GeoMapProps>((props, ref): React.JSX.Elemen
         map.setView([props.lat ?? 0, props.lng ?? 0], props.zoom ?? 1)
       }
       L.tileLayer(settings.maps.tile_layer_url_template as string, {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        // Tile servers such as OpenStreetMap refuse requests without a Referer, which a strict page policy removes
+        referrerPolicy: 'strict-origin-when-cross-origin'
       }).addTo(map)
 
       const featureGroup = L.featureGroup().addTo(map)
