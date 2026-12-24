@@ -13,7 +13,7 @@ import { MessageBusJobHandler } from '../../message-handlers/message-bus-job/mes
 import { ProgressFieldCalculator } from '../../message-handlers/message-bus-job/progress-calculator/progress-field-calculator'
 import { DefaultStepTracker } from '../../message-handlers/message-bus-job/step-tracker/default-step-tracker'
 import { t } from 'i18next'
-import { type RehydratableJob, type JobRunList } from '../../services/job-rehydration-registry'
+import { type RehydratableJob } from '../../services/job-rehydration-registry'
 
 export type AbstractFolderBatchEditJobOptions = AbstractBatchEditJobOptions
 
@@ -34,11 +34,6 @@ export abstract class AbstractFolderBatchEditJob extends AbstractBatchEditJob {
       onRetry: options.onRetry,
       onCustomizeButtons: options.onCustomizeButtons
     })
-  }
-
-  static override rehydrate (jobRuns: JobRunList): MessageBusJobHandler {
-    const [parent] = jobRuns
-    return this.buildHandler({ jobRunId: parent.id })
   }
 }
 
