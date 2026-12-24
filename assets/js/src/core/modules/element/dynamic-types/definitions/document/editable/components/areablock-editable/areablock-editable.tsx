@@ -16,6 +16,7 @@ import { useAreablockControls } from './hooks/use-areablock-controls'
 import { AreablockManager } from './utils/areablock-manager'
 import { configUtils } from './utils/areablock-utils'
 import { AreablockDialog } from './components/areablock-dialog/areablock-dialog'
+import { DynamicEditablesContext, useDynamicEditablesContext } from '../../contexts/dynamic-editables-context'
 import { type useLazyDocumentPageSnippetAreaBlockRenderQuery } from '@Pimcore/modules/document/document-api-slice-enhanced'
 
 export interface AreaType {
@@ -128,6 +129,13 @@ export const AreablockEditable = ({
     renderTrigger
   })
 
+  // an areablock nested in a brick of a parent areablock keeps seeing the definitions of the parent
+  const parentDynamicEditables = useDynamicEditablesContext()
+  const contextEditables = useMemo(
+    () => [...parentDynamicEditables, ...dynamicEditables],
+    [parentDynamicEditables, dynamicEditables]
+  )
+
   const { renderAreablockToolbar } = useAreablockControls({
     areablockManager,
     areaTypes,
@@ -148,25 +156,27 @@ export const AreablockEditable = ({
   })
 
   return (
-    <div className={ className }>
-      <DynamicEditablesRenderer editableDefinitions={ dynamicEditables } />
-      {renderAreablockToolbar()}
+    <DynamicEditablesContext.Provider value={ contextEditables }>
+      <div className={ className }>
+        <DynamicEditablesRenderer editableDefinitions={ dynamicEditables } />
+        {renderAreablockToolbar()}
 
-      {Array.from(openDialogs).map(areaKey => {
-        const element = areablockManager.findElementByKey(areaKey)
-        if (isNil(element)) return null
+        {Array.from(openDialogs).map(areaKey => {
+          const element = areablockManager.findElementByKey(areaKey)
+          if (isNil(element)) return null
 
-        return (
-          <AreablockDialog
-            areablockName={ editableName }
-            editableDefinitions={ dynamicEditables }
-            element={ element }
-            isOpen
-            key={ `dialog-${areaKey}` }
-            onClose={ () => { handleCloseDialog(areaKey) } }
-          />
-        )
-      })}
-    </div>
+          return (
+            <AreablockDialog
+              areablockName={ editableName }
+              editableDefinitions={ dynamicEditables }
+              element={ element }
+              isOpen
+              key={ `dialog-${areaKey}` }
+              onClose={ () => { handleCloseDialog(areaKey) } }
+            />
+          )
+        })}
+      </div>
+    </DynamicEditablesContext.Provider>
   )
 }

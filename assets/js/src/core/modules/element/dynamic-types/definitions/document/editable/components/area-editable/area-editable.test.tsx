@@ -11,6 +11,9 @@
 import React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { AreaEditable } from './area-editable'
+import { DynamicEditablesContext } from '../../contexts/dynamic-editables-context'
+import { useEditableDialog } from '../../hooks/use-editable-dialog'
+import { type AbstractDocumentEditableDefinition } from '../../dynamic-type-document-editable-abstract'
 
 const handleReloadOnClose = jest.fn()
 const dialogElement = document.createElement('div')
@@ -33,13 +36,7 @@ jest.mock('./area-editable.styles', () => ({
 }))
 
 jest.mock('../../hooks/use-editable-dialog', () => ({
-  useEditableDialog: () => ({
-    dialogConfig: { id: 'dialog-1', items: [] },
-    editableDefinitions: [{ name: 'teaser', realName: 'teaser', inDialogBox: 'dialog-1' }],
-    handleCloseDialog: handleReloadOnClose,
-    hasDialog: true,
-    dialogElement
-  })
+  useEditableDialog: jest.fn()
 }))
 
 jest.mock('@Pimcore/modules/document/editor/shared-tab-manager/tabs/edit/components/editables-dialog/editable-dialog', () => ({
@@ -53,7 +50,14 @@ jest.mock('@Pimcore/modules/document/editor/shared-tab-manager/tabs/edit/compone
 
 describe('AreaEditable', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
+    jest.clearAllMocks();
+    (useEditableDialog as jest.Mock).mockReturnValue({
+      dialogConfig: { id: 'dialog-1', items: [] },
+      editableDefinitions: [{ name: 'teaser', realName: 'teaser', inDialogBox: 'dialog-1' }],
+      handleCloseDialog: handleReloadOnClose,
+      hasDialog: true,
+      dialogElement
+    })
     // The edit button is portaled into the brick's dialog element, which lives in the page.
     dialogElement.innerHTML = ''
     document.body.appendChild(dialogElement)
@@ -99,5 +103,33 @@ describe('AreaEditable', () => {
 
     expect(screen.queryByTestId('editable-dialog')).toBeNull()
     expect(handleReloadOnClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('passes the dynamic editable definitions of the surrounding areablock to the dialog', () => {
+    const nestedEditable = {
+      id: 'pimcore_editable_content_1_nested_1_myOption',
+      name: 'content:1.nested:1.myOption',
+      realName: 'myOption',
+      type: 'input',
+      inDialogBox: 'dialogBox-content:1.nested'
+    } as unknown as AbstractDocumentEditableDefinition
+
+    render(
+      <DynamicEditablesContext.Provider value={ [nestedEditable] }>
+        <AreaEditable editableName="content:1.nested" />
+      </DynamicEditablesContext.Provider>
+    )
+
+    expect(useEditableDialog).toHaveBeenLastCalledWith(expect.objectContaining({
+      editableName: 'content:1.nested',
+      dynamicEditableDefinitions: [nestedEditable]
+    }))
+  })
+
+  it('passes no dynamic editable definitions outside of an areablock', () => {
+    expect(useEditableDialog).toHaveBeenLastCalledWith(expect.objectContaining({
+      editableName: 'teaser-area',
+      dynamicEditableDefinitions: []
+    }))
   })
 })
