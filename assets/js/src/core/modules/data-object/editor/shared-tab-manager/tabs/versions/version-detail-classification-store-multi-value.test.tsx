@@ -23,8 +23,6 @@ jest.mock('@Pimcore/components/form/form', () => ({
   }
 }))
 
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
-
 jest.mock('@Pimcore/components/flex/flex', () => ({ Flex: ({ children }: any) => <div>{children}</div> }))
 jest.mock('@Pimcore/components/tag/tag', () => ({ Tag: ({ children }: any) => <em>{children}</em> }))
 jest.mock('@Pimcore/components/text/text', () => ({ Text: ({ children }: any) => <p>{children}</p> }))

@@ -35,10 +35,6 @@ jest.mock('@Pimcore/modules/field-definitions/dynamic-types/hooks/use-classifica
   useClassificationStoreOptions: () => ({ options: [{ label: 'Default', value: 1 }], refetch: jest.fn(), isLoading: false })
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 const {
   FieldDefinitionClassificationstoreFormFields
 } = jest.requireActual('./field-definition-classificationstore-form-fields')

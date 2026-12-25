@@ -25,17 +25,8 @@ const confirmWarning = jest.fn()
 
 // the option labels keep their own dialog; this file is about the definition
 jest.mock('../shared/option-labels-modal', () => ({ OptionLabelsModal: () => null }))
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
 
 // antd-style ships untranspiled ESM, which jest does not transform
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
 
 // The @sdk/components barrel reaches antd-style's untranspiled ESM, so the AntD controls it wraps stand in for it.
 jest.mock('@sdk/components', () => {

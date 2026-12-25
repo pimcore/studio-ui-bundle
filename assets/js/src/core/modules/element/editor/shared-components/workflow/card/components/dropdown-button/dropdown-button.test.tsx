@@ -33,7 +33,6 @@ jest.mock('@Pimcore/components/button/button', () => ({
   Button: ({ children }: { children?: React.ReactNode }) => <span>{children}</span>
 }))
 jest.mock('../../../hooks/use-workflow-action', () => ({ useWorkflowAction: jest.fn() }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
 const workflow = (transitions: string[]): WorkflowDetails => ({
   workflowName: 'wf',

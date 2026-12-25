@@ -15,10 +15,6 @@ import { ItemDetail } from './detail'
 const mockRefetchDetail = jest.fn(async () => ({}))
 const mockSetDetailView = jest.fn()
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // antd-style ships untranspiled ESM. Styling is irrelevant to this behaviour.
 jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
   createStyles: () => () => ({ styles: {}, cx: (...classNames: unknown[]) => classNames.filter(Boolean).join(' '), theme: {} }),

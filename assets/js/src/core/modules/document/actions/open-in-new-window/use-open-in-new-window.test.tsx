@@ -15,10 +15,6 @@ const initiate = jest.fn()
 const dispatch = jest.fn()
 const trackError = jest.fn()
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@Pimcore/app/store', () => ({
   useAppDispatch: () => dispatch
 }))

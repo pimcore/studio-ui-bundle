@@ -8,12 +8,6 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => jest.requireActual('@test-utils/mocks/create-styles-mock'))
-
 jest.mock('@Pimcore/components/tabs/tab-context-menu', () => ({
   TabContextMenu: () => null
 }))

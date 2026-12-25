@@ -44,10 +44,6 @@ jest.mock('@Pimcore/modules/user/hooks/use-user-management-context', () => ({
   useUserManagementContext: () => ({ id: 42 })
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // Button pulls in antd-style (untranspiled ESM) via its style hook
 jest.mock('@Pimcore/components/button/button', () => ({
   Button: ({ children, onClick, disabled }: { children?: React.ReactNode, onClick?: React.MouseEventHandler<HTMLButtonElement>, disabled?: boolean }) => (

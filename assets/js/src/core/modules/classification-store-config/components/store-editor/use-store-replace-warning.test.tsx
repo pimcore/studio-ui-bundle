@@ -20,10 +20,6 @@ const confirm = jest.fn()
 const fetchImportReplaces = jest.fn()
 let hasContent = true
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@Pimcore/components/modal/hooks/use-studio-modal', () => ({
   useStudioModal: () => ({ localModal: { confirm } })
 }))

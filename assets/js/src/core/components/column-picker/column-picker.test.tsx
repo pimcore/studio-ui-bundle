@@ -14,7 +14,6 @@ import { ColumnPicker } from './column-picker'
 
 const mockTreeElement = jest.fn<undefined, [{ height?: number }]>()
 
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('./column-picker.styles', () => ({
   useStyles: () => ({ styles: new Proxy({}, { get: (_, key) => String(key) }) })
 }))

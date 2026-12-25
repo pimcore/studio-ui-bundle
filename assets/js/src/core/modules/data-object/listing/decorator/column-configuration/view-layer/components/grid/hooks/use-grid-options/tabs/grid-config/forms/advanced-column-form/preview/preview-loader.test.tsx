@@ -12,10 +12,6 @@ import React from 'react'
 import { render, screen } from '@testing-library/react'
 import { type AvailableColumn } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/context-layer/provider/available-columns/available-columns-provider'
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('./preview-loader.styles', () => ({
   useStyles: () => ({ styles: { descriptionText: 'descriptionText' } })
 }))

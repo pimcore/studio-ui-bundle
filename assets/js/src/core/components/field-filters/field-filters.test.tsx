@@ -54,10 +54,6 @@ jest.mock('@Pimcore/modules/element/dynamic-types/resolver/hooks/use-dynamic-typ
   useDynamicTypeResolver: () => ({ getType: mockGetType })
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // eslint-disable-next-line import/first
 import React, { type ReactElement } from 'react'
 // eslint-disable-next-line import/first

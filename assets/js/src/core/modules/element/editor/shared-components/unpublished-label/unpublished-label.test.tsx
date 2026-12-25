@@ -9,27 +9,17 @@
  */
 
 // The `.styles` files pull in antd-style's untranspiled ESM build, which jest does not transform.
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
 
-// eslint-disable-next-line import/first
+ 
 import React from 'react'
-// eslint-disable-next-line import/first
+ 
 import { render, screen } from '@testing-library/react'
-// eslint-disable-next-line import/first
+ 
 import { UnpublishedLabel } from './unpublished-label'
 
 // icons resolve through the dependency injection container, which is not set up here
 jest.mock('@Pimcore/components/icon/icon', () => ({
   Icon: ({ value }: { value: string }) => <span data-testid={ `icon-${value}` } />
-}))
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
 }))
 
 describe('UnpublishedLabel', () => {

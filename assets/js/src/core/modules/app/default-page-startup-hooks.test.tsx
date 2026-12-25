@@ -45,9 +45,6 @@ jest.mock('@Pimcore/modules/app/error-handler', () => ({
   GeneralError: jest.fn(),
   TrackedError: jest.requireActual('@Pimcore/modules/app/error-handler/classes/tracked-error').default
 }))
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
 
 describe('DefaultPage startup hooks', () => {
   it('open a named deep link instead of the welcome screen, although the link removes its query in the same render', async () => {

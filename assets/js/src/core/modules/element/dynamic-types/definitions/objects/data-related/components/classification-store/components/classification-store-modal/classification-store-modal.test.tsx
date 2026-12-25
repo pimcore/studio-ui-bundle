@@ -14,16 +14,6 @@
  */
 
 // The `.styles` files pull in antd-style's untranspiled ESM build, which jest does not transform.
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
 
 // icons resolve through the dependency injection container, which is not set up here
 jest.mock('@Pimcore/components/icon/icon', () => ({

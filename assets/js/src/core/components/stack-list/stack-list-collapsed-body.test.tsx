@@ -13,14 +13,6 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { StackList } from './stack-list'
 
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: (...classNames: unknown[]) => classNames.filter(Boolean).join(' '), theme: {} })
-}))
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@Pimcore/components/icon/icon', () => ({ Icon: () => null }))
 
 const renderList = (props: { collapsedBody?: React.ReactNode, defaultActive?: boolean }): void => {

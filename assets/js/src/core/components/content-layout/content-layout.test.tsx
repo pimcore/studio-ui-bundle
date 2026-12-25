@@ -13,8 +13,6 @@ import { render } from '@testing-library/react'
 import { getContainerOf, getContentLayoutSlots } from '@test-utils/page-layout-queries'
 import { ContentLayout } from './content-layout'
 
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => jest.requireActual('@test-utils/mocks/create-styles-mock'))
-
 describe('ContentLayout (deprecated wrapper)', () => {
   it('stays a memoized component', () => {
     expect(ContentLayout).toHaveProperty('$$typeof', Symbol.for('react.memo'))

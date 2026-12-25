@@ -14,13 +14,6 @@ import userEvent from '@testing-library/user-event'
 import { PreviewModeProvider } from '@Pimcore/components/preview-mode/preview-mode-provider'
 import { GridConfigList } from './grid-config-list'
 
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: (...classNames: unknown[]) => classNames.filter(Boolean).join(' '), theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@Pimcore/components/icon/icon', () => ({ Icon: () => null }))
 jest.mock('@Pimcore/components/icon-button/icon-button', () => ({ IconButton: () => null }))
 jest.mock('@Pimcore/components/space/space', () => ({ Space: ({ children }: any) => <div>{children}</div> }))

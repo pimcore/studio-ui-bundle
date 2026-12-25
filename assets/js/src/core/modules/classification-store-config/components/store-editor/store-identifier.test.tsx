@@ -14,10 +14,6 @@ import { StoreIdentifier } from './store-identifier'
 
 let storeIdentifier: string | null | undefined
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@Pimcore/components/flex/flex', () => ({ Flex: ({ children }: any) => <div>{children}</div> }))
 jest.mock('@Pimcore/components/text/text', () => ({ Text: ({ children }: any) => <span>{children}</span> }))
 jest.mock('@Pimcore/modules/classification-store-config/hooks/use-store-identifier', () => ({

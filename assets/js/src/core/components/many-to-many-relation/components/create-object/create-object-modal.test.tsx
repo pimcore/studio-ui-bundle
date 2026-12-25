@@ -8,10 +8,6 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 let mockIsCreating = false
 
 jest.mock('./use-create-object', () => ({

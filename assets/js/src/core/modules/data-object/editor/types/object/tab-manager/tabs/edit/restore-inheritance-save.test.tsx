@@ -113,7 +113,6 @@ jest.mock('@Pimcore/modules/auth/hooks/use-user', () => ({ useUser: () => ({ isA
 jest.mock('@Pimcore/lib/event-bus/event-types', () => ({ eventTypes: {} }))
 jest.mock('@Pimcore/modules/element/services/edit-lock-gate', () => ({ awaitEditLockPersistAllowed: async () => true }))
 jest.mock('@Pimcore/components/message/useMessage', () => ({ useMessage: () => ({ error: jest.fn() }) }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@Pimcore/app/depency-injection', () => ({
   container: {
     get: () => ({ hasDynamicType: () => false, getDynamicType: () => undefined, executeProcessors: jest.fn() })

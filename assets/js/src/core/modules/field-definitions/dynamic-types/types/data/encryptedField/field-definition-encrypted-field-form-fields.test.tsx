@@ -47,10 +47,6 @@ jest.mock('@sdk/app', () => ({
   serviceIds: { 'DynamicTypes/FieldDefinitionRegistry': 'DynamicTypes/FieldDefinitionRegistry' }
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // eslint-disable-next-line import/first
 import React from 'react'
 // eslint-disable-next-line import/first

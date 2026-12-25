@@ -38,10 +38,6 @@ jest.mock('../hooks/use-quantity-value-unit', () => ({
   useQuantityValueUnit: () => ({ deleteUnitById: deleteUnitByIdMock, deleteLoading: false })
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 type CellInfo = Parameters<typeof ActionsCell>[0]['info']
 
 const getInfo = (id: string | null): CellInfo => ({

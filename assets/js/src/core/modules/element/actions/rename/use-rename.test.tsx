@@ -16,10 +16,6 @@ const dispatch = jest.fn()
 
 jest.mock('@Pimcore/app/router/router', () => ({ baseUrl: '' }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@Pimcore/components/modal/form-modal/hooks/use-form-modal', () => ({
   useFormModal: () => ({ input: modalInput })
 }))

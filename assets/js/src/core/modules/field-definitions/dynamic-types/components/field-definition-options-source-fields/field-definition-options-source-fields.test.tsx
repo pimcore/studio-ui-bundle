@@ -52,10 +52,6 @@ jest.mock('@Pimcore/modules/field-definitions/dynamic-types/hooks/use-class-sele
   useClassSelectOptions: () => []
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 const SLOT = 'options-action'
 const DEFAULT_VALUE = 'default-value-field'
 

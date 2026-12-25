@@ -13,13 +13,6 @@ import { render, screen } from '@testing-library/react'
 import { Input } from 'antd'
 import { FilterContainerInner } from './filter-container-inner'
 
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
 jest.mock('@Pimcore/components/content-layout/content-layout', () => ({
   ContentLayout: ({ renderToolbar, children }: any) => <div>{renderToolbar}{children}</div>
 }))

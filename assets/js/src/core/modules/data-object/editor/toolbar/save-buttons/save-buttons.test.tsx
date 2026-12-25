@@ -30,15 +30,8 @@ const mockSave = jest.fn(async () => {})
 const mockKeyBindings = new Map<string, () => Promise<void>>()
 let mockDataObject: MockDataObject
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // antd-style is untranspiled ESM that jest cannot parse — every `.styles.ts` in the render tree goes
 // through this factory, so stub it once instead of mocking each styled component.
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: (...classNames: unknown[]) => classNames.filter(Boolean).join(' '), theme: {} })
-}))
 
 jest.mock('@Pimcore/components/button-group/button-group', () => ({
   ButtonGroup: ({ items }: { items: React.ReactNode[] }) => (

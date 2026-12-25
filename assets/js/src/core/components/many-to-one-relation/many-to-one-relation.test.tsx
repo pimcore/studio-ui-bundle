@@ -12,10 +12,6 @@ import React from 'react'
 import { render, screen, act } from '@testing-library/react'
 import { ManyToOneRelation } from './many-to-one-relation'
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('antd', () => ({
   ...jest.requireActual('antd'),
   Tooltip: ({ children }: { children?: React.ReactNode }) => children

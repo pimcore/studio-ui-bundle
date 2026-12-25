@@ -21,13 +21,6 @@ jest.mock('@Pimcore/components/language-selection/provider/use-language-selectio
   useLanguageSelection: () => ({ currentLanguage: 'en' })
 }))
 
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
 jest.mock('./grid-config-modal.styles', () => ({ useStyles: () => ({ styles: {} }) }))
 jest.mock('@Pimcore/components/modal/modal', () => ({
   Modal: ({ children, title }: any) => <div>{title}{children}</div>

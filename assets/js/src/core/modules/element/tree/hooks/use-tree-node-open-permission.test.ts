@@ -14,10 +14,6 @@ import { useTreeNodeOpenPermission } from './use-tree-node-open-permission'
 
 const mockInfo = jest.fn()
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@Pimcore/components/message/useMessage', () => ({
   useMessage: () => ({ info: mockInfo })
 }))

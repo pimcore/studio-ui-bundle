@@ -27,10 +27,6 @@ jest.mock('@Pimcore/modules/auth/hooks/use-user', () => ({
   useUser: () => ({ id: 1 })
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@Pimcore/components/form/form', () => ({
   Form: jest.requireActual('antd').Form
 }))

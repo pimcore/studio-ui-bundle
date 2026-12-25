@@ -13,8 +13,6 @@ import { render } from '@testing-library/react'
 import { getContainerOf, getDivider, getPaneSizing, getSplitLayoutParts } from '@test-utils/page-layout-queries'
 import { ConfigLayout } from './config-layout'
 
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => jest.requireActual('@test-utils/mocks/create-styles-mock'))
-
 const tree = <p>tree</p>
 const form = <p>form</p>
 

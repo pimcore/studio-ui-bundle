@@ -13,7 +13,6 @@ import { render, screen } from '@testing-library/react'
 import { PreviewModeProvider } from '@Pimcore/components/preview-mode/preview-mode-provider'
 import { GridConfigList } from './grid-config-list'
 
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@Pimcore/components/stack-list/stack-list', () => ({
   StackList: ({ items }: any) => <>{items.map((item: any) => <div key={ item.id }>{item.children}{item.body}</div>)}</>
 }))

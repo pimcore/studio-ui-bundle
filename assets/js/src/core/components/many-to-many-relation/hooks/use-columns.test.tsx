@@ -8,9 +8,6 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
 jest.mock('@Pimcore/components/icon-button/icon-button', () => ({
   IconButton: (): null => null
 }))

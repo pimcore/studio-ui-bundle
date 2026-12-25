@@ -22,7 +22,6 @@ import {
 } from '@test-utils/page-layout-queries'
 import { PageLayout } from '../../page-layout'
 
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => jest.requireActual('@test-utils/mocks/create-styles-mock'))
 jest.mock('@Pimcore/components/icon/icon', () => ({ Icon: () => null }))
 
 const left = { size: 25, minSize: 415, children: <p>left</p> }

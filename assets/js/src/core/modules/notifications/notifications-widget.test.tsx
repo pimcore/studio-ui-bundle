@@ -33,10 +33,6 @@ jest.mock('@Pimcore/app/store', () => ({
   }
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // The layout chrome carries no behaviour under test; the tab bar and the panes do.
 jest.mock('@Pimcore/components/content-layout/content-layout', () => ({
   ContentLayout: ({ renderTopBar, children }: { renderTopBar?: React.ReactNode, children: React.ReactNode }) => (

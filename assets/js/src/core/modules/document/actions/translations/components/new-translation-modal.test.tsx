@@ -17,10 +17,6 @@ const mockTranslationsResult: { data?: unknown, isFetching: boolean, error?: unk
   isFetching: false
 }
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@Pimcore/modules/app/settings/hooks/use-settings', () => ({
   useSettings: () => ({ validLanguages: ['en', 'de', 'fr'] })
 }))

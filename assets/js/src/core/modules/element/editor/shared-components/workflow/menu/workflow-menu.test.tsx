@@ -42,7 +42,6 @@ jest.mock('@Pimcore/components/workflow-state/workflow-state', () => ({
 jest.mock('./workflow-transition-group', () => ({ WorkflowTransitionGroup: () => null }))
 jest.mock('./workflow-menu.styles', () => ({ useStyles: () => ({ styles: {} }) }))
 jest.mock('../hooks/use-workflow', () => ({ useWorkflow: jest.fn() }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
 const status = (label: string, visibleInDetail: boolean, colorInverted = false): object => ({
   color: '#ff0000', colorInverted, title: label, label, layoutId: null, visibleInDetail

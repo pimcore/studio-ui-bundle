@@ -48,7 +48,6 @@ jest.mock('@Pimcore/components/button/button', () => ({
     </button>
   )
 }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
 // eslint-disable-next-line import/first
 import React from 'react'

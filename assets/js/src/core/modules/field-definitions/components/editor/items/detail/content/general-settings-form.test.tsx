@@ -32,10 +32,6 @@ jest.mock('@sdk/utils', () => ({
   useDebounce: (value: unknown) => value
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 const tree = (title: string): React.JSX.Element => (
   <GeneralSettingsProvider generalSettings={ { title } }>
     <GeneralSettingsForm />

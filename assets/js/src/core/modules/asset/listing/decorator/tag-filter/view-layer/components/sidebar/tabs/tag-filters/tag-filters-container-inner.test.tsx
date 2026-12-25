@@ -17,7 +17,6 @@ import { TagFiltersContainerInner } from './tag-filters-container-inner'
 
 const setPage = jest.fn()
 
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => jest.requireActual('@test-utils/mocks/create-styles-mock'))
 jest.mock('@Pimcore/components/button/button', () => jest.requireActual('@test-utils/mocks/studio-component-mocks'))
 jest.mock('@Pimcore/components/toolbar/toolbar', () => jest.requireActual('@test-utils/mocks/studio-component-mocks'))
 jest.mock('@Pimcore/components/content/content', () => jest.requireActual('@test-utils/mocks/studio-component-mocks'))
@@ -26,7 +25,6 @@ jest.mock('@Pimcore/components/content-layout/content-layout', () => ({
   ContentLayout: ({ children, renderToolbar }: { children: React.ReactNode, renderToolbar?: React.ReactNode }) => <div>{children}{renderToolbar}</div>
 }))
 jest.mock('@Pimcore/components/title/title', () => ({ Title: ({ children }: { children: React.ReactNode }) => <h2>{children}</h2> }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
 jest.mock('@Pimcore/modules/element/listing/decorators/paging/context-layer/paging/provider/use-paging', () => ({
   usePaging: () => ({ setPage })

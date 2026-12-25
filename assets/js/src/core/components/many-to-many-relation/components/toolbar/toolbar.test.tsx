@@ -8,15 +8,8 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // antd-style is untranspiled ESM — every `.styles.ts` in the render tree goes through this
 // factory, so stubbing it here avoids mocking each `.styles.ts` file individually
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: (...classNames: unknown[]) => classNames.filter(Boolean).join(' '), theme: {} })
-}))
 
 // The modal, upload and element selector buttons pull in DI and untranspiled
 // ESM styles - the toolbar itself does not need any of them here.

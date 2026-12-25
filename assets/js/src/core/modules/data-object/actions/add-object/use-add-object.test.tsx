@@ -16,10 +16,6 @@ import { type ItemType } from '@Pimcore/components/dropdown/dropdown'
 import { type ClassDefinitionListItem } from '@Pimcore/modules/class-definition/class-definition-slice.gen'
 import { useAddObject } from './use-add-object'
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@sdk/app', () => ({
   useAppDispatch: () => jest.fn()
 }))

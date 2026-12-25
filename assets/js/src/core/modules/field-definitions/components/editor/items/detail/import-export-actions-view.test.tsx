@@ -34,12 +34,6 @@ const trackError = jest.fn()
 const success = jest.fn()
 
 // antd-style ships untranspiled ESM, which jest does not transform.
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: () => '', theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
 
 jest.mock('@Pimcore/app/store', () => ({
   useAppDispatch: () => dispatch
@@ -115,10 +109,6 @@ jest.mock('@sdk/components', () => ({
     </button>
   ),
   useMessage: () => ({ success })
-}))
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
 }))
 
 const { ImportExportActionsView } = jest.requireActual('./import-export-actions')

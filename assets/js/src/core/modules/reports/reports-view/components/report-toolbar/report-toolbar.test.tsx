@@ -11,7 +11,6 @@
 import React, { type ReactNode, useState } from 'react'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@Pimcore/modules/reports/custom-reports-api-slice-enhanced', () => ({
   useCustomReportExportCsvMutation: () => [jest.fn(), { isError: false, error: undefined }]
 }))

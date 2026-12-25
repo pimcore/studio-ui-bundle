@@ -33,7 +33,6 @@ jest.mock('@Pimcore/components/flex/flex', () => ({
 jest.mock('@Pimcore/components/text/text', () => ({
   Text: ({ children }: { children: React.ReactNode }) => <span>{children}</span>
 }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
 interface ConfirmConfig {
   title: string

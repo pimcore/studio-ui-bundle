@@ -17,17 +17,7 @@ import { LocalizedFieldsProvider } from '@Pimcore/components/form/localisation/l
 import { VideoModalProvider } from '@Pimcore/modules/element/components/video-modal/provider/video-modal-provider'
 import { VideoFooter } from './footer'
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 // antd-style ships untranspiled ESM. Styling is irrelevant to this behaviour.
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: jest.fn(), theme: {} }),
-  css: jest.fn(),
-  cx: jest.fn(),
-  keyframes: jest.fn()
-}))
 
 jest.mock('@Pimcore/components/select/select', () => ({
   Select: (props: {

@@ -17,12 +17,6 @@ import { render, screen } from '@testing-library/react'
 import { buildAdvancedBody, renderColumnTitle, renderRightToolbar } from './grid-config-list-items'
 import { truncatePath } from '@Pimcore/components/preview-mode/preview-mode-bar'
 
-jest.mock('@Pimcore/modules/ant-design/styles/create-styles', () => ({
-  createStyles: () => () => ({ styles: {}, cx: (...classNames: unknown[]) => classNames.filter(Boolean).join(' '), theme: {} }),
-  css: () => '',
-  cx: () => '',
-  keyframes: () => ''
-}))
 jest.mock('@Pimcore/components/icon-button/icon-button', () => ({
   IconButton: ({ tooltip, onClick }: any) => <button onClick={ onClick }>{tooltip.title}</button>
 }))
@@ -34,7 +28,6 @@ jest.mock('@Pimcore/modules/element/listing/decorators/utils/column-configuratio
 jest.mock('./forms/advanced-column-form/advanced-column-form', () => ({ AdvancedColumnForm: () => <i>form</i> }))
 jest.mock('./forms/advanced-column-form/preview/preview', () => ({ Preview: () => <i>preview</i> }))
 jest.mock('@Pimcore/components/preview-mode/column-preview', () => ({ ColumnPreview: ({ children }: any) => <>{children()}</> }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@Pimcore/modules/element/components/language-selection/permission-based-language-selection-control', () => ({
   PermissionBasedLanguageSelectionControl: () => null
 }))

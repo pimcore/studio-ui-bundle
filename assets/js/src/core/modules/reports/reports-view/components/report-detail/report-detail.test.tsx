@@ -41,10 +41,6 @@ jest.mock('@Pimcore/modules/reports/reports-view/reports-view.styles', () => ({
   useStyles: () => ({ styles: {} })
 }))
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@Pimcore/components/flex/flex', () => ({
   Flex: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>
 }))

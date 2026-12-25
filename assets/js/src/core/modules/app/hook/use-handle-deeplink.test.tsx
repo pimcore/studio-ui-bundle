@@ -45,9 +45,6 @@ jest.mock('@Pimcore/modules/app/error-handler', () => ({
   GeneralError: jest.fn(),
   TrackedError: jest.requireActual('@Pimcore/modules/app/error-handler/classes/tracked-error').default
 }))
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
 
 const trackErrorMock = trackError as jest.Mock
 const generalErrorMock = GeneralError as unknown as jest.Mock

@@ -13,10 +13,6 @@ import { fireEvent, render } from '@testing-library/react'
 import { PimcoreVideo } from './pimcore-video'
 import { VideoProvider, useVideoContext } from './video-provider'
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 const sources = [{ src: 'http://localhost/video.mp4', type: 'video/mp4' }]
 
 describe('PimcoreVideo', () => {

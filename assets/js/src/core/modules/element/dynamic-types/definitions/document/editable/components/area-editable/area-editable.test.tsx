@@ -15,10 +15,6 @@ import { AreaEditable } from './area-editable'
 const handleReloadOnClose = jest.fn()
 const dialogElement = document.createElement('div')
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
-}))
-
 jest.mock('@sdk/components', () => ({
   IconButton: ({ onClick }: { onClick: () => void }) => <button onClick={ onClick }>open-dialog</button>
 }))

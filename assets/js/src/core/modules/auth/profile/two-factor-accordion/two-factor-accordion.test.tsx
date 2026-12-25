@@ -49,7 +49,6 @@ jest.mock('@Pimcore/components/message/useMessage', () => ({
 jest.mock('@Pimcore/components/modal/form-modal/hooks/use-form-modal', () => ({
   useFormModal: () => ({ confirm: ({ onOk }: { onOk: () => Promise<void> }) => { void onOk() } })
 }))
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
 // eslint-disable-next-line import/first
 import React from 'react'
