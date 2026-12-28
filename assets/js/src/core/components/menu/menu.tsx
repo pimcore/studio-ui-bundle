@@ -20,6 +20,7 @@ import { useDropdownHeightOptional } from '@Pimcore/components/dropdown/dropdown
 import classNames from 'classnames'
 import { Icon } from '@sdk/components'
 import { useStyles } from './menu.styles'
+import { useSubmenuAim } from './use-submenu-aim'
 
 type OldItemType = Extract<MenuProps['items'], any[]>[0]
 type OldMenuItemGroupType = Extract<OldItemType, { type: 'group' }>
@@ -77,9 +78,12 @@ export const Menu = React.forwardRef<MenuRef, IMenuProps>((props, ref): JSX.Elem
     return true
   })
 
+  const submenuAim = useSubmenuAim(filteredItems ?? [], props)
+
   return (
     <AntMenu
       { ...restProps }
+      { ...submenuAim }
       className={ classNames(
         styles.menu,
         { 'menu--is-calculated-height': dropdownHeight?.height !== undefined }
