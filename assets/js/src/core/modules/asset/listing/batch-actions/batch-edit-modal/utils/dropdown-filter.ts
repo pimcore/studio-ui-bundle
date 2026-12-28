@@ -52,7 +52,7 @@ export const shouldIncludeColumnItem = (
     : existingEntries.length > 0
   const hasDynamicType = hasType({
     target: 'BATCH_EDIT',
-    dynamicTypeIds: [item?.frontendType as string]
+    dynamicTypeIds: [item?.mainType, item?.frontendType as string]
   })
 
   return isEditable && hasDynamicType && !isAlreadyInBatchEditList
