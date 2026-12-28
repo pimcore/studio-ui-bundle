@@ -20,12 +20,12 @@ import { toDisplayString } from '@Pimcore/utils/type-utils'
 export interface TextCellProps extends DefaultCellProps {}
 
 export const TextCell = (props: TextCellProps): React.JSX.Element => {
-  const { isInEditMode, disableEditMode, fireOnUpdateCellDataEvent } = useEditMode(props)
+  const { isInEditMode, editModeInitialValue, disableEditMode, fireOnUpdateCellDataEvent } = useEditMode(props)
   const element = useRef<InputRef>(null)
 
   useEffect(() => {
     if (isInEditMode) {
-      element.current?.focus()
+      element.current?.focus(editModeInitialValue !== null ? { cursor: 'end' } : undefined)
     }
   }, [isInEditMode])
 
@@ -64,7 +64,7 @@ export const TextCell = (props: TextCellProps): React.JSX.Element => {
 
     return (
       <Input
-        defaultValue={ displayValue }
+        defaultValue={ editModeInitialValue ?? displayValue }
         onBlur={ onBlur }
         onKeyDown={ onKeyDown }
         ref={ element }
