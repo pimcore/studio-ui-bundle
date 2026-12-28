@@ -20,11 +20,15 @@ import { type TimeLineAccordionItemType } from '@Pimcore/components/accordion-ti
 import { type Version } from '@Pimcore/modules/element/editor/shared-tab-manager/tabs/versions/version-api-slice.gen'
 import { Tag } from '@Pimcore/components/tag/tag'
 import { Box } from '@Pimcore/components/box/box'
+import { Flex } from '@Pimcore/components/flex/flex'
 import { VersionItem } from '../components/version-item/version-item'
 import { type VersionIdentifiers } from '../types/types'
 
+// `draft` is part of the API with pimcore/studio-backend-bundle#2401, the generated `Version` type follows after it
+export type VersionWithDraft = Version & { draft?: boolean }
+
 interface CreateAccordionItemProps {
-  version: Version
+  version: VersionWithDraft
   detailedVersions: VersionIdentifiers[]
   isComparingActive: boolean
   selectVersion: (vId: VersionIdentifiers) => void
@@ -43,6 +47,8 @@ export const createVersionAccordionItem = ({
   const selected = detailedVersions.some((v => v.id === version.id))
   const published = version.published ?? false
   const autosaved = version.autosave ?? false
+  const draft = version.draft ?? false
+  const scheduled = !isNil(version.scheduled)
   const selectable = isComparingActive
 
   const themeBySelection = selected ? 'theme-primary' : 'theme-default'
@@ -120,29 +126,46 @@ export const createVersionAccordionItem = ({
   const Extra = (): React.JSX.Element => {
     const { t } = useTranslation()
 
-    if (published) {
-      return (
-        <Tag
-          color={ 'success' }
-          iconName={ 'published' }
-        >
-          {t('version.published')}
-        </Tag>
-      )
+    if (!scheduled && !published && !autosaved && !draft) {
+      return <></>
     }
 
-    if (autosaved) {
-      return (
-        <Tag
-          color={ 'geekblue' }
-          iconName={ 'auto-save' }
-        >
-          {t('version.autosaved')}
-        </Tag>
-      )
-    }
-
-    return <></>
+    return (
+      <Flex gap={ 'mini' }>
+        {scheduled && (
+          <Tag
+            color={ 'gold' }
+            iconName={ 'schedule' }
+          >
+            {t('version.scheduled')}
+          </Tag>
+        )}
+        {published && (
+          <Tag
+            color={ 'success' }
+            iconName={ 'published' }
+          >
+            {t('version.published')}
+          </Tag>
+        )}
+        {!published && autosaved && (
+          <Tag
+            color={ 'geekblue' }
+            iconName={ 'auto-save' }
+          >
+            {t('version.autosaved')}
+          </Tag>
+        )}
+        {!published && !autosaved && draft && (
+          <Tag
+            color={ 'blue' }
+            iconName={ 'draft' }
+          >
+            {t('version.draft')}
+          </Tag>
+        )}
+      </Flex>
+    )
   }
 
   return {
