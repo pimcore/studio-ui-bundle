@@ -13,6 +13,7 @@ import { initReactI18next } from 'react-i18next'
 import { getPimcoreStudioApi } from '../public-api/helpers/api-helper'
 import { returnKeyIfEmptyProcessor } from './utils/post-processors'
 import { isNonEmptyString } from '@sdk/utils'
+import { registerDayjsLocaleSync } from '@Pimcore/modules/app/locale/sync-dayjs-locale'
 
 export const FALLBACK_LANGUAGE = 'en'
 
@@ -44,6 +45,9 @@ const resolveTranslatedValue = (
 }
 
 export const initializeIframeI18n = async (): Promise<void> => {
+  // The iframe has a dayjs of its own: let it follow the language set by the init below
+  registerDayjsLocaleSync(i18n)
+
   try {
     const { i18n: i18nApi } = getPimcoreStudioApi()
     const translationResources = i18nApi.getTranslationResources()

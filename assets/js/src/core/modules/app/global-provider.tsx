@@ -11,6 +11,7 @@
 import { ContainerProvider } from '@Pimcore/app/depency-injection'
 import { store } from '@Pimcore/app/store'
 import { ThemeProvider } from '@Pimcore/modules/app/theme/theme-provider'
+import { LocaleProvider } from '@Pimcore/modules/app/locale/locale-provider'
 import React from 'react'
 import { MotionConfig } from 'framer-motion'
 import { MotionGlobalStyles } from '@Pimcore/styles/motion.styles'
@@ -27,15 +28,17 @@ export const GlobalProvider = ({ children, themeId }: GlobalProviderProps): Reac
     <ContainerProvider>
       <Provider store={ store }>
         <ThemeProvider id={ themeId }>
-          {/* shared by all application roots, including the document editor iframe */}
-          <MotionGlobalStyles />
+          <LocaleProvider>
+            {/* shared by all application roots, including the document editor iframe */}
+            <MotionGlobalStyles />
 
-          {/* with a reduced motion preference, framer-motion skips transform and layout animations */}
-          <MotionConfig reducedMotion='user'>
-            <ElementSelectorProvider>
-              {children}
-            </ElementSelectorProvider>
-          </MotionConfig>
+            {/* with a reduced motion preference, framer-motion skips transform and layout animations */}
+            <MotionConfig reducedMotion='user'>
+              <ElementSelectorProvider>
+                {children}
+              </ElementSelectorProvider>
+            </MotionConfig>
+          </LocaleProvider>
         </ThemeProvider>
       </Provider>
     </ContainerProvider>
