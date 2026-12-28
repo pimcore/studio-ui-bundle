@@ -25,6 +25,7 @@ import { useFieldWidth } from '@Pimcore/modules/element/dynamic-types/definition
 export interface QuantityValueProps {
   value?: QuantityValueValue | null
   className?: string
+  id?: string
   onChange?: (value: QuantityValueValue | null) => void
   validUnits?: string[] | null
   unitWidth?: string | null
@@ -98,6 +99,7 @@ export const QuantityValue = (props: QuantityValueProps): React.JSX.Element => {
       <InputNumber
         className={ cn(styles.input, 'w-full') }
         disabled={ props.disabled }
+        id={ props.id }
         inherited={ props.inherited }
         onChange={ onChangeNumber }
         precision={ props.decimalPrecision ?? undefined }

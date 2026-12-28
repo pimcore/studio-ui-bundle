@@ -55,6 +55,7 @@ export const ManyToManyObjectRelationComboField = (props: ManyToManyObjectRelati
         </>
       ) }
       filterOption={ allItemsLoaded ? localFilterOption : false }
+      id={ props.id }
       loading={ isFetching }
       loadingSkeleton={ isLoadingInitialLabels }
       maxCount={ props.maxItems ?? undefined }
