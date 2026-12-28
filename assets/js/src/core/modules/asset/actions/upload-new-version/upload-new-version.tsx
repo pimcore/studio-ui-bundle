@@ -102,8 +102,7 @@ export const useUploadNewVersion = (): UseUploadNewVersionReturn => {
         content: t('asset.upload-new-version.rename-confirmation.message', {
           newFilename,
           extension: getFileExtension(newFilename),
-          oldFilename: filename,
-          interpolation: { escapeValue: false }
+          oldFilename: filename
         }),
         okText: t('yes'),
         cancelText: t('no'),
@@ -126,8 +125,7 @@ export const useUploadNewVersion = (): UseUploadNewVersionReturn => {
         if (!isNil(filename) && isString(newFilename) && newFilename !== filename) {
           void messageApi.warning(t('asset.upload-new-version.renamed', {
             newFilename,
-            oldFilename: filename,
-            interpolation: { escapeValue: false }
+            oldFilename: filename
           }))
         }
 

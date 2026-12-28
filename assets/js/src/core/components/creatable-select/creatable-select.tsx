@@ -149,10 +149,8 @@ const Component = ({
 
     // Set pending selection to trigger after state update
     setPendingSelection(newOption)
-    // React escapes the text itself; i18next escaping would read "/" out as "&#x2F;".
     setAddedMessage(t('creatable-select.option-added', {
-      label: typeof newOption.label === 'string' ? newOption.label : trimmedValue,
-      interpolation: { escapeValue: false }
+      label: typeof newOption.label === 'string' ? newOption.label : trimmedValue
     }))
   }, [newOptionText, allOptions, allowDuplicates, onCreateOption, isInputTextValid, t])
 

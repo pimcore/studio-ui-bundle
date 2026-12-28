@@ -27,7 +27,10 @@ i18n
     resources: {},
     keySeparator: false,
     saveMissing: true,
-    postProcess: ['returnKeyIfEmpty', 'debugTranslations']
+    postProcess: ['returnKeyIfEmpty', 'debugTranslations'],
+    interpolation: {
+      escapeValue: false
+    }
   })
 
   .catch(() => {

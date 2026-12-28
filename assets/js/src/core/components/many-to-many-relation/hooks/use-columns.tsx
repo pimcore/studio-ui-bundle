@@ -148,8 +148,7 @@ export const useColumns = (props: UseColumnsProps): UseColumnsReturn => {
                   title: t('remove'),
                   content: t('delete-confirmation-advanced', {
                     type: t('relation'),
-                    value: rowValue.originalPath ?? rowValue.fullPath,
-                    interpolation: { escapeValue: false }
+                    value: rowValue.originalPath ?? rowValue.fullPath
                   }),
                   onOk: () => {
                     props.deleteItem(rowIndex)
