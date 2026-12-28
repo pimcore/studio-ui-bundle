@@ -53,12 +53,14 @@ export const RenderletContent = ({
     (!isNil(config?.controller) && config.controller.length > 0)
   const apiParams = shouldFetchRenderlet
     ? {
+        // The editable config (width, height, title, reload, className, class) and the custom keys.
+        // The "type" of the config are the allowed element types, "type" is always the type of the element.
+        ...omit(config, ['controller', 'template', 'type']),
         id: value.id!,
         type: value.type!,
         subtype: value.subtype,
         controller: config.controller,
         template: config?.template,
-        ...omit(config, ['controller', 'template', 'className', 'height', 'width', 'reload', 'title', 'type', 'class']),
         parentDocumentId: documentId
       }
     : undefined

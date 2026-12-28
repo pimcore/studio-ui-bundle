@@ -105,6 +105,57 @@ describe('RenderletContent', () => {
     expect(apiParams).toMatchObject({ id: 5, type: 'object', subtype: 'News' })
   })
 
+  // The renderlet controller gets the same parameters in edit mode as on the frontend, where
+  // the editable config is passed as request attributes (pimcore/pimcore#19213). The backend
+  // splits the parameters, the config keys must be sent for that.
+  it('sends the editable config, but not the allowed element type', () => {
+    render(
+      <RenderletContent
+        config={ {
+          controller: 'App\\Controller\\MyController::renderAction',
+          type: 'asset',
+          className: 'Car',
+          width: 300,
+          height: 200,
+          reload: true,
+          title: 'My renderlet',
+          class: 'my-class',
+          myParam: 'foo'
+        } }
+        onChange={ jest.fn() }
+        value={ { id: 5, type: 'object', subtype: 'News' } }
+      />
+    )
+
+    const [apiParams] = useDocumentRenderletRenderQuery.mock.calls[0]
+    expect(apiParams).toMatchObject({
+      id: 5,
+      type: 'object',
+      subtype: 'News',
+      className: 'Car',
+      width: 300,
+      height: 200,
+      reload: true,
+      title: 'My renderlet',
+      class: 'my-class',
+      myParam: 'foo'
+    })
+  })
+
+  it('does not let the config override the parameters of the element', () => {
+    render(
+      <RenderletContent
+        config={ { controller: 'App\\Controller\\MyController::renderAction', id: 99, subtype: 'Other', parentDocumentId: 99 } }
+        onChange={ jest.fn() }
+        value={ { id: 5, type: 'object', subtype: 'News' } }
+      />
+    )
+
+    const [apiParams] = useDocumentRenderletRenderQuery.mock.calls[0]
+    expect(apiParams).toMatchObject({ id: 5, subtype: 'News' })
+    expect(apiParams?.parentDocumentId).not.toBe(99)
+  })
+
   // The "Search" context-menu action opens the element selector. The selector expects
   // class names under `objects.allowedClasses`; `objects.allowedTypes` means the object
   // *type* (object / variant / folder). Passing class names as types locks the type
