@@ -47,7 +47,7 @@ jobs:
                   '{"PKSA-jxkv-3v6v-4yn3":{"on-block":true,"on-audit":false,"reason":"Fixed in Pimcore 11.2.2; Packagist incorrectly marks all later versions as affected."}}'
 
             - name: "Install dependencies with Composer"
-              uses: "ramsey/composer-install@v3"
+              uses: "ramsey/composer-install@v4"
               with:
                   dependency-versions: "${{ matrix.dependencies }}"
 
