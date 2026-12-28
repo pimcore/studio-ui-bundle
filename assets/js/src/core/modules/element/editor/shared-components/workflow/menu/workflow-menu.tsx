@@ -23,7 +23,7 @@ import { WorkflowStatusList } from '@Pimcore/modules/element/editor/shared-compo
 export const EditorToolbarWorkflowMenu = (): React.JSX.Element => {
   const { t } = useTranslation()
   const [items, setItems] = React.useState<DropdownMenuProps['items']>([])
-  const { workflowDetailsData, isFetchingWorkflowDetails } = useWorkflow()
+  const { workflowDetailsData } = useWorkflow()
   const { styles } = useStyles()
 
   useEffect(() => {
@@ -57,7 +57,6 @@ export const EditorToolbarWorkflowMenu = (): React.JSX.Element => {
       <WorkflowStatusList statuses={ visibleStatuses } />
       {workflowDetailsData !== undefined && (
       <Dropdown
-        disabled={ isFetchingWorkflowDetails }
         menu={ { items } }
         overlayClassName={ styles.dropdownOverlay }
       >
