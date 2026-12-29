@@ -8,7 +8,7 @@
  *  @license    Pimcore Open Core License (POCL)
  */
 
-import { getClassificationStoreName, getKeyCombinedFieldNameParent } from './combined-field-name'
+import { getClassificationStoreName, getKeyCombinedFieldNameParent, getKeyNameParents } from './combined-field-name'
 
 describe('getClassificationStoreName', () => {
   it('returns the store field name from a form path', () => {
@@ -30,5 +30,14 @@ describe('getKeyCombinedFieldNameParent', () => {
     const keyId = 6
 
     expect([...getKeyCombinedFieldNameParent('attributes', 2), keyId].join('.')).toBe('attributes.2.6')
+  })
+})
+
+describe('getKeyNameParents', () => {
+  it('gives the combined field name parent as strings and the field path parent with the numeric group id', () => {
+    expect(getKeyNameParents('attributes', 2)).toEqual({
+      combinedFieldNameParent: ['attributes', '2'],
+      fieldPathParent: ['attributes', 2]
+    })
   })
 })

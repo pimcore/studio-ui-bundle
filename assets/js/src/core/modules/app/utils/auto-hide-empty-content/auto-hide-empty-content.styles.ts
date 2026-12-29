@@ -10,7 +10,7 @@
 
 import { createStyles } from '@Pimcore/modules/ant-design/styles/create-styles'
 
-export const useStyles = createStyles(({ css }, { contentSelector }: { contentSelector: string }) => {
+export const useStyles = createStyles(({ css }, { contentSelector, emptySelector }: { contentSelector: string, emptySelector?: string }) => {
   return {
     wrapper: css`
       /* Use display:contents to avoid affecting layout */
@@ -20,6 +20,12 @@ export const useStyles = createStyles(({ css }, { contentSelector }: { contentSe
       &:has(${contentSelector}:empty) {
         display: none;
       }
+
+      ${emptySelector === undefined
+        ? ''
+        : `&:has(${emptySelector}) {
+        display: none;
+      }`}
     `
   }
 })
