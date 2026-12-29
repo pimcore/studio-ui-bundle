@@ -12,6 +12,8 @@ import { isArray, isObject, isString, isUndefined } from 'lodash'
 import { type GridFilter } from '@Pimcore/modules/data-object/data-object-api-slice-enhanced'
 import { type AvailableColumn } from '@Pimcore/modules/element/listing/decorators/utils/column-configuration/context-layer/provider/available-columns/available-columns-provider'
 import { type FieldFilter } from '@Pimcore/modules/element/listing/decorators/general-filters/context-layer/provider/field-filters/field-filters-provider'
+import { pqlFilterType } from '@Pimcore/modules/element/listing/decorators/general-filters/context-layer/provider/pql-filter/pql-filter-provider'
+import { type ColumnFilter } from '@Pimcore/modules/app/types/column-filter'
 
 /**
  * GridDetailedConfiguration.filter is generated as GridFilter[], but the backend only ever
@@ -67,6 +69,10 @@ export const restoreFieldFilters = (filter: GridFilter[] | GridFilter | undefine
   const restored: FieldFilter[] = []
 
   for (const columnFilter of readSavedColumnFilters(filter)) {
+    if (columnFilter.type === pqlFilterType) {
+      continue
+    }
+
     const availableColumn = availableColumns.find((column) => (getConfiguredFilterKey(column) ?? column.key) === columnFilter.key)
 
     if (isUndefined(availableColumn)) {
@@ -84,4 +90,26 @@ export const restoreFieldFilters = (filter: GridFilter[] | GridFilter | undefine
   }
 
   return restored
+}
+
+/**
+ * The PQL query is saved as a `system.pql` column filter, the same entry saved searches use.
+ * It has no column, so it goes back into the PQL field instead of the field filters.
+ */
+export const restorePql = (filter: GridFilter[] | GridFilter | undefined): string => {
+  const pqlFilter = readSavedColumnFilters(filter).find((columnFilter) => columnFilter.type === pqlFilterType)
+
+  return isString(pqlFilter?.filterValue) ? pqlFilter.filterValue : ''
+}
+
+/**
+ * Adds the applied PQL query to the column filters a grid configuration saves, as the same
+ * `system.pql` entry a saved search stores, so `restorePql` finds it again.
+ */
+export const withPqlFilter = (columnFilters: ColumnFilter[], pql: unknown): Array<ColumnFilter & { key?: string }> => {
+  if (!isString(pql) || pql.trim() === '') {
+    return columnFilters
+  }
+
+  return [...columnFilters, { key: 'pql', type: pqlFilterType, filterValue: pql }]
 }
