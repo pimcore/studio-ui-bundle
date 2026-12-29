@@ -67,7 +67,10 @@ export const createWidgetManagerPersistedReducer = (reducer: Reducer<WidgetManag
 
       return model.toJson()
     },
-    // the focus view must not replace the layout the user left in the full Studio
-    () => !isFocusMode()
+    // - the focus view must not replace the layout the user left in the full Studio
+    // - nothing is saved before the workspace is restored, or the start-up layout would replace the saved one
+    // - without 'Memorize open tabs' nothing is saved at all: turning the setting on again restores the layout of the
+    //   last memorized session
+    (state: WidgetManagerState) => !isFocusMode() && state.restored && selectCurrentUser(store.getState()).memorizeTabs
   )
 }
